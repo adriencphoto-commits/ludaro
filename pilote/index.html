@@ -50,6 +50,8 @@ input{font:700 32px Oswald,system-ui;letter-spacing:.15em;width:100%;padding:12p
 <p class="petit">Assieds-toi et regarde droit devant toi avant d’entrer.</p></div>
 <div id="p-client" hidden><h1>La tour</h1><p>Tape le code affiché dans le casque.</p>
 <input id="saisie" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="Code à six chiffres"><button id="b-join" class="fort">Me connecter</button></div>
+<div id="p-secours" hidden><button id="b-secours" class="fort">Réessayer avec le micro</button><p class="petit">Autoriser le micro permet aux deux appareils de se trouver sur le Wi-Fi. Rien n’est écouté ni enregistré, il s’éteint dès la connexion.</p></div>
+<p id="detail" class="petit"></p>
 <p id="erreur" role="status"></p>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/babylonjs@9.38.1/babylon.js" integrity="sha384-XfXiVN6DZt3wb36Y5cmq7/BNklkkZPfLx6z/nsqk3MHwiB/bPdnEs6Yagwa9aaEq" crossorigin="anonymous"></script>
@@ -59,7 +61,7 @@ const $ = i => document.getElementById(i), clamp = (x, a = 0, b = 1) => Math.min
 /* même pièce, donc ni voix ni identité à transmettre : bouchons pour la brique réseau commune */
 const Id = { inconnu: () => ({ nom: '' }), dire: () => ({ k: 'moi' }), propre: () => ({ nom: '' }) };
 class Voice { signal() { } back() { } cut() { } quit() { } }
-const VERSION = +'202612271813' || 1;
+const VERSION = +'202612271937' || 1;
 /* ============================================================
    À DEUX EN LIGNE : liaison directe entre navigateurs (WebRTC).
    PeerJS ne sert qu'à se trouver avec un code à six chiffres.
@@ -116,18 +118,24 @@ class Net {
   async join(code) {
     if (ESSAIS.attente()) return this.error(new Error('pause'));
     this.close(true); this.host = false; this.code = code; this.jeton = ''; this.set('recherche');
-    try { const p = await this.open(undefined); this.fail = e => { if (!this.on) this.error(e); }; this.link(p.connect(this.prefixe + code, { reliable: true, serialization: 'json', metadata: { v: VERSION, p: PROTO } })); this.timer = setTimeout(() => { if (!this.on) this.error(new Error('direct')); }, 15000); } catch (e) { this.error(e); }
+    try { const p = await this.open(undefined); this.fail = e => { if (!this.on) this.error(e); }; this.link(p.connect(this.prefixe + code, { reliable: true, serialization: 'json', metadata: { v: VERSION, p: PROTO } })); this.timer = setTimeout(async () => { if (this.on) return; const c = this.conn, d = await this.diagnostic(c); if (!this.on && this.conn === c) { this.error(new Error('direct')); this.detail = d; this.change(); } }, 15000); } catch (e) { this.error(e); }
+  }
+  /* pour comprendre un échec : types d'adresses trouvés de chaque côté, sans jamais montrer les adresses */
+  async diagnostic(c) {
+    const p = c && c.peerConnection; if (!p) return 'aucune liaison'; const v = { 'local-candidate': new Set(), 'remote-candidate': new Set() };
+    try { (await p.getStats()).forEach(s => { if (v[s.type]) v[s.type].add(s.candidateType || '?'); }); } catch (e) { } const m = s => [...s].join(' ') || 'rien';
+    return `${p.iceConnectionState} · ici ${m(v['local-candidate'])} · en face ${m(v['remote-candidate'])}`;
   }
   error(e) {
-    const m = { complet: 'Cette partie est déjà complète.', direct: 'Les deux appareils se trouvent mais n’arrivent pas à se parler. Coupe le VPN, évite un Wi-Fi invité, ou connecte le casque au partage de connexion du téléphone.', version: 'Vos deux pages n’ont pas la même version du jeu. Rechargez-les toutes les deux, puis recommencez.' }[e && e.message];
+    const m = { complet: 'Cette partie est déjà complète.', direct: /Firefox/.test(navigator.userAgent) ? 'Firefox n’arrive pas à joindre le casque. Ouvre cette page dans Chrome sur ton téléphone.' : 'Les deux appareils se trouvent mais n’arrivent pas à se parler. Coupe le VPN, évite un Wi-Fi invité, ou connecte le casque au partage de connexion du téléphone.', version: 'Vos deux pages n’ont pas la même version du jeu. Rechargez-les toutes les deux, puis recommencez.' }[e && e.message];
     const reste = e && e.type === 'peer-unavailable' ? ESSAIS.faux() : -1;
-    this.close(true); this.err = e && e.message === 'pause' || reste === 0 ? ESSAIS.mot() : reste > 0 ? `Aucune partie avec ce code. Vérifie les chiffres, et que ton ami a bien sa page ouverte.${reste < 3 ? ` Encore ${reste} essai${reste > 1 ? 's' : ''}.` : ''}` : m || 'Service de mise en relation injoignable. Réessaie dans un instant.'; this.set('erreur');
+    this.close(true); this.raison = String(e && (e.type || e.message) || '?'); this.detail = ''; this.err = e && e.message === 'pause' || reste === 0 ? ESSAIS.mot() : reste > 0 ? `Aucune partie avec ce code. Vérifie les chiffres, et que ton ami a bien sa page ouverte.${reste < 3 ? ` Encore ${reste} essai${reste > 1 ? 's' : ''}.` : ''}` : m || 'Service de mise en relation injoignable. Réessaie dans un instant.'; this.set('erreur');
   }
   link(c) {
     const av = this.conn; this.conn = c; if (av && av !== c) try { av.close(); } catch (e) { } const mien = () => this.conn === c;
     c.on('open', () => { if (!mien()) return; this.rapide(c, mien); if (!this.host) return; if (+(c.metadata || {}).p !== PROTO) { c.send({ k: 'version' }); setTimeout(() => c.close(), 500); this.conn = null; this.err = 'Ton ami a une autre version du jeu. Rechargez vos deux pages.'; return this.change(); } c.send({ k: 'bonjour', v: VERSION, p: PROTO, j: this.jeton }); this.pret(); });
     c.on('data', m => { if (!mien() || !m || typeof m !== 'object') return; this.last = performance.now(); if (m.k === 'bonjour' && !this.host) { if (+m.p !== PROTO) return this.error(new Error('version')); ESSAIS.bon(); this.essai = 0; this.jeton = String(m.j || ''); this.pret(); } else if (m.k === 'complet' && !this.host && (this.essai = (this.essai || 0) + 1) < 5) { const code = this.code; this.conn = null; clearTimeout(this.timer); setTimeout(() => { if (!this.on && this.status === 'recherche') this.join(code); }, 2000); } else if (m.k === 'version' || m.k === 'complet') { this.essai = 0; this.error(new Error(m.k)); } else if (m.k === 'adieu') this.fini(); else if (m.k === 'vie') { if (Number.isFinite(m.t)) this.tell({ k: 'echo', t: m.t }); } else if (m.k === 'echo') { const l = (performance.now() - m.t) / 2000; if (l >= 0 && l < 2) this.lat += (l - this.lat) * (l < this.lat ? 0.6 : 0.2); } else if (m.k === 'mic' || m.k === 'rtc') this.voix.signal(m); else if (m.k === 'moi') { this.autre = Id.propre(m); this.dit({ k: '_identite' }); this.change(); } else if (this.on) this.dit(m); });
-    c.on('close', () => { if (mien()) this.on ? this.drop() : (this.conn = null); }); c.on('error', () => { if (mien() && this.on) this.drop(); });
+    c.on('close', () => { if (!mien()) return; this.on ? this.drop() : (this.conn = null); }); c.on('error', () => { if (!mien()) return; if (this.on) return this.drop(); if (!this.host && this.status === 'recherche') { this.error(new Error('direct')); this.detail = 'adresses injoignables'; this.change(); } }); // Firefox et le casque ne lisent pas toujours l'adresse masquée l'un de l'autre, et le micro n'y change rien
   }
   pret() { const encore = this.on; clearTimeout(this.timer); this.fail = null; this.cut = 0; this.err = ''; this.on = true; this.last = this.tick = performance.now(); clearInterval(this.beat); this.beat = setInterval(() => this.pulse(), 1000); this.seq = 0; this.rseq = -1; this.geste = null; this.set('connecte'); this.presenter(); if (encore) this.voix.back(); this.tell({ k: 'vie', t: this.last }); this.dit({ k: encore ? '_retour' : '_connecte' }); }
   /* coupures : la partie est gardée trois minutes */
@@ -602,7 +610,11 @@ $('b-casque').onclick = async () => { son.init(); son.charger(); role = 'hote'; 
 $('b-tel').onclick = () => { son.init(); role = 'client'; $('p-role').hidden = true; $('p-client').hidden = false; $('saisie').focus(); };
 const rejoindre = () => { const c = $('saisie').value.replace(/\D/g, ''); if (c.length !== 6) return erreur('Il faut six chiffres.'); son.init(); erreur('Connexion…'); eveil(); net.join(c); };
 $('b-join').onclick = rejoindre; $('saisie').onkeydown = e => { if (e.key === 'Enter') rejoindre(); };
+/* certains Wi-Fi ne relaient pas l'adresse locale masquée par le navigateur. Avec le micro autorisé, il donne la vraie. */
+let flux = null; const couperMicro = () => { if (flux) flux.getTracks().forEach(p => p.stop()); flux = null; };
+$('b-secours').onclick = async () => { const code = $('saisie').value; couperMicro(); try { flux = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { $('detail').textContent = 'Micro refusé. Autorise-le dans les réglages du navigateur, puis réessaie.'; return; } $('saisie').value = code; rejoindre(); };
 net.change = () => {
+  const rate = net.status === 'erreur' && !net.on; if (net.on || rate) couperMicro(); $('p-secours').hidden = !(role === 'client' && rate && net.raison === 'direct' && !/Firefox/.test(navigator.userAgent)); $('detail').textContent = rate ? 'Détail : ' + net.raison + (net.detail ? ' · ' + net.detail : '') : '';
   if (net.err) erreur(net.err); else if (net.status === 'connecte') erreur('');
   if (role === 'hote') { $('code').textContent = net.code || '······'; $('etat-hote').textContent = net.on ? 'La tour est connectée.' : net.status === 'attente' ? 'En attente du téléphone…' : net.status === 'parti' ? 'La tour est partie. Recharge la page.' : 'Connexion…'; }
   if (role === 'client' && net.status === 'connecte') { $('accueil').hidden = true; $('jeu').classList.add('op'); $('barre').hidden = false; $('c').hidden = true; }
