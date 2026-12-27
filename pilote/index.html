@@ -43,7 +43,7 @@ input{font:700 32px Oswald,system-ui;letter-spacing:.15em;width:100%;padding:12p
 <p>Cinq minutes d’essence pour poser l’avion. Le casque pilote, le téléphone guide. Parlez-vous !</p>
 <button id="b-casque" class="fort">J’ai le casque, je pilote</button>
 <button id="b-tel">J’ai le téléphone, je guide</button>
-<p class="petit">Joue assis au casque, bras libres. Restez dans la même pièce.</p><a id="biblio" href="../">← Tous les jeux</a></div>
+<p class="petit">Joue assis au casque, bras libres. Restez dans la même pièce.</p><a id="biblio" href="../">← Tous les jeux</a><br><a href="credits.html" class="petit" style="display:inline-block;padding:8px 0">Crédits</a></div>
 <div id="p-hote" hidden><h1>Le passager</h1>
 <p>Code à taper sur le téléphone</p><span id="code">······</span><p id="etat-hote">Connexion…</p>
 <button id="b-vr" class="fort" hidden>Entrer en VR</button><button id="b-ecran" hidden>Jouer sur cet écran</button>
@@ -59,7 +59,7 @@ const $ = i => document.getElementById(i), clamp = (x, a = 0, b = 1) => Math.min
 /* même pièce, donc ni voix ni identité à transmettre : bouchons pour la brique réseau commune */
 const Id = { inconnu: () => ({ nom: '' }), dire: () => ({ k: 'moi' }), propre: () => ({ nom: '' }) };
 class Voice { signal() { } back() { } cut() { } quit() { } }
-const VERSION = +'202612271734' || 1;
+const VERSION = +'202612271738' || 1;
 /* ============================================================
    À DEUX EN LIGNE : liaison directe entre navigateurs (WebRTC).
    PeerJS ne sert qu'à se trouver avec un code à six chiffres.
@@ -202,11 +202,11 @@ const pente = z => clamp(R.sol + 6 + (R.L + 120 - z) * 0.125, R.sol, 340);
 /* le point à viser : le milieu de la vallée, décalé pour éviter un orage. Sert aux conseils de la tour */
 function viseVallee() { const z = P.z + 600; let x = milieu(z, E); for (const o of E.orages) if (o.z > P.z - 200 && o.z - P.z < 1000) x = milieu(z, E) - Math.sign(o.s) * 260; return plie(Math.atan2(x - P.x, z - P.z) - P.h); }
 /* SONS : enregistrés si le fichier est dans sons/ (liste remplie par construire.py), sinon synthétisés.
-   moteur (boucle), panne, demarre, tonnerre, tole, cris, bravo, voix */
-const SONS = [], son = {
+   moteur (boucle de 8 s, avec 0,2 s de marge de chaque côté), panne, demarre, tonnerre, tole, cris, bravo, voix */
+const SONS = ["bravo", "cris", "demarre", "moteur", "panne", "tole", "tonnerre"], son = {
   t: {}, async charger() { if (!this.c) return; for (const n of SONS) try { const q = await fetch('sons/' + n + '.mp3'); if (q.ok) this.t[n] = await this.c.decodeAudioData(await q.arrayBuffer()); } catch (e) { } },
   jouer(n, g = 1, del = 0) { const b = this.t[n]; if (!b || !this.c) return false; const c = this.c, q = c.createBufferSource(), a = c.createGain(); q.buffer = b; a.gain.value = g; q.connect(a).connect(this.s); q.start(c.currentTime + del); return true; },
-  boucle(regime) { const b = this.t.moteur, c = this.c; if (!b) return false; if (!this.m) { const q = c.createBufferSource(), a = c.createGain(); q.buffer = b; q.loop = true; q.loopStart = 0.04; q.loopEnd = b.duration - 0.04; a.gain.value = 0; q.connect(a).connect(this.s); q.start(0, 0.04); this.m = [q, a]; } const t = c.currentTime; this.m[0].playbackRate.setTargetAtTime(0.72 + 0.5 * regime, t, 0.15); this.m[1].gain.setTargetAtTime(regime > 0.01 ? 0.3 + 0.25 * regime : 0, t, 0.15); return true; },
+  boucle(regime) { const b = this.t.moteur, c = this.c; if (!b) return false; if (!this.m) { const q = c.createBufferSource(), a = c.createGain(); q.buffer = b; q.loop = true; q.loopStart = 0.2; q.loopEnd = 8.2; a.gain.value = 0; q.connect(a).connect(this.s); q.start(0, 0.2); this.m = [q, a]; } const t = c.currentTime; this.m[0].playbackRate.setTargetAtTime(0.72 + 0.5 * regime, t, 0.15); this.m[1].gain.setTargetAtTime(regime > 0.01 ? 0.3 + 0.25 * regime : 0, t, 0.15); return true; },
   cris() { this.jouer('cris', 0.6, 0.25); },
   init() { if (this.c) return this.c.resume(); const A = window.AudioContext || window.webkitAudioContext; if (!A) return; const c = this.c = new A(); this.s = c.createGain(); this.s.gain.value = 0.7; const k = c.createDynamicsCompressor(); this.s.connect(k); k.connect(c.destination); const b = this.b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; },
   note(f, d, g = 0.2, type = 'sine', f1 = f, del = 0, filtre = 0) { if (!this.c) return; const c = this.c, t = c.currentTime + del, o = c.createOscillator(), a = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); a.gain.setValueAtTime(1e-4, t); a.gain.linearRampToValueAtTime(g, t + 0.008); a.gain.exponentialRampToValueAtTime(1e-4, t + d); let s = o; if (filtre) { const l = c.createBiquadFilter(); l.type = 'bandpass'; l.frequency.value = filtre; l.Q.value = 3; o.connect(l); s = l; } s.connect(a).connect(this.s); o.start(t); o.stop(t + d + 0.03); },
