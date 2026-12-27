@@ -46,6 +46,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;outline:none;touch-actio
 h1{font:600 42px/1.05 Georgia,serif;margin:0 0 12px;color:#e3b862;text-wrap:balance}
 #accueil button{width:100%;margin-top:10px}
 #accueil .petit{color:#b9beb9;font-size:15px}
+#biblio{display:inline-block;padding:14px 0;color:#f1efe8;text-underline-offset:4px}
 #code{display:block;font-size:48px;font-weight:800;letter-spacing:.12em;color:#49d6a4;margin:6px 0;font-variant-numeric:tabular-nums}
 input{font:700 32px system-ui;letter-spacing:.15em;width:100%;padding:12px;border-radius:12px;border:2px solid #555c65;background:#14171a;color:#fff;text-align:center}
 #erreur{color:#ff8fb1;min-height:1.4em}
@@ -64,7 +65,7 @@ input{font:700 32px system-ui;letter-spacing:.15em;width:100%;padding:12px;borde
 <p>Un musée, trois caméras, un capybara en or. L’un s’infiltre pour de vrai, l’autre pirate les caméras.</p>
 <button id="b-casque" class="fort">J’ai le casque, je m’infiltre</button>
 <button id="b-tel">J’ai le téléphone, je pirate</button>
-<p class="petit">Prévoyez 2 m sur 2 m dégagés. Restez dans la même pièce, tout se joue à la voix.</p></div>
+<p class="petit">Prévoyez 2 m sur 2 m dégagés. Restez dans la même pièce, tout se joue à la voix.</p><a id="biblio" href="../">← Tous les jeux</a></div>
 <div id="p-hote" hidden><h1>L’infiltré</h1>
 <p>Code à taper sur le téléphone</p><span id="code">······</span><p id="etat-hote">Connexion…</p>
 <button id="b-vr" class="fort" hidden>Entrer en VR</button><button id="b-ecran" hidden>Jouer sur cet écran</button>
@@ -80,7 +81,7 @@ const $ = i => document.getElementById(i), clamp = (x, a = 0, b = 1) => Math.min
 /* même pièce, donc ni voix ni identité à transmettre : bouchons pour la brique réseau commune */
 const Id = { inconnu: () => ({ nom: '' }), dire: () => ({ k: 'moi' }), propre: () => ({ nom: '' }) };
 class Voice { signal() { } back() { } cut() { } quit() { } }
-const VERSION = +'202612271033' || 1;
+const VERSION = +'202612271240' || 1;
 /* ============================================================
    À DEUX EN LIGNE : liaison directe entre navigateurs (WebRTC).
    PeerJS ne sert qu'à se trouver avec un code à six chiffres.

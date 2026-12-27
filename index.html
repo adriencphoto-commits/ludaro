@@ -70,6 +70,7 @@ dialog{inset:auto 0 0;width:100%;border-width:1px 0 0;border-radius:22px 22px 0 
 </header>
 <div id="actifs" role="group" aria-label="Filtres actifs, toucher pour retirer" hidden></div>
 <main>
+<a href="casse/" data-casque="vr" data-joueurs="piece" data-type="arcade" data-date="2026-12-27T11:33"><img src="img/casse.webp" alt=""><div><h2>Le Casse du Capybara</h2><p>L’un s’infiltre, l’autre pirate</p></div></a>
 <a href="../babyfoot/#babyfoot" data-casque="ar" data-joueurs="solo ligne" data-type="arcade" data-date="2026-12-25T09:27"><img src="img/babyfoot.webp" alt=""><div><h2>Babyfoot</h2><p>Contre un bot, à deux ou en tournoi</p></div></a>
 <a href="../babyfoot/air-hockey/" data-casque="ar" data-joueurs="solo ligne" data-type="arcade" data-date="2026-12-26T22:36"><img src="img/air-hockey.webp" alt=""><div><h2>Air Hockey</h2><p>Contre un bot ou à deux en ligne</p></div></a>
 <a href="../echecs/#echecs" data-casque="ar" data-joueurs="solo ligne ecran" data-type="plateau" data-date="2026-12-25T19:21"><img src="img/echecs.webp" alt=""><div><h2>Échecs</h2><p>Pièces classiques ou animaux</p></div></a>
@@ -94,7 +95,7 @@ dialog{inset:auto 0 0;width:100%;border-width:1px 0 0;border-radius:22px 22px 0 
 (() => {
   const $ = q => document.querySelector(q), main = $('main'), cartes = [...main.children], fenetre = $('dialog'), actifs = $('#actifs');
   const boutons = [...document.querySelectorAll('[data-groupe] button')], groupe = b => b.closest('[data-groupe]').dataset.groupe;
-  const FILTRES = ['type', 'joueurs', 'casque'], etat = { type: '', joueurs: '', casque: '', tri: 'recent' }, nom = {};
+  const FILTRES = ['type', 'joueurs', 'casque'], etat = { type: '', joueurs: '', casque: '', tri: 'recent' }, nom = { piece: 'À deux, casque et téléphone' };
   for (const b of boutons) if (b.value) nom[b.value] = b.textContent;
   // le choix reste quand on revient d'un jeu
   try { const s = JSON.parse(sessionStorage.getItem('ludaro-filtres')); for (const g in etat) if (s && boutons.some(b => groupe(b) === g && b.value === s[g])) etat[g] = s[g]; } catch {}
@@ -103,6 +104,7 @@ dialog{inset:auto 0 0;width:100%;border-width:1px 0 0;border-radius:22px 22px 0 
     solo: '<circle cx="9" cy="5.5" r="3"/><path d="M3 16c0-3.5 2.500-5.500 6-5.500s6 2 6 5.500"/>',
     ligne: '<circle cx="9" cy="9" r="7"/><path d="M2 9h14M9 2c-4.500 4-4.500 10 0 14M9 2c4.500 4 4.500 10 0 14"/>',
     ecran: '<rect x="5" y="1.500" width="8" height="15" rx="1.800"/><path d="M8 13.800h2"/>',
+    piece: '<rect x="1.500" y="5" width="9" height="7" rx="2"/><rect x="12.500" y="3" width="4" height="11" rx="1"/>',
     croix: '<path d="M4 4l10 10M14 4L4 14"/>'
   };
   const svg = k => `<svg viewBox="0 0 18 18" aria-hidden="true">${DESSIN[k]}</svg>`;
