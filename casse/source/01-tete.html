@@ -88,13 +88,15 @@ button{border:3px solid #0a0f14;border-radius:4px;background:#f3e8cc;color:#0a0f
 <p>Cinq minutes pour voler un capybara en or. Le téléphone sait, le casque agit. Parlez-vous !</p>
 <button id="b-casque" class="fort">J’ai le casque, je m’infiltre</button>
 <button id="b-tel">J’ai le téléphone, je guide</button>
-<p class="petit">Prévoyez 2 m sur 2 m dégagés. Restez dans la même pièce, chuchotez.</p><a id="biblio" href="../">← Tous les jeux</a></div>
+<p class="petit">Prévoyez 2 m sur 2 m dégagés. Restez dans la même pièce, chuchotez.</p><a id="biblio" href="../">← Tous les jeux</a><br><a href="credits.html" class="petit" style="display:inline-block;padding:8px 0">Crédits</a></div>
 <div id="p-hote" hidden><h1>L’infiltré</h1>
 <p>Code à taper sur le téléphone</p><span id="code">······</span><p id="etat-hote">Connexion…</p>
 <button id="b-vr" class="fort" hidden>Entrer en VR</button><button id="b-ecran" hidden>Jouer sur cet écran</button>
 <p class="petit">Place-toi au milieu de ton espace libre, face à un côté, avant d’entrer.</p></div>
 <div id="p-client" hidden><h1>Le guide</h1><p>Tape le code affiché dans le casque.</p>
 <input id="saisie" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="Code à six chiffres"><button id="b-join" class="fort">Me connecter</button></div>
+<div id="p-secours" hidden><button id="b-secours" class="fort">Réessayer avec le micro</button><p class="petit">Autoriser le micro permet aux deux appareils de se trouver sur le Wi-Fi. Rien n’est écouté ni enregistré, il s’éteint dès la connexion.</p></div>
+<p id="detail" class="petit"></p>
 <p id="erreur" role="status"></p>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/babylonjs@9.38.1/babylon.js" integrity="sha384-XfXiVN6DZt3wb36Y5cmq7/BNklkkZPfLx6z/nsqk3MHwiB/bPdnEs6Yagwa9aaEq" crossorigin="anonymous"></script>

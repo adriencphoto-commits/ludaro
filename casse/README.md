@@ -6,4 +6,5 @@ Déroulé : couper le courant, débrancher trois alarmes (les cinq minutes parte
 
 - Modifier `source/`, puis `python3 construire.py`.
 - Les réglages (garde, soupçon, durée, courant) sont au début de `source/03-regles.js`.
+- `sons/` : voix du garde, ajoutée à la page par `construire.py`.
 - `source/02-net.js` est la brique réseau commune, reprise de la Joute.

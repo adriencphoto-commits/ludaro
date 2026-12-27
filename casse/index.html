@@ -88,13 +88,15 @@ button{border:3px solid #0a0f14;border-radius:4px;background:#f3e8cc;color:#0a0f
 <p>Cinq minutes pour voler un capybara en or. Le téléphone sait, le casque agit. Parlez-vous !</p>
 <button id="b-casque" class="fort">J’ai le casque, je m’infiltre</button>
 <button id="b-tel">J’ai le téléphone, je guide</button>
-<p class="petit">Prévoyez 2 m sur 2 m dégagés. Restez dans la même pièce, chuchotez.</p><a id="biblio" href="../">← Tous les jeux</a></div>
+<p class="petit">Prévoyez 2 m sur 2 m dégagés. Restez dans la même pièce, chuchotez.</p><a id="biblio" href="../">← Tous les jeux</a><br><a href="credits.html" class="petit" style="display:inline-block;padding:8px 0">Crédits</a></div>
 <div id="p-hote" hidden><h1>L’infiltré</h1>
 <p>Code à taper sur le téléphone</p><span id="code">······</span><p id="etat-hote">Connexion…</p>
 <button id="b-vr" class="fort" hidden>Entrer en VR</button><button id="b-ecran" hidden>Jouer sur cet écran</button>
 <p class="petit">Place-toi au milieu de ton espace libre, face à un côté, avant d’entrer.</p></div>
 <div id="p-client" hidden><h1>Le guide</h1><p>Tape le code affiché dans le casque.</p>
 <input id="saisie" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="Code à six chiffres"><button id="b-join" class="fort">Me connecter</button></div>
+<div id="p-secours" hidden><button id="b-secours" class="fort">Réessayer avec le micro</button><p class="petit">Autoriser le micro permet aux deux appareils de se trouver sur le Wi-Fi. Rien n’est écouté ni enregistré, il s’éteint dès la connexion.</p></div>
+<p id="detail" class="petit"></p>
 <p id="erreur" role="status"></p>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/babylonjs@9.38.1/babylon.js" integrity="sha384-XfXiVN6DZt3wb36Y5cmq7/BNklkkZPfLx6z/nsqk3MHwiB/bPdnEs6Yagwa9aaEq" crossorigin="anonymous"></script>
@@ -104,7 +106,7 @@ const $ = i => document.getElementById(i), clamp = (x, a = 0, b = 1) => Math.min
 /* même pièce, donc ni voix ni identité à transmettre : bouchons pour la brique réseau commune */
 const Id = { inconnu: () => ({ nom: '' }), dire: () => ({ k: 'moi' }), propre: () => ({ nom: '' }) };
 class Voice { signal() { } back() { } cut() { } quit() { } }
-const VERSION = +'202612271827' || 1;
+const VERSION = +'202612271914' || 1;
 /* ============================================================
    À DEUX EN LIGNE : liaison directe entre navigateurs (WebRTC).
    PeerJS ne sert qu'à se trouver avec un code à six chiffres.
@@ -161,12 +163,18 @@ class Net {
   async join(code) {
     if (ESSAIS.attente()) return this.error(new Error('pause'));
     this.close(true); this.host = false; this.code = code; this.jeton = ''; this.set('recherche');
-    try { const p = await this.open(undefined); this.fail = e => { if (!this.on) this.error(e); }; this.link(p.connect(this.prefixe + code, { reliable: true, serialization: 'json', metadata: { v: VERSION, p: PROTO } })); this.timer = setTimeout(() => { if (!this.on) this.error(new Error('direct')); }, 15000); } catch (e) { this.error(e); }
+    try { const p = await this.open(undefined); this.fail = e => { if (!this.on) this.error(e); }; this.link(p.connect(this.prefixe + code, { reliable: true, serialization: 'json', metadata: { v: VERSION, p: PROTO } })); this.timer = setTimeout(async () => { if (this.on) return; const c = this.conn, d = await this.diagnostic(c); if (!this.on && this.conn === c) { this.error(new Error('direct')); this.detail = d; this.change(); } }, 15000); } catch (e) { this.error(e); }
+  }
+  /* pour comprendre un échec : types d'adresses trouvés de chaque côté, sans jamais montrer les adresses */
+  async diagnostic(c) {
+    const p = c && c.peerConnection; if (!p) return 'aucune liaison'; const v = { 'local-candidate': new Set(), 'remote-candidate': new Set() };
+    try { (await p.getStats()).forEach(s => { if (v[s.type]) v[s.type].add(s.candidateType || '?'); }); } catch (e) { } const m = s => [...s].join(' ') || 'rien';
+    return `${p.iceConnectionState} · ici ${m(v['local-candidate'])} · en face ${m(v['remote-candidate'])}`;
   }
   error(e) {
     const m = { complet: 'Cette partie est déjà complète.', direct: 'Les deux appareils se trouvent mais n’arrivent pas à se parler. Coupe le VPN, évite un Wi-Fi invité, ou connecte le casque au partage de connexion du téléphone.', version: 'Vos deux pages n’ont pas la même version du jeu. Rechargez-les toutes les deux, puis recommencez.' }[e && e.message];
     const reste = e && e.type === 'peer-unavailable' ? ESSAIS.faux() : -1;
-    this.close(true); this.err = e && e.message === 'pause' || reste === 0 ? ESSAIS.mot() : reste > 0 ? `Aucune partie avec ce code. Vérifie les chiffres, et que ton ami a bien sa page ouverte.${reste < 3 ? ` Encore ${reste} essai${reste > 1 ? 's' : ''}.` : ''}` : m || 'Service de mise en relation injoignable. Réessaie dans un instant.'; this.set('erreur');
+    this.close(true); this.raison = String(e && (e.type || e.message) || '?'); this.detail = ''; this.err = e && e.message === 'pause' || reste === 0 ? ESSAIS.mot() : reste > 0 ? `Aucune partie avec ce code. Vérifie les chiffres, et que ton ami a bien sa page ouverte.${reste < 3 ? ` Encore ${reste} essai${reste > 1 ? 's' : ''}.` : ''}` : m || 'Service de mise en relation injoignable. Réessaie dans un instant.'; this.set('erreur');
   }
   link(c) {
     const av = this.conn; this.conn = c; if (av && av !== c) try { av.close(); } catch (e) { } const mien = () => this.conn === c;
@@ -253,18 +261,20 @@ function cache(a, b, r = 0) {
   const ex = RID.a.x - a.x, ez = RID.a.z - a.z, t = (ex * RID.d.z - ez * RID.d.x) / D, u = (ex * dz - ez * dx) / D; return t > 0 && t < 1 && u >= -0.05 && u <= r * RID.l && a.y + (b.y - a.y) * t < RID.a.y;
 }
 
-/* SONS : tout est synthétisé */
-const son = {
-  init() { if (this.c) return this.c.resume(); const A = window.AudioContext || window.webkitAudioContext; if (!A) return; const c = this.c = new A(); this.s = c.createGain(); this.s.gain.value = 0.7; const k = c.createDynamicsCompressor(); this.s.connect(k); k.connect(c.destination); const b = this.b = c.createBuffer(1, c.sampleRate, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.temps = 0; this.pas = 0; },
+/* SONS : la voix du garde est enregistrée (sons/, liste remplie par construire.py), le reste est synthétisé */
+const SONS = ["hein", "portrait", "qui", "rien"], son = {
+  t: {}, async charger() { for (const n of SONS) try { const q = await fetch('sons/' + n + '.mp3'); if (q.ok) this.t[n] = await this.c.decodeAudioData(await q.arrayBuffer()); } catch (e) { } },
+  jouer(n, g = 1) { const b = this.t[n]; if (!b || !this.c) return false; const c = this.c, q = c.createBufferSource(), a = c.createGain(); q.buffer = b; a.gain.value = g; q.connect(a).connect(this.s); q.start(); return true; },
+  init() { if (this.c) return this.c.resume(); const A = window.AudioContext || window.webkitAudioContext; if (!A) return; const c = this.c = new A(); this.s = c.createGain(); this.s.gain.value = 0.7; const k = c.createDynamicsCompressor(); this.s.connect(k); k.connect(c.destination); const b = this.b = c.createBuffer(1, c.sampleRate, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.temps = 0; this.pas = 0; this.charger(); },
   note(f, d, g = 0.2, type = 'sine', f1 = f, del = 0, filtre = 0) { if (!this.c) return; const c = this.c, t = c.currentTime + del, o = c.createOscillator(), a = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); a.gain.setValueAtTime(1e-4, t); a.gain.linearRampToValueAtTime(g, t + 0.008); a.gain.exponentialRampToValueAtTime(1e-4, t + d); let s = o; if (filtre) { const l = c.createBiquadFilter(); l.type = 'bandpass'; l.frequency.value = filtre; l.Q.value = 3; o.connect(l); s = l; } s.connect(a).connect(this.s); o.start(t); o.stop(t + d + 0.03); },
   bruit(d, g, f) { if (!this.c) return; const c = this.c, t = c.currentTime, q = c.createBufferSource(), l = c.createBiquadFilter(), a = c.createGain(); q.buffer = this.b; l.type = 'bandpass'; l.frequency.value = f; a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(1e-4, t + d); q.connect(l).connect(a).connect(this.s); q.start(t); q.stop(t + d); },
   couic() { this.note(1250, 0.1, 0.5, 'triangle', 2300, 0); this.note(2100, 0.16, 0.5, 'triangle', 1300, 0.1); }, clin() { this.note(700, 0.07, 0.35, 'triangle', 1500); this.note(1500, 0.09, 0.35, 'triangle', 800, 0.08); }, cran() { this.bruit(0.025, 0.35, 2400); },
   prout() { this.note(130, 0.5, 0.7, 'sawtooth', 62, 0, 300); this.note(137, 0.45, 0.5, 'square', 58, 0.02, 420); },
   dring() { for (const t of [0, 0.75]) for (let k = 0; k < 9; k++) this.note(k % 2 ? 1480 : 1180, 0.06, 0.3, 'triangle', k % 2 ? 1480 : 1180, t + k * 0.05); },
-  porte(o) { this.note(o ? 210 : 330, 0.55, 0.35, 'sawtooth', o ? 420 : 190, 0, 900); this.bruit(0.1, 0.4, 500); }, hein() { this.note(170, 0.16, 0.6, 'sawtooth', 150, 0, 500); this.note(190, 0.34, 0.6, 'sawtooth', 330, 0.18, 600); },
+  porte(o) { this.note(o ? 210 : 330, 0.55, 0.35, 'sawtooth', o ? 420 : 190, 0, 900); this.bruit(0.1, 0.4, 500); }, hein() { if (this.t.hein) return; this.note(170, 0.16, 0.6, 'sawtooth', 150, 0, 500); this.note(190, 0.34, 0.6, 'sawtooth', 330, 0.18, 600); },
   coupure() { this.note(220, 1.1, 0.6, 'sawtooth', 28, 0, 420); this.bruit(0.25, 0.8, 700); }, sirene() { for (let i = 0; i < 6; i++) this.note(i % 2 ? 780 : 1040, 0.24, 0.35, 'square', i % 2 ? 1040 : 780, i * 0.24, 1100); },
   clonc() { this.note(120, 0.3, 0.8, 'triangle', 70); this.bruit(0.09, 0.8, 900); }, alerte() { this.note(660, 0.16, 0.4, 'square', 660, 0, 1200); this.note(880, 0.26, 0.4, 'square', 880, 0.18, 1200); },
-  /* bougonnement du garde, une hauteur par syllabe */ voix(k) { ({ qui: [150, 190, 260], portrait: [240, 170, 190, 150], rien: [150, 135, 140, 125, 110] }[k] || []).forEach((f, i) => this.note(f, 0.15, 0.55, 'sawtooth', f * 0.92, 0.25 + i * 0.17, 480 + i % 2 * 260)); }, tic() { this.bruit(0.03, 0.4, 3000); }, etoffe() { this.bruit(0.16, 0.25, 1300); },
+  /* bougonnement du garde, une hauteur par syllabe */ voix(k) { if (this.jouer(k, 1.1)) return; ({ qui: [150, 190, 260], portrait: [240, 170, 190, 150], rien: [150, 135, 140, 125, 110] }[k] || []).forEach((f, i) => this.note(f, 0.15, 0.55, 'sawtooth', f * 0.92, 0.25 + i * 0.17, 480 + i % 2 * 260)); }, tic() { this.bruit(0.03, 0.4, 3000); }, etoffe() { this.bruit(0.16, 0.25, 1300); },
   semelle(x, g) { if (!this.c || !this.c.createStereoPanner) return; const c = this.c, t = c.currentTime, q = c.createBufferSource(), l = c.createBiquadFilter(), a = c.createGain(), p = c.createStereoPanner(); q.buffer = this.b; l.type = 'lowpass'; l.frequency.value = 260; a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(1e-4, t + 0.13); p.pan.value = x; q.connect(l).connect(a).connect(p).connect(this.s); q.start(t); q.stop(t + 0.14); },
   bip(i = 0) { this.note([330, 392, 494, 587][i], 0.18, 0.25, 'triangle'); }, vu() { this.note(880, 0.12, 0.25, 'square', 1200, 0, 1400); },
   bravo() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.note(f, 0.3, 0.25, 'triangle', f, i * 0.13)); },
@@ -725,7 +735,11 @@ $('b-casque').onclick = async () => { son.init(); role = 'hote'; $('p-role').hid
 $('b-tel').onclick = () => { son.init(); role = 'client'; $('p-role').hidden = true; $('p-client').hidden = false; $('saisie').focus(); };
 const rejoindre = () => { const c = $('saisie').value.replace(/\D/g, ''); if (c.length !== 6) return erreur('Il faut six chiffres.'); son.init(); erreur('Connexion…'); eveil(); net.join(c); };
 $('b-join').onclick = rejoindre; $('saisie').onkeydown = e => { if (e.key === 'Enter') rejoindre(); };
+/* certains Wi-Fi ne relaient pas l'adresse locale masquée par le navigateur. Avec le micro autorisé, il donne la vraie. */
+let flux = null; const couperMicro = () => { if (flux) flux.getTracks().forEach(p => p.stop()); flux = null; };
+$('b-secours').onclick = async () => { const code = $('saisie').value; couperMicro(); try { flux = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { $('detail').textContent = 'Micro refusé. Autorise-le dans les réglages du navigateur, puis réessaie.'; return; } $('saisie').value = code; rejoindre(); };
 net.change = () => {
+  const rate = net.status === 'erreur' && !net.on; if (net.on || rate) couperMicro(); $('p-secours').hidden = !(role === 'client' && rate && net.raison === 'direct'); $('detail').textContent = rate ? 'Détail : ' + net.raison + (net.detail ? ' · ' + net.detail : '') : '';
   if (net.err) erreur(net.err); else if (net.status === 'connecte') erreur('');
   if (role === 'hote') { $('code').textContent = net.code || '······'; $('etat-hote').textContent = net.on ? 'Ton complice est connecté.' : net.status === 'attente' ? 'En attente du téléphone…' : net.status === 'parti' ? 'Ton complice est parti. Recharge la page.' : 'Connexion…'; }
   if (role === 'client' && net.status === 'connecte') { $('accueil').hidden = true; $('jeu').className = 'op'; $('alarme').hidden = false; moteur.resize(); }
