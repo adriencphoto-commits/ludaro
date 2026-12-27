@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<title>Le pilote a disparu</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#13232c">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&display=swap">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#13232c;color:#f3e8cc;font:17px/1.4 Oswald,"Arial Narrow",system-ui,sans-serif;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button{font:500 17px Oswald,"Arial Narrow",system-ui,sans-serif;color:#0a0f14;border:3px solid #0a0f14;border-radius:4px;background:#f3e8cc;padding:14px 18px;min-height:48px;cursor:pointer}
+button:disabled{opacity:.4}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #e6ae35;outline-offset:2px}
+.fort{background:#e6ae35;font-weight:600}
+#jeu{position:fixed;inset:0;display:flex;flex-direction:column}#vue{position:relative;flex:1;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;outline:none;touch-action:none}
+#barre{position:absolute;top:calc(8px + env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:8px;height:32px}
+#degats{position:relative;flex:1;border:3px solid #0a0f14;border-radius:3px;background:#13232c;overflow:hidden}#degats i{display:block;height:100%;transform-origin:left;transform:scaleX(0);background:#c8702f}#degats b{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;font-weight:600;color:#f3e8cc}
+#essence{flex:none;padding:0 10px;display:grid;place-items:center;background:#0a0f14;color:#e6ae35;border-radius:3px;font-weight:700;font-size:19px;font-variant-numeric:tabular-nums}#essence.vite{background:#c8402f;color:#fff6e0}
+#msg{position:absolute;left:12px;right:12px;bottom:14px;text-align:center;pointer-events:none}#msg span{display:inline-block;background:#f3e2a9;color:#0a0f14;border:3px solid #0a0f14;border-radius:3px;padding:7px 14px;font-weight:500}
+#pupitre{display:none;background:#0a0f14;padding:0 8px calc(8px + env(safe-area-inset-bottom))}.op #pupitre{display:block}
+#fiche,#regle{background:#f3e8cc;color:#0a0f14;border-radius:4px;padding:10px 12px}.op#jeu:not(.enjeu) #fiche,.op.enjeu #regle{display:none}
+#fiche.rouge{box-shadow:inset 0 0 0 5px #c8402f}
+#titre{display:block;font-size:19px;font-weight:700;line-height:1.1}#dis{margin:5px 0;min-height:27px;font-size:21px;line-height:1.25;font-weight:600;color:#a8322a;text-wrap:balance}
+#zone{position:relative;height:clamp(150px,26vh,230px)}#aide{margin:5px 0 0;font-size:15px;line-height:1.3;color:#4c4636}
+#manuel{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:6px}#manuel button{position:relative;padding:0;min-height:0;background:#7d1f18;overflow:hidden}#manuel canvas{object-fit:contain}
+#suite{position:absolute;inset:0;display:flex;gap:10px}#suite button{position:relative;flex:0 0 30%;padding:0;background:#7d1f18;overflow:hidden}#suite canvas{object-fit:contain}#suite ol{flex:1;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;justify-content:space-between;gap:5px}#suite li{flex:1;display:flex;align-items:center;gap:9px;padding:0 9px;border:3px solid #d9ccaa;border-radius:4px;font-size:17px;line-height:1.15;font-weight:500}#suite li.ici{border-color:#c8402f;background:#fff6d8;font-weight:700}#suite li.fait{opacity:.45;text-decoration:line-through}#suite li i{flex:none;width:20px;height:20px;border:2.5px solid #0a0f14}
+#regle b{font-size:20px}#regle p{margin:6px 0 0;font-size:17px;line-height:1.35}#regle strong{color:#a8322a}
+#b-go{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:21px;padding:18px 28px;white-space:nowrap}
+#accueil{position:fixed;inset:0;overflow:auto;background:#13232c;display:grid;place-items:center;padding:24px}#accueil>div{width:100%;max-width:420px}#accueil button{width:100%;margin-top:10px}
+h1{font-size:52px;font-weight:700;line-height:.98;text-transform:uppercase;margin:0 0 12px;color:#f3e2a9;text-wrap:balance}.petit{color:#b9c0b4;font-size:15px}
+#biblio{display:inline-block;padding:14px 0;color:#f3e8cc;text-underline-offset:4px}#code{display:block;font-size:48px;font-weight:700;letter-spacing:.12em;color:#e6ae35;margin:6px 0;font-variant-numeric:tabular-nums}
+input{font:700 32px Oswald,system-ui;letter-spacing:.15em;width:100%;padding:12px;border-radius:4px;border:3px solid #0a0f14;background:#f3e8cc;color:#0a0f14;text-align:center}#erreur{color:#ff8a70;min-height:1.4em}
+@media (orientation:landscape) and (max-height:600px){.op#jeu{flex-direction:row}.op #pupitre{width:46%;overflow:auto;padding:8px}h1{font-size:32px}}
+</style></head><body>
+<div id="jeu"><div id="vue"><canvas id="c"></canvas><canvas id="plan" hidden></canvas>
+<div id="barre" hidden><div id="degats"><i></i><b>Dégâts</b></div><span id="essence" aria-label="Essence restante">5:00</span></div>
+<div id="msg" role="status"></div><button id="b-go" class="fort"></button></div>
+<div id="pupitre"><div id="fiche"><b id="titre"></b><p id="dis"></p><div id="zone"><canvas id="outil"></canvas><div id="manuel" hidden></div><div id="suite" hidden><button id="b-page" aria-label="Changer de page du manuel"><canvas width="160" height="220"></canvas></button><ol></ol></div></div><p id="aide"></p></div>
+<div id="regle"><b>Ton rôle</b><p>Le pilote a sauté. Au manche, un passager qui ne voit que des nuages. <strong>Toi, tu vois tout : dis-lui où aller.</strong></p><p>Évite le rouge, c’est plus haut que l’avion. Contourne les orages. Garde le manuel du moteur sous la main.</p></div></div></div>
+<div id="accueil"><div>
+<div id="p-role"><h1>Le pilote a disparu</h1>
+<p>Cinq minutes d’essence pour poser l’avion. Le casque pilote, le téléphone guide. Parlez-vous !</p>
+<button id="b-casque" class="fort">J’ai le casque, je pilote</button>
+<button id="b-tel">J’ai le téléphone, je guide</button>
+<p class="petit">Joue assis au casque, bras libres. Restez dans la même pièce.</p><a id="biblio" href="../">← Tous les jeux</a></div>
+<div id="p-hote" hidden><h1>Le passager</h1>
+<p>Code à taper sur le téléphone</p><span id="code">······</span><p id="etat-hote">Connexion…</p>
+<button id="b-vr" class="fort" hidden>Entrer en VR</button><button id="b-ecran" hidden>Jouer sur cet écran</button>
+<p class="petit">Assieds-toi et regarde droit devant toi avant d’entrer.</p></div>
+<div id="p-client" hidden><h1>La tour</h1><p>Tape le code affiché dans le casque.</p>
+<input id="saisie" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="Code à six chiffres"><button id="b-join" class="fort">Me connecter</button></div>
+<p id="erreur" role="status"></p>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/babylonjs@9.38.1/babylon.js" integrity="sha384-XfXiVN6DZt3wb36Y5cmq7/BNklkkZPfLx6z/nsqk3MHwiB/bPdnEs6Yagwa9aaEq" crossorigin="anonymous"></script>
+<script>
+'use strict';
+const $ = i => document.getElementById(i), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+/* même pièce, donc ni voix ni identité à transmettre : bouchons pour la brique réseau commune */
+const Id = { inconnu: () => ({ nom: '' }), dire: () => ({ k: 'moi' }), propre: () => ({ nom: '' }) };
+class Voice { signal() { } back() { } cut() { } quit() { } }
+const VERSION = +'202612271725' || 1;
+/* ============================================================
+   À DEUX EN LIGNE : liaison directe entre navigateurs (WebRTC).
+   PeerJS ne sert qu'à se trouver avec un code à six chiffres.
+   Deux canaux : un sûr pour ce qui compte, un rapide pour les gestes.
+   La voix et l'identité passent aussi par ici.
+   ============================================================ */
+const PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', GARDE = 180000;
+
+/* Trop de codes faux : on attend 5 minutes, puis 10, 20… une heure au plus. Le compte est commun aux jeux du site. */
+const ESSAIS = {
+  MAX: 5, FENETRE: 6e5, PAUSE: 3e5, PLAFOND: 36e5, cle: 'ludaro-essais', mem: null,
+  lire() {
+    let e = this.mem; const now = Date.now(); try { e = JSON.parse(localStorage.getItem(this.cle) || 'null') || e; } catch (x) { } e = e || {};
+    const fin = Math.min(+e.fin || 0, now + this.PLAFOND);
+    return { t: (Array.isArray(e.t) ? e.t : []).filter(x => x <= now && now - x < this.FENETRE), fin, n: now - fin < 864e5 ? Math.min(+e.n || 0, 9) : 0 };
+  },
+  noter(e) { this.mem = e; try { localStorage.setItem(this.cle, JSON.stringify(e)); } catch (x) { } },
+  attente() { return Math.max(0, this.lire().fin - Date.now()); },
+  faux() { // rend le nombre d'essais qui restent
+    const e = this.lire(); e.t.push(Date.now()); const reste = this.MAX - e.t.length;
+    if (reste <= 0) { e.fin = Date.now() + Math.min(this.PLAFOND, this.PAUSE * 2 ** e.n); e.n++; e.t = []; }
+    this.noter(e); return Math.max(0, reste);
+  },
+  bon() { this.noter({ t: [], fin: 0, n: 0 }); },
+  mot() { const m = Math.ceil(this.attente() / 60000); return `Trop de codes faux. Réessaie dans ${m} minute${m > 1 ? 's' : ''}.`; }
+};
+const tirage = n => { const a = crypto.getRandomValues(new Uint32Array(n)); return Array.from(a); };
+
+class Net {
+  constructor(prefixe, cle) { // prefixe : le jeu ; cle : où garder la partie si la page se recharge
+    this.prefixe = prefixe; this.cle = cle; this.on = this.host = false; this.status = ''; this.code = ''; this.err = ''; this.jeton = ''; this.cut = 0; this.last = 0; this.lat = 0.03; this.autre = Id.inconnu(); this.geste = null; this.gesteT = 0; this.change = () => { }; this.dit = () => { }; this.sauve = () => null;
+    this.voix = new Voice(this); this.voix.onChange = () => this.change();
+  }
+  get nom() { return this.autre.nom || 'Ton ami'; }
+  presenter() { this.tell(Id.dire()); }
+  lib() { return window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = PEER_LIB; s.integrity = 'sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu'; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = () => no(new Error('lib')); document.head.append(s); }); }
+  set(st) { this.status = st; this.change(); }
+  async open(id) {
+    await this.lib(); return new Promise((ok, no) => {
+      const p = new Peer(id, window.PEER_OPT || {}), t = setTimeout(() => { p.destroy(); no(new Error('delai')); }, 12000); this.peer = p;
+      p.on('open', () => { clearTimeout(t); ok(p); }); p.on('error', e => { clearTimeout(t); no(e); if (this.peer === p && this.fail) this.fail(e); });
+      p.on('disconnected', () => { if (this.peer === p && !p.destroyed) setTimeout(() => { try { if (p.disconnected && !p.destroyed) p.reconnect(); } catch (e) { } }, 800); });
+      p.on('connection', c => this.arrive(c));
+    });
+  }
+  async create() {
+    this.close(true); this.host = true; this.jeton = tirage(4).map(x => x.toString(36)).join(''); this.set('ouverture');
+    for (let k = 0; k < 4; k++) { const code = String(tirage(1)[0] % 1e6).padStart(6, '0'); try { await this.open(this.prefixe + code); this.code = code; this.set('attente'); return; } catch (e) { if (this.peer) this.peer.destroy(); if (e.type !== 'unavailable-id') return this.error(e); } } this.error(new Error('code'));
+  }
+  arrive(c) { const m = c.metadata || {}; if (!this.host) return c.close(); if (!(m.j && m.j === this.jeton) && (this.on || this.conn)) { c.on('open', () => { c.send({ k: 'complet' }); setTimeout(() => c.close(), 400); }); return; } this.link(c); }
+  async join(code) {
+    if (ESSAIS.attente()) return this.error(new Error('pause'));
+    this.close(true); this.host = false; this.code = code; this.jeton = ''; this.set('recherche');
+    try { const p = await this.open(undefined); this.fail = e => { if (!this.on) this.error(e); }; this.link(p.connect(this.prefixe + code, { reliable: true, serialization: 'json', metadata: { v: VERSION } })); this.timer = setTimeout(() => { if (!this.on) this.error(new Error('direct')); }, 15000); } catch (e) { this.error(e); }
+  }
+  error(e) {
+    const m = { complet: 'Cette partie est déjà complète.', direct: 'La liaison directe n’aboutit pas. Essayez sur le même Wi-Fi.', version: 'Vos deux pages n’ont pas la même version du jeu. Rechargez-les toutes les deux, puis recommencez.' }[e && e.message];
+    const reste = e && e.type === 'peer-unavailable' ? ESSAIS.faux() : -1;
+    this.close(true); this.err = e && e.message === 'pause' || reste === 0 ? ESSAIS.mot() : reste > 0 ? `Aucune partie avec ce code. Vérifie les chiffres, et que ton ami a bien sa page ouverte.${reste < 3 ? ` Encore ${reste} essai${reste > 1 ? 's' : ''}.` : ''}` : m || 'Service de mise en relation injoignable. Réessaie dans un instant.'; this.set('erreur');
+  }
+  link(c) {
+    const av = this.conn; this.conn = c; if (av && av !== c) try { av.close(); } catch (e) { } const mien = () => this.conn === c;
+    c.on('open', () => { if (!mien()) return; this.rapide(c, mien); if (!this.host) return; if (+(c.metadata || {}).v !== VERSION) { c.send({ k: 'version' }); setTimeout(() => c.close(), 500); this.conn = null; this.err = 'Ton ami a une autre version du jeu. Rechargez vos deux pages.'; return this.change(); } c.send({ k: 'bonjour', v: VERSION, j: this.jeton }); this.pret(); });
+    c.on('data', m => { if (!mien() || !m || typeof m !== 'object') return; this.last = performance.now(); if (m.k === 'bonjour' && !this.host) { if (+m.v !== VERSION) return this.error(new Error('version')); ESSAIS.bon(); this.jeton = String(m.j || ''); this.pret(); } else if (m.k === 'version' || m.k === 'complet') this.error(new Error(m.k)); else if (m.k === 'adieu') this.fini(); else if (m.k === 'vie') { if (Number.isFinite(m.t)) this.tell({ k: 'echo', t: m.t }); } else if (m.k === 'echo') { const l = (performance.now() - m.t) / 2000; if (l >= 0 && l < 2) this.lat += (l - this.lat) * (l < this.lat ? 0.6 : 0.2); } else if (m.k === 'mic' || m.k === 'rtc') this.voix.signal(m); else if (m.k === 'moi') { this.autre = Id.propre(m); this.dit({ k: '_identite' }); this.change(); } else if (this.on) this.dit(m); });
+    c.on('close', () => { if (mien()) this.on ? this.drop() : (this.conn = null); }); c.on('error', () => { if (mien() && this.on) this.drop(); });
+  }
+  pret() { const encore = this.on; clearTimeout(this.timer); this.fail = null; this.cut = 0; this.err = ''; this.on = true; this.last = this.tick = performance.now(); clearInterval(this.beat); this.beat = setInterval(() => this.pulse(), 1000); this.seq = 0; this.rseq = -1; this.geste = null; this.set('connecte'); this.presenter(); if (encore) this.voix.back(); this.tell({ k: 'vie', t: this.last }); this.dit({ k: encore ? '_retour' : '_connecte' }); }
+  /* coupures : la partie est gardée trois minutes */
+  pulse() { const now = performance.now(), dormi = now - this.tick > 3500; this.tick = now; if (this.cut) return this.retry(now); if (dormi) this.last = Math.max(this.last, now - 3000); this.tell({ k: 'vie', t: now }); this.garder(); if (now - this.last > 6000) this.drop(); }
+  drop() { if (!this.on || this.cut) return; const c = this.conn; this.conn = null; if (c) try { c.close(); } catch (e) { } this.cut = this.tick = performance.now(); this.next = 0; this.fail = null; this.f = null; this.geste = null; this.voix.cut(); this.dit({ k: '_coupe' }); this.change(); }
+  async retry(now) {
+    if (now - this.cut > GARDE) return this.fini(); if (now < this.next || this.busy) return; this.next = now + 4500; this.busy = true;
+    try { let p = this.peer; if (!p || p.destroyed) p = await this.open(this.host ? this.prefixe + this.code : undefined); if (this.cut && !this.host) this.link(p.connect(this.prefixe + this.code, { reliable: true, serialization: 'json', metadata: { v: VERSION, j: this.jeton } })); } catch (e) { if (this.peer) this.peer.destroy(); } finally { this.busy = false; }
+  }
+  garder() { try { sessionStorage.setItem(this.cle, JSON.stringify({ v: VERSION, code: this.code, host: this.host, j: this.jeton, t: Date.now(), p: this.sauve() })); } catch (e) { } }
+  oublier() { try { sessionStorage.removeItem(this.cle); } catch (e) { } }
+  restore() { // page rechargée en pleine partie : rend ce qui était gardé, ou rien
+    let r; try { r = JSON.parse(sessionStorage.getItem(this.cle) || 'null'); } catch (e) { } this.oublier(); if (!r || r.v !== VERSION || !/^\d{6}$/.test(r.code) || !(Date.now() - r.t < GARDE)) return null;
+    this.host = !!r.host; this.code = r.code; this.jeton = String(r.j); this.on = true; this.status = 'connecte'; this.cut = this.tick = performance.now(); this.next = this.cut + 600; this.beat = setInterval(() => this.pulse(), 1000); return r;
+  }
+  fini(dire) { if (!this.on) return; if (dire) this.tell({ k: 'adieu' }); this.close(true); this.set('parti'); this.dit({ k: '_parti' }); }
+  close(muet) { clearInterval(this.beat); this.voix.quit(); this.f = null; this.geste = null; this.autre = Id.inconnu(); clearTimeout(this.timer); this.on = false; this.cut = 0; this.fail = null; this.err = ''; this.oublier(); const c = this.conn, p = this.peer; this.conn = this.peer = null; setTimeout(() => { if (c) try { c.close(); } catch (e) { } if (p) p.destroy(); }, 250); this.code = ''; if (!muet) this.set(''); }
+  tell(m) { if (this.on && this.conn && this.conn.open) this.conn.send(m); }
+  /* gestes : seule la dernière position compte, un paquet perdu n'est pas renvoyé */
+  rapide(c, mien) { const f = this.f = c.peerConnection.createDataChannel('direct', { negotiated: true, id: 77, ordered: false, maxRetransmits: 0 }); f.binaryType = 'arraybuffer'; f.onmessage = e => { if (!mien() || !(e.data instanceof ArrayBuffer) || e.data.byteLength < 8 || e.data.byteLength > 400 || e.data.byteLength % 4) return; const p = new Float32Array(e.data); if (!p.every(Number.isFinite) || p[0] <= this.rseq) return; this.rseq = p[0]; this.geste = p; this.gesteT = this.last = performance.now(); }; }
+  montrer(L) { const f = this.f; if (!this.on || !f || f.readyState !== 'open' || f.bufferedAmount > 20000) return; const p = new Float32Array(L.length + 1); p[0] = ++this.seq; p.set(L, 1); try { f.send(p.buffer); } catch (e) { } }
+  get frais() { return !!(this.on && !this.cut && this.geste && performance.now() - this.gesteT < 1500); }
+}
+
+/* ============================================================
+   RÈGLES : tous les réglages du jeu sont ici. Mètres et secondes.
+   L'avion part de z = 0 et va vers la piste, à z = L. x vers la droite.
+   Le relief est calculé à partir de E.graine : le même sur les deux appareils.
+   ============================================================ */
+const R = {
+  duree: 300, L: 12500, piste: 1800, large: 48, sol: 20, depart: 430,
+  vMin: 42, vMax: 84, roulis: 0.52, tangage: 0.21, virage: 19.6, plane: 3,
+  gel: 900, gelVite: 0.085, zoneGel: 650,
+  choc: 0.22, foudre: 0.14, erreur: 0.06, rebond: 0.12, vPose: 68,
+  portee: 0.14, tenueRadio: 0.8, justeRadio: 0.032,
+  finale: 2700
+};
+const V = (x, y, z) => new BABYLON.Vector3(x, y, z), TAU = Math.PI * 2, plie = a => Math.atan2(Math.sin(a), Math.cos(a)), doux = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const tire = (a, b) => a + Math.random() * (b - a);
+function melange(L) { L = L.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; }
+
+/* commandes de la panne : ce que le téléphone lit dans le manuel */
+const COMMANDES = [{ n: 'levier rouge', v: 'Baisse le levier rouge' }, { n: 'tirette jaune', v: 'Tire la tirette jaune' }, { n: 'pompe verte', v: 'Pompe trois fois, à droite' }, { n: 'gros bouton', v: 'Appuie sur le gros bouton blanc' }];
+/* six voyants : une à trois gouttes, avec une flamme ou un éclair */
+const VOYANTS = [0, 1, 2, 3, 4, 5].map(i => ({ gouttes: i % 3 + 1, eclair: i > 2 })), nomVoyant = i => `${VOYANTS[i].gouttes} goutte${VOYANTS[i].gouttes > 1 ? 's' : ''} et ${VOYANTS[i].eclair ? 'un éclair' : 'une flamme'}`;
+
+/* étapes : 0 régler la radio, 1 en vol, 2 approche, 3 roule sur la piste */
+function nouvelleManche(phase) {
+  const c = tire(-1, 1) > 0 ? 1 : -1, orages = [[0.17, c], [0.4, -c], [0.545, c], [0.745, -c]].map(([f, s]) => ({ z: R.L * f + tire(-150, 150), s: s * tire(215, 260), r: tire(235, 275) }));
+  return {
+    n: Math.floor(Math.random() * 1e9), phase, motif: '', etape: 0, duree: 0, graine: Math.floor(Math.random() * 1e6),
+    va: [Math.random() * TAU, Math.random() * TAU, Math.random() < 0.5 ? 1 : -1], cols: [[R.L * tire(0.335, 0.35), tire(230, 300)], [R.L * tire(0.655, 0.67), tire(260, 330)]],
+    orages, gels: [R.L * 0.285, R.L * 0.49], pannes: [R.L * tire(0.2, 0.23), R.L * tire(0.575, 0.6)], coupure: R.L * tire(0.44, 0.47),
+    radio: 0, freq: tire(0.15, 0.85), panne: 0, nPanne: 0, sym: 0, k: 0, manuel: VOYANTS.map(() => melange([0, 1, 2, 3]).slice(0, 3)), chocs: 0, foudres: 0
+  };
+}
+
+/* ---------- relief ---------- */
+const hache = (x, z, g) => { let h = Math.imul(x | 0, 374761393) + Math.imul(z | 0, 668265263) + Math.imul(g | 0, 1442695041) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+function onde(x, z, g) { const i = Math.floor(x), j = Math.floor(z), a = doux(x - i), b = doux(z - j); return (hache(i, j, g) * (1 - a) + hache(i + 1, j, g) * a) * (1 - b) + (hache(i, j + 1, g) * (1 - a) + hache(i + 1, j + 1, g) * a) * b; }
+/* milieu de la vallée */
+function milieu(z, E) { const e = doux(z / 1500) * doux((R.L - 2500 - z) / 1700); return e * (520 * E.va[2] * Math.sin(z / 5200 * TAU + E.va[0]) + 150 * Math.sin(z / 2900 * TAU + E.va[1])); }
+function relief(x, z, E) {
+  const g = E.graine, fin = doux((z - (R.L - 3300)) / 1100), d = Math.abs(x - milieu(z, E)), w = 500 + 700 * fin, m = doux((d - w * 0.72) / 430);
+  let sol = R.sol + (1 - fin) * (35 + 70 * onde(x / 260, z / 260, g)); for (const [c, h] of E.cols) sol += h * Math.exp(-(((z - c) / 520) ** 2)) * (0.82 + 0.36 * onde(x / 170, z / 170, g + 5));
+  if (m <= 0) return sol; const haut = 560 + 720 * onde(x / 640, z / 640, g + 1) + 210 * (1 - Math.abs(2 * onde(x / 190, z / 190, g + 2) - 1)) + 60 * onde(x / 75, z / 75, g + 3); return sol + (Math.max(haut, sol + 100) - sol) * m;
+}
+/* grille du terrain, calculée une fois par manche */
+const T0 = { pas: 50, x0: -2000, z0: -900, nx: 81, nz: 0, h: null, n: 0 }; T0.nz = Math.ceil((R.L + R.piste + 2200 - T0.z0) / T0.pas) + 1;
+function terrain(E) { if (T0.n === E.n) return false; T0.n = E.n; const { pas, x0, z0, nx, nz } = T0, h = T0.h = new Float32Array(nx * nz); for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) h[j * nx + i] = relief(x0 + i * pas, z0 + j * pas, E); return true; }
+function hauteur(x, z) { const { pas, x0, z0, nx, nz, h } = T0, a = clamp((x - x0) / pas, 0, nx - 1.001), b = clamp((z - z0) / pas, 0, nz - 1.001), i = a | 0, j = b | 0, u = a - i, v = b - j, q = j * nx + i; return (h[q] * (1 - u) + h[q + 1] * u) * (1 - v) + (h[q + nx] * (1 - u) + h[q + nx + 1] * u) * v; }
+const placeOrage = (o, t) => ({ x: milieu(o.z, E) + o.s + 40 * Math.sin(t * 0.13 + o.z), z: o.z, r: o.r });
+/* hauteur idéale pendant l'approche */
+const pente = z => clamp(R.sol + 6 + (R.L + 120 - z) * 0.125, R.sol, 340);
+/* le point à viser : le milieu de la vallée, décalé pour éviter un orage. Sert aux conseils de la tour */
+function viseVallee() { const z = P.z + 600; let x = milieu(z, E); for (const o of E.orages) if (o.z > P.z - 200 && o.z - P.z < 1000) x = milieu(z, E) - Math.sign(o.s) * 260; return plie(Math.atan2(x - P.x, z - P.z) - P.h); }
+/* SONS : tout est synthétisé */
+const son = {
+  init() { if (this.c) return this.c.resume(); const A = window.AudioContext || window.webkitAudioContext; if (!A) return; const c = this.c = new A(); this.s = c.createGain(); this.s.gain.value = 0.7; const k = c.createDynamicsCompressor(); this.s.connect(k); k.connect(c.destination); const b = this.b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; },
+  note(f, d, g = 0.2, type = 'sine', f1 = f, del = 0, filtre = 0) { if (!this.c) return; const c = this.c, t = c.currentTime + del, o = c.createOscillator(), a = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); a.gain.setValueAtTime(1e-4, t); a.gain.linearRampToValueAtTime(g, t + 0.008); a.gain.exponentialRampToValueAtTime(1e-4, t + d); let s = o; if (filtre) { const l = c.createBiquadFilter(); l.type = 'bandpass'; l.frequency.value = filtre; l.Q.value = 3; o.connect(l); s = l; } s.connect(a).connect(this.s); o.start(t); o.stop(t + d + 0.03); },
+  bruit(d, g, f, del = 0, type = 'bandpass') { if (!this.c) return; const c = this.c, t = c.currentTime + del, q = c.createBufferSource(), l = c.createBiquadFilter(), a = c.createGain(); q.buffer = this.b; q.loop = true; l.type = type; l.frequency.value = f; a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(1e-4, t + d); q.connect(l).connect(a).connect(this.s); q.start(t, Math.random()); q.stop(t + d); },
+  /* fond continu : moteur, vent, souffle de la radio. Un seul réglage par image */
+  fond(regime, vent, souffle) {
+    if (!this.c) return; const c = this.c, t = c.currentTime; if (!this.f) { const f = this.f = { o: [], g: c.createGain(), l: c.createBiquadFilter(), h: c.createGain() }; f.g.gain.value = f.h.gain.value = 0; f.h.gain.value = 0.6; f.l.type = 'lowpass'; f.l.frequency.value = 300; for (const [k, ty] of [[1, 'sawtooth'], [1.503, 'square'], [0.5, 'triangle']]) { const o = c.createOscillator(); o.type = ty; o.k = k; o.connect(f.l); o.start(); f.o.push(o); } const helice = c.createOscillator(), p = c.createGain(); p.gain.value = 0.4; helice.frequency.value = 11; helice.connect(p).connect(f.h.gain); helice.start(); f.helice = helice; f.l.connect(f.h).connect(f.g).connect(this.s); const br = (fr, ty) => { const q = c.createBufferSource(), l = c.createBiquadFilter(), g = c.createGain(); q.buffer = this.b; q.loop = true; l.type = ty; l.frequency.value = fr; g.gain.value = 0; q.connect(l).connect(g).connect(this.s); q.start(); return [g, l]; }; [f.v, f.vl] = br(500, 'bandpass'); [f.r] = br(2600, 'bandpass'); }
+    const f = this.f; for (const o of f.o) o.frequency.setTargetAtTime((48 + 42 * regime) * o.k, t, 0.12); f.helice.frequency.setTargetAtTime(7 + 11 * regime, t, 0.12); f.l.frequency.setTargetAtTime(180 + 330 * regime, t, 0.1); f.g.gain.setTargetAtTime(regime > 0.01 ? 0.13 + 0.08 * regime : 0, t, 0.12); f.v.gain.setTargetAtTime(vent * 0.2, t, 0.2); f.vl.frequency.setTargetAtTime(350 + 500 * vent, t, 0.2); f.r.gain.setTargetAtTime(souffle * 0.16, t, 0.05);
+  },
+  cran() { this.bruit(0.025, 0.35, 2400); }, clac() { this.bruit(0.12, 0.5, 1800); }, clonc() { this.note(120, 0.3, 0.8, 'triangle', 70); this.bruit(0.09, 0.8, 900); }, bip(i = 0) { this.note([330, 392, 494, 587][i], 0.18, 0.25, 'triangle'); }, tic() { this.bruit(0.03, 0.4, 3000); },
+  prout() { this.note(130, 0.5, 0.7, 'sawtooth', 62, 0, 300); this.note(137, 0.45, 0.5, 'square', 58, 0.02, 420); }, essuie() { this.note(520, 0.12, 0.1, 'triangle', 760, 0, 900); this.bruit(0.1, 0.25, 2200); },
+  tousse() { for (const t of [0, 0.22, 0.55]) { this.note(90, 0.16, 0.8, 'sawtooth', 45, t, 260); this.bruit(0.12, 0.7, 500, t); } this.note(200, 1.4, 0.35, 'sawtooth', 38, 0.8, 400); }, vroum() { this.note(38, 1, 0.8, 'sawtooth', 120, 0, 300); this.bruit(0.3, 0.6, 400); },
+  tonnerre(g = 1) { this.bruit(0.12, 1 * g, 3000); this.bruit(1.9, 1.3 * g, 130, 0.05, 'lowpass'); this.note(70, 1.2, 0.6 * g, 'sine', 32, 0.05); }, tole() { this.bruit(0.5, 1, 700); this.note(170, 0.4, 0.6, 'square', 60, 0, 500); this.note(410, 0.3, 0.3, 'square', 190, 0.08, 1200); }, crisse() { this.note(1500, 0.28, 0.3, 'sawtooth', 1050, 0, 2000); this.bruit(0.4, 0.5, 1500); },
+  alerte() { this.note(660, 0.16, 0.4, 'square', 660, 0, 1200); this.note(880, 0.26, 0.4, 'square', 880, 0.18, 1200); }, accroche() { [587, 784, 1175].forEach((f, i) => this.note(f, 0.14, 0.25, 'triangle', f, i * 0.09)); }, coincoin() { for (const t of [0, 0.25]) this.note(420, 0.16, 0.4, 'sawtooth', 300, t, 900); },
+  bravo() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.note(f, 0.3, 0.25, 'triangle', f, i * 0.13)); }, perdu() { [392, 370, 349, 294].forEach((f, i) => this.note(f, i === 3 ? 1.1 : 0.32, 0.4, 'sawtooth', f * 0.94, 0.5 + i * 0.34, 700)); this.note(900, 0.6, 0.4, 'sine', 180); this.bruit(0.5, 0.9, 400, 0.45); }
+};
+
+/* ============================================================
+      ENCRE : contours, aplats, hachures. Brique reprise du Casse du Capybara.
+   Les objets d'un même groupe sont fondus en un seul maillage, plus un pour le contour.
+   ============================================================ */
+const B = BABYLON, MB = B.MeshBuilder, moteur = new B.Engine($('c'), true, { stencil: false }), scene = new B.Scene(moteur);
+moteur.setHardwareScalingLevel(1 / Math.min(devicePixelRatio || 1, 2));
+scene.clearColor = new B.Color4(0.03, 0.045, 0.06, 1); scene.skipPointerMovePicking = true;
+const rig = new B.TransformNode('rig', scene);
+const oeil = new B.UniversalCamera('oeil', V(0, 1.15, 0), scene); oeil.minZ = 0.03; oeil.maxZ = 4200; oeil.inputs.clear(); oeil.parent = rig;
+const hex = h => B.Color3.FromHexString(h), ENCRE = '#0a0f14';
+
+/* ---------- encre : trois tons, hachures à la limite des ombres ---------- */
+const FRONTALE = `uniform vec3 torP, torD; uniform float noir; vec3 frontale(vec3 t, vec3 p) { if (noir < .01) return t; vec3 d = p - torP; float l = length(d), k = dot(d / max(l, .001), torD), h = abs(fract(dot(p, vec3(31., 37., 29.))) - .5) * .05, e = .004 + fwidth(k); float c = smoothstep(.845 - e, .845 + e, k + h); return mix(t, t * mix(vec3(.17, .23, .34), vec3(1.16, 1.1, .92), c), noir); } `;
+B.Effect.ShadersStore.peintVertexShader = `precision highp float; attribute vec3 position; attribute vec2 uv; uniform mat4 world, viewProjection; varying vec3 vP; varying vec2 vU; void main() { vec4 p = world * vec4(position, 1.); vP = p.xyz; vU = uv; gl_Position = viewProjection * p; }`;
+B.Effect.ShadersStore.peintFragmentShader = `#extension GL_OES_standard_derivatives : enable
+precision highp float; varying vec3 vP; varying vec2 vU; uniform sampler2D image; uniform vec3 teinte; ${FRONTALE} void main() { vec4 c = texture2D(image, vU); if (c.a < .02) discard; gl_FragColor = vec4(frontale(c.rgb * teinte, vP), c.a); }`;
+B.Effect.ShadersStore.encreVertexShader = `precision highp float; attribute vec3 position, normal; attribute vec4 color; uniform mat4 world, viewProjection; varying vec3 vP, vN; varying vec4 vC;
+void main() { vec4 p = world * vec4(position, 1.); vP = p.xyz; vN = mat3(world) * normal; vC = color; gl_Position = viewProjection * p; }`;
+B.Effect.ShadersStore.encreFragmentShader = `#extension GL_OES_standard_derivatives : enable
+precision highp float; varying vec3 vP, vN; varying vec4 vC; uniform vec3 lampe, lune, oeilP, teinte; ${FRONTALE}
+void main() { vec3 n = normalize(vN), l = lampe - vP; float d = length(l); l /= d;
+  float s = max(dot(n, l), 0.) * 1.25 / (0.55 + 0.45 * d * d), m = max(dot(n, lune), 0.);
+  float h = dot(vP, vec3(70., 92., 58.)), f = fwidth(h); h = mix(abs(fract(h) - .5) * 2. - .5, 0., smoothstep(.25, .6, f)); float e = fwidth(s) + .004 + .13 * min(f, .25); s += h * .13; bool dore = vC.a < .5;
+  vec3 c = vC.rgb; vec3 t = c * (dore ? vec3(.36, .24, .2) : vec3(.24, .33, .43)); t = mix(t, c * (dore ? vec3(.74, .6, .42) : vec3(.62, .68, .7)), smoothstep(.2 - e, .2 + e, s)); t = mix(t, min(c * vec3(1.18, 1.06, .84), 1.), smoothstep(.52 - e, .52 + e, s));
+  float r = smoothstep(.72, .75, m + h * .1) * (1. - smoothstep(.2, .24, s)); t = mix(t, c * vec3(.5, .74, 1.), r);
+  if (dore) { vec3 v = normalize(oeilP - vP), k = normalize(l + v); float b = dot(n, k), g = fwidth(b) + .002; t = mix(t, vec3(1., .95, .76), smoothstep(.955 - g, .955 + g, b)); float q = reflect(-v, n).y; t = mix(t, t * .6, smoothstep(.0, .04, -q) * smoothstep(-.5, -.46, q)); }
+  gl_FragColor = vec4(frontale(t * teinte, vP), 1.); }`;
+B.Effect.ShadersStore.contourVertexShader = `precision highp float; attribute vec3 position, normal; uniform mat4 world, viewProjection; uniform vec3 oeilP; uniform float trait;
+void main() { vec4 p = world * vec4(position, 1.); float d = clamp(distance(p.xyz, oeilP), .25, 4.); p.xyz += normalize(mat3(world) * normal) * trait * (.35 + .65 * d); gl_Position = viewProjection * p; }`;
+B.Effect.ShadersStore.contourFragmentShader = `precision highp float; void main() { gl_FragColor = vec4(.03, .045, .06, 1.); }`;
+B.Effect.ShadersStore.verreVertexShader = B.Effect.ShadersStore.encreVertexShader.replace('attribute vec4 color;', '').replace('vC = color;', 'vC = vec4(1.);');
+B.Effect.ShadersStore.verreFragmentShader = `precision highp float; varying vec3 vP, vN; varying vec4 vC; uniform vec3 oeilP;
+void main() { vec3 n = normalize(vN), v = normalize(oeilP - vP); float k = dot(n, v); if (k < 0.) { n = -n; k = -k; } float bord = 1. - smoothstep(.2, .25, k), a = atan(n.x, -n.z), r = smoothstep(.0, .02, a + 1.02) * smoothstep(.0, .02, -.72 - a) + smoothstep(.0, .02, a + .62) * smoothstep(.0, .02, -.54 - a); r *= step(vP.y, 1.27); vec3 c = mix(mix(vec3(.6, .8, .85), vec3(1.), r), vec3(.03, .045, .06), bord); gl_FragColor = vec4(c, max(max(bord, r * .8), .1)); }`;
+const shader = (n, a, u, alpha) => new B.ShaderMaterial(n, scene, { vertex: n, fragment: n }, { attributes: a, uniforms: ['world', 'viewProjection', ...u], needAlphaBlending: n === 'verre' || !!alpha, samplers: n === 'peint' ? ['image'] : [] });
+const mEncre = shader('encre', ['position', 'normal', 'color'], ['lampe', 'lune', 'oeilP', 'teinte', 'torP', 'torD', 'noir']), mTrait = shader('contour', ['position', 'normal'], ['oeilP', 'trait']), mVerre = shader('verre', ['position', 'normal'], ['oeilP']);
+mTrait.cullBackFaces = false; mVerre.backFaceCulling = false; mTrait.setFloat('trait', 0.0032); const teinte = new B.Color3(1, 1, 1), LAMPE = V(-0.1, 1.72, 0.1), LUNEV = V(-0.32, 1, 0.26).normalize();
+scene.onBeforeCameraRenderObservable.add(c => { const p = c.globalPosition; for (const m of [mEncre, mTrait, mVerre]) m.setVector3('oeilP', p); });
+
+/* couleur d'encre : simple étiquette, lue au moment de fondre un groupe */
+const mat = (c, brille) => ({ c: hex(c), g: brille ? 0 : 1 });
+const OR = mat('#e2a93b', 1), LAITON = mat('#b98a3e', 1), NOYER = mat('#7a4228'), PIERRE = mat('#cfc6ae'), FER = mat('#46525c', 1);
+/* toile peinte. alpha : découpée. libre : reste lisible dans le noir */
+const peints = []; function dessin(w, h, f, o = {}) { const t = new B.DynamicTexture('t', { width: w, height: h }, scene, true), g = t.getContext(); f(g, w, h); t.hasAlpha = !!o.alpha; t.update(); t.anisotropicFilteringLevel = 8; const m = shader('peint', ['position', 'uv'], ['teinte', 'torP', 'torD', 'noir'], o.alpha); m.setTexture('image', t); m.setColor3('teinte', new B.Color3(1, 1, 1)); m.setFloat('noir', 0); m.setVector3('torP', V(0, 0, 0)); m.setVector3('torD', V(0, 0, 1)); m.libre = !!o.libre; m.tex = t; peints.push(m); return m; }
+function pose(m, x, y, z, mt, par = decor) { m.position.set(x, y, z); if (mt && mt.c) m.encre = mt; else m.material = mt; m.parent = par; m.isPickable = false; return m; }
+const noeud = (par = rig, x = 0, y = 0, z = 0) => { const n = new B.TransformNode('n', scene); n.parent = par; n.position.set(x, y, z); return n; }, decor = noeud();
+const boite = (w, h, d, x, y, z, m, p) => pose(MB.CreateBox('b', { width: w, height: h, depth: d }, scene), x, y, z, m, p);
+const cyl = (h, a, b, x, y, z, m, p, n = 24) => pose(MB.CreateCylinder('c', { height: h, diameterTop: a, diameterBottom: b, tessellation: n }, scene), x, y, z, m, p);
+const boule = (d, x, y, z, m, p) => pose(MB.CreateSphere('s', { diameter: d, segments: 12 }, scene), x, y, z, m, p);
+const tore = (d, e, x, y, z, m, p) => pose(MB.CreateTorus('t', { diameter: d, thickness: e, tessellation: 40 }, scene), x, y, z, m, p);
+const plan = (w, h, x, y, z, a, m, p = rig) => { const q = pose(MB.CreatePlane('p', { width: w, height: h }, scene), x, y, z, m, p); q.rotation.y = a; return q; };
+/* profil tourné : arêtes vives, ou lisse. « cote » creuse des cannelures */
+function tourne(L, x, y, z, m, p, { n = 36, lisse = false, cote = 0 } = {}) {
+  const P = [], N = [], I = [], pt = (r, y, a) => { const k = r - (cote ? cote * Math.abs(Math.sin(a * 9)) ** 0.8 * (r > 0.05) : 0); return [Math.cos(a) * k, y, Math.sin(a) * k]; }, nn = L.map((q, i) => { const a = L[Math.max(0, i - 1)], b = L[Math.min(L.length - 1, i + 1)], l = Math.hypot(b[1] - a[1], b[0] - a[0]) || 1; return [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; });
+  for (let i = 0; i + 1 < L.length; i++) { const [r0, y0] = L[i], [r1, y1] = L[i + 1], l = Math.hypot(y1 - y0, r1 - r0) || 1, u = [(y1 - y0) / l, -(r1 - r0) / l], b = P.length / 3; for (let k = 0; k <= n; k++) { const a = k / n * 2 * Math.PI, w = cote ? a + Math.cos(a * 9) * Math.sign(Math.sin(a * 9)) * 0.5 : a; for (const [r, y, q] of [[r0, y0, lisse ? nn[i] : u], [r1, y1, lisse ? nn[i + 1] : u]]) { P.push(...pt(r, y, a)); N.push(Math.cos(w) * q[0], q[1], Math.sin(w) * q[0]); } if (k < n) I.push(b + k * 2, b + k * 2 + 1, b + k * 2 + 2, b + k * 2 + 1, b + k * 2 + 3, b + k * 2 + 2); } }
+  const M = new B.Mesh('tour', scene), D = new B.VertexData(); Object.assign(D, { positions: P, normals: N, indices: I }); D.applyToMesh(M); return pose(M, x, y, z, m, p);
+}
+/* fond tous les objets encrés d'un groupe en un maillage et son contour */
+function fondre(node, trait = true) {
+  node.computeWorldMatrix(true); const inv = node.getWorldMatrix().clone().invert(), P = [], N = [], C = [], I = [], T = V(0, 0, 0);
+  for (const m of node.getChildMeshes(false).filter(m => m.encre)) {
+    m.computeWorldMatrix(true); let q = m.parent; while (q !== node && q) { q.computeWorldMatrix(true); q = q.parent; } const W = m.computeWorldMatrix(true).multiply(inv), Wn = W.clone().invert().transpose(), p = m.getVerticesData('position'), n = m.getVerticesData('normal'), i = m.getIndices(), b = P.length / 3, { c, g } = m.encre;
+    for (let k = 0; k < p.length; k += 3) { B.Vector3.TransformCoordinatesFromFloatsToRef(p[k], p[k + 1], p[k + 2], W, T); P.push(T.x, T.y, T.z); B.Vector3.TransformNormalFromFloatsToRef(n[k], n[k + 1], n[k + 2], Wn, T); T.normalize(); N.push(T.x, T.y, T.z); C.push(c.r, c.g, c.b, g); }
+    for (let k = 0; k < i.length; k += 3) { const t = [i[k] + b, i[k + 1] + b, i[k + 2] + b], v = t.map(j => V(P[j * 3], P[j * 3 + 1], P[j * 3 + 2])), f = B.Vector3.Cross(v[1].subtract(v[0]), v[2].subtract(v[0])); if (f.lengthSquared() < 1e-18) continue; let s = 0; for (const j of t) s += f.x * N[j * 3] + f.y * N[j * 3 + 1] + f.z * N[j * 3 + 2]; s > 0 ? I.push(t[0], t[2], t[1]) : I.push(...t); } // même sens partout
+    m.dispose();
+  }
+  if (!P.length) return null; const faire = (nom, n, c, mt) => { const M = new B.Mesh(nom, scene), D = new B.VertexData(); D.positions = P; D.normals = n; if (c) D.colors = c; D.indices = I; D.applyToMesh(M); M.parent = node; M.material = mt; M.isPickable = false; return M; }, M = faire('encre', N, C, mEncre);
+  if (trait) { const H = new Map(), S = new Array(N.length), cle = k => `${Math.round(P[k] * 4000)},${Math.round(P[k + 1] * 4000)},${Math.round(P[k + 2] * 4000)}`; for (let k = 0; k < P.length; k += 3) { const e = H.get(cle(k)) || [0, 0, 0]; for (let j = 0; j < 3; j++) e[j] += N[k + j]; H.set(cle(k), e); } for (let k = 0; k < P.length; k += 3) { const e = H.get(cle(k)), l = Math.hypot(...e); for (let j = 0; j < 3; j++) S[k + j] = l > 1e-3 ? e[j] / l : N[k + j]; } faire('trait', S, null, mTrait); }
+  return M;
+}
+
+let graine = 7; const alea = () => (graine = graine * 16807 % 2147483647) / 2147483647;
+/* trait de plume, plein au milieu et fin aux bouts */
+const plume = (g, x0, y0, x1, y1, e, c = ENCRE) => { const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy) || 1, nx = -dy / l * e / 2, ny = dx / l * e / 2, mx = (x0 + x1) / 2 + (alea() - 0.5) * l * 0.02, my = (y0 + y1) / 2 + (alea() - 0.5) * l * 0.02; g.fillStyle = c; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx + nx * 2, my + ny * 2, x1, y1); g.quadraticCurveTo(mx - nx * 2, my - ny * 2, x0, y0); g.fill(); };
+const cadreTrait = (g, x, y, w, h, e, c = ENCRE) => { g.strokeStyle = c; g.lineWidth = e; g.strokeRect(x, y, w, h); };
+/* ---------- sculptures : formes fondues entre elles (outil du Guéridon) ---------- */
+const sUnion = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
+const capsule = (a, b, r0, r1) => (x, y, z) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], p = [x - a[0], y - a[1], z - a[2]], t = clamp((p[0] * u[0] + p[1] * u[1] + p[2] * u[2]) / (u[0] * u[0] + u[1] * u[1] + u[2] * u[2])); return Math.hypot(p[0] - u[0] * t, p[1] - u[1] * t, p[2] - u[2] * t) - (r0 + (r1 - r0) * t); };
+const oeuf = (c, r) => (x, y, z) => { const a = (x - c[0]) / r[0], b = (y - c[1]) / r[1], d = (z - c[2]) / r[2]; return (Math.hypot(a, b, d) - 1) * Math.min(...r); };
+const pave = (c, h, r) => (x, y, z) => { const a = Math.abs(x - c[0]) - h[0] + r, b = Math.abs(y - c[1]) - h[1] + r, d = Math.abs(z - c[2]) - h[2] + r; return Math.min(Math.max(a, b, d), 0) + Math.hypot(Math.max(a, 0), Math.max(b, 0), Math.max(d, 0)) - r; };
+const paire = f => (x, y, z) => f(Math.abs(x), y, z);
+/* parties : [forme, couleur, fondu]. Unités libres, puis « ech » */
+function sculpter(P, A, Z, pas, ech, m, par) {
+  const f = (x, y, z) => { let d = 1e3; for (const [g, , k] of P) d = sUnion(d, g(x, y, z), k || 0.01); return d; }, n = [0, 1, 2].map(i => Math.ceil((Z[i] - A[i]) / pas) + 1), [X, Y, W] = n, F = new Float32Array(X * Y * W), id = new Int32Array(X * Y * W).fill(-1), at = (i, j, k) => (k * Y + j) * X + i, pos = [], nor = [], ind = [];
+  for (let k = 0; k < W; k++) for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) F[at(i, j, k)] = f(A[0] + i * pas, A[1] + j * pas, A[2] + k * pas);
+  const C = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1]], E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]], e = pas * 0.35;
+  for (let k = 0; k + 1 < W; k++) for (let j = 0; j + 1 < Y; j++) for (let i = 0; i + 1 < X; i++) {
+    let q = 0; const v = C.map((c, s) => { const t = F[at(i + c[0], j + c[1], k + c[2])]; if (t < 0) q |= 1 << s; return t; }); if (!q || q === 255) continue; let x = 0, y = 0, z = 0, c = 0; for (const [a, b] of E) if ((v[a] < 0) !== (v[b] < 0)) { const t = v[a] / (v[a] - v[b]); x += C[a][0] + (C[b][0] - C[a][0]) * t; y += C[a][1] + (C[b][1] - C[a][1]) * t; z += C[a][2] + (C[b][2] - C[a][2]) * t; c++; }
+    x = A[0] + (i + x / c) * pas; y = A[1] + (j + y / c) * pas; z = A[2] + (k + z / c) * pas; const a = f(x + e, y, z) - f(x - e, y, z), b = f(x, y + e, z) - f(x, y - e, z), d = f(x, y, z + e) - f(x, y, z - e), l = Math.hypot(a, b, d) || 1; id[at(i, j, k)] = pos.length / 3; pos.push(x * ech, y * ech, z * ech); nor.push(a / l, b / l, d / l);
+    
+  }
+  for (let k = 1; k + 1 < W; k++) for (let j = 1; j + 1 < Y; j++) for (let i = 1; i + 1 < X; i++) { const v = F[at(i, j, k)] < 0; for (const [a, b, c] of [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) { if (v === F[at(i + a, j + b, k + c)] < 0) continue; const q = (a ? [[0, 0, 0], [0, 1, 0], [0, 1, 1], [0, 0, 1]] : b ? [[0, 0, 0], [0, 0, 1], [1, 0, 1], [1, 0, 0]] : [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]]).map(t => id[at(i - t[0], j - t[1], k - t[2])]); if (q.some(t => t < 0)) continue; v ? ind.push(q[0], q[2], q[1], q[0], q[3], q[2]) : ind.push(q[0], q[1], q[2], q[0], q[2], q[3]); } }
+  const M = new B.Mesh('sculpt', scene), D = new B.VertexData(); Object.assign(D, { positions: pos, normals: nor, indices: ind }); D.applyToMesh(M); return pose(M, 0, 0, 0, m, par);
+}
+/* tête de capybara : gros museau carré, petites oreilles, yeux hauts et écartés. Regarde vers +z */
+const PELAGE = '#9a6b42', teteCapy = (y, z, c = 1) => { const p = q => [q[0] * c, q[1] * c + y, q[2] * c + z], r = q => q.map(v => v * c); return [[pave(p([0, 0, 0]), r([10, 9.5, 13]), 7.5 * c), PELAGE, 2], [pave(p([0, -1.6, 13]), r([7.6, 7.4, 7.5]), 5 * c), '#7f5534', 4 * c], [oeuf(p([0, 3.6, 19.4]), r([4.4, 2.4, 2])), '#33221a', c], [paire(oeuf(p([7.8, 9.6, -7]), r([2.6, 3, 1.7]))), '#5d3b25', c], [paire(capsule(p([6.6, 7.4, 5]), p([9.2, 6.4, 1]), 1.5 * c, 1.3 * c)), PELAGE, 1.5 * c]]; };
+
+
+const POLICE = 'Oswald,"Arial Narrow",sans-serif';
+/* gants : cuir souple et manche de manteau */
+const CUIR = mat('#59636b'), MANTEAU = mat('#3c4d5c');
+const gants = [1, -1].map(s => { const n = noeud(rig, 0, -5, 0), S = noeud(n); S.scaling.x = s; const e = 0.0102; sculpter([[oeuf([0, 0, 0], [4, 2.5, 4.4]), 0, 0], ...[[-2.7, 5.9], [-0.9, 7], [0.9, 7.1], [2.6, 6.2]].map(([x, z]) => [capsule([x * 0.9, 0.3, 2.4], [x, -0.7, z], 1.1, 0.85), 0, 0.8]), [capsule([3, 0, -1], [5.6, 0.4, 3.2], 1.25, 0.95), 0, 1.2]], [-6, -4, -6], [8, 5, 10], 0.42, e, CUIR, S); tourne([[0.03, 0], [0.036, 0.0], [0.034, 0.03], [0.028, 0.034]], 0, 0, -0.036, CUIR, S).rotation.x = -Math.PI / 2; tourne([[0.03, 0], [0.041, 0], [0.043, 0.12], [0.001, 0.12]], 0, 0, -0.062, MANTEAU, S).rotation.x = -Math.PI / 2; fondre(n); return n; });
+const mAnneau = new B.StandardMaterial('anneau', scene); mAnneau.disableLighting = true; mAnneau.emissiveColor = hex('#fff1b8'); mAnneau.disableDepthWrite = true; const anneaux = [0, 1].map(() => { const a = tore(0.13, 0.006, 0, -5, 0, mAnneau, noeud()); a.rotation.x = Math.PI / 2; a.renderingGroupId = 1; a.parent.billboardMode = 7; return a.parent; });
+/* onomatopées, comme dans une case */
+const mots = {}; function mot(t, p) { let m = mots[t]; if (!m) { m = mots[t] = plan(0.46, 0.27, 0, 0, 0, 0, dessin(512, 300, (g, w, h) => { g.clearRect(0, 0, w, h); const P = []; for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283, r = i % 2 ? 0.74 : 0.9 + (i * 7 % 5) * 0.02; P.push([w / 2 + Math.cos(a) * w * 0.49 * r, h / 2 + Math.sin(a) * h * 0.49 * r]); } g.beginPath(); P.forEach(q => g.lineTo(...q)); g.closePath(); g.fillStyle = ['VU !', 'HEIN ?', 'DRIIING'].includes(t) ? '#d63a28' : '#f3d16a'; g.fill(); g.lineWidth = 11; g.lineJoin = 'round'; g.strokeStyle = ENCRE; g.stroke(); g.translate(w / 2, h / 2 + 6); g.rotate(-0.08); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${Math.min(118, 560 / t.length)}px ${POLICE}`; g.lineWidth = 16; g.strokeText(t, 0, 0); g.fillStyle = '#fff8e2'; g.fillText(t, 0, 0); }, { alpha: true, libre: true })); m.billboardMode = B.Mesh.BILLBOARDMODE_ALL; } m.position.copyFrom(p); m.t = 0.8; }
+
+/* ============================================================
+   LE MONDE : relief, forêt, nuages, orages et piste, en style BD.
+   L'avion reste fixe autour du joueur, c'est le monde qui bouge.
+   ============================================================ */
+const OEIL_Y = 1.15, monde = noeud(), voute = noeud(rig, 0, OEIL_Y, 0); monde.rotationQuaternion = B.Quaternion.Identity(); voute.rotationQuaternion = B.Quaternion.Identity();
+const CIEL = `uniform float eclair; float bosse(vec2 p) { return sin(p.x * 3.1 + sin(p.y * 2.3)) * .5 + sin(p.x * 7.3 + p.y * 5.1) * .25; }
+vec3 ciel(vec3 d) { float y = d.y + bosse(d.xz * 2.2) * .035; vec3 c = vec3(.1, .17, .22); c = mix(c, vec3(.19, .3, .36), step(-.42, y)); c = mix(c, vec3(.36, .5, .52), step(-.16, y)); c = mix(c, vec3(.93, .76, .44), step(-.035, y)); c = mix(c, vec3(.74, .7, .52), step(.05, y)); c = mix(c, vec3(.42, .56, .57), step(.14, y)); c = mix(c, vec3(.26, .39, .45), step(.33, y)); c = mix(c, vec3(.14, .23, .3), step(.62, y)); return mix(c, vec3(1., .97, .82), eclair * .55); } `;
+B.Effect.ShadersStore.voutefondVertexShader = `precision highp float; attribute vec3 position; uniform mat4 world, viewProjection; varying vec3 vL; void main() { vL = position; gl_Position = viewProjection * world * vec4(position, 1.); }`;
+B.Effect.ShadersStore.voutefondFragmentShader = `precision highp float; varying vec3 vL; ${CIEL} void main() { gl_FragColor = vec4(ciel(normalize(vL)), 1.); }`;
+B.Effect.ShadersStore.solVertexShader = `precision highp float; attribute vec3 position, normal; attribute vec4 color; uniform mat4 world, viewProjection; varying vec3 vL, vN; varying vec4 vC; void main() { vL = position; vN = normal; vC = color; gl_Position = viewProjection * world * vec4(position, 1.); }`;
+B.Effect.ShadersStore.solFragmentShader = `#extension GL_OES_standard_derivatives : enable
+precision highp float; varying vec3 vL, vN; varying vec4 vC; uniform vec3 avion; uniform float vue; ${CIEL}
+void main() { vec3 d = vL - avion, n = normalize(vN); float l = length(d), s = dot(n, normalize(vec3(-.55, .62, -.35)));
+  float h = dot(vL, vec3(.11, .16, .09)), f = fwidth(h); h = mix(abs(fract(h) - .5) * 2. - .5, 0., smoothstep(.25, .7, f)); float e = .02 + .1 * min(f, .3), t = s + h * .2; vec3 c = vC.rgb;
+  float nei = vL.y - 780. - 60. * sin(vL.x * .011) - 45. * sin(vL.z * .017 + vL.x * .02) - (1. - n.y) * 260.; float fn = fwidth(nei) + 3.; if (vC.a > .5) { c = mix(c, vec3(.9, .93, .9), smoothstep(-fn, fn, nei)); c *= mix(1., .25, (1. - smoothstep(5., 5. + fn, abs(nei))) * step(l, 900.)); }
+  vec3 o = mix(c * vec3(.2, .28, .38), c * vec3(.56, .64, .7), smoothstep(.12 - e, .12 + e, t)); o = mix(o, c * vec3(1.12, 1.03, .86), smoothstep(.55 - e, .55 + e, t));
+  if (vL.z > ${R.L - 20}. && vL.z < ${R.L + R.piste}. && abs(vL.x) < ${R.large + 6}. && vC.a > .5) { float x = abs(vL.x), z = vL.z - ${R.L}.; o = vec3(.16, .2, .23); if (x > ${R.large}.) o = vec3(.03, .045, .06); else if (x > ${R.large - 4}. || (z > 10. && z < 90. && fract(vL.x / 12. + .5) > .42 && x < 40.) || (x < 1.8 && z > 130. && fract(z / 60.) < .55) || (z > 260. && z < 310. && x > 14. && x < 24.)) o = vec3(.95, .9, .76); }
+  float q = l / vue + h * .035, b = floor(clamp(q, 0., 1.) * 5. + .5) / 5.; o = mix(o, mix(vec3(.2, .33, .38), vec3(.5, .6, .56), b), b * .95); gl_FragColor = vec4(mix(o, ciel(d / l), smoothstep(.86, 1.08, l / vue)), 1.); }`;
+/* nuages : tous les panneaux dans un seul maillage, tournés vers l'avion par la carte graphique */
+B.Effect.ShadersStore.nuageVertexShader = `precision highp float; attribute vec3 position, normal; attribute vec2 uv; uniform mat4 world, viewProjection; uniform vec3 avion, boucle; uniform float vue, dens, glisse; varying vec2 vU; varying float vA; varying vec3 vD;
+void main() { vec3 d = position - avion; if (boucle.x > 0.) d.z -= glisse; if (boucle.x > 0.) d = mod(d + boucle * .5, boucle) - boucle * .5; float l = length(d); vec3 k = d / max(l, 1.), r = normalize(cross(vec3(0., 1., 0.), k)), u = cross(k, r); vD = k; vU = vec2(uv.x * .5 + normal.z, uv.y); vA = boucle.x > 0. ? smoothstep(40., 130., l) * (1. - smoothstep(boucle.x * .3, boucle.x * .48, l)) * dens : smoothstep(30., 120., l) * (1. - smoothstep(vue * .9, vue * 1.35, l));
+  vec3 p = avion + d + r * (uv.x - .5) * normal.x + u * (uv.y - .5) * normal.y; gl_Position = viewProjection * world * vec4(p, 1.); }`;
+B.Effect.ShadersStore.nuageFragmentShader = `precision highp float; varying vec2 vU; varying float vA; varying vec3 vD; uniform sampler2D image; uniform vec3 teinte; ${CIEL} void main() { vec4 c = texture2D(image, vU); float a = c.a * vA; if (a < .02) discard; gl_FragColor = vec4(mix(c.rgb * teinte, ciel(vD), (1. - vA) * .6) + eclair * .25, a); }`;
+const uMonde = { avion: V(0, 0, 0), vue: 330, eclair: 0, dens: 1, glisse: 0 };
+const sh = (n, f, a, u, alpha) => { const m = new B.ShaderMaterial(n, scene, { vertex: n, fragment: f }, { attributes: a, uniforms: ['world', 'viewProjection', 'eclair', ...u], samplers: ['image'], needAlphaBlending: !!alpha }); m.backFaceCulling = false; return m; };
+const mVoute = sh('voutefond', 'voutefond', ['position'], []), mSol = sh('sol', 'sol', ['position', 'normal', 'color'], ['avion', 'vue']); mSol.backFaceCulling = true; mSol.sideOrientation = 0; mSol.backFaceCulling = false;
+{ const d = MB.CreateSphere('voute', { diameter: 6000, segments: 10 }, scene); d.parent = voute; d.material = mVoute; d.isPickable = false; d.alwaysSelectAsActiveMesh = true; }
+
+/* dessins de nuages : deux formes côte à côte, aplat clair, ventre sombre, trait */
+const tNuage = new B.DynamicTexture('nuage', { width: 1024, height: 256 }, scene, true); { const g = tNuage.getContext(); g.clearRect(0, 0, 1024, 256);
+  [[[110, 160, 62], [190, 120, 82], [280, 100, 88], [370, 130, 76], [430, 168, 52]], [[90, 165, 52], [170, 140, 70], [262, 92, 78], [330, 140, 82], [420, 160, 60]]].forEach((L, i) => { const f = (r, dx, dy) => { g.beginPath(); for (const [x, y, q] of L) { g.moveTo(x + dx + i * 512 + q + r, y + dy); g.arc(x + dx + i * 512, y + dy, Math.max(1, q + r), 0, 7); } g.fill(); }; g.save(); g.beginPath(); g.rect(i * 512 + 6, 0, 500, 222); g.clip(); g.fillStyle = '#0a0f14'; f(5, 0, 0); g.fillStyle = '#86a3a6'; f(0, 0, 0); g.beginPath(); g.rect(i * 512, 0, 512, 214); g.clip(); g.fillStyle = '#f0e4c4'; f(-13, -9, -14); g.fillStyle = '#0a0f14'; for (let k = 0; k < 15; k++) { const [x, y, q] = L[k % 5], a = 0.5 + (k * 0.37 % 1) * 1.6; plume(g, i * 512 + x + Math.cos(a) * q * 0.55, y + Math.sin(a) * q * 0.55, i * 512 + x + Math.cos(a) * q * 0.55 - 26, y + Math.sin(a) * q * 0.55 + 19, 4); } g.restore(); }); tNuage.hasAlpha = true; tNuage.update(); }
+function nuees(P, boucle, teinte) { const m = sh('nuage', 'nuage', ['position', 'normal', 'uv'], ['avion', 'boucle', 'vue', 'dens', 'teinte', 'glisse'], true); m.setTexture('image', tNuage); m.setVector3('boucle', boucle); m.setColor3('teinte', teinte); m.disableDepthWrite = true; const M = new B.Mesh('nuees', scene); M.parent = monde; M.material = m; M.isPickable = false; M.alwaysSelectAsActiveMesh = true; M.alphaIndex = teinte.r < 1 ? 1 : 2; M.poser = P => { const p = [], n = [], u = [], I = []; P.forEach(([x, y, z, w, h], i) => { for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { p.push(x, y, z); n.push(w, h, i % 2 * 0.5); u.push(a, b); } I.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); }); const D = new B.VertexData(); Object.assign(D, { positions: p, normals: n, uvs: u, indices: I }); D.applyToMesh(M, true); }; M.poser(P); return M; }
+const BOUCLE = V(1100, 620, 1100), mousse = nuees(Array.from({ length: 30 }, () => { const w = 90 + alea() * 130; return [alea() * 1100, alea() * 620, alea() * 1100, w, w * 0.46]; }), BOUCLE, new B.Color3(1, 1, 1)), grains = nuees([[0, 0, 0, 1, 1]], V(0, 0, 0), new B.Color3(0.3, 0.36, 0.44));
+
+/* balises de piste */
+const mFeu = new B.StandardMaterial('feu', scene); mFeu.disableLighting = true; mFeu.emissiveColor = hex('#ffd45e'); const mFeuR = mFeu.clone('feuR'); mFeuR.emissiveColor = hex('#ff5a3c');
+const feux = noeud(monde); { const f = (L, m) => { const M = B.Mesh.MergeMeshes(L.map(([x, z, d]) => { const s = MB.CreateSphere('f', { diameter: d, segments: 3 }, scene); s.position.set(x, R.sol + 2, z); return s; }), true); M.parent = feux; M.material = m; M.isPickable = false; }; const A = [], C = []; for (let z = 0; z <= R.piste; z += 100) for (const s of [-1, 1]) A.push([s * (R.large + 4), R.L + z, 5]); for (let k = 1; k < 9; k++) for (const x of k === 4 ? [-30, -15, 0, 15, 30] : [0]) A.push([x, R.L - k * 90, 6]); for (let x = -44; x <= 44; x += 11) C.push([x, R.L - 6, 4]); f(A, mFeu); f(C, mFeuR); }
+/* le relief, découpé en bandes d'un kilomètre */
+const bandes = []; function batirMonde() {
+  if (!terrain(E)) return; for (const m of bandes) m.dispose(); bandes.length = 0; const { pas, x0, z0, nx, nz, h } = T0, C1 = hex('#5f7f5a'), C2 = hex('#8a8f6a'), C3 = hex('#7d7468'), BLEU = hex('#31566a'), PIN = hex('#2f5a4a'), PIN2 = hex('#3f6b4c'), TR = hex('#5a3d2a');
+  for (let j0 = 0; j0 + 1 < nz; j0 += 20) {
+    const j1 = Math.min(nz - 1, j0 + 20), P = [], N = [], C = [], I = [], n1 = V(0, 0, 0);
+    for (let j = j0; j <= j1; j++) for (let i = 0; i < nx; i++) { const q = j * nx + i, y = h[q], a = h[q - (i ? 1 : 0)] - h[q + (i < nx - 1 ? 1 : 0)], b = h[Math.max(0, j - 1) * nx + i] - h[Math.min(nz - 1, j + 1) * nx + i]; n1.set(a, 2 * pas, b).normalize(); P.push(x0 + i * pas, y, z0 + j * pas); N.push(n1.x, n1.y, n1.z); const c = n1.y < 0.74 ? C3 : hache(i, j, 9) > 0.5 ? C1 : C2; C.push(c.r, c.g, c.b, 1); }
+    for (let j = 0; j < j1 - j0; j++) for (let i = 0; i + 1 < nx; i++) { const q = j * nx + i; I.push(q, q + nx, q + 1, q + 1, q + nx, q + nx + 1); }
+    // sapins : deux cônes à cinq pans
+    for (let k = 0; k < 170; k++) { const x = x0 + 100 + hache(k, j0, 21) * (nx - 5) * pas, z = z0 + (j0 + hache(k, j0, 22) * (j1 - j0)) * pas, y = hauteur(x, z); if (y > 620 || z > R.L - 300 && Math.abs(x) < 260) continue; const H = 20 + hache(k, j0, 23) * 18, c = k % 3 ? PIN : PIN2; for (const [b, t, r] of [[0.1, 0.66, 0.3], [0.42, 1, 0.2]]) for (let s = 0; s < 5; s++) { const A = s / 5 * TAU, D = (s + 1) / 5 * TAU, M = (A + D) / 2, o = P.length / 3; P.push(x + Math.cos(A) * r * H, y + b * H, z + Math.sin(A) * r * H, x, y + t * H, z, x + Math.cos(D) * r * H, y + b * H, z + Math.sin(D) * r * H); for (let e = 0; e < 3; e++) { N.push(Math.cos(M) * 0.9, 0.43, Math.sin(M) * 0.9); C.push(c.r, c.g, c.b, 0); } I.push(o, o + 1, o + 2); } }
+    // bourg près de la piste, et la tour
+    if (z0 + j0 * pas <= R.L + 400 && z0 + j1 * pas > R.L + 400) { const cube = (x, y, z, w, H, d, c, toit) => { for (const [nx1, ny, nz1] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, -1]]) { const o = P.length / 3, u = ny ? [1, 0, 0] : [nz1, 0, -nx1], v = ny ? [0, 0, 1] : [0, 1, 0]; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push(x + (nx1 + u[0] * a + v[0] * b) * w / 2, y + H / 2 + (ny + v[1] * b) * H / 2, z + (nz1 + u[2] * a + v[2] * b) * d / 2); N.push(nx1, ny, nz1); const k = ny && toit ? toit : c; C.push(k.r, k.g, k.b, 0); } I.push(o, o + 1, o + 2, o, o + 2, o + 3); } }, MUR = hex('#e2cfa0'), T = hex('#c8402f'); cube(130, R.sol, R.L + 330, 16, 52, 16, MUR, T); cube(130, R.sol + 52, R.L + 330, 26, 13, 26, BLEU, T); for (let k = 0; k < 4; k++) cube(150 + k % 2 * 14, R.sol, R.L + 430 + k * 90, 60, 20 + k % 3 * 5, 70, k % 2 ? MUR : C2, T); }
+    const M = new B.Mesh('bande', scene), D = new B.VertexData(); Object.assign(D, { positions: P, normals: N, colors: C, indices: I }); D.applyToMesh(M); M.parent = monde; M.material = mSol; M.isPickable = false; M.hasVertexAlpha = false; M.za = z0 + j0 * pas; M.zb = z0 + j1 * pas; bandes.push(M);
+  }
+  const O = []; for (const o of E.orages) { const p = placeOrage(o, 0); for (let k = 0; k < 11; k++) { const a = k * 2.4, r = o.r * Math.sqrt(k / 11) * 0.8, w = 230 + hache(k, 1, E.graine) * 170; O.push([p.x + Math.cos(a) * r, 230 + hache(k, 2, E.graine) * 470, p.z + Math.sin(a) * r, w, w * 0.55]); } } grains.poser(O);
+}
+const qM = new B.Quaternion(), vM = V(0, 0, 0);
+function placerMonde() {
+  B.Quaternion.RotationYawPitchRollToRef(P.h, -P.pitch, -P.roll, qM); qM.conjugateToRef(monde.rotationQuaternion); voute.rotationQuaternion.copyFrom(monde.rotationQuaternion); uMonde.avion.set(P.x, P.y, P.z); vM.copyFrom(uMonde.avion).scaleInPlace(-1).rotateByQuaternionToRef(monde.rotationQuaternion, monde.position); monde.position.y += OEIL_Y;
+  const v = uMonde.vue; for (const b of bandes) b.setEnabled(b.zb > P.z - v * 1.1 && b.za < P.z + v * 1.1); feux.setEnabled(E.etape >= 2 && R.L - P.z < 2300);
+  for (const m of [mSol, mVoute, mousse.material, grains.material]) m.setFloat('eclair', uMonde.eclair); for (const m of [mSol, mousse.material, grains.material]) { m.setVector3('avion', uMonde.avion); m.setFloat('vue', v); } for (const m of [mousse.material, grains.material]) { m.setFloat('dens', uMonde.dens); m.setFloat('glisse', uMonde.glisse % 1100); }
+}
+
+/* ============================================================
+   LE COCKPIT : tôle, laiton et bois. Le joueur est assis, l'oeil à 1,15 m.
+   ============================================================ */
+const cabine = noeud(), TOLE = mat('#3f6470'), TOLE2 = mat('#2c4852'), ROUGE = mat('#c8402f'), JAUNE = mat('#e6ae35'), VERT = mat('#3f8f63'), BLANC = mat('#f3e8cc'), NOIR = mat('#1d262d', 1), CUIRB = mat('#8a4f30');
+boite(1.5, 0.05, 1.5, 0, 0.02, 0, TOLE2, cabine); boite(1.5, 0.05, 1.45, 0, 1.68, -0.02, TOLE, cabine); boite(1.5, 1.7, 0.05, 0, 0.85, -0.74, TOLE2, cabine);
+for (const s of [-1, 1]) {
+  boite(0.05, 0.88, 1.5, s * 0.74, 0.44, 0, TOLE, cabine); boite(0.05, 0.22, 1.5, s * 0.74, 1.57, 0, TOLE, cabine); boite(0.06, 0.7, 0.62, s * 0.74, 1.15, -0.44, TOLE, cabine); boite(0.07, 0.05, 1.5, s * 0.735, 0.9, 0, LAITON, cabine);
+  const m = boite(0.055, 0.72, 0.055, s * 0.7, 1.18, 0.66, TOLE, cabine); m.rotation.x = -0.12; boite(0.26, 0.5, 0.62, s * 0.59, 0.28, 0.14, TOLE2, cabine); boite(0.27, 0.025, 0.63, s * 0.59, 0.54, 0.14, NOYER, cabine); for (let k = 0; k < 6; k++) boule(0.018, s * 0.712, 1.5, -0.55 + k * 0.22, LAITON, cabine);
+}
+boite(1.46, 0.2, 0.05, 0, 1.56, 0.66, TOLE, cabine); boite(1.42, 0.035, 0.05, 0, 1.455, 0.665, LAITON, cabine); boite(1.44, 0.05, 0.2, 0, 0.902, 0.8, CUIRB, cabine); { const b = cyl(1.44, 0.05, 0.05, 0, 0.902, 0.7, CUIRB, cabine, 14); b.rotation.z = Math.PI / 2; }
+boite(1.46, 0.86, 0.04, 0, 0.45, 0.76, TOLE2, cabine); boite(0.5, 0.1, 0.46, 0, 0.42, -0.16, CUIRB, cabine); { const d = boite(0.5, 0.7, 0.1, 0, 0.78, -0.42, CUIRB, cabine); d.rotation.x = -0.1; }
+/* tableau de bord incliné. surTab : point du tableau en repère du cockpit */
+const TAB = noeud(rig, 0, 0.735, 0.6), INCL = 0.38; TAB.rotation.x = INCL; const decTab = noeud(TAB); const surTab = (x, y, z = 0) => V(x, 0.735 + y * Math.cos(INCL) - z * Math.sin(INCL), 0.6 + y * Math.sin(INCL) + z * Math.cos(INCL));
+boite(1.42, 0.36, 0.06, 0, 0, 0.02, NOYER, decTab); boite(1.44, 0.02, 0.075, 0, 0.18, 0.02, LAITON, decTab); boite(1.44, 0.02, 0.075, 0, -0.18, 0.02, LAITON, decTab); for (const x of [-0.69, -0.36, 0.33, 0.69]) for (const y of [-0.155, 0.155]) boule(0.016, x, y, -0.012, LAITON, decTab);
+/* cadrans : fond peint une fois, aiguille en volume */
+function cadranB(x, y, r, f) { const t = tore(r * 2, 0.014, x, y, -0.014, LAITON, decTab); t.rotation.x = Math.PI / 2; plan(r * 2, r * 2, x, y, -0.0125, 0, dessin(256, 256, g => { g.clearRect(0, 0, 256, 256); g.fillStyle = '#10181e'; g.beginPath(); g.arc(128, 128, 126, 0, 7); g.fill(); g.textAlign = 'center'; g.textBaseline = 'middle'; f(g); }, { alpha: true }), TAB); const n = noeud(TAB, x, y, -0.019); boite(0.007, r * 0.8, 0.003, 0, r * 0.32, 0, mat('#ff7a4a'), n); const c = cyl(0.006, 0.02, 0.02, 0, 0, 0, LAITON, n, 12); c.rotation.x = Math.PI / 2; fondre(n, false); return n; }
+const ANG = u => -2.36 + 4.72 * u, graduer = (g, n, f, z = []) => { for (const [a, b, c] of z) { g.strokeStyle = c; g.lineWidth = 13; g.beginPath(); g.arc(128, 128, 112, ANG(a) - Math.PI / 2, ANG(b) - Math.PI / 2); g.stroke(); } for (let i = 0; i <= n; i++) { const a = ANG(i / n); g.strokeStyle = '#f3e8cc'; g.lineWidth = 5; g.beginPath(); g.moveTo(128 + Math.sin(a) * 118, 128 - Math.cos(a) * 118); g.lineTo(128 + Math.sin(a) * 98, 128 - Math.cos(a) * 98); g.stroke(); const t = f(i); if (t !== '') { g.font = `600 29px ${POLICE}`; g.fillStyle = '#f3e8cc'; g.fillText(t, 128 + Math.sin(a) * 76, 130 - Math.cos(a) * 76); } } };
+const aAlt = cadranB(-0.115, 0.055, 0.075, g => { graduer(g, 12, i => i % 2 ? '' : i, [[0.75, 1, '#7fc4dc']]); g.font = `600 19px ${POLICE}`; g.fillStyle = '#e6ae35'; g.fillText('ALTITUDE', 128, 166); });
+const aVit = cadranB(0.225, 0.055, 0.075, g => { graduer(g, 8, i => i * 40, [[0.53, 0.76, '#3f8f63']]); g.font = `600 19px ${POLICE}`; g.fillStyle = '#e6ae35'; g.fillText('VITESSE', 128, 166); });
+const aFuel = cadranB(0.055, -0.108, 0.048, g => { graduer(g, 5, i => i, [[0, 0.2, '#c8402f']]); g.font = `600 21px ${POLICE}`; g.fillStyle = '#e6ae35'; g.fillText('ESSENCE', 128, 178); });
+/* horizon artificiel */
+B.Effect.ShadersStore.boulehVertexShader = `precision highp float; attribute vec3 position; attribute vec2 uv; uniform mat4 world, viewProjection; varying vec2 vU; void main() { vU = uv * 2. - 1.; gl_Position = viewProjection * world * vec4(position, 1.); }`;
+B.Effect.ShadersStore.boulehFragmentShader = `#extension GL_OES_standard_derivatives : enable
+precision highp float; varying vec2 vU; uniform float roulis, tangage; void main() { float r = length(vU); if (r > .98) discard; float c = cos(roulis), s = sin(roulis); vec2 p = vec2(vU.x * c - vU.y * s, vU.x * s + vU.y * c); float y = p.y + tangage * 2.2, e = fwidth(y); vec3 o = mix(vec3(.45, .29, .17), vec3(.42, .68, .74), smoothstep(-e, e, y)); if (abs(y) < .035) o = vec3(.95, .9, .76); float q = abs(fract(y * 4. + .5) - .5) / 4.; if (q < .014 && abs(p.x) < .28 && abs(y) > .1) o = vec3(.95, .9, .76); if (abs(vU.y) < .05 && abs(vU.x) > .2 && abs(vU.x) < .62 || r < .07) o = vec3(.95, .42, .2); if (r > .9) o = vec3(.03, .045, .06); gl_FragColor = vec4(o, 1.); }`;
+const mBoule = new B.ShaderMaterial('bouleh', scene, { vertex: 'bouleh', fragment: 'bouleh' }, { attributes: ['position', 'uv'], uniforms: ['world', 'viewProjection', 'roulis', 'tangage'] }); { const t = tore(0.15, 0.014, 0.055, 0.055, -0.014, LAITON, decTab); t.rotation.x = Math.PI / 2; plan(0.15, 0.15, 0.055, 0.055, -0.0125, 0, mBoule, TAB); }
+
+/* voyant de panne : un pictogramme que le pilote décrit */
+function picto(g, x, y, s, i, c = '#ffb03a') { const v = VOYANTS[i]; g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = c; g.strokeStyle = ENCRE; g.lineWidth = 0.05; g.lineJoin = 'round'; for (let k = 0; k < v.gouttes; k++) { const X = (k - (v.gouttes - 1) / 2) * 0.42; g.beginPath(); g.moveTo(X, 0.1); g.bezierCurveTo(X + 0.08, 0.3, X + 0.19, 0.4, X + 0.17, 0.56); g.arc(X, 0.58, 0.17, 0, Math.PI); g.bezierCurveTo(X - 0.19, 0.4, X - 0.08, 0.3, X, 0.1); g.fill(); g.stroke(); } g.beginPath(); if (v.eclair) for (const q of [[0.14, -0.86], [-0.3, -0.38], [-0.04, -0.38], [-0.16, 0], [0.3, -0.52], [0.04, -0.52]]) g.lineTo(...q); else { g.moveTo(0, -0.9); g.bezierCurveTo(0.08, -0.62, 0.42, -0.5, 0.3, -0.16); g.bezierCurveTo(0.24, 0.04, -0.24, 0.04, -0.3, -0.16); g.bezierCurveTo(-0.36, -0.4, -0.16, -0.42, -0.16, -0.62); g.bezierCurveTo(-0.08, -0.56, -0.02, -0.7, 0, -0.9); } g.closePath(); g.fill(); g.stroke(); g.restore(); }
+boite(0.165, 0.165, 0.02, -0.29, 0.055, -0.012, FER, decTab); const voyant = plan(0.145, 0.145, -0.29, 0.055, -0.0235, 0, dessin(192, 192, () => { }, { libre: true }), TAB); let voyantP = -2; function peindreVoyant(i) { if (voyantP === i) return; voyantP = i; const g = voyant.material.tex.getContext(); g.fillStyle = i < 0 ? '#1d262d' : '#7d1f18'; g.fillRect(0, 0, 192, 192); if (i >= 0) picto(g, 96, 104, 88, i); else { g.fillStyle = '#56656f'; g.font = `600 40px ${POLICE}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('MOTEUR', 96, 98); } voyant.material.tex.update(); }
+
+/* manche : poignée au repos en MANCHE, il bascule autour de son pied */
+const MANCHE = V(0.1, 0.72, 0.3), manche = noeud(rig, MANCHE.x, 0.3, MANCHE.z); cyl(0.4, 0.026, 0.034, 0, 0.18, 0, FER, manche); tourne([[0.05, 0], [0.075, 0.01], [0.06, 0.05], [0.02, 0.07]], 0, 0, 0, NOIR, manche); tourne([[0.012, 0.35], [0.022, 0.37], [0.019, 0.42], [0.024, 0.455], [0.02, 0.485], [0.001, 0.495]], 0, 0, 0, CUIRB, manche, { lisse: true }); boule(0.02, 0, 0.485, -0.014, ROUGE, manche); fondre(manche);
+/* gaz : sur la console de gauche */
+const GAZ = V(-0.5, 0.66, 0.17); boite(0.07, 0.02, 0.34, GAZ.x, 0.555, GAZ.z, LAITON, cabine); boite(0.018, 0.022, 0.3, GAZ.x, 0.558, GAZ.z, NOIR, cabine); const manette = noeud(rig, GAZ.x, 0.56, GAZ.z); boite(0.014, 0.1, 0.022, 0, 0.05, 0, FER, manette); { const b = cyl(0.1, 0.036, 0.036, 0, 0.105, 0, NOIR, manette, 16); b.rotation.z = Math.PI / 2; } fondre(manette);
+/* radio */
+const BOUTON = [0.545, 0.05]; boite(0.31, 0.2, 0.03, 0.5, 0.055, -0.015, FER, decTab); { plan(0.15, 0.11, 0.425, 0.065, -0.0315, 0, dessin(300, 220, g => { g.fillStyle = '#f1cf7a'; g.fillRect(0, 0, 300, 220); cadreTrait(g, 5, 5, 290, 210, 10); g.fillStyle = g.strokeStyle = ENCRE; g.lineWidth = 4; for (let i = 0; i <= 20; i++) { g.beginPath(); g.moveTo(26 + i * 12.4, 60); g.lineTo(26 + i * 12.4, i % 5 ? 88 : 108); g.stroke(); } g.font = `700 44px ${POLICE}`; g.textAlign = 'center'; g.fillText('RADIO', 150, 188); }, { libre: true }), TAB); } const aRadio = noeud(TAB, 0.425, 0.09, -0.036); boite(0.005, 0.045, 0.003, 0, 0, 0, ROUGE, aRadio); fondre(aRadio, false);
+const molette = noeud(TAB, BOUTON[0] + 0.045, BOUTON[1], -0.032); { const c = cyl(0.045, 0.074, 0.084, 0, 0, -0.022, NOIR, molette, 14); c.rotation.x = -Math.PI / 2; boite(0.008, 0.03, 0.004, 0, 0.022, -0.046, BLANC, molette); } fondre(molette); const lampeR = plan(0.026, 0.026, BOUTON[0] + 0.045, 0.13, -0.032, 0, new B.StandardMaterial('lr', scene), TAB); lampeR.material.disableLighting = true;
+/* quatre commandes du moteur, chacune sa forme et sa couleur */
+const levier = noeud(TAB, -0.5, 0.02, -0.02); boite(0.1, 0.24, 0.02, -0.5, 0.0, -0.012, FER, decTab); boite(0.02, 0.17, 0.012, -0.5, 0.0, -0.02, NOIR, decTab); { boite(0.018, 0.018, 0.07, 0, 0, -0.03, FER, levier); const b = cyl(0.09, 0.034, 0.034, 0, 0, -0.068, ROUGE, levier, 16); b.rotation.z = Math.PI / 2; fondre(levier); }
+const tirette = noeud(TAB, 0.225, -0.108, -0.01); { const c = cyl(0.12, 0.013, 0.013, 0, 0, 0.02, FER, tirette, 10); c.rotation.x = Math.PI / 2; const t = tore(0.055, 0.015, 0, 0, -0.06, JAUNE, tirette); t.rotation.x = Math.PI / 2; boule(0.03, 0, 0, -0.038, JAUNE, tirette); fondre(tirette); }
+const poussoir = noeud(TAB, -0.29, -0.108, -0.012); { const t = tore(0.084, 0.012, -0.29, -0.108, -0.012, LAITON, decTab); t.rotation.x = Math.PI / 2; const c = cyl(0.03, 0.062, 0.066, 0, 0, -0.012, BLANC, poussoir, 24); c.rotation.x = -Math.PI / 2; fondre(poussoir); }
+const POMPE = V(0.52, 0.72, 0.2); cyl(0.13, 0.05, 0.06, POMPE.x, 0.61, POMPE.z, LAITON, cabine); const pompe = noeud(rig, POMPE.x, POMPE.y, POMPE.z); cyl(0.16, 0.016, 0.016, 0, -0.08, 0, FER, pompe, 10); { const b = cyl(0.12, 0.034, 0.034, 0, 0, 0, VERT, pompe, 16); b.rotation.z = Math.PI / 2; } fondre(pompe);
+/* petit mot du pilote, et mascotte qui dodeline sur le tableau */
+{ const p = plan(0.24, 0.115, 0.5, -0.108, -0.013, 0, dessin(480, 230, g => { g.fillStyle = '#f6eccb'; g.fillRect(0, 0, 480, 230); cadreTrait(g, 4, 4, 472, 222, 7); g.fillStyle = ENCRE; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 76px ${POLICE}`; g.fillText('JE REVIENS', 240, 86); g.font = `500 48px ${POLICE}`; g.fillText('Le pilote', 300, 168); }), TAB); p.rotation.z = 0.04; }
+const mascotte = noeud(rig, -0.42, 0.93, 0.76); { const S = 0.0023, T = teteCapy(0, 0); tourne([[0.03, 0], [0.034, 0.006], [0.012, 0.012]], 0, 0, 0, LAITON, mascotte); cyl(0.02, 0.004, 0.004, 0, 0.018, 0, FER, mascotte, 8); fondre(mascotte); const t = mascotte.t = noeud(mascotte, 0, 0.052, 0); t.rotationQuaternion = null; const N = noeud(t); N.rotation.y = Math.PI - 0.5; sculpter([T[0], T[1], T[3]], [-14, -13, -17], [14, 13, 25], 1.1, S, mat('#a9744a'), N); sculpter([T[2]], [-6, 0, 16], [6, 7, 23], 0.8, S, mat('#2c201c'), N); for (const s of [-1, 1]) { boule(0.012, s * 7.9 * S, 5.4 * S, 6 * S, mat('#f3e8cc'), N); boule(0.008, s * 8.8 * S, 5.4 * S, 8.4 * S, mat(ENCRE), N); }; fondre(t); }
+fondre(cabine); fondre(decTab);
+
+/* cartouche de récitatif, sous le toit */
+const panneau = plan(0.5, 0.128, 0, 1.385, 0.64, 0, dessin(1024, 262, () => { }, { libre: true })); panneau.rotation.x = -0.22; let texteP = '';
+function consigne(titre, t = '') { const c = titre + '|' + t; if (c === texteP) return; texteP = c; const g = panneau.material.tex.getContext(); g.fillStyle = '#f3e2a9'; g.fillRect(0, 0, 1024, 262); cadreTrait(g, 5, 5, 1014, 252, 10); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 82px ${POLICE}`; g.fillStyle = '#a8322a'; g.fillText(titre, 512, t ? 64 : 135); g.fillStyle = ENCRE; g.font = `500 52px ${POLICE}`; const L = ['']; for (const m of t.split(' ')) { const e = L[L.length - 1] + (L[L.length - 1] ? ' ' : '') + m; g.measureText(e).width > 960 ? L.push(m) : L[L.length - 1] = e; } L.forEach((l, i) => g.fillText(l, 512, 172 + (i - (L.length - 1) / 2) * 60)); panneau.material.tex.update(); }
+if (document.fonts) document.fonts.load('500 66px Oswald').then(() => { const [a, b] = texteP.split('|'); texteP = ''; if (a) consigne(a, b); }).catch(() => { });
+const heure = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+/* pare-brise : le givre est une petite grille qu'on efface à la main */
+const PB = { x: 0.67, y0: 0.93, y1: 1.44, z: 0.68, nx: 32, ny: 14 }, givre = new Float32Array(PB.nx * PB.ny), givreO = new Uint8Array(PB.nx * PB.ny * 4), tGivre = B.RawTexture.CreateRGBATexture(givreO, PB.nx, PB.ny, scene, false, false, B.Texture.BILINEAR_SAMPLINGMODE); tGivre.wrapU = tGivre.wrapV = 0; let givreM = 0, givreSale = true;
+B.Effect.ShadersStore.givreVertexShader = B.Effect.ShadersStore.boulehVertexShader.replace('uv * 2. - 1.', 'uv');
+B.Effect.ShadersStore.givreFragmentShader = `precision highp float; varying vec2 vU; uniform sampler2D image; float cri(vec2 p) { p = mat2(.8, .6, -.6, .8) * p; vec2 a = abs(fract(p) - .5); vec2 q = mat2(.5, .87, -.87, .5) * p * 1.7, b = abs(fract(q) - .5); return min(a.x + a.y * .35, b.x + b.y * .35); }
+void main() { float g = texture2D(image, vU).r, c = cri(vU * vec2(26., 11.)), k = g * 1.45 - .16 - c * .55; if (k < 0.) discard; vec3 o = k < .035 ? vec3(.1, .2, .27) : mix(vec3(.62, .8, .84), vec3(.94, .97, .95), step(.24, k + c * .3)); gl_FragColor = vec4(o, .93); }`;
+const mGivre = new B.ShaderMaterial('givre', scene, { vertex: 'givre', fragment: 'givre' }, { attributes: ['position', 'uv'], uniforms: ['world', 'viewProjection'], samplers: ['image'], needAlphaBlending: true }); mGivre.setTexture('image', tGivre); mGivre.backFaceCulling = false; const vitre = plan(PB.x * 2, PB.y1 - PB.y0, 0, (PB.y0 + PB.y1) / 2, PB.z, 0, mGivre); vitre.renderingGroupId = 0; vitre.alphaIndex = 1000;
+/* p : la main, en repère du cockpit. Rend ce qui a été enlevé */
+function essuyer(p, r = 0.1) { if (p.z < PB.z - 0.13 || p.z > PB.z + 0.2) return 0; const u = (p.x + PB.x) / (2 * PB.x) * PB.nx, v = (p.y - PB.y0) / (PB.y1 - PB.y0) * PB.ny, a = r / (2 * PB.x) * PB.nx, b = r / (PB.y1 - PB.y0) * PB.ny; let s = 0; for (let j = Math.max(0, Math.floor(v - b)); j < Math.min(PB.ny, v + b + 1); j++) for (let i = Math.max(0, Math.floor(u - a)); i < Math.min(PB.nx, u + a + 1); i++) if (((i + 0.5 - u) / a) ** 2 + ((j + 0.5 - v) / b) ** 2 < 1) { const q = j * PB.nx + i; s += givre[q]; givre[q] = 0; } if (s) givreSale = true; return s; }
+function givrer(dt, taux) { let s = 0; for (let i = 0; i < givre.length; i++) { if (taux) givre[i] = clamp(givre[i] + dt * taux * (0.6 + 0.8 * hache(i, 3, 3))); s += givre[i]; } givreM = s / givre.length; if (taux || givreSale) { for (let i = 0; i < givre.length; i++) givreO[i * 4] = givre[i] * 255; tGivre.update(givreO); givreSale = false; } vitre.setEnabled(givreM > 0.005); }
+
+/* le pilote qui s'en va en parachute, et l'éclair */
+const parachute = plan(5, 7.2, 0, -50, 20, 0, dessin(400, 576, g => { g.clearRect(0, 0, 400, 576); g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = ENCRE; for (const x of [40, 145, 255, 360]) { g.beginPath(); g.moveTo(x, 190); g.lineTo(200, 390); g.stroke(); } const arc = (a, b, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(a, 190); g.quadraticCurveTo(a + (200 - a) * 0.12, 24, 200, 14); g.quadraticCurveTo(b + (200 - b) * 0.12, 24, b, 190); g.quadraticCurveTo((a + b) / 2, 160, a, 190); g.fill(); g.stroke(); }; arc(20, 380, '#c8402f'); arc(110, 290, '#f3e8cc'); arc(168, 232, '#c8402f'); const el = (x, y, a, b, c, r = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, r, 0, 7); g.fill(); g.stroke(); }; el(180, 535, 13, 26, '#8a5a38'); el(222, 535, 13, 26, '#8a5a38'); el(200, 482, 42, 52, '#8a4f30'); el(148, 440, 12, 38, '#8a4f30', -0.7); el(262, 430, 12, 42, '#8a4f30', 0.9); el(200, 408, 38, 33, '#a9744a'); el(200, 424, 26, 18, '#7f5534'); el(200, 384, 38, 18, '#5a3d2a'); el(184, 392, 13, 11, '#bfe3e6'); el(216, 392, 13, 11, '#bfe3e6'); }, { alpha: true, libre: true })); parachute.setEnabled(false); parachute.alphaIndex = 4;
+const foudre = plan(60, 190, 0, 0, 160, 0, dessin(160, 512, g => { g.clearRect(0, 0, 160, 512); g.beginPath(); for (const p of [[92, 6], [30, 190], [74, 190], [28, 340], [70, 336], [44, 506], [132, 280], [88, 284], [126, 150], [84, 152], [120, 6]]) g.lineTo(...p); g.closePath(); g.fillStyle = '#fff3b0'; g.fill(); g.lineWidth = 8; g.lineJoin = 'round'; g.strokeStyle = ENCRE; g.stroke(); }, { alpha: true, libre: true })); foudre.setEnabled(false); foudre.alphaIndex = 3;
+const billet = dessin(64, 64, g => { g.fillStyle = '#e6ae35'; g.fillRect(0, 0, 64, 64); cadreTrait(g, 3, 3, 58, 58, 6); }, { libre: true }), confettis = Array.from({ length: 28 }, () => { const c = plan(0.03, 0.03, 0, -5, 0, 0, billet); c.d = [alea() * 1.2 - 0.6, alea() * 0.8, 0.25 + alea() * 0.3, alea() * 6]; return c; });
+
+/* ============================================================
+   LE JEU : le casque décide de tout. Le téléphone regarde, parle, et feuillette le manuel.
+   Principe : la tour sait, le pilote fait.
+   ============================================================ */
+let role = '', E = nouvelleManche('attente'), degats = 0, T = 0, chrono = 0, tFin = 0, enJeu = false, xrOn = false;
+const P = { x: 0, y: R.depart, z: 0, h: 0, roll: 0, pitch: 0, v: 60, vy: 0, gaz: 0.5, sx: 0, sy: 0, rebond: 0, regime: 1, pilote: 0 }; // l'avion
+const D = { freq: 0.5, signal: 0, prog: 0, pompe: 0, orage: 0, tFoudre: 0, tChoc: 0, tErreur: 0, gele: 0, tRadio: 0, tEssuie: 0, secousse: 0, posee: 0, vPose: 0, centre: 0, tDepart: 99 };
+const corps = { tete: V(0, OEIL_Y, 0), q: B.Quaternion.Identity(), mains: [V(0, -5, 0), V(0, -5, 0)], mq: [B.Quaternion.Identity(), B.Quaternion.Identity()] };
+const net = new Net('ludaro-pilote-', 'pilote1'), dire = () => { if (role === 'hote') net.tell({ k: 'etat', E }); };
+const MOTS = { 'RATÉ': 1, 'CLAC !': 1, 'CLIC !': 1, 'POP !': 1, 'POUET !': 1, 'BRAOUM !': 1, 'SCRONTCH !': 1, 'TEUF TEUF': 1, 'VROUM !': 1, 'BOING !': 1, 'SALUT !': 1, 'SCRIIITCH': 1 };
+const crier = (t, p = V(0, 1.22, 0.56)) => { mot(t, p); net.tell({ k: 'mot', t }); };
+const manettes = [null, null], vibrer = (i, g, d) => { try { const s = manettes[i], h = s && s.inputSource.gamepad && s.inputSource.gamepad.hapticActuators; if (h && h[0]) h[0].pulse(g, d); } catch (e) { } }, secouer = (g, d) => { vibrer(0, g, d); vibrer(1, g, d); }, jeu = () => E.phase === 'jeu', enVol = () => jeu() && E.etape < 3;
+
+/* --- déroulé --- */
+function lancer() { E = nouvelleManche('jeu'); degats = chrono = tFin = 0; Object.assign(P, { x: 0, y: R.depart, z: 0, h: 0, roll: 0, pitch: 0, v: 60, vy: 0, gaz: 0.5, sx: 0, sy: 0, rebond: 0, regime: 1, pilote: 0 }); Object.assign(D, { signal: 0, prog: 0, pompe: 0, orage: 0, tFoudre: 0, tChoc: 0, tErreur: 0, gele: 0, tRadio: 0, secousse: 0, posee: 0, tDepart: 0 }); D.freq = E.freq > 0.5 ? E.freq - 0.4 : E.freq + 0.4; tient.fill(null); givre.fill(0); givreSale = true; batirMonde(); son.coincoin(); crier('SALUT !', V(-0.36, 1.25, 0.58)); dire(); }
+function finir(ph, motif) { E.phase = ph; E.motif = motif; E.duree = Math.round(chrono); tFin = 0; tient.fill(null); ph === 'perdu' ? son.perdu() : son.bravo(); secouer(1, 400); dire(); }
+function abimer(x, motif) { degats = clamp(degats + x); if (degats >= 1 && jeu()) finir('perdu', motif); }
+function couperRadio() { if (!E.radio) return; E.radio = 0; D.prog = 0; D.tRadio = 0; let f; do f = tire(0.12, 0.88); while (Math.abs(f - D.freq) < 0.28); E.freq = f; dire(); }
+function tomberEnPanne() { E.panne = 1; E.nPanne++; E.k = 0; let s; do s = Math.floor(Math.random() * 6); while (s === E.sym && E.nPanne > 1); E.sym = s; son.tousse(); crier('TEUF TEUF'); secouer(0.8, 300); dire(); }
+/* une commande du moteur vient d'être actionnée */
+function actionner(k, p) {
+  if (k === 0) { son.clac(); } if (k === 1) son.bip(2); if (k === 2) son.bruit(0.2, 0.5, 700); if (k === 3) son.cran();
+  if (!jeu() || !E.panne) return; const s = E.manuel[E.sym]; if (k === s[E.k]) { E.k++; son.clonc(); crier('CLAC !', p); if (E.k === 3) { E.panne = 0; E.k = 0; son.vroum(); crier('VROUM !'); secouer(1, 300); } } else if (T - D.tErreur > 0.8) { D.tErreur = T; E.k = 0; son.prout(); crier('RATÉ', p); secouer(0.7, 160); abimer(R.erreur, 'choc'); } dire();
+}
+function frapper() { E.foudres++; son.tonnerre(); uMonde.eclair = 1; foudre.position.set(P.roll > 0 ? -45 : 45, 20, 150); D.tEclair = 0.35; crier('BRAOUM !'); secouer(1, 350); D.secousse = 1; abimer(R.foudre, 'foudre'); if (jeu()) couperRadio(); }
+function racler() { E.chocs++; D.tChoc = T; son.tole(); crier('SCRONTCH !'); secouer(1, 400); P.rebond = 1; D.secousse = 1; abimer(R.choc, 'relief'); dire(); }
+
+/* --- vol --- */
+function voler(dt) {
+  const k = r => 1 - Math.exp(-dt * r), sec = chrono >= R.duree, m = !E.panne && !sec, libre = !clavier && !tient.some(q => q && q.id === 'manche'), auto = !P.pilote || libre && (E.panne || !E.radio); let sx = P.sx, sy = P.sy; if (auto && P.z < R.L - R.finale) { sx = clamp(viseVallee() * 1.4, -0.7, 0.7); if (!P.pilote) sy = 0; } // manche lâché pour réparer : l'avion suit la vallée tout seul
+  if (E.etape === 2 && Math.abs(P.x) < 260 && P.z > R.L - 1500) sx = clamp(sx + 0.8 * clamp(plie(Math.atan2(-P.x, 650) - P.h), -0.4, 0.4), -1, 1); // petite aide pour rester dans l'axe
+  // hors de la carte, le vent ramène vers la vallée
+  const ex = P.x - milieu(P.z, E); if (Math.abs(ex) > 1350 || P.z > R.L + R.piste + 900 || P.z < -500) { const zc = P.z > R.L ? R.L - 1500 : P.z + 600; sx = clamp(plie(Math.atan2(milieu(zc, E) - P.x, zc - P.z) - P.h) * 1.6, -1, 1); }
+  P.regime += ((m ? 1 : 0) - P.regime) * k(m ? 2 : 1.2); const lourd = Math.max(0, givreM - 0.35) * 5;
+  P.roll += (sx * R.roulis - P.roll) * k(2.4); P.pitch += (sy * R.tangage - P.pitch) * k(2); P.v += ((m ? R.vMin + (R.vMax - R.vMin) * P.gaz : 46) - P.vy * 0.25 - P.v) * k(0.45); P.h = plie(P.h + Math.tan(P.roll) * R.virage / P.v * dt);
+  let vy = P.v * Math.sin(P.pitch) * (P.pitch < 0 ? 1.9 : 1.5) - (m ? 0 : R.plane) - lourd; const sol = hauteur(P.x, P.z), h = P.y - sol, piste = P.z > R.L - 60 && P.z < R.L + R.piste && Math.abs(P.x) < 170; // l'herbe autour de la piste compte aussi, mais elle abîme
+  if (P.rebond > 0) { P.rebond -= dt / 1.6; vy = Math.max(vy, 16 * P.rebond + 4); } else if (P.z > R.L - 350 && Math.abs(P.x) < 130) vy = Math.max(vy, -(2.5 + Math.max(0, h) * 0.3)); // effet de sol : l'arrondi est aidé
+  P.vy += (vy - P.vy) * k(P.rebond > 0 ? 6 : 3); P.y = Math.min(1500, P.y + P.vy * dt); P.x += Math.sin(P.h) * P.v * dt; P.z += Math.cos(P.h) * P.v * dt;
+  const s2 = hauteur(P.x, P.z); if (P.y < s2 + 5) {
+    const droit = Math.abs(P.h) < 0.55 && Math.abs(P.roll) < 0.4; if (piste && droit) { if (P.v > R.vPose && m) { P.y = s2 + 6; P.rebond = 0.55; D.secousse = 1; E.chocs++; son.crisse(); crier('BOING !'); secouer(1, 250); abimer(R.rebond, 'relief'); dire(); } else { E.etape = 3; P.y = s2 + 3.2; D.posee = 0; D.vPose = P.v; D.centre = Math.abs(P.x); son.crisse(); crier('SCRIIITCH'); secouer(1, 500); if (D.centre > R.large + 8) { D.secousse = 1; abimer(0.15, 'relief'); } dire(); } }
+    else if (sec) { P.y = s2 + 5; finir('perdu', 'essence'); } else { if (T - D.tChoc > 2.4) racler(); P.y = Math.max(P.y, s2 + 5); P.vy = Math.max(P.vy, 8); }
+  }
+}
+function rouler(dt) { const k = 1 - Math.exp(-dt * 3); D.posee += dt; P.v = Math.max(0, P.v - dt * 15); P.roll += (0 - P.roll) * k; P.pitch += (0 - P.pitch) * k; P.h += (0 - P.h) * k; P.y = R.sol + 3.2; P.x += Math.sin(P.h) * P.v * dt; P.z += Math.cos(P.h) * P.v * dt; P.regime += (0.15 - P.regime) * k * 0.3; D.secousse = Math.max(D.secousse, P.v / 160); if (P.v <= 0.1) finir('gagne', ''); }
+
+/* --- prises : p où, r portée, prendre, tenir, lacher --- */
+const tient = [null, null], depart = [V(0, 0, 0), V(0, 0, 0)], base = [{}, {}], prises = [], prise = o => { prises.push(o); return o; }, vise = [null, null], serre = [false, false];
+const poignee = () => MANCHE.add(V(P.sx * 0.11, 0, -P.sy * 0.1)), roulis = i => { const u = V(0, 1, 0).applyRotationQuaternion(corps.mq[i]); return Math.atan2(u.x, u.y); };
+prise({ id: 'manche', r: R.portee, p: poignee, prendre: i => { base[i] = { x: P.sx, y: P.sy }; if (jeu()) P.pilote = 1; }, tenir: i => { const d = corps.mains[i].subtract(depart[i]); P.sx = clamp(base[i].x + d.x / 0.13, -1, 1); P.sy = clamp(base[i].y - d.z / 0.12, -1, 1); } });
+prise({ id: 'gaz', r: R.portee, p: () => GAZ.add(V(0, 0, (P.gaz - 0.5) * 0.24)), prendre: i => { base[i] = { g: P.gaz }; }, tenir: i => { const a = Math.round(P.gaz * 12); P.gaz = clamp(base[i].g + (corps.mains[i].z - depart[i].z) / 0.24); if (Math.round(P.gaz * 12) !== a) { son.cran(); vibrer(i, 0.2, 14); } } });
+const P_RADIO = surTab(BOUTON[0] + 0.045, BOUTON[1], -0.06); prise({ id: 'radio', r: 0.12, p: () => P_RADIO, prendre: i => { base[i] = { a: roulis(i) }; }, tenir: i => { const a = roulis(i), d = plie(a - base[i].a), n = Math.round(D.freq * 50); base[i].a = a; if (Math.abs(d) < 1) D.freq = clamp(D.freq + d * 0.2); if (Math.round(D.freq * 50) !== n) { son.cran(); vibrer(i, 0.2, 12); } } });
+/* moteur : position de chaque commande, et retour du ressort */
+const C = { levier: 0, tirette: 0, bouton: 0, pompe: 0, haut: 1 }, P_LEV = surTab(-0.5, 0.06, -0.08), P_TIR = surTab(0.225, -0.108, -0.07), P_BOU = surTab(-0.29, -0.108, -0.03);
+prise({ id: 'levier', r: 0.1, p: () => surTab(-0.5, 0.06 - C.levier * 0.13, -0.08), prendre: i => { base[i] = { f: 0 }; }, tenir: i => { C.levier = clamp((depart[i].y - corps.mains[i].y) / 0.12); if (C.levier > 0.7 && !base[i].f) { base[i].f = 1; vibrer(i, 0.8, 60); actionner(0, P_LEV.add(V(0.12, 0.16, -0.06))); } } });
+prise({ id: 'tirette', r: 0.1, p: () => P_TIR.add(V(0, 0, -C.tirette * 0.09)), prendre: i => { base[i] = { f: 0 }; }, tenir: i => { C.tirette = clamp((depart[i].z - corps.mains[i].z) / 0.09); if (C.tirette > 0.7 && !base[i].f) { base[i].f = 1; vibrer(i, 0.8, 60); actionner(1, P_TIR.add(V(0, 0.2, -0.04))); } } });
+prise({ id: 'pompe', r: 0.12, p: () => POMPE.add(V(0, -C.pompe * 0.09, 0)), prendre: i => { base[i] = { c: C.pompe }; D.pompe = 0; C.haut = 1; }, tenir: i => { C.pompe = clamp(base[i].c + (depart[i].y - corps.mains[i].y) / 0.09); if (C.haut && C.pompe > 0.72) { C.haut = 0; son.bruit(0.14, 0.5, 500 + D.pompe * 200); vibrer(i, 0.6, 50); if (++D.pompe === 3) { D.pompe = 0; actionner(2, POMPE.add(V(-0.08, 0.2, 0))); } } else if (!C.haut && C.pompe < 0.32) C.haut = 1; } });
+prise({ id: 'bouton', r: 0.09, p: () => P_BOU, prendre: i => { C.bouton = 1; vibrer(i, 0.8, 60); actionner(3, P_BOU.add(V(0, 0.2, -0.04))); return false; } });
+const proche = p => { let m = null, md = 1; for (const q of prises) if (!tient.includes(q)) { const d = B.Vector3.Distance(p, q.p()) / q.r; if (d < md) { md = d; m = q; } } return m; };
+function attraper(i, q) { depart[i].copyFrom(corps.mains[i]); vibrer(i, 0.5, 40); if (q.prendre && q.prendre(i) === false) return; tient[i] = q; }
+const lacher = i => { tient[i] = null; };
+function mains() {
+  for (const i of [0, 1]) {
+    const g = manettes[i] && manettes[i].inputSource.gamepad, s = !!g && g.buttons.slice(0, 2).some(b => b.pressed), front = s && !serre[i]; serre[i] = s; if (g && g.buttons[5] && g.buttons[5].pressed && !recaler) recaler = 2;
+    if (front && !jeu() && E.phase !== 'attente' && tFin > 2.5) { lancer(); return; } if (!s && tient[i]) lacher(i); const q = tient[i] || corps.mains[i].y < -1 ? null : proche(corps.mains[i]); if (q !== vise[i]) { vise[i] = q; if (q) vibrer(i, 0.2, 18); } if (front && q) attraper(i, q);
+    if (!tient[i] && essuyer(corps.mains[i]) > 0.25) { vibrer(i, 0.35, 30); if (T - D.tEssuie > 0.16) { D.tEssuie = T; son.essuie(); } }
+  }
+}
+function ressorts(dt) {
+  const k = 1 - Math.exp(-dt * 7), a = id => tient.some(q => q && q.id === id); if (!a('manche') && !clavier) { P.sx -= P.sx * k; P.sy -= P.sy * k; } if (!a('levier')) C.levier -= C.levier * k; if (!a('tirette')) C.tirette -= C.tirette * k; if (!a('pompe')) C.pompe -= C.pompe * k * 0.6; C.bouton -= C.bouton * k;
+}
+let clavier = false;
+
+/* --- règles, une fois par image --- */
+let tTic = 0; const dansGel = () => P.y > R.gel || E.gels.some(z => Math.abs(P.z - z) < R.zoneGel * 0.5);
+function regles(dt) {
+  T += dt; D.tDepart += dt; for (const i of [0, 1]) if (tient[i]) tient[i].tenir(i, dt); ressorts(dt); uMonde.eclair = Math.max(0, uMonde.eclair - dt * 2.2); D.tEclair = Math.max(0, (D.tEclair || 0) - dt); D.secousse = Math.max(0, D.secousse - dt * 1.4);
+  const err = Math.abs(D.freq - E.freq); D.signal += ((E.radio ? 1 : clamp(1 - err / 0.34) * 0.8) - D.signal) * Math.min(1, dt * 9);
+  if (!jeu()) { tFin += dt; if (E.phase === 'attente') { uMonde.glisse += 60 * dt; P.roll += (P.sx * 0.12 - P.roll) * Math.min(1, dt * 2); P.pitch += (P.sy * 0.05 - P.pitch) * Math.min(1, dt * 2); } givrer(dt, 0); return; }
+  if (E.etape === 3) { rouler(dt); givrer(dt, 0); return; }
+  // radio
+  if (!E.radio) { D.tRadio += dt; D.prog = err < R.justeRadio ? D.prog + dt / R.tenueRadio : 0; if (D.prog >= 1) { E.radio = 1; D.prog = 0; son.accroche(); crier('CLIC !', P_RADIO.add(V(-0.1, 0.2, -0.05))); secouer(0.5, 120); if (E.etape === 0) E.etape = 1; dire(); } }
+  if (E.etape === 0) { uMonde.glisse += 60 * dt; P.y = R.depart; const k = 1 - Math.exp(-dt * 2); P.roll += (P.sx * 0.12 - P.roll) * k; P.pitch += (P.sy * 0.05 - P.pitch) * k; givrer(dt, 0); return; }
+  chrono += dt; const reste = R.duree - chrono; if (reste < 30 && reste > 0 && Math.ceil(reste) !== tTic) { tTic = Math.ceil(reste); son.tic(); }
+  voler(dt); if (!enVol()) return;
+  if (E.etape === 1 && P.z > R.L - R.finale) { E.etape = 2; dire(); }
+  // pannes, coupure, orages, givre
+  if (E.etape === 1 && !E.panne && E.radio && E.pannes.length && P.z > E.pannes[0]) { E.pannes.shift(); tomberEnPanne(); }
+  if (E.etape === 1 && !E.panne && E.coupure && P.z > E.coupure) { E.coupure = 0; if (E.radio && !E.foudres) { son.bruit(0.5, 0.7, 2600); couperRadio(); } }
+  let o = 0; for (const q of E.orages) { const p = placeOrage(q, chrono), d = Math.hypot(P.x - p.x, P.z - p.z); if (d < p.r) o = 1; else if (d < p.r * 1.35) o = Math.max(o, 0.4); } D.orage = o; if (o === 1) { D.tFoudre += dt; D.secousse = Math.max(D.secousse, 0.4); if (D.tFoudre > 1.4) { D.tFoudre = -3.2; frapper(); if (!jeu()) return; } } else D.tFoudre = Math.min(1, D.tFoudre + dt * 0.5);
+  D.gele = dansGel() ? 1 : 0; givrer(dt, D.gele ? R.gelVite : 0); if (D.secousse > 0.3 && Math.random() < dt * 9) secouer(D.secousse * 0.6, 50);
+}
+
+/* --- textes du casque : un titre, une phrase --- */
+const auHasard = (L, s) => L[(s || 0) % L.length];
+function verdict() {
+  const n = E.n, r = R.duree - E.duree; if (E.phase === 'gagne') return E.chocs + E.foudres === 0 ? auHasard(['Pas une égratignure !', 'Atterrissage de velours !', 'Un vrai duo d’as !'], n) : degats > 0.7 ? auHasard(['Posé, en petits morceaux !', 'L’avion tient par la peinture !', 'Il manque des boulons…'], n) : r < 25 ? auHasard(['Posé sur les vapeurs !', 'Il restait un dé à coudre d’essence !'], n) : D.centre > R.large + 8 ? auHasard(['Posé dans les pâquerettes !', 'La pelouse s’en souviendra !'], n) : auHasard(['Tout le monde applaudit !', 'Posé ! Le pilote est renvoyé.', 'Bienvenue à destination !'], n);
+  return { essence: auHasard(['Panne sèche dans un champ !', 'Plus une goutte !'], n), foudre: auHasard(['Avion grillé à point !', 'Foudroyé !'], n) }[E.motif] || auHasard(['Avion en confettis !', 'La montagne n’a pas bougé !', 'Tout le monde en parachute !'], n);
+}
+function phrase() {
+  if (net.cut) return ['Liaison coupée', 'On attend la tour de contrôle…']; if (E.phase === 'attente') return ['Le pilote a disparu', 'Attrape avec la gâchette. Essaie le manche et les gaz. Touche B ou Y pour te recentrer.'];
+  if (!jeu()) return [verdict(), E.phase === 'gagne' ? `Vol de ${heure(E.duree)}. Gâchette pour repartir.` : 'Gâchette pour repartir.']; if (E.etape === 3) return ['Posé !', 'Ça freine…'];
+  if (E.etape === 0) return ['Appelle la tour', 'Attrape le bouton de la radio et tourne le poignet. Ton complice te guide.'];
+  if (E.panne) return ['Moteur en panne !', E.k ? `Encore ${3 - E.k}. Écoute la tour.` : 'Décris le dessin du voyant rouge à la tour.']; if (!E.radio) return ['Radio perdue !', 'La tour ne te voit plus. Retrouve la fréquence.']; if (givreM > 0.3) return ['Du givre !', 'Frotte la vitre avec ta main.']; if (chrono >= R.duree) return ['Plus d’essence !', 'Plane jusqu’à la piste.'];
+  if (!P.pilote) return ['Prends le manche', 'Tire vers toi pour monter, pousse pour descendre.']; if (E.etape === 2) return ['L’approche', 'Baisse les gaz, vitesse dans le vert. Suis les lumières.']; return ['En vol', 'La tour voit les montagnes. Fais ce qu’elle dit.'];
+}
+
+/* --- image du casque --- */
+const vertL = hex('#49d6a4'), rougeL = hex('#ff3b30'), secousseP = V(0, 0, 0);
+function image(dt, t) {
+  if (role === 'client') return; const fin = P.z > R.L - 2600 ? doux((P.z - (R.L - 2600)) / 1100) : 0; const brume = E.phase === 'attente' || jeu() && E.etape === 0; uMonde.vue += ((brume ? 330 : 1000 + 1700 * fin) - uMonde.vue) * Math.min(1, dt * 0.8); uMonde.dens = 1 - fin * 0.85; batirMonde(); placerMonde();
+  const W = rig.getWorldMatrix(), s = D.secousse; mEncre.setVector3('lampe', B.Vector3.TransformCoordinates(LAMPE, W)); mEncre.setVector3('lune', B.Vector3.TransformNormal(LUNEV, W)); const r = degats > 0.65 && jeu() ? 0.12 * (1 + Math.sin(t * 5)) : 0; teinte.set(1 + r, 1 - r, 1 - r); mEncre.setColor3('teinte', teinte); mEncre.setFloat('noir', 0); mEncre.setVector3('torP', torZ); mEncre.setVector3('torD', torZ);
+  manche.rotation.z = -P.sx * 0.26; manche.rotation.x = -P.sy * 0.24; manette.position.z = GAZ.z + (P.gaz - 0.5) * 0.24; levier.position.y = 0.06 - C.levier * 0.13; tirette.position.z = -0.01 - C.tirette * 0.09; poussoir.position.z = -0.012 + C.bouton * 0.014; pompe.position.y = POMPE.y - C.pompe * 0.09; molette.rotation.z = -D.freq * 5; aRadio.position.x = 0.363 + D.freq * 0.124;
+  aAlt.rotation.z = -ANG(clamp(P.y / 1200)); aVit.rotation.z = -ANG(clamp(P.v * 3 / 320)); aFuel.rotation.z = -ANG(clamp(1 - chrono / R.duree)); mBoule.setFloat('roulis', -P.roll); mBoule.setFloat('tangage', -P.pitch); peindreVoyant(jeu() && E.panne ? E.sym : -1); if (jeu() && E.panne) voyant.material.setColor3('teinte', Math.sin(t * 7) > -0.4 ? blanc : gris); else voyant.material.setColor3('teinte', blanc);
+  lampeR.material.emissiveColor.copyFrom(jeu() && !E.radio ? Math.sin(t * 6) > 0 ? rougeL : grisR : vertL); mascotte.t.rotation.set(Math.sin(t * 5.1) * (0.06 + s * 0.3) - P.pitch, 0, P.roll * 0.9 + Math.sin(t * 6.3) * (0.05 + s * 0.35));
+  anneaux.forEach((a, i) => { const q = vise[i]; a.setEnabled(!!q); if (q) { a.position.copyFrom(q.p()); a.scaling.setAll(0.62 * (0.92 + 0.08 * Math.sin(t * 8))); } });
+  for (const k in mots) { const m = mots[k]; if (m.t > 0) m.t -= dt; m.setEnabled(m.t > 0); const u = 0.8 - m.t; m.scaling.setAll(0.62 * (u < 0.12 ? 0.4 + u * 6 : 1.12 - Math.min(u - 0.12, 0.1))); }
+  gants.forEach((g, i) => { const m = tient[i]; g.position.copyFrom(m && m.id !== 'radio' ? m.p() : corps.mains[i]); g.rotationQuaternion = corps.mq[i]; g.setEnabled(xrOn || !!m); });
+  foudre.setEnabled(D.tEclair > 0.05); { const u = D.tDepart, v = jeu() && u < 11; parachute.setEnabled(v); if (v) { parachute.position.set(-3 - u * 1.1, 4 + u * 0.35, 26 - u * 1.1); parachute.rotation.set(0, Math.atan2(parachute.position.x, parachute.position.z), Math.sin(t * 1.7) * 0.16); } }
+  confettis.forEach(c => { if (E.phase === 'gagne') { c.position.set(c.d[0], 1.6 - (t * 0.3 + c.d[1]) % 0.8, c.d[2]); c.rotation.set(t * 3 + c.d[3], t * 2, 0); } else c.position.y = -5; });
+  son.fond(jeu() || E.phase === 'attente' ? P.regime * (0.35 + 0.65 * P.gaz) : 0.02, enJeu ? clamp((P.v - 20) / 60) * (0.6 + s) : 0, jeu() && !E.radio ? 0.3 + D.signal * 0.5 : 0);
+}
+const torZ = V(0, 0, 1), blanc = new B.Color3(1, 1, 1), gris = new B.Color3(0.5, 0.45, 0.45), grisR = hex('#40201c');
+
+/* --- mesures envoyées vingt fois par seconde --- */
+const ETAT = () => [degats, chrono, P.x, P.y, P.z, P.h, P.roll, P.pitch, P.v, P.vy, P.gaz, P.pilote, D.freq, D.signal, D.prog, D.orage, D.gele, givreM, D.pompe, D.centre];
+const envoyer = () => net.montrer(ETAT());
+function recevoir(dt) {
+  const p = net.geste; if (!p || p.length !== 21) return; const k = 1 - Math.exp(-dt * 12); let x, y, z, h, f; [, degats, chrono, x, y, z, h, P.roll, P.pitch, P.v, P.vy, P.gaz, P.pilote, f, D.signal, D.prog, D.orage, D.gele, givreM, D.pompe, D.centre] = p;
+  if (Math.hypot(x - P.x, z - P.z) > 400) { P.x = x; P.y = y; P.z = z; P.h = h; } P.x += (x - P.x) * k; P.y += (y - P.y) * k; P.z += (z - P.z) * k; P.h = plie(P.h + plie(h - P.h) * k); D.freq += (f - D.freq) * k;
+}
+
+/* ============================================================
+   PAGE : accueil, écran de la tour, entrée en VR, boucle
+   ============================================================ */
+const erreur = t => { $('erreur').textContent = t || ''; };
+let veille = null; const eveil = async () => { try { veille = await navigator.wakeLock.request('screen'); } catch (e) { } };
+$('b-casque').onclick = async () => { son.init(); role = 'hote'; $('p-role').hidden = true; $('p-hote').hidden = false; net.create(); let ok = false; try { ok = !!navigator.xr && await navigator.xr.isSessionSupported('immersive-vr'); } catch (e) { } $('b-vr').hidden = !ok; $('b-ecran').hidden = false; $('b-ecran').className = ok ? '' : 'fort'; };
+$('b-tel').onclick = () => { son.init(); role = 'client'; $('p-role').hidden = true; $('p-client').hidden = false; $('saisie').focus(); };
+const rejoindre = () => { const c = $('saisie').value.replace(/\D/g, ''); if (c.length !== 6) return erreur('Il faut six chiffres.'); son.init(); erreur('Connexion…'); eveil(); net.join(c); };
+$('b-join').onclick = rejoindre; $('saisie').onkeydown = e => { if (e.key === 'Enter') rejoindre(); };
+net.change = () => {
+  if (net.err) erreur(net.err); else if (net.status === 'connecte') erreur('');
+  if (role === 'hote') { $('code').textContent = net.code || '······'; $('etat-hote').textContent = net.on ? 'La tour est connectée.' : net.status === 'attente' ? 'En attente du téléphone…' : net.status === 'parti' ? 'La tour est partie. Recharge la page.' : 'Connexion…'; }
+  if (role === 'client' && net.status === 'connecte') { $('accueil').hidden = true; $('jeu').classList.add('op'); $('barre').hidden = false; $('c').hidden = true; }
+};
+let pageM = -1;
+net.dit = m => {
+  if (role === 'hote') { if (m.k === '_connecte' || m.k === '_retour') { dire(); net.tell({ k: 'pret', v: enJeu }); } else if (m.k === 'go' && enJeu && !jeu()) lancer(); return; }
+  if (m.k === 'pret') { enJeu = !!m.v; pupitre(); }
+  if (m.k === 'etat' && m.E && Array.isArray(m.E.orages) && Array.isArray(m.E.manuel)) { const a = E; E = m.E; if (a.n !== E.n || a.nPanne !== E.nPanne) pageM = -1; if (a.phase !== E.phase && E.phase !== 'attente') E.phase === 'perdu' ? son.perdu() : son.bravo(); if (E.radio && !a.radio && a.n === E.n) son.accroche(); if (E.panne && !a.panne) { son.alerte(); if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } if (E.k > a.k) son.clonc(); terrain(E); pupitre(); }
+  if (m.k === 'mot' && MOTS[m.t]) { if (m.t === 'BRAOUM !') { son.tonnerre(0.5); tCrac = 0.5; } if (m.t === 'SCRONTCH !' || m.t === 'BOING !') { son.tole(); tCrac = 0.5; } if (m.t === 'RATÉ') { son.prout(); tCrac = 0.25; } }
+  if (m.k === '_parti') $('msg').innerHTML = '<span>Le pilote est parti. Recharge la page.</span>';
+};
+$('b-go').onclick = () => { son.init(); net.tell({ k: 'go' }); };
+/* manuel : six voyants à toucher, puis trois gestes à lire */
+const COULEUR = ['#c8402f', '#e6ae35', '#3f8f63', '#ffffff'];
+VOYANTS.forEach((v, i) => { const b = document.createElement('button'), c = document.createElement('canvas'); b.setAttribute('aria-label', nomVoyant(i)); c.width = 200; c.height = 200; picto(c.getContext('2d'), 100, 108, 88, i); b.append(c); b.onclick = () => { son.init(); son.cran(); pageM = i; pupitre(); }; $('manuel').append(b); });
+$('b-page').onclick = () => { pageM = -1; pupitre(); };
+function pupitre() {
+  const j = jeu(); $('b-go').style.display = j || !enJeu ? 'none' : 'block'; $('b-go').textContent = E.phase === 'attente' ? 'Lancer le vol' : 'Repartir'; $('jeu').classList.toggle('enjeu', j); const pn = j && !!E.panne; $('manuel').hidden = !pn || pageM >= 0; $('suite').hidden = !pn || pageM < 0; $('outil').hidden = pn; $('fiche').classList.toggle('rouge', pn);
+  if (pn && pageM >= 0) { const g = $('b-page').firstChild.getContext('2d'); g.clearRect(0, 0, 160, 220); picto(g, 80, 100, 70, pageM); texte(g, 'changer', 80, 198, 26, '#f3e8cc'); const L = $('suite').querySelector('ol'); L.innerHTML = ''; E.manuel[pageM].forEach((c, i) => { const l = document.createElement('li'), p = document.createElement('i'); p.style.background = COULEUR[c]; l.append(p, COMMANDES[c].v); if (pageM === E.sym) l.className = i < E.k ? 'fait' : i === E.k ? 'ici' : ''; L.append(l); }); }
+}
+/* ---------- radar : vu de dessus, l'avion monte toujours vers le haut de l'écran ---------- */
+let tCrac = 0, tCarte = 0; const texte = (g, t, x, y, p, c = ENCRE, a = 'center', gras = 600) => { g.font = `${gras} ${p}px ${POLICE}`; g.textAlign = a; g.textBaseline = 'middle'; g.fillStyle = c; g.fillText(t, x, y); };
+function toile(id) { const c = $(id), w = c.clientWidth, h = c.clientHeight, d = Math.min(devicePixelRatio || 1, 2); if (!w || !h) return null; if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); } const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return [g, w, h]; }
+const K = { px: 16, w: 250, h: 250, c: document.createElement('canvas'), x: 0, z: 0 }; K.c.width = K.w; K.c.height = K.h; const kg = K.c.getContext('2d'), kI = kg.createImageData(K.w, K.h), kN = new Uint8Array(K.w * K.h);
+/* 3 plus haut que l'avion, 2 trop juste, 1 et 0 libres */
+function carte() {
+  K.x = P.x - K.w * K.px / 2; K.z = P.z - 1150; const D8 = kI.data; for (let j = 0; j < K.h; j++) for (let i = 0; i < K.w; i++) { const h = hauteur(K.x + i * K.px, K.z + (K.h - 1 - j) * K.px); kN[j * K.w + i] = h > P.y - 12 ? 3 : h > P.y - 100 ? 2 : h > P.y - 270 ? 1 : 0; }
+  const TN = [[111, 163, 141], [170, 190, 140], [226, 160, 62], [200, 64, 47]]; for (let j = 0; j < K.h; j++) for (let i = 0; i < K.w; i++) { const q = j * K.w + i, n = kN[q], b = i && kN[q - 1] !== n || j && kN[q - K.w] !== n; let c = TN[n]; if (n === 3 && (i + j) % 9 < 2) c = [150, 40, 32]; if (b) c = n > 1 || kN[q - 1] > 1 || kN[q - K.w] > 1 ? [10, 15, 20] : [84, 128, 112]; D8[q * 4] = c[0]; D8[q * 4 + 1] = c[1]; D8[q * 4 + 2] = c[2]; D8[q * 4 + 3] = 255; } kg.putImageData(kI, 0, 0);
+}
+/* chemin prévu si le pilote ne touche à rien, ou avec un autre virage */
+function chemin(n, tour = Math.tan(P.roll) * R.virage / Math.max(P.v, 30)) { const L = []; let x = P.x, z = P.z, h = P.h; for (let i = 0; i < n * 2; i++) { h += tour * 0.5; x += Math.sin(h) * P.v * 0.5; z += Math.cos(h) * P.v * 0.5; L.push([x, z]); } return L; }
+const plafond = L => L.reduce((a, [x, z]) => Math.max(a, hauteur(x, z)), 0), touche = L => E.orages.map(o => placeOrage(o, chrono)).find(o => L.some(([x, z]) => Math.hypot(x - o.x, z - o.z) < o.r));
+function tracerRadar(t, dt) {
+  const Z = toile('plan'); if (!Z) return; const [g, w, h] = Z, cx = w / 2, cy = h * 0.76, S = (cy - 46) / 2050; if ((tCarte -= dt) <= 0) { tCarte = 0.22; carte(); }
+  g.fillStyle = '#17303b'; g.fillRect(0, 0, w, h); g.save(); g.translate(cx, cy); if (tCrac > 0) { tCrac -= dt; g.translate(Math.sin(t * 90) * 7, Math.cos(t * 70) * 5); } g.rotate(-P.h); const X = x => (x - P.x) * S, Y = z => -(z - P.z) * S;
+  g.imageSmoothingEnabled = true; g.drawImage(K.c, X(K.x), Y(K.z + K.h * K.px), K.w * K.px * S, K.h * K.px * S);
+  // brouillard givrant
+  for (const z of E.gels) { const a = R.zoneGel / 2, y0 = Y(z + a), y1 = Y(z - a); g.save(); g.beginPath(); g.rect(X(P.x - 2600), y0, 5200 * S, y1 - y0); g.clip(); g.fillStyle = '#d5edf055'; g.fillRect(X(P.x - 2600), y0, 5200 * S, y1 - y0); g.strokeStyle = '#eefafa'; g.lineWidth = 2; for (let i = -18; i < 18; i++) for (let k = 0; k < 3; k++) { const x = X(i * 230 + k * 90), y = y0 + (k + 0.5) / 3 * (y1 - y0); for (let q = 0; q < 3; q++) { const c = q * Math.PI / 3; g.beginPath(); g.moveTo(x - Math.cos(c) * 6, y - Math.sin(c) * 6); g.lineTo(x + Math.cos(c) * 6, y + Math.sin(c) * 6); g.stroke(); } } g.restore(); }
+  // piste
+  g.fillStyle = ENCRE; g.fillRect(X(-R.large - 30), Y(R.L + R.piste), (2 * R.large + 60) * S, R.piste * S); g.strokeStyle = '#f3e8cc'; g.lineWidth = 2; g.setLineDash([6, 5]); g.beginPath(); g.moveTo(X(0), Y(R.L)); g.lineTo(X(0), Y(R.L + R.piste)); g.stroke(); g.strokeStyle = '#f3e8cc'; g.beginPath(); g.moveTo(X(0), Y(R.L)); g.lineTo(X(0), Y(R.L - 2300)); g.stroke(); g.setLineDash([]);
+  // orages
+  for (const o of E.orages) { const p = placeOrage(o, chrono), x = X(p.x), y = Y(p.z), r = p.r * S; g.save(); g.translate(x, y); g.fillStyle = '#26333ff0'; g.strokeStyle = ENCRE; g.lineWidth = 3.5; g.lineJoin = 'round'; g.beginPath(); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + t * 0.12; g.moveTo(Math.cos(a) * r * 0.72 + r * 0.36, Math.sin(a) * r * 0.72); g.arc(Math.cos(a) * r * 0.72, Math.sin(a) * r * 0.72, r * 0.36, 0, 7); } g.stroke(); g.fill(); g.beginPath(); g.arc(0, 0, r * 0.8, 0, 7); g.fill(); g.rotate(P.h); const f = Math.sin(t * 5 + o.z) > -0.5; g.fillStyle = f ? '#ffd86a' : '#8a7a45'; g.lineWidth = 2.5; g.beginPath(); for (const q of [[4, -17], [-9, 2], [-1, 2], [-5, 17], [10, -4], [2, -4], [9, -17]]) g.lineTo(q[0] * r / 28, q[1] * r / 28); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+  // route prévue
+  const L = chemin(16); L.forEach(([x, z], i) => { if (i % 4 !== 3) return; g.fillStyle = '#fff6e0'; g.strokeStyle = ENCRE; g.lineWidth = 2; g.beginPath(); g.arc(X(x), Y(z), 5 - i * 0.07, 0, 7); g.fill(); g.stroke(); }); g.restore();
+  // avion
+  g.save(); g.translate(cx, cy); g.scale(1.25 * Math.max(0.75, 1), 1.25); g.transform(Math.cos(P.roll), 0, 0, 1, 0, 0); g.fillStyle = '#f3e8cc'; g.strokeStyle = ENCRE; g.lineWidth = 2.6; g.lineJoin = 'round'; g.beginPath(); for (const q of [[0, -19], [4, -12], [4, -5], [23, 0], [23, 6], [4, 5], [3, 14], [10, 18], [10, 22], [-10, 22], [-10, 18], [-3, 14], [-4, 5], [-23, 6], [-23, 0], [-4, -5], [-4, -12]]) g.lineTo(...q); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#c8402f'; g.fillRect(-2.5, -13, 5, 7); g.strokeStyle = '#c8402f'; g.lineWidth = 3; if (P.regime !== 0 && !E.panne) { g.beginPath(); g.ellipse(0, -20, 9 * Math.abs(Math.sin(t * 25)) + 2, 1.4, 0, 0, 7); g.stroke(); } g.restore();
+  // cap vers la piste
+  const dx = -P.x, dz = R.L - P.z, dist = Math.hypot(dx, dz), a = plie(Math.atan2(dx, dz) - P.h); g.save(); g.translate(clamp(cx + Math.sin(a) * w * 0.8, 76, w - 76), 66); g.fillStyle = '#0a0f14'; g.fillRect(-56, -15, 112, 30); texte(g, dz > 0 ? `Piste ${(dist / 1000).toFixed(1).replace('.', ',')} km` : dz > -R.piste ? 'Piste' : 'Trop loin !', 0, 1, 16, '#e6ae35'); if (Math.abs(a) > 0.35) { g.fillStyle = '#e6ae35'; const s = Math.sign(a); g.beginPath(); g.moveTo(s * 72, 0); g.lineTo(s * 60, -10); g.lineTo(s * 60, 10); g.fill(); } g.restore();
+  g.textAlign = 'left'; const pl = (t, y, x = 8) => { g.font = `600 15px ${POLICE}`; const l = g.measureText(t).width + 14; g.fillStyle = '#0a0f14'; g.fillRect(x, y - 13, l, 26); texte(g, t, x + 7, y + 1, 15, '#f3e8cc', 'left'); }; if (jeu()) pl(`Altitude ${Math.round(P.y / 10) * 10} m`, h - 50); if (jeu()) pl(`Vitesse ${Math.round(P.v * 3 / 5) * 5}`, h - 20);
+  // sans radio : neige sur l'écran
+  const n = E.radio ? 0 : 1 - D.signal * 0.35; if (n > 0) { g.fillStyle = '#8a938f'; g.globalAlpha = n; g.fillRect(0, 0, w, h); g.globalAlpha = 1; for (let i = 0; i < 420; i++) { g.fillStyle = Math.random() < 0.5 ? '#0a0f14' : '#f3e8cc'; g.fillRect(Math.random() * w, Math.random() * h, 3 + Math.random() * 26, 2.5); } g.fillStyle = '#0a0f14'; g.fillRect(cx - 118, h * 0.42 - 27, 236, 54); texte(g, E.etape ? 'RADIO PERDUE' : 'PAS DE SIGNAL', cx, h * 0.42 + 1, 30, '#e6ae35', 'center', 700); }
+}
+/* ---------- instrument du bas : ce que la tour voit selon le moment ---------- */
+const ecrire = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; }, dis = (t, a, b) => { ecrire('titre', t); ecrire('dis', a); ecrire('aide', b); };
+const cadreT = (g, w, h) => cadreTrait(g, 2, 2, w - 4, h - 4, 4);
+function tracerOutil(t) {
+  if (E.panne) { const rate = pageM >= 0 && pageM !== E.sym && E.k === 0; return dis(`Panne moteur${E.panne && pageM < 0 ? ' : le manuel' : ''}`, pageM < 0 ? '« Décris-moi le voyant rouge ! »' : E.k < 3 ? `« ${COMMANDES[E.manuel[pageM][Math.min(2, pageM === E.sym ? E.k : 0)]].v}. »` : '', pageM < 0 ? 'Touche le même dessin que lui.' : rate ? 'Lis dans l’ordre. Si ça rate, vérifiez le dessin ensemble.' : 'Lis dans l’ordre. Manche lâché, l’avion suit la vallée en descendant.'); }
+  const Z = toile('outil'); if (!Z) return; const [g, w, h] = Z; g.clearRect(0, 0, w, h); g.lineJoin = 'round';
+  if (!E.radio) { // deux ondes à superposer
+    const d = E.freq - D.freq, bon = Math.abs(d) < R.justeRadio, cy = h * 0.5, on = (f, c, l) => { g.strokeStyle = c; g.lineWidth = l; g.beginPath(); for (let x = 4; x < w - 4; x += 3) { const y = cy + Math.sin((x - w / 2) * (0.03 + f * 0.09) + t * 3) * h * 0.33; x > 4 ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }; g.fillStyle = '#17303b'; g.fillRect(0, 0, w, h); on(E.freq, '#2fae7c', 11); on(D.freq, bon ? '#fff6e0' : '#ff7a4a', 5); if (D.prog > 0) { g.fillStyle = '#2fae7c'; g.fillRect(0, h - 12, w * D.prog, 12); } cadreT(g, w, h);
+    return dis(E.etape ? 'Radio perdue' : 'Trouver la fréquence', bon ? '« Stop ! Ne bouge plus. »' : `« Tourne la radio vers la ${d > 0 ? 'droite' : 'gauche'}${Math.abs(d) < 0.1 ? ', doucement' : ''}. »`, 'L’onde orange doit recouvrir la verte. Trop large : à droite. Trop serrée : à gauche.');
+  }
+  const kx = v => 8 + v * (w - 16);
+  if (E.etape >= 2) { // profil d'approche et axe
+    const l = Math.min(w * 0.27, h - 8), W = w - l - 12, d0 = R.L + 500 - P.z, tot = Math.max(1100, d0 + 250), Xp = z => 26 + (z - (P.z - 120)) / tot * (W - 32), top = Math.max(200, P.y + 60, pente(P.z) + 70), Yp = y => h - 16 - (y - R.sol) / top * (h - 34); g.save(); g.beginPath(); g.rect(0, 0, W, h); g.clip(); g.fillStyle = '#a9cdca'; g.fillRect(0, 0, W, h); g.fillStyle = '#5f7f5a'; g.fillRect(0, h - 16, W, 16); g.fillStyle = ENCRE; g.fillRect(Xp(R.L), h - 18, Xp(R.L + R.piste) - Xp(R.L), 7); g.strokeStyle = '#2fae7c'; g.lineWidth = 15; g.globalAlpha = 0.6; g.beginPath(); for (let z = P.z - 160; z < R.L + 150; z += 40) g.lineTo(Xp(z), Yp(pente(z))); g.stroke(); g.globalAlpha = 1; g.translate(Xp(P.z), Yp(P.y)); g.rotate(-P.pitch * 1.6); g.fillStyle = '#f3e8cc'; g.strokeStyle = ENCRE; g.lineWidth = 2.5; g.beginPath(); for (const q of [[17, 1], [9, -5], [-12, -4], [-17, -12], [-21, -12], [-18, 2], [-8, 5], [11, 5]]) g.lineTo(...q); g.closePath(); g.fill(); g.stroke(); g.restore(); cadreT(g, W, h);
+    const cx = W + 12 + l / 2, av = plie(Math.atan2(-P.x, Math.max(650, (R.L - P.z) * 0.55)) - P.h - Math.tan(P.roll) * 0.35), e = clamp(-av / 0.3, -1, 1); g.fillStyle = '#17303b'; g.fillRect(W + 12, 0, l, h); g.fillStyle = '#56656f'; g.beginPath(); g.moveTo(cx - 6, 18); g.lineTo(cx + 6, 18); g.lineTo(cx + 24, h - 26); g.lineTo(cx - 24, h - 26); g.fill(); const fx = cx + e * (l / 2 - 14); g.fillStyle = Math.abs(e) < 0.28 ? '#2fae7c' : '#ff7a4a'; g.beginPath(); g.moveTo(fx, h * 0.42); g.lineTo(fx + 12, h * 0.42 + 25); g.lineTo(fx - 12, h * 0.42 + 25); g.fill(); g.strokeStyle = ENCRE; g.lineWidth = 2.5; g.stroke(); texte(g, 'axe', cx, h - 13, 15, '#f3e8cc'); g.save(); g.translate(W + 12, 0); cadreT(g, l, h); g.restore();
+    if (E.etape === 3) return dis('Posé !', '« Bravo, laisse rouler ! »', 'L’avion freine tout seul.'); const dy = P.y - pente(P.z), vite = P.v > R.vPose - 2; if (P.z > R.L + R.piste - 150) return dis('Piste manquée', '« Remonte et fais demi-tour ! »', 'Ramène-le devant la piste.');
+    const surP = P.z > R.L - 60, bas = surP || dy > 40, haut2 = !surP && dy < -30, cote = Math.abs(e) > 0.26 && !surP ? `Un peu à ${e > 0 ? 'gauche' : 'droite'}` : ''; const c = cote ? `« ${cote}${bas ? ', et descends' : haut2 ? ', et remonte' : ''}. »` : surP ? '« Descends, pose-toi ! »' : bas ? '« Descends doucement. »' : haut2 ? '« Remonte un peu ! »' : vite ? '« Baisse les gaz ! »' : '« Parfait, continue comme ça. »'; return dis('L’approche', c, vite && P.z > R.L - 1400 ? 'Trop vite, il va rebondir sur la piste.' : 'Garde l’avion dans la bande verte et la flèche au centre.');
+  }
+  // en vol : la coupe du relief devant lui
+  const L = chemin(28), n = L.length, haut = Math.max(P.y + 260, 760), Y = y => h - 6 - y / haut * (h - 14); g.fillStyle = '#a9cdca'; g.fillRect(0, 0, w, h); if (Y(R.gel) > 0) { g.fillStyle = '#e6f5f6'; g.fillRect(0, 0, w, Y(R.gel)); texte(g, 'givre', w - 28, Math.max(12, Y(R.gel) - 11), 14, '#3f7487'); }
+  g.fillStyle = '#6d7a5e'; g.strokeStyle = ENCRE; g.lineWidth = 3; g.beginPath(); g.moveTo(0, h + 5); g.lineTo(0, Y(hauteur(P.x, P.z))); L.forEach(([x, z], i) => g.lineTo(32 + (i + 1) / n * (w - 32), Y(hauteur(x, z)))); g.lineTo(w + 5, h + 5); g.closePath(); g.fill(); g.stroke(); g.strokeStyle = '#c8402f'; g.setLineDash([8, 7]); g.lineWidth = 3; g.beginPath(); g.moveTo(52, Y(P.y)); g.lineTo(w, Y(clamp(P.y + P.vy * 9, 0, 1400))); g.stroke(); g.setLineDash([]);
+  g.save(); g.translate(32, Y(P.y)); g.rotate(-P.pitch * 1.6); g.fillStyle = '#f3e8cc'; g.strokeStyle = ENCRE; g.lineWidth = 2.5; g.beginPath(); for (const q of [[17, 1], [9, -5], [-12, -4], [-17, -12], [-21, -12], [-18, 2], [-8, 5], [11, 5]]) g.lineTo(...q); g.closePath(); g.fill(); g.stroke(); g.restore(); cadreT(g, w, h);
+  if (!P.pilote) return dis('En vol', '« Prends le manche ! »', 'Il est entre ses genoux.'); const pres = chemin(13), m = plafond(pres), o = touche(chemin(15)), ec = viseVallee(), cote = ec < 0 ? 'gauche' : 'droite';
+  if (D.orage === 1) return dis('Dans l’orage !', `« Sors de là, à ${cote} ! »`, 'Chaque éclair abîme l’avion et coupe la radio.');
+  if (m > P.y + 110) return dis('Montagne devant', `« Vire à ${cote} ! »`, 'Trop haute pour passer par-dessus.'); if (m > P.y - 60) return dis('Relief devant', Math.abs(ec) > 0.45 ? `« Monte, et vire à ${cote} ! »` : '« Monte ! »', 'La ligne rouge doit passer au-dessus du sol.');
+  if (o) return dis('Orage devant', Math.abs(ec) < 0.12 ? '« Garde ce cap, ça passe. »' : `« Contourne par la ${cote}. »`, 'Le nuage noir du radar. Dedans, la foudre frappe.');
+  if (Math.abs(ec) > 0.6) return dis('La vallée tourne', `« Un peu à ${cote}. »`, 'Suis le vert, entre les montagnes rouges.');
+  if (P.y > R.gel) return dis('Trop haut', '« Descends, tu givres ! »', 'Sous 900 m, plus de givre.'); if (givreM > 0.3) return dis('L’avion givre', '« Frotte ta vitre ! »', 'Le givre alourdit l’avion, il descend.'); if (D.gele) return dis('Brouillard givrant', '« Ta vitre va geler, frotte-la. »', 'Continue de le guider, il ne voit plus rien.');
+  if (P.z > R.L - 4300 && P.y > 520 && plafond(chemin(24)) < P.y - 250) return dis('Bientôt la piste', '« Descends doucement. »', 'Vise 400 m avant l’approche.');
+  dis('En vol', '« C’est bon, tout droit. »', 'En rouge, plus haut que l’avion. Les points, sa route dans 16 secondes.');
+}
+let der = null; function affiche(dt) {
+  if (role !== 'client' || !net.on) return; const j = jeu(), reste = E.phase === 'attente' ? R.duree : R.duree - chrono; $('degats').firstChild.style.transform = `scaleX(${degats})`; $('degats').firstChild.style.background = degats > 0.6 ? '#c8402f' : '#c8702f'; ecrire('essence', heure(reste)); $('essence').classList.toggle('vite', reste < 31);
+  $('plan').hidden = false; if (E.phase !== 'attente') tracerRadar(tt, dt); else { const Z = toile('plan'); if (Z) { const [g, w, h] = Z; g.fillStyle = '#17303b'; g.fillRect(0, 0, w, h); const x = w / 2, y = h / 2; g.strokeStyle = '#2c5566'; g.lineWidth = 3; for (let r = 60; r < h; r += 60) { g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); } g.fillStyle = '#2fae7c44'; g.beginPath(); g.moveTo(x, y); g.arc(x, y, h, tt, tt + 0.7); g.fill(); } } if (j) tracerOutil(tt);
+  const t = net.cut ? 'Liaison coupée. Reprise en cours…' : !enJeu ? 'Le pilote enfile son casque…' : E.phase === 'attente' ? '' : !j ? verdict() + (E.phase === 'gagne' ? ' ' + heure(E.duree) : '') : ''; if (t !== der) { der = t; $('msg').innerHTML = ''; if (t) { const s = document.createElement('span'); s.textContent = t; $('msg').append(s); } }
+}
+/* pilote à l'écran : flèches ou ZQSD pour le manche, + et - (ou E et A) pour les gaz, souris pour les commandes et la vitre */
+const touches = new Set(); let lx = 0, ly = -0.1, drag = null; addEventListener('keydown', e => { if (role === 'hote' && enJeu && !xrOn) { touches.add(e.code); if (/Arrow|Space/.test(e.code)) e.preventDefault(); } }); addEventListener('keyup', e => touches.delete(e.code)); addEventListener('blur', () => touches.clear());
+const rayon = e => { const c = $('c').getBoundingClientRect(); return scene.createPickingRay(e.clientX - c.left, e.clientY - c.top, B.Matrix.Identity(), oeil); }, surVitre = r => { const t = (PB.z - r.origin.z) / r.direction.z; return r.origin.add(r.direction.scale(t)); };
+function viser(e) { const r = rayon(e); let m = null, md = 1; for (const q of prises) { const d = q.p().subtract(r.origin), l = d.length(), a = Math.acos(clamp(B.Vector3.Dot(d, r.direction) / l, -1, 1)) * l / (q.r * 0.75); if (a < md) { md = a; m = q; } } return m; }
+const ACT = { levier: 0, tirette: 1, pompe: 2, bouton: 3 };
+$('c').onpointerdown = e => { if (role !== 'hote' || xrOn || !enJeu) return; $('c').setPointerCapture(e.pointerId); if (!jeu() && E.phase !== 'attente') { if (tFin > 2.5) lancer(); return; } const q = viser(e), p = surVitre(rayon(e)); drag = { q, x: e.clientX, y: e.clientY, v: !q && p.y > PB.y0 - 0.05 && p.y < PB.y1 + 0.05 && givreM > 0.02 };
+  if (q && q.id in ACT) { if (q.id === 'pompe') { C.pompe = 1; son.bruit(0.14, 0.5, 500 + D.pompe * 200); if (++D.pompe >= 3) { D.pompe = 0; actionner(2, POMPE.add(V(-0.08, 0.2, 0))); } } else { C[q.id] = 1; actionner(ACT[q.id], q.p().add(V(0, 0.2, -0.04))); } drag = null; } };
+$('c').onpointermove = e => { if (role !== 'hote' || xrOn || !enJeu) return; if (!drag) { vise[1] = viser(e); return; } const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; const id = drag.q && drag.q.id;
+  if (id === 'radio') { const n = Math.round(D.freq * 50); D.freq = clamp(D.freq + dx * 0.0022); if (Math.round(D.freq * 50) !== n) son.cran(); } else if (id === 'manche') { P.sx = clamp(P.sx + dx * 0.012, -1, 1); P.sy = clamp(P.sy + dy * 0.012, -1, 1); clavier = true; if (jeu()) P.pilote = 1; } else if (id === 'gaz') P.gaz = clamp(P.gaz - dy * 0.006); else if (drag.v) { if (essuyer(surVitre(rayon(e)), 0.12) > 0.2) son.essuie(); } else { lx = clamp(lx - dx * 0.004, -1.3, 1.3); ly = clamp(ly + dy * 0.004, -0.9, 0.7); } };
+$('c').onpointerup = $('c').onpointercancel = () => { drag = null; };
+function ecran(dt) {
+  const f = (...k) => k.some(c => touches.has(c)) ? 1 : 0, a = f('KeyD', 'ArrowRight') - f('KeyA', 'ArrowLeft'), b = f('KeyS', 'ArrowDown') - f('KeyW', 'ArrowUp'), g = f('KeyE', 'NumpadAdd') - f('KeyQ', 'NumpadSubtract'), tenu = drag && drag.q && drag.q.id === 'manche'; clavier = !!(a || b || tenu); const k = 1 - Math.exp(-dt * 6); if (a || b) { if (jeu()) P.pilote = 1; P.sx += (a - P.sx) * k; P.sy += (b - P.sy) * k; } P.gaz = clamp(P.gaz + g * dt * 0.6); oeil.position.set(0, OEIL_Y, 0); oeil.rotation.set(-ly, lx, 0); oeil.fov = moteur.getAspectRatio(oeil) < 1 ? 1.35 : 1.05; for (const i of [0, 1]) corps.mains[i].y = -5;
+}
+$('b-ecran').onclick = () => { son.init(); entrer(); };
+function entrer() { enJeu = true; $('accueil').hidden = true; net.tell({ k: 'pret', v: true }); moteur.resize(); $('msg').innerHTML = xrOn ? '' : '<span>Flèches ou manche : piloter · A et E : gaz · glisser sur la radio : tourner · clic : commandes · frotter la vitre</span>'; setTimeout(() => { if (enJeu) $('msg').innerHTML = ''; }, 8000); }
+/* VR : assis, la tête à la place du pilote */
+let xr = null, recaler = 0; $('b-vr').onclick = async () => {
+  son.init(); $('b-vr').disabled = true; try {
+    if (!xr) { B.WebXRMotionControllerManager.UseOnlineRepository = false; xr = await B.WebXRDefaultExperience.CreateAsync(scene, { disableDefaultUI: true, disableTeleportation: true, disablePointerSelection: true, disableNearInteraction: true, disableHandTracking: true, inputOptions: { doNotLoadControllerMeshes: true } });
+      xr.input.onControllerAddedObservable.add(c => { const i = c.inputSource.handedness === 'left' ? 0 : 1; manettes[i] = c; }); xr.input.onControllerRemovedObservable.add(c => { const i = manettes.indexOf(c); if (i >= 0) { manettes[i] = null; tient[i] = vise[i] = null; corps.mains[i].set(0, -5, 0); } });
+      xr.baseExperience.onStateChangedObservable.add(e => { if (e === B.WebXRState.IN_XR) { xrOn = true; recaler = 4; xr.baseExperience.camera.minZ = 0.05; xr.baseExperience.camera.maxZ = 4200; entrer(); } else if (e === B.WebXRState.NOT_IN_XR && xrOn) { xrOn = false; enJeu = false; rig.position.setAll(0); rig.rotation.y = 0; rig.computeWorldMatrix(true); scene.activeCamera = oeil; E = nouvelleManche('attente'); degats = chrono = 0; tient.fill(null); son.fond(0, 0, 0); dire(); net.tell({ k: 'pret', v: false }); $('accueil').hidden = false; } }); }
+    await xr.baseExperience.enterXRAsync('immersive-vr', 'local-floor');
+  } catch (e) { erreur('La VR n’a pas démarré. Réessaie.'); } $('b-vr').disabled = false;
+};
+const inv = new B.Matrix(), rot = new B.Quaternion();
+function casque() {
+  const c = xr.baseExperience.camera, sm = xr.baseExperience.sessionManager, vue = recaler && sm.currentFrame && sm.currentFrame.getViewerPose(sm.referenceSpace); if (vue && !vue.emulatedPosition && --recaler === 0) { const d = c.getForwardRay().direction; rig.rotation.y = Math.atan2(d.x, d.z); rig.position.set(c.position.x, c.position.y - OEIL_Y, c.position.z); } rig.computeWorldMatrix(true).invertToRef(inv); B.Quaternion.RotationYawPitchRollToRef(-rig.rotation.y, 0, 0, rot);
+  B.Vector3.TransformCoordinatesToRef(c.position, inv, corps.tete); rot.multiplyToRef(c.rotationQuaternion, corps.q); for (const i of [0, 1]) { const m = manettes[i]; if (!m) continue; const n = m.grip || m.pointer; n.computeWorldMatrix(true); B.Vector3.TransformCoordinatesToRef(n.absolutePosition, inv, corps.mains[i]); rot.multiplyToRef(m.pointer.rotationQuaternion || B.Quaternion.Identity(), corps.mq[i]); }
+}
+/* boucle */
+let prec = performance.now(), tE = 0, tt = 0;
+function pas(dt) { tt += dt; if (role === 'client') { recevoir(dt); affiche(dt); return; } if (enJeu) { if (xrOn) casque(); else ecran(dt); if (!net.cut) { if (xrOn) mains(); regles(dt); } consigne(...phrase()); tE += dt; if (tE > 0.05) { tE = 0; envoyer(); } } image(dt, tt); }
+const horloge = () => { const n = performance.now(), dt = Math.min((n - prec) / 1000, 0.1); prec = n; return dt; };
+scene.onBeforeRenderObservable.add(() => { const dt = horloge(); if (xrOn && xr.baseExperience.sessionManager.session.visibilityState === 'hidden') return; pas(dt); });
+scene.activeCamera = oeil; pupitre(); moteur.runRenderLoop(() => { if (role === 'client') { if (net.on) pas(horloge()); } else if (enJeu) scene.render(); }); addEventListener('resize', () => moteur.resize()); new ResizeObserver(() => { if (role !== 'client') moteur.resize(); }).observe($('vue'));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && role === 'client') eveil(); });
+</script></body></html>
