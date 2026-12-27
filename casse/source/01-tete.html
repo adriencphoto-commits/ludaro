@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<title>Le Casse du Capybara</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1e2124">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#191c1d;color:#f1efe8;font:16px/1.45 system-ui,sans-serif;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;border-radius:12px;background:#383d44;padding:14px 18px;min-height:48px;cursor:pointer}
+button:disabled{opacity:.4}
+button:focus-visible,input:focus-visible{outline:3px solid #ff8fb1;outline-offset:2px}
+.fort{background:#49d6a4;color:#10231c;font-weight:700}
+#jeu{position:fixed;inset:0;display:flex;flex-direction:column}
+#vue{position:relative;flex:1;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;outline:none;touch-action:none}
+#lignes{display:none;position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0003 0 1px,transparent 1px 4px);box-shadow:inset 0 0 70px #000a}
+.op #lignes{display:block}
+#neige{position:absolute;inset:0;background:#8a938f;opacity:0;pointer-events:none}
+#msg{position:absolute;left:12px;right:12px;bottom:12px;text-align:center;pointer-events:none}
+#msg span{display:inline-block;background:#14171ae0;border-radius:10px;padding:8px 14px;font-weight:600}
+#alarme{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;height:26px;background:#0008;border-radius:8px;overflow:hidden}
+#alarme i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:#49d6a4}
+#alarme b{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:#fff;text-shadow:0 1px 3px #000}
+#pupitre{display:none;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:#2c3035;max-height:60%;overflow:auto}
+.op #pupitre{display:block}
+.meca{display:flex;gap:14px;align-items:center;margin:10px 0}#manivelle{position:relative;flex:none;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,#191c1d 0 16%,#8a6a34 17% 24%,#3b3025 25% 88%,#8a6a34 89%);touch-action:none;cursor:grab}#manivelle i{position:absolute;left:50%;top:50%;width:0;height:0}#manivelle i::before{content:'';position:absolute;left:-4px;top:-38px;width:8px;height:38px;background:#b98f49;border-radius:4px}#manivelle i::after{content:'';position:absolute;left:-15px;top:-50px;width:30px;height:30px;border-radius:50%;background:#e3b862;box-shadow:0 2px 6px #000a}.meca>div:last-child{flex:1}.meca p{margin:0 0 8px;font-size:14px;color:#c9c5b8}#pile{height:14px;margin-bottom:10px}#b-div{width:100%}
+.oeil{display:none;position:absolute;left:0;top:0;width:60px;height:60px;min-height:0;padding:0;background:none}.oeil::before{content:'';position:absolute;inset:11px 3px;border-radius:50%;background:#efe6d8;border:4px solid #b98f49}.oeil i{position:absolute;left:20px;top:20px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,#0b0808 0 38%,#5d8a5c 42%)}.oeil.voit::before{background:#ff9a86;border-color:#ff3b55}.oeil.clos::before{background:#b98f49;inset:24px 3px}.oeil.clos i{display:none}
+.rang{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rang button{padding:10px 4px;font-weight:600}
+.rang button.la{background:#49d6a4;color:#10231c}
+#bat{display:flex;gap:10px;align-items:center;margin:10px 0}
+#bat em{font-style:normal;flex:none;font-size:14px}
+#pile{background:#1e2124;border-radius:5px;overflow:hidden}
+#pile i{display:block;height:100%;background:#ffd25e;transform-origin:left}
+#b-div{background:#e3b862;color:#2a1c06;font-weight:700;padding:10px 14px}
+#dossier{background:#f1e6cc;color:#2b2620;border-radius:12px;padding:10px 14px;font-family:Georgia,serif}
+#dossier p{margin:0 0 5px}
+#codes{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 14px}
+#codes div{display:flex;align-items:center;gap:8px}
+#codes canvas{position:static;width:38px;height:38px;flex:none}
+#codes i{width:20px;height:20px;border-radius:50%;border:2px solid #2b2620}
+#accueil{position:fixed;inset:0;overflow:auto;background:#1e2124;display:grid;place-items:center;padding:24px}
+#accueil>div{width:100%;max-width:420px}
+h1{font:600 42px/1.05 Georgia,serif;margin:0 0 12px;color:#e3b862;text-wrap:balance}
+#accueil button{width:100%;margin-top:10px}
+#accueil .petit{color:#b9beb9;font-size:15px}
+#code{display:block;font-size:48px;font-weight:800;letter-spacing:.12em;color:#49d6a4;margin:6px 0;font-variant-numeric:tabular-nums}
+input{font:700 32px system-ui;letter-spacing:.15em;width:100%;padding:12px;border-radius:12px;border:2px solid #555c65;background:#14171a;color:#fff;text-align:center}
+#erreur{color:#ff8fb1;min-height:1.4em}
+#b-go{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:20px;padding:18px 28px}
+@media (orientation:landscape) and (max-height:600px){.op#jeu,.op{flex-direction:row}.op #pupitre{width:46%;max-height:none}h1{font-size:30px}}
+</style></head><body>
+<div id="jeu"><div id="vue"><canvas id="c"></canvas><div id="lignes"></div><div id="neige"></div>
+<div id="alarme" hidden><i></i><b>Alarme</b></div><div id="msg"></div><button id="b-go" class="fort"></button></div>
+<div id="pupitre">
+<div class="rang" id="cams"></div>
+<div class="meca"><div id="manivelle" role="slider" aria-label="Manivelle"><i></i></div><div><p>Tourne pour faire du courant</p><div id="pile"><i></i></div><button id="b-div"></button></div></div>
+<div id="dossier"><p id="indice"></p><p id="aide"></p><div id="codes"></div></div>
+</div></div>
+<div id="accueil"><div>
+<div id="p-role"><h1>Le Casse du Capybara</h1>
+<p>Un musée, trois caméras, un capybara en or. L’un s’infiltre pour de vrai, l’autre pirate les caméras.</p>
+<button id="b-casque" class="fort">J’ai le casque, je m’infiltre</button>
+<button id="b-tel">J’ai le téléphone, je pirate</button>
+<p class="petit">Prévoyez 2 m sur 2 m dégagés. Restez dans la même pièce, tout se joue à la voix.</p></div>
+<div id="p-hote" hidden><h1>L’infiltré</h1>
+<p>Code à taper sur le téléphone</p><span id="code">······</span><p id="etat-hote">Connexion…</p>
+<button id="b-vr" class="fort" hidden>Entrer en VR</button><button id="b-ecran" hidden>Jouer sur cet écran</button>
+<p class="petit">Place-toi au milieu de ton espace libre, face à un côté, avant d’entrer.</p></div>
+<div id="p-client" hidden><h1>Le pirate</h1><p>Tape le code affiché dans le casque.</p>
+<input id="saisie" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="Code à six chiffres"><button id="b-join" class="fort">Me connecter</button></div>
+<p id="erreur" role="status"></p>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/babylonjs@9.38.1/babylon.js" integrity="sha384-XfXiVN6DZt3wb36Y5cmq7/BNklkkZPfLx6z/nsqk3MHwiB/bPdnEs6Yagwa9aaEq" crossorigin="anonymous"></script>
+<script>
+'use strict';
+const $ = i => document.getElementById(i), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+/* même pièce, donc ni voix ni identité à transmettre : bouchons pour la brique réseau commune */
+const Id = { inconnu: () => ({ nom: '' }), dire: () => ({ k: 'moi' }), propre: () => ({ nom: '' }) };
+class Voice { signal() { } back() { } cut() { } quit() { } }
