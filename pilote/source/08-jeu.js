@@ -3,18 +3,20 @@
    LE JEU : le casque décide de tout. Le téléphone regarde, parle, et feuillette le manuel.
    Principe : la tour sait, le pilote fait.
    ============================================================ */
-let role = '', E = nouvelleManche('attente'), degats = 0, T = 0, chrono = 0, tFin = 0, enJeu = false, xrOn = false;
+/* niveau gardé sur le casque : il monte à chaque atterrissage réussi */
+let niveau = 1; try { niveau = Math.max(1, Math.min(99, +localStorage.getItem('ludaro-pilote-niveau') || 1)); } catch (e) { }
+let role = '', E = nouvelleManche('attente', niveau), degats = 0, T = 0, chrono = 0, tFin = 0, enJeu = false, xrOn = false;
 const P = { x: 0, y: R.depart, z: 0, h: 0, roll: 0, pitch: 0, v: 60, vy: 0, gaz: 0.5, sx: 0, sy: 0, rebond: 0, regime: 1, pilote: 0 }; // l'avion
 const D = { freq: 0.5, signal: 0, prog: 0, pompe: 0, orage: 0, tFoudre: 0, tChoc: 0, tErreur: 0, gele: 0, tRadio: 0, tEssuie: 0, secousse: 0, posee: 0, vPose: 0, centre: 0, tDepart: 99 };
 const corps = { tete: V(0, OEIL_Y, 0), q: B.Quaternion.Identity(), mains: [V(0, -5, 0), V(0, -5, 0)], mq: [B.Quaternion.Identity(), B.Quaternion.Identity()] };
 const net = new Net('ludaro-pilote-', 'pilote1'), dire = () => { if (role === 'hote') net.tell({ k: 'etat', E }); };
-const MOTS = { 'RATÉ': 1, 'CLAC !': 1, 'CLIC !': 1, 'POP !': 1, 'POUET !': 1, 'BRAOUM !': 1, 'SCRONTCH !': 1, 'TEUF TEUF': 1, 'VROUM !': 1, 'BOING !': 1, 'SALUT !': 1, 'SCRIIITCH': 1 };
+const MOTS = { 'RATÉ': 1, 'CLAC !': 1, 'CLIC !': 1, 'POP !': 1, 'POUET !': 1, 'BRAOUM !': 1, 'SCRONTCH !': 1, 'TEUF TEUF': 1, 'VROUM !': 1, 'BOING !': 1, 'SALUT !': 1, 'SCRIIITCH': 1, 'PSCHIT !': 1, 'VLAM !': 1, 'BIEN VU !': 1, 'RATATATA': 1, 'ROGER !': 1, 'CLONK !': 1 };
 const crier = (t, p = V(0, 1.22, 0.56)) => { mot(t, p); net.tell({ k: 'mot', t }); };
 const manettes = [null, null], vibrer = (i, g, d) => { try { const s = manettes[i], h = s && s.inputSource.gamepad && s.inputSource.gamepad.hapticActuators; if (h && h[0]) h[0].pulse(g, d); } catch (e) { } }, secouer = (g, d) => { vibrer(0, g, d); vibrer(1, g, d); }, jeu = () => E.phase === 'jeu', enVol = () => jeu() && E.etape < 3;
 
 /* --- déroulé --- */
-function lancer() { E = nouvelleManche('jeu'); degats = chrono = tFin = 0; Object.assign(P, { x: 0, y: R.depart, z: 0, h: 0, roll: 0, pitch: 0, v: 60, vy: 0, gaz: 0.5, sx: 0, sy: 0, rebond: 0, regime: 1, pilote: 0 }); Object.assign(D, { signal: 0, prog: 0, pompe: 0, orage: 0, tFoudre: 0, tChoc: 0, tErreur: 0, gele: 0, tRadio: 0, secousse: 0, posee: 0, tDepart: 0 }); D.freq = E.freq > 0.5 ? E.freq - 0.4 : E.freq + 0.4; tient.fill(null); givre.fill(0); givreSale = true; batirMonde(); son.jouer('voix', 1, 0.3) || son.coincoin(); crier('SALUT !', V(-0.36, 1.25, 0.58)); dire(); }
-function finir(ph, motif) { E.phase = ph; E.motif = motif; E.duree = Math.round(chrono); tFin = 0; tient.fill(null); ph === 'perdu' ? son.perdu() : son.bravo(); secouer(1, 400); dire(); }
+function lancer() { E = nouvelleManche('jeu', niveau); R.duree = essence(E.niveau); degats = chrono = tFin = 0; Object.assign(P, { x: 0, y: R.depart, z: 0, h: 0, roll: 0, pitch: 0, v: 60, vy: 0, gaz: 0.5, sx: 0, sy: 0, rebond: 0, regime: 1, pilote: 0 }); Object.assign(D, { signal: 0, prog: 0, pompe: 0, orage: 0, tFoudre: 0, tChoc: 0, tErreur: 0, gele: 0, tRadio: 0, secousse: 0, posee: 0, tDepart: 0, tEp: 0, porte: 0, arrose: 0, tenu: 0, train: 0, tTrain: 0, salue: 0, menace: 0, jet: 0 }); D.freq = E.freq > 0.5 ? E.freq - 0.4 : E.freq + 0.4; tient.fill(null); givre.fill(0); givreSale = true; batirMonde(); son.jouer('voix', 1, 0.3) || son.coincoin(); crier('SALUT !', V(-0.36, 1.25, 0.58)); dire(); }
+function finir(ph, motif) { E.phase = ph; E.motif = motif; E.duree = Math.round(chrono); tFin = 0; tient.fill(null); E.ep = ''; if (ph === 'gagne') { E.etoiles = 1 + (degats < 0.5 ? 1 : 0) + (degats < 0.2 && !E.ventre ? 1 : 0); niveau = E.niveau + 1; try { localStorage.setItem('ludaro-pilote-niveau', niveau); } catch (e) { } } ph === 'perdu' ? son.perdu() : son.bravo(); secouer(1, 400); dire(); }
 function abimer(x, motif) { degats = clamp(degats + x); if (degats >= 1 && jeu()) finir('perdu', motif); }
 function couperRadio() { if (!E.radio) return; E.radio = 0; D.prog = 0; D.tRadio = 0; let f; do f = tire(0.12, 0.88); while (Math.abs(f - D.freq) < 0.28); E.freq = f; dire(); }
 function tomberEnPanne() { E.panne = 1; E.nPanne++; E.k = 0; let s; do s = Math.floor(Math.random() * 6); while (s === E.sym && E.nPanne > 1); E.sym = s; son.tousse(); crier('TEUF TEUF'); secouer(0.8, 300); dire(); }
@@ -28,7 +30,7 @@ function racler() { E.chocs++; D.tChoc = T; son.tole(); son.cris(); crier('SCRON
 
 /* --- vol --- */
 function voler(dt) {
-  const k = r => 1 - Math.exp(-dt * r), sec = chrono >= R.duree, m = !E.panne && !sec, libre = !clavier && !tient.some(q => q && q.id === 'manche'), auto = !P.pilote || libre && (E.panne || !E.radio); let sx = P.sx, sy = P.sy; if (auto && P.z < R.L - R.finale) { sx = clamp(viseVallee() * 1.4, -0.7, 0.7); if (!P.pilote) sy = 0; } // manche lâché pour réparer : l'avion suit la vallée tout seul
+  const k = r => 1 - Math.exp(-dt * r), sec = chrono >= R.duree, m = !E.panne && !sec, libre = !clavier && !tient.some(q => q && q.id === 'manche'), aide = libre && (!E.radio || E.ep || E.train === 1), auto = !P.pilote || libre && E.panne || aide; let sx = P.sx, sy = P.sy; if (auto && P.z < R.L - R.finale) { sx = clamp(viseVallee() * 1.4, -0.7, 0.7); if (!P.pilote) sy = 0; else if (!E.panne) { const m = Math.max(hauteur(P.x + Math.sin(P.h) * 450, P.z + 450), hauteur(P.x + Math.sin(P.h) * 850, P.z + 850), hauteur(P.x, P.z)) + 170; sy = clamp((Math.max(m, 400) - P.y) / 90 - P.vy * 0.04, -0.7, 1); } } // manche lâché pour réparer : l'avion suit la vallée tout seul
   if (E.etape === 2 && Math.abs(P.x) < 260 && P.z > R.L - 1500) sx = clamp(sx + 0.8 * clamp(plie(Math.atan2(-P.x, 650) - P.h), -0.4, 0.4), -1, 1); // petite aide pour rester dans l'axe
   // hors de la carte, le vent ramène vers la vallée
   const ex = P.x - milieu(P.z, E); if (Math.abs(ex) > 1350 || P.z > R.L + R.piste + 900 || P.z < -500) { const zc = P.z > R.L ? R.L - 1500 : P.z + 600; sx = clamp(plie(Math.atan2(milieu(zc, E) - P.x, zc - P.z) - P.h) * 1.6, -1, 1); }
@@ -38,7 +40,7 @@ function voler(dt) {
   if (P.rebond > 0) { P.rebond -= dt / 1.6; vy = Math.max(vy, 16 * P.rebond + 4); } else if (P.z > R.L - 350 && Math.abs(P.x) < 130) vy = Math.max(vy, -(2.5 + Math.max(0, h) * 0.3)); // effet de sol : l'arrondi est aidé
   P.vy += (vy - P.vy) * k(P.rebond > 0 ? 6 : 3); P.y = Math.min(1500, P.y + P.vy * dt); P.x += Math.sin(P.h) * P.v * dt; P.z += Math.cos(P.h) * P.v * dt;
   const s2 = hauteur(P.x, P.z); if (P.y < s2 + 5) {
-    const droit = Math.abs(P.h) < 0.55 && Math.abs(P.roll) < 0.4; if (piste && droit) { if (P.v > R.vPose && m) { P.y = s2 + 6; P.rebond = 0.55; D.secousse = 1; E.chocs++; son.crisse(); crier('BOING !'); secouer(1, 250); abimer(R.rebond, 'relief'); dire(); } else { E.etape = 3; P.y = s2 + 3.2; D.posee = 0; D.vPose = P.v; D.centre = Math.abs(P.x); son.crisse(); crier('SCRIIITCH'); secouer(1, 500); if (D.centre > R.large + 8) { D.secousse = 1; abimer(0.15, 'relief'); } dire(); } }
+    const droit = Math.abs(P.h) < 0.55 && Math.abs(P.roll) < 0.4; if (piste && droit) { if (P.v > R.vPose && m) { P.y = s2 + 6; P.rebond = 0.55; D.secousse = 1; E.chocs++; son.crisse(); crier('BOING !'); secouer(1, 250); abimer(R.rebond, 'relief'); dire(); } else { E.etape = 3; P.y = s2 + 3.2; D.posee = 0; D.vPose = P.v; D.centre = Math.abs(P.x); son.crisse(); crier('SCRIIITCH'); secouer(1, 500); if (E.train !== 2) { E.ventre = 1; son.tole(); D.secousse = 1; abimer(0.3, 'relief'); } if (jeu() && D.centre > R.large + 8) { D.secousse = 1; abimer(0.15, 'relief'); } dire(); } }
     else if (sec) { P.y = s2 + 5; finir('perdu', 'essence'); } else { if (T - D.tChoc > 2.4) racler(); P.y = Math.max(P.y, s2 + 5); P.vy = Math.max(P.vy, 8); }
   }
 }
@@ -56,7 +58,7 @@ prise({ id: 'levier', r: 0.1, p: () => surTab(-0.5, 0.06 - C.levier * 0.13, -0.0
 prise({ id: 'tirette', r: 0.1, p: () => P_TIR.add(V(0, 0, -C.tirette * 0.09)), prendre: i => { base[i] = { f: 0 }; }, tenir: i => { C.tirette = clamp((depart[i].z - corps.mains[i].z) / 0.09); if (C.tirette > 0.7 && !base[i].f) { base[i].f = 1; vibrer(i, 0.8, 60); actionner(1, P_TIR.add(V(0, 0.2, -0.04))); } } });
 prise({ id: 'pompe', r: 0.12, p: () => POMPE.add(V(0, -C.pompe * 0.09, 0)), prendre: i => { base[i] = { c: C.pompe }; D.pompe = 0; C.haut = 1; }, tenir: i => { C.pompe = clamp(base[i].c + (depart[i].y - corps.mains[i].y) / 0.09); if (C.haut && C.pompe > 0.72) { C.haut = 0; son.bruit(0.14, 0.5, 500 + D.pompe * 200); vibrer(i, 0.6, 50); if (++D.pompe === 3) { D.pompe = 0; actionner(2, POMPE.add(V(-0.08, 0.2, 0))); } } else if (!C.haut && C.pompe < 0.32) C.haut = 1; } });
 prise({ id: 'bouton', r: 0.09, p: () => P_BOU, prendre: i => { C.bouton = 1; vibrer(i, 0.8, 60); actionner(3, P_BOU.add(V(0, 0.2, -0.04))); return false; } });
-const proche = p => { let m = null, md = 1; for (const q of prises) if (!tient.includes(q)) { const d = B.Vector3.Distance(p, q.p()) / q.r; if (d < md) { md = d; m = q; } } return m; };
+const proche = p => { let m = null, md = 1; for (const q of prises) if (!tient.includes(q) && (!q.si || q.si())) { const d = B.Vector3.Distance(p, q.p()) / q.r; if (d < md) { md = d; m = q; } } return m; };
 function attraper(i, q) { depart[i].copyFrom(corps.mains[i]); vibrer(i, 0.5, 40); if (q.prendre && q.prendre(i) === false) return; tient[i] = q; }
 const lacher = i => { tient[i] = null; };
 function mains() {
@@ -85,8 +87,7 @@ function regles(dt) {
   voler(dt); if (!enVol()) return;
   if (E.etape === 1 && P.z > R.L - R.finale) { E.etape = 2; dire(); }
   // pannes, coupure, orages, givre
-  if (E.etape === 1 && !E.panne && E.radio && E.pannes.length && P.z > E.pannes[0]) { E.pannes.shift(); tomberEnPanne(); }
-  if (E.etape === 1 && !E.panne && E.coupure && P.z > E.coupure) { E.coupure = 0; if (E.radio && !E.foudres) { son.bruit(0.5, 0.7, 2600); couperRadio(); } }
+  epreuves(dt); if (!enVol()) return;
   let o = 0; for (const q of E.orages) { const p = placeOrage(q, chrono), d = Math.hypot(P.x - p.x, P.z - p.z); if (d < p.r) o = 1; else if (d < p.r * 1.35) o = Math.max(o, 0.4); } D.orage = o; if (o === 1) { D.tFoudre += dt; D.secousse = Math.max(D.secousse, 0.4); if (D.tFoudre > 1.4) { D.tFoudre = -3.2; frapper(); if (!jeu()) return; } } else D.tFoudre = Math.min(1, D.tFoudre + dt * 0.5);
   D.gele = dansGel() ? 1 : 0; givrer(dt, D.gele ? R.gelVite : 0); if (D.secousse > 0.3 && Math.random() < dt * 9) secouer(D.secousse * 0.6, 50);
 }
@@ -94,13 +95,14 @@ function regles(dt) {
 /* --- textes du casque : un titre, une phrase --- */
 const auHasard = (L, s) => L[(s || 0) % L.length];
 function verdict() {
-  const n = E.n, r = R.duree - E.duree; if (E.phase === 'gagne') return E.chocs + E.foudres === 0 ? auHasard(['Pas une égratignure !', 'Atterrissage de velours !', 'Un vrai duo d’as !'], n) : degats > 0.7 ? auHasard(['Posé, en petits morceaux !', 'L’avion tient par la peinture !', 'Il manque des boulons…'], n) : r < 25 ? auHasard(['Posé sur les vapeurs !', 'Il restait un dé à coudre d’essence !'], n) : D.centre > R.large + 8 ? auHasard(['Posé dans les pâquerettes !', 'La pelouse s’en souviendra !'], n) : auHasard(['Tout le monde applaudit !', 'Posé ! Le pilote est renvoyé.', 'Bienvenue à destination !'], n);
+  const n = E.n, r = R.duree - E.duree; if (E.phase === 'gagne') return E.ventre ? auHasard(['Posé sur le ventre !', 'Et les roues, alors ?', 'Atterrissage façon luge !'], n) : E.chocs + E.foudres === 0 ? auHasard(['Pas une égratignure !', 'Atterrissage de velours !', 'Un vrai duo d’as !'], n) : degats > 0.7 ? auHasard(['Posé, en petits morceaux !', 'L’avion tient par la peinture !', 'Il manque des boulons…'], n) : r < 25 ? auHasard(['Posé sur les vapeurs !', 'Il restait un dé à coudre d’essence !'], n) : D.centre > R.large + 8 ? auHasard(['Posé dans les pâquerettes !', 'La pelouse s’en souviendra !'], n) : auHasard(['Tout le monde applaudit !', 'Posé ! Le pilote est renvoyé.', 'Bienvenue à destination !'], n);
   return { essence: auHasard(['Panne sèche dans un champ !', 'Plus une goutte !'], n), foudre: auHasard(['Avion grillé à point !', 'Foudroyé !'], n) }[E.motif] || auHasard(['Avion en confettis !', 'La montagne n’a pas bougé !', 'Tout le monde en parachute !'], n);
 }
 function phrase() {
   if (net.cut) return ['Liaison coupée', 'On attend la tour de contrôle…']; if (E.phase === 'attente') return ['Le pilote a disparu', 'Attrape avec la gâchette. Essaie le manche et les gaz. Touche B ou Y pour te recentrer.'];
-  if (!jeu()) return [verdict(), E.phase === 'gagne' ? `Vol de ${heure(E.duree)}. Gâchette pour repartir.` : 'Gâchette pour repartir.']; if (E.etape === 3) return ['Posé !', 'Ça freine…'];
-  if (E.etape === 0) return ['Appelle la tour', 'Attrape le bouton de la radio et tourne le poignet. Ton complice te guide.'];
+  if (!jeu()) return [verdict(), E.phase === 'gagne' ? `${etoiles(E.etoiles)} en ${heure(E.duree)}. Gâchette pour le vol ${E.niveau + 1}.` : `Vol ${E.niveau} raté. Gâchette pour réessayer, le trajet change.`]; if (E.etape === 3) return ['Posé !', 'Ça freine…'];
+  if (E.etape === 0) return [`Vol ${E.niveau} : ${E.ville}`, 'Appelle la tour. Attrape le bouton de la radio et tourne le poignet. Ton complice te guide.'];
+  { const q = E.radio && phraseEpreuve(); if (q) return q; }
   if (E.panne) return ['Moteur en panne !', E.k ? `Encore ${3 - E.k}. Écoute la tour.` : 'Décris le dessin du voyant rouge à la tour.']; if (!E.radio) return ['Radio perdue !', 'La tour ne te voit plus. Retrouve la fréquence.']; if (givreM > 0.3) return ['Du givre !', 'Frotte la vitre avec ta main.']; if (chrono >= R.duree) return ['Plus d’essence !', 'Plane jusqu’à la piste.'];
   if (!P.pilote) return ['Prends le manche', 'Tire vers toi pour monter, pousse pour descendre.']; if (E.etape === 2) return ['L’approche', 'Baisse les gaz, vitesse dans le vert. Suis les lumières.']; return ['En vol', 'La tour voit les montagnes. Fais ce qu’elle dit.'];
 }
@@ -117,16 +119,17 @@ function image(dt, t) {
   anneaux.forEach((a, i) => { const q = vise[i]; a.setEnabled(!!q); if (q) { a.position.copyFrom(q.p()); a.scaling.setAll(0.62 * (0.92 + 0.08 * Math.sin(t * 8))); } });
   for (const k in mots) { const m = mots[k]; if (m.t > 0) m.t -= dt; m.setEnabled(m.t > 0); const u = 0.8 - m.t; m.scaling.setAll(0.62 * (u < 0.12 ? 0.4 + u * 6 : 1.12 - Math.min(u - 0.12, 0.1))); }
   gants.forEach((g, i) => { const m = tient[i]; g.position.copyFrom(m && m.id !== 'radio' ? m.p() : corps.mains[i]); g.rotationQuaternion = corps.mq[i]; g.setEnabled(xrOn || !!m); });
+  imageEpreuves(dt, t);
   foudre.setEnabled(D.tEclair > 0.05); { const u = D.tDepart, v = jeu() && u < 11; parachute.setEnabled(v); if (v) { parachute.position.set(-3 - u * 1.1, 4 + u * 0.35, 26 - u * 1.1); parachute.rotation.set(0, Math.atan2(parachute.position.x, parachute.position.z), Math.sin(t * 1.7) * 0.16); } }
-  confettis.forEach(c => { if (E.phase === 'gagne') { c.position.set(c.d[0], 1.6 - (t * 0.3 + c.d[1]) % 0.8, c.d[2]); c.rotation.set(t * 3 + c.d[3], t * 2, 0); } else c.position.y = -5; });
+  confettis.forEach((c, i) => { if (jeu() && E.ep === 'porte') { const u = (t * (0.5 + c.d[1] * 0.5) + c.d[3]) % 1; c.position.set(0.55 - u * 1.35 + Math.sin(t * 5 + i) * 0.05, 0.75 + c.d[1] * 0.7 + Math.sin(t * 7 + i * 2) * 0.08, 0.05 + c.d[2] * 0.6 + Math.sin(u * 3 + i) * 0.2); c.rotation.set(t * 6 + i, t * 5, i); } else if (E.phase === 'gagne') { c.position.set(c.d[0], 1.6 - (t * 0.3 + c.d[1]) % 0.8, c.d[2]); c.rotation.set(t * 3 + c.d[3], t * 2, 0); } else c.position.y = -5; });
   son.fond(jeu() || E.phase === 'attente' ? P.regime * (0.35 + 0.65 * P.gaz) : 0.02, enJeu ? clamp((P.v - 20) / 60) * (0.6 + s) : 0, jeu() && !E.radio ? 0.3 + D.signal * 0.5 : 0);
 }
 const torZ = V(0, 0, 1), blanc = new B.Color3(1, 1, 1), gris = new B.Color3(0.5, 0.45, 0.45), grisR = hex('#40201c');
 
 /* --- mesures envoyées vingt fois par seconde --- */
-const ETAT = () => [degats, chrono, P.x, P.y, P.z, P.h, P.roll, P.pitch, P.v, P.vy, P.gaz, P.pilote, D.freq, D.signal, D.prog, D.orage, D.gele, givreM, D.pompe, D.centre];
+const ETAT = () => [degats, chrono, P.x, P.y, P.z, P.h, P.roll, P.pitch, P.v, P.vy, P.gaz, P.pilote, D.freq, D.signal, D.prog, D.orage, D.gele, givreM, D.pompe, D.centre, D.tEp, D.train, D.tTrain, ...mesuresEpreuve()];
 const envoyer = () => net.montrer(ETAT());
 function recevoir(dt) {
-  const p = net.geste; if (!p || p.length !== 21) return; const k = 1 - Math.exp(-dt * 12); let x, y, z, h, f; [, degats, chrono, x, y, z, h, P.roll, P.pitch, P.v, P.vy, P.gaz, P.pilote, f, D.signal, D.prog, D.orage, D.gele, givreM, D.pompe, D.centre] = p;
+  const p = net.geste; if (!p || p.length !== 32) return; const k = 1 - Math.exp(-dt * 12); let x, y, z, h, f; [, degats, chrono, x, y, z, h, P.roll, P.pitch, P.v, P.vy, P.gaz, P.pilote, f, D.signal, D.prog, D.orage, D.gele, givreM, D.pompe, D.centre, D.tEp, D.train, D.tTrain, ...D.X] = p;
   if (Math.hypot(x - P.x, z - P.z) > 400) { P.x = x; P.y = y; P.z = z; P.h = h; } P.x += (x - P.x) * k; P.y += (y - P.y) * k; P.z += (z - P.z) * k; P.h = plie(P.h + plie(h - P.h) * k); D.freq += (f - D.freq) * k;
 }

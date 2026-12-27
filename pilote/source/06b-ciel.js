@@ -6,22 +6,25 @@
 const PALETTES = {
   matin: [[0.12, 0.21, 0.27], [0.22, 0.37, 0.43], [0.43, 0.62, 0.64], [0.95, 0.88, 0.7], [0.78, 0.86, 0.78], [0.55, 0.76, 0.78], [0.36, 0.6, 0.68], [0.22, 0.43, 0.55]],
   orage: [[0.05, 0.08, 0.12], [0.09, 0.14, 0.2], [0.16, 0.24, 0.31], [0.52, 0.56, 0.5], [0.34, 0.43, 0.46], [0.22, 0.31, 0.38], [0.14, 0.2, 0.28], [0.08, 0.12, 0.19]],
+  nuit: [[0.03, 0.05, 0.1], [0.05, 0.09, 0.17], [0.09, 0.16, 0.27], [0.32, 0.45, 0.53], [0.2, 0.34, 0.46], [0.12, 0.23, 0.37], [0.07, 0.14, 0.27], [0.04, 0.08, 0.18]],
   soir: [[0.17, 0.17, 0.25], [0.35, 0.29, 0.36], [0.7, 0.47, 0.41], [1, 0.8, 0.43], [0.98, 0.64, 0.37], [0.84, 0.46, 0.38], [0.5, 0.35, 0.46], [0.24, 0.25, 0.43]]
-}, TEINTES = { matin: [[0.45, 0.6, 0.64], [0.76, 0.85, 0.82], [0.99, 0.97, 0.88]], orage: [[0.13, 0.18, 0.24], [0.26, 0.33, 0.38], [0.45, 0.52, 0.53]], soir: [[0.45, 0.31, 0.42], [0.9, 0.55, 0.42], [1, 0.88, 0.6]] };
-const melPal = (T, i, j, d, n) => { const a = T.matin[i][j] + (T.soir[i][j] - T.matin[i][j]) * d; return a + (T.orage[i][j] - a) * n; };
+}, TEINTES = { matin: [[0.45, 0.6, 0.64], [0.76, 0.85, 0.82], [0.99, 0.97, 0.88]], orage: [[0.13, 0.18, 0.24], [0.26, 0.33, 0.38], [0.45, 0.52, 0.53]], soir: [[0.45, 0.31, 0.42], [0.9, 0.55, 0.42], [1, 0.88, 0.6]], nuit: [[0.09, 0.14, 0.23], [0.2, 0.31, 0.42], [0.47, 0.6, 0.67]] };
+/* hauteur du soleil ou de la lune, force des rayons, lumière du sol */
+const ASTRES = { matin: [0.42, 1.1, [1, 1, 1], [1.14, 1.04, 0.88]], soir: [0.11, 1.1, [0.96, 0.88, 0.84], [1.14, 0.94, 0.64]], nuit: [0.3, 1, [0.44, 0.54, 0.72], [1.05, 1.08, 1.12]] };
+const melPal = (T, i, j, d, n) => { const h = HEURES[E.heure], u = T[h.de][i][j], a = u + (T[h.a][i][j] - u) * d; return a + (T.orage[i][j] - a) * n; };
 /* la palette suit le trajet, et noircit dans un orage */
 function heureDuVol(dt, t) {
   const u = uMonde, p = P.z / R.L, k = Math.min(1, dt * 0.7), o = jeu() ? Math.max(D.orage, D.gele ? 0.35 : 0) : 0, brume = E.phase === 'attente' || jeu() && E.etape === 0; u.dore += (doux((p - 0.62) / 0.25) - u.dore) * k; u.noir += (Math.max(o * 0.9, brume ? 0.3 : 0.28 * Math.exp(-(((p - 0.42) / 0.12) ** 2))) - u.noir) * k;
   for (let i = 0; i < 8; i++) for (let j = 0; j < 3; j++) u.pal[i * 3 + j] = melPal(PALETTES, i, j, u.dore, u.noir); ['ombre', 'moyen', 'clair'].forEach((n, i) => u[n].set(melPal(TEINTES, i, 0, u.dore, u.noir), melPal(TEINTES, i, 1, u.dore, u.noir), melPal(TEINTES, i, 2, u.dore, u.noir)));
   // on voit loin par beau temps, presque rien dans un orage ou un brouillard givrant
   const fin = doux((P.z - (R.L - 2600)) / 1100), but = brume ? 330 : fin > 0 ? 2100 + 600 * fin : D.orage === 1 ? 520 : D.gele ? 620 : D.orage ? 1150 : 2100; u.vue += (but - u.vue) * Math.min(1, dt * (but < u.vue ? 1.3 : 0.6)); u.dens = 1 - fin * 0.75;
-  mVoute.setVector3('soleil', V(0.36, 0.42 - 0.31 * u.dore, 1).normalize()); mVoute.setFloat('temps', t); mVoute.setFloat('rayons', clamp(1.1 - u.noir * 1.5)); mVoute.setFloat('arc', doux((p - 0.76) / 0.03) * (1 - doux((p - 0.93) / 0.05)) * (1 - u.noir)); mSol.setVector3('chaud', V(1.14, 1.04 - 0.1 * u.dore, 0.88 - 0.24 * u.dore));
+  const H = HEURES[E.heure], A = ASTRES[H.de], Z = ASTRES[H.a], mx = (a, b) => a + (b - a) * u.dore, mv = i => V(...A[i].map((a, k) => mx(a, Z[i][k]))); u.nuit = H.de === 'nuit' ? 1 - u.dore : H.a === 'nuit' ? u.dore : 0; const q = 1 - u.noir * 0.35; mSol.setVector3('jour', mv(2).scale(q)); u.jour = mx(A[2][1], Z[2][1]); mVoute.setFloat('nuit', u.nuit * (1 - u.noir)); mVoute.setVector3('soleil', V(0.36, mx(A[0], Z[0]), 1).normalize()); mVoute.setFloat('temps', t); mVoute.setFloat('rayons', clamp(mx(A[1], Z[1]) - u.noir * 1.5)); mVoute.setFloat('arc', doux((p - 0.76) / 0.03) * (1 - doux((p - 0.93) / 0.05)) * (1 - u.noir) * (1 - u.nuit) * E.arc); mSol.setVector3('chaud', mv(3));
   // éclairs de chaleur au loin
   if ((u.tLueur -= dt) < 0) { u.tLueur = 3 + Math.random() * 7; const a = (Math.random() - 0.5) * 2.2; u.lueur.set(Math.sin(a), Math.cos(a), 0.4 + u.noir); } u.lueur.z = Math.max(0, u.lueur.z - dt * 2.4); mLoin.setVector3('lueur', u.lueur); mLoin.setFloat('voile', 0.12 + 0.88 * doux((u.vue - 550) / 900));
 }
 
 /* ---------- planche de dessins ---------- */
-const VW = 1536, VH = 1152, ZONES = { oie: [0, 0, 300, 230], oie2: [300, 0, 300, 230], ballon: [600, 0, 300, 420], valise: [1200, 0, 336, 420], biplan: [600, 430, 460, 280], planeur: [600, 720, 700, 180], ligne: [600, 910, 720, 240], bande: [0, 990, 590, 110], trainee: [1080, 440, 440, 60] };
+const VW = 1536, VH = 1152, ZONES = { oie: [0, 0, 300, 230], oie2: [300, 0, 300, 230], ballon: [600, 0, 300, 420], valise: [1200, 0, 336, 420], biplan: [600, 430, 460, 280], planeur: [600, 720, 700, 180], ligne: [600, 910, 720, 240], bande: [0, 990, 590, 110], trainee: [1080, 440, 440, 60], chasseur: [0, 590, 590, 260] };
 const tVisite = new B.DynamicTexture('visite', { width: VW, height: VH }, scene, true); {
   const g = tVisite.getContext(); g.clearRect(0, 0, VW, VH); g.lineJoin = g.lineCap = 'round'; const E0 = ENCRE;
   const el = (x, y, a, b, c, r = 0, e = 6) => { g.beginPath(); g.ellipse(x, y, a, b, r, 0, 7); g.fillStyle = c; g.fill(); if (e) { g.lineWidth = e; g.strokeStyle = E0; g.stroke(); } }, po = (L, c, e = 6, ferme = true) => { g.beginPath(); for (const q of L) q.length === 4 ? g.quadraticCurveTo(...q) : g.lineTo(...q); if (ferme) g.closePath(); if (c) { g.fillStyle = c; g.fill(); } if (e) { g.lineWidth = e; g.strokeStyle = E0; g.stroke(); } }, tr = (x0, y0, x1, y1, e = 6, c = E0) => { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.lineWidth = e; g.strokeStyle = c; g.stroke(); }, dans = (z, f) => { const [x, y, w, h] = ZONES[z]; g.save(); g.beginPath(); g.rect(x + 2, y + 2, w - 4, h - 4); g.clip(); g.translate(x, y); f(w, h); g.restore(); }, hach = (x, y, n, dx, l, e = 4) => { for (let k = 0; k < n; k++) plume(g, x + k * dx, y, x + k * dx - l * 0.6, y + l, e); };
@@ -35,6 +38,7 @@ const tVisite = new B.DynamicTexture('visite', { width: VW, height: VH }, scene,
   dans('ligne', () => { po([[36, 120], [10, 18], [70, 18], [140, 100]], '#c8402f', 8); po([[24, 128], [90, 100], [600, 88], [690, 110], [706, 136], [640, 160], [140, 160]], '#f3e8cc', 9); tr(60, 142, 690, 140, 9, '#2c6a78'); for (let k = 0; k < 17; k++) el(170 + k * 25, 118, 6, 8, '#2c4852', 0, 0); po([[630, 98], [676, 108], [640, 116], [622, 112]], '#2c4852', 5); po([[300, 140], [420, 140], [260, 226], [206, 226]], '#cfc6ae', 8); el(330, 186, 34, 15, '#2c6a78', 0, 7); });
   dans('bande', (w, h) => { po([[6, 20], [160, 6, 300, 20], [450, 34, 584, 14], [580, 96], [450, 108, 300, 92], [160, 78, 10, 94], [34, 56]], '#f3e2a9', 7); g.font = `700 50px ${POLICE}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#a8322a'; g.fillText('PERDU : UN PILOTE', 306, 59, 510); });
   dans('trainee', (w, h) => { const q = g.createLinearGradient(0, 0, w, 0); q.addColorStop(0, 'rgba(255,250,235,0)'); q.addColorStop(1, 'rgba(255,250,235,.85)'); g.fillStyle = q; g.fillRect(0, 20, w, 8); g.fillRect(0, 34, w, 8); });
+  dans('chasseur', () => { po([[52, 150], [16, 40], [84, 46], [168, 132]], '#5d7a6a', 8); po([[14, 160], [70, 122], [330, 100, 400, 104], [500, 118], [582, 156], [500, 178], [330, 196], [60, 190]], '#7d9a80', 9); po([[14, 152], [40, 146], [40, 186], [14, 180]], '#2a3036', 6); po([[300, 106], [330, 60, 392, 62], [440, 76, 462, 116], [400, 122], [320, 118]], '#bfe3e6', 7); el(378, 96, 21, 21, '#f3e8cc', 0, 6); po([[366, 88], [398, 90], [396, 102], [368, 102]], '#1d262d', 4); po([[180, 168], [370, 162], [250, 238], [150, 246]], '#5d7a6a', 8); el(140, 158, 23, 23, '#f3e8cc', 0, 6); el(140, 158, 14, 14, '#c8402f', 0, 0); el(140, 158, 6, 6, '#f3e8cc', 0, 0); po([[200, 238], [330, 226], [344, 240], [210, 252]], '#e6ae35', 6); tr(430, 170, 540, 168, 5); hach(230, 150, 9, 18, 24); });
   tVisite.hasAlpha = true; tVisite.anisotropicFilteringLevel = 4; tVisite.update();
 }
 /* position : coin, déjà placé. normal.xy : image retournée (textes). normal.z : 2 pour les ailes qui battent */
@@ -48,6 +52,7 @@ const VISITEURS = {
   ballon: { q: [['ballon', 0, 0, 40]], v: 3, ecart: [70, 170], haut: [-25, 45], danse: 0.05 },
   valise: { q: [['valise', 0, 0, 13]], v: 9, ecart: [18, 45], haut: [4, 18], roule: 0.9 },
   biplan: { q: [['biplan', 0, 0, 26], ['bande', -58, -3, 72, 1]], v: 30, ecart: [45, 100], haut: [8, 32], danse: 0.03 },
+  chasseur: { q: [['chasseur', 0, 0, 19]], v: 0, ecart: [0, 1], haut: [0, 1] },
   planeur: { q: [['planeur', 0, 0, 38]], v: 24, ecart: [60, 140], haut: [30, 80], danse: 0.05 }, ligne: { q: [['trainee', -250, 0, 420], ['ligne', 0, 0, 100]], v: 60, ecart: [120, 300], haut: [190, 270], loin: 1050 }
 };
 for (const n in VISITEURS) { const o = VISITEURS[n], p = [], N = [], u = [], I = []; o.q.forEach(([z, x, y, w, f], i) => { const [a, b, c, d] = ZONES[z], h = w * d / c, U0 = a / VW, U1 = (a + c) / VW, V0 = 1 - (b + d) / VH, V1 = 1 - b / VH; for (const [s, t] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { p.push(x + (s - 0.5) * w, y + (t - 0.5) * h, i); u.push(s ? U1 : U0, t ? V1 : V0); N.push(z === 'bande' ? (s ? U0 : U1) : (s ? U1 : U0), t ? V1 : V0, z === 'oie' ? 2 : 0); } I.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); }); const M = o.m = new B.Mesh(n, scene), D = new B.VertexData(); Object.assign(D, { positions: p, normals: N, uvs: u, indices: I }); D.applyToMesh(M); M.parent = monde; M.material = mVisite; M.isPickable = false; M.alwaysSelectAsActiveMesh = true; M.alphaIndex = 3; M.setEnabled(false); }
@@ -57,10 +62,16 @@ function visiter(n) { const o = visite.o = VISITEURS[n], a = P.h, l = o.loin || 
 function croiser(dt, t) {
   const v = visite, vol = jeu() && E.etape >= 1 && E.etape < 3; if (v.n !== E.n) { v.n = E.n; if (v.o) v.o.m.setEnabled(false); v.o = null; v.dans = 7; v.salut = 0; v.ordre = [...melange(['oies', 'ballon', 'biplan', 'planeur', 'valise']), ...melange(['ligne', 'oies', 'biplan', 'ballon', 'planeur'])]; }
   if (!vol) { if (v.o) { v.o.m.setEnabled(false); v.o = null; } return; }
+  if (E.ep === 'patrouille') { // le chasseur se met à gauche, un peu devant, et bat des ailes à chaque bon geste
+    if (v.nom !== 'chasseur' || !v.o) { if (v.o) v.o.m.setEnabled(false); visiter('chasseur'); v.sens = 1; } v.t += dt; const u = doux(v.t / 3), c = Math.cos(P.h), s = Math.sin(P.h), a = -15 - 26 * (1 - u), b = 24 - 60 * (1 - u); v.p.set(P.x + a * c + b * s, P.y + 0.6 + Math.sin(t * 1.3) * 0.7, P.z - a * s + b * c); v.tour = Math.sin(t * 1.1) * 0.05 + (D.salue > 0 ? Math.sin(D.salue * 16) * 0.3 : 0); v.fuite = 0; dessiner(t); return; }
+  if (v.o && v.nom === 'chasseur') { v.fuite += dt; const f = v.fuite; v.p.x += (Math.sin(P.h) * 130 - Math.cos(P.h) * 30) * dt; v.p.z += (Math.cos(P.h) * 130 + Math.sin(P.h) * 30) * dt; v.p.y += 26 * f * dt; v.tour = 0.25; if (f > 5) { v.o.m.setEnabled(false); v.o = null; v.dans = 7; return; } dessiner(t); return; }
   if (!v.o) { if ((v.dans -= dt) < 0) { if (uMonde.vue > 900 && P.z < R.L - 1500) visiter(v.ordre.shift() || auHasard(['oies', 'ballon', 'planeur'], Math.floor(t))); else v.dans = 2; }
     // le pilote repasse, une fois, au milieu du vol
     if (!v.salut && P.z > R.L * 0.6 && !E.panne && !D.orage) { v.salut = 1; D.tDepart = 0; v.dans = 10; crier('SALUT !', V(-0.36, 1.25, 0.58)); } return; }
   v.t += dt; const o = v.o, p = v.p; p.x += v.vx * dt; p.z += v.vz * dt; const sol = hauteur(p.x, p.z) + 60; v.y0 = Math.max(v.y0, sol); p.y += (v.y0 + Math.sin(v.t * 1.1) * (o.roule ? 6 : 2) - p.y) * Math.min(1, dt * 2); v.tour = o.roule ? v.tour + dt * o.roule : (o.danse || 0) * Math.sin(v.t * 1.3);
   const d = Math.hypot(p.x - P.x, p.z - P.z), derriere = (p.x - P.x) * Math.sin(P.h) + (p.z - P.z) * Math.cos(P.h) < -120; if (derriere || d > 1500 || v.t > 45) { o.m.setEnabled(false); v.o = null; v.dans = 5 + Math.random() * 5; return; }
-  mVisite.setVector3('origine', p); mVisite.setFloat('sens', v.sens); mVisite.setFloat('tour', v.tour); mVisite.setFloat('temps', t); mVisite.setFloat('vis', clamp(v.t / 1.2)); const n = 1 - uMonde.noir * 0.5; mVisite.setVector3('jour', V(n + 0.03 * uMonde.dore, n * (1 - 0.06 * uMonde.dore), n * (1 - 0.16 * uMonde.dore)));
+  dessiner(t);
+}
+function dessiner(t) {
+  const v = visite, p = v.p; mVisite.setVector3('origine', p); mVisite.setFloat('sens', v.sens); mVisite.setFloat('tour', v.tour); mVisite.setFloat('temps', t); mVisite.setFloat('vis', clamp(v.t / 1.2)); const n = (1 - uMonde.noir * 0.5) * (0.35 + 0.65 * uMonde.jour); mVisite.setVector3('jour', V(n + 0.03 * uMonde.dore, n * (1 - 0.05 * uMonde.dore), n * (1 - 0.1 * uMonde.dore)));
 }
