@@ -64,25 +64,27 @@ button{border:3px solid #0a0f14;border-radius:4px;background:#f3e8cc;color:#0a0f
 #manivelle{background:radial-gradient(circle,#0a0f14 0 15%,#b98a3e 16% 25%,#0a0f14 26% 29%,#2b3f4b 30% 88%,#0a0f14 89% 92%,#b98a3e 93%)}#manivelle i::before{background:#b98a3e;box-shadow:0 0 0 3px #0a0f14}#manivelle i::after{background:#c8402f;box-shadow:0 0 0 3px #0a0f14}
 #pile{border-radius:2px;background:#2b3f4b}#pile i{background:#e6ae35}#b-div{background:#c8402f;color:#fff6e0;font-weight:600}#dossier{background:#f3e8cc;color:#0a0f14;border-radius:3px;font-family:inherit;font-size:16px}#codes i{border-radius:2px;border-width:2.5px;border-color:#0a0f14}
 .oeil{border:0}.oeil::before{background:#efe4c8;border-color:#0a0f14}.oeil i{background:radial-gradient(circle,#0a0f14 0 36%,#c8402f 40% 78%,#0a0f14 82%)}.oeil.voit::before{background:#ff8a70;border-color:#0a0f14}.oeil.clos::before{background:#b98a3e}
+#alarme{display:block;overflow:visible;right:92px}#alarme[hidden]{display:none}#heure{position:absolute;left:calc(100% + 9px);top:-3px;width:74px;height:30px;display:grid;place-items:center;background:#0a0f14;color:#e6ae35;border-radius:3px;font-weight:700;font-size:21px;font-variant-numeric:tabular-nums}#heure.vite{background:#c8402f;color:#fff6e0}
+.sonne{position:absolute;bottom:10px;width:104px;padding:6px 4px;min-height:48px;background:#c8402f;color:#fff6e0;font-weight:600;font-size:16px}#s-0{left:8px}#s-1{right:8px}#msg{bottom:68px}.yeux::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 6px #c8402f,inset 0 0 60px #0a0f14}
+#pupitre .meca p{margin:0 0 7px;font-size:14px}#indices{margin:0 0 8px;padding-left:22px}#indices li{margin:2px 0}#indices .fait{text-decoration:line-through;opacity:.55}#codes{grid-template-columns:repeat(4,1fr);gap:4px}#codes div{gap:5px}#codes canvas{width:36px;height:36px}.secret #indices,.secret #codes{visibility:hidden}#dossier p{margin:0 0 4px}
 </style></head><body>
-<div id="jeu"><div id="vue"><canvas id="c"></canvas><div id="lignes"></div><div id="neige"></div>
-<div id="alarme" hidden><i></i><b>Alarme</b></div><div id="msg"></div><button id="b-go" class="fort"></button></div>
+<div id="jeu"><div id="vue"><canvas id="c"></canvas><canvas id="plan" hidden></canvas><div id="lignes"></div>
+<div id="alarme" hidden><i></i><b>Soupçon</b><span id="heure">5:00</span></div><div id="msg"></div><button id="s-0" class="sonne" hidden>Faire sonner</button><button id="s-1" class="sonne" hidden>Faire sonner</button><button id="b-go" class="fort"></button></div>
 <div id="pupitre">
-<div class="rang" id="cams"></div>
-<div class="meca"><div id="manivelle" role="slider" aria-label="Manivelle"><i></i></div><div><p>Tourne pour faire du courant</p><div id="pile"><i></i></div><button id="b-div"></button></div></div>
-<div id="dossier"><p id="indice"></p><p id="aide"></p><div id="codes"></div></div>
+<div class="meca"><div id="manivelle" role="slider" aria-label="Manivelle"><i></i></div><div><p>Tourne pour faire du courant</p><div id="pile"><i></i></div><p>Une sonnerie attire le garde au bout du couloir.</p></div></div>
+<div id="dossier"><p><b>Trois portraits, dans cet ordre</b></p><ol id="indices"></ol><p><b>Le dessin caché donne la couleur</b></p><div id="codes"></div></div>
 </div></div>
 <div id="accueil"><div>
 <div id="p-role"><h1>Le Casse du Capybara</h1>
-<p>Un musée, trois caméras, un capybara en or. L’un s’infiltre pour de vrai, l’autre pirate les caméras.</p>
+<p>Cinq minutes pour voler un capybara en or. L’un s’infiltre et se cache pour de vrai, l’autre surveille le garde.</p>
 <button id="b-casque" class="fort">J’ai le casque, je m’infiltre</button>
-<button id="b-tel">J’ai le téléphone, je pirate</button>
-<p class="petit">Prévoyez 2 m sur 2 m dégagés. Restez dans la même pièce, tout se joue à la voix.</p><a id="biblio" href="../">← Tous les jeux</a></div>
+<button id="b-tel">J’ai le téléphone, je fais le guet</button>
+<p class="petit">Prévoyez 2 m sur 2 m dégagés. Restez dans la même pièce, chuchotez.</p><a id="biblio" href="../">← Tous les jeux</a></div>
 <div id="p-hote" hidden><h1>L’infiltré</h1>
 <p>Code à taper sur le téléphone</p><span id="code">······</span><p id="etat-hote">Connexion…</p>
 <button id="b-vr" class="fort" hidden>Entrer en VR</button><button id="b-ecran" hidden>Jouer sur cet écran</button>
 <p class="petit">Place-toi au milieu de ton espace libre, face à un côté, avant d’entrer.</p></div>
-<div id="p-client" hidden><h1>Le pirate</h1><p>Tape le code affiché dans le casque.</p>
+<div id="p-client" hidden><h1>Le guet</h1><p>Tape le code affiché dans le casque.</p>
 <input id="saisie" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="Code à six chiffres"><button id="b-join" class="fort">Me connecter</button></div>
 <p id="erreur" role="status"></p>
 </div></div>
