@@ -6,4 +6,13 @@ Page d'accueil des jeux AR et VR de Ludaro, à ouvrir dans le navigateur du Ques
 
 Chaque jeu a son propre dépôt : `babyfoot` (avec l'air hockey), `echecs` (avec les dames et le quatre à la suite), `shuffleboard`, `palet` (avec les quilles finlandaises), `flipper` et `joute`.
 
-Pour ajouter un jeu, copie une ligne `<a>` dans `index.html` et dépose son image dans `img/` (960 x 720, format webp).
+Pour ajouter un jeu, copie une ligne `<a>` dans `index.html`, dépose son image dans `img/` (960 x 720, format webp) et remplis ses étiquettes. Les filtres, le tri et les étiquettes affichées en découlent.
+
+| Attribut | Valeurs |
+|---|---|
+| `data-casque` | `ar`, `vr`, ou les deux séparés par une espace |
+| `data-joueurs` | `solo`, `ligne` (à deux en ligne), `ecran` (à deux sur le même écran) |
+| `data-type` | une seule valeur : `arcade`, `plateau`, `lancer`, `combat` |
+| `data-date` | première mise en ligne, par exemple `2026-12-26T22:36` |
+
+Un nouveau type demande aussi un bouton dans la barre de filtres.
