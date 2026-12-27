@@ -15,7 +15,7 @@ $('b-join').onclick = rejoindre; $('saisie').onkeydown = e => { if (e.key === 'E
 let flux = null; const couperMicro = () => { if (flux) flux.getTracks().forEach(p => p.stop()); flux = null; };
 $('b-secours').onclick = async () => { const code = $('saisie').value; couperMicro(); try { flux = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { $('detail').textContent = 'Micro refusé. Autorise-le dans les réglages du navigateur, puis réessaie.'; return; } $('saisie').value = code; rejoindre(); };
 net.change = () => {
-  const rate = net.status === 'erreur' && !net.on; if (net.on || rate) couperMicro(); $('p-secours').hidden = !(role === 'client' && rate && net.raison === 'direct'); $('detail').textContent = rate ? 'Détail : ' + net.raison + (net.detail ? ' · ' + net.detail : '') : '';
+  const rate = net.status === 'erreur' && !net.on; if (net.on || rate) couperMicro(); $('p-secours').hidden = !(role === 'client' && rate && net.raison === 'direct' && !/Firefox/.test(navigator.userAgent)); $('detail').textContent = rate ? 'Détail : ' + net.raison + (net.detail ? ' · ' + net.detail : '') : '';
   if (net.err) erreur(net.err); else if (net.status === 'connecte') erreur('');
   if (role === 'hote') { $('code').textContent = net.code || '······'; $('etat-hote').textContent = net.on ? 'Ton complice est connecté.' : net.status === 'attente' ? 'En attente du téléphone…' : net.status === 'parti' ? 'Ton complice est parti. Recharge la page.' : 'Connexion…'; }
   if (role === 'client' && net.status === 'connecte') { $('accueil').hidden = true; $('jeu').className = 'op'; $('alarme').hidden = false; moteur.resize(); }
