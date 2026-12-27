@@ -2,6 +2,9 @@
 /* ============================================================
    PAGE : accueil, pupitre du pirate, entrée en VR, boucle
    ============================================================ */
+/* page gardée en mémoire par le navigateur : on prend la dernière version avant de commencer */
+const majour = async () => { try { const q = await fetch('version.json?' + Date.now(), { cache: 'no-store' }), v = +(await q.json()).v; if (!role && v > VERSION && !location.search.includes('v=' + v)) location.replace('?v=' + v); } catch (e) { } };
+majour(); document.addEventListener('visibilitychange', () => { if (!document.hidden && !role) majour(); });
 const erreur = t => { $('erreur').textContent = t || ''; };
 let veille = null; const eveil = async () => { try { veille = await navigator.wakeLock.request('screen'); } catch (e) { } };
 $('b-casque').onclick = async () => { son.init(); role = 'hote'; $('p-role').hidden = true; $('p-hote').hidden = false; net.create(); let ok = false; try { ok = !!navigator.xr && await navigator.xr.isSessionSupported('immersive-vr'); } catch (e) { } $('b-vr').hidden = !ok; $('b-ecran').hidden = false; $('b-ecran').className = ok ? '' : 'fort'; };
