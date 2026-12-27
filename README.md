@@ -15,4 +15,4 @@ Pour ajouter un jeu, copie une ligne `<a>` dans `index.html`, dépose son image 
 | `data-type` | une seule valeur : `arcade`, `plateau`, `lancer`, `combat` |
 | `data-date` | première mise en ligne, par exemple `2026-12-26T22:36` |
 
-Un nouveau type demande aussi un bouton dans la barre de filtres.
+Un nouveau type demande aussi un bouton dans `#types`.
