@@ -6,4 +6,5 @@ Déroulé : régler la radio (les cinq minutes d'essence partent ensuite), suivr
 
 - Modifier `source/`, puis `python3 construire.py`.
 - Les réglages (durée, distance, dégâts, vitesses) sont au début de `source/03-regles.js`. Le relief change à chaque partie.
+- Sons enregistrés (facultatifs) : déposer dans `sons/` les fichiers `moteur.mp3` (boucle), `panne.mp3`, `demarre.mp3`, `tonnerre.mp3`, `tole.mp3`, `cris.mp3`, `bravo.mp3`, `voix.mp3`, puis reconstruire. Ceux qui manquent restent synthétisés.
 - `source/02-net.js` est la brique réseau commune, reprise du Casse. `source/05-encre.js` est la brique de dessin BD, reprise du Casse aussi.

@@ -13,7 +13,7 @@ const crier = (t, p = V(0, 1.22, 0.56)) => { mot(t, p); net.tell({ k: 'mot', t }
 const manettes = [null, null], vibrer = (i, g, d) => { try { const s = manettes[i], h = s && s.inputSource.gamepad && s.inputSource.gamepad.hapticActuators; if (h && h[0]) h[0].pulse(g, d); } catch (e) { } }, secouer = (g, d) => { vibrer(0, g, d); vibrer(1, g, d); }, jeu = () => E.phase === 'jeu', enVol = () => jeu() && E.etape < 3;
 
 /* --- déroulé --- */
-function lancer() { E = nouvelleManche('jeu'); degats = chrono = tFin = 0; Object.assign(P, { x: 0, y: R.depart, z: 0, h: 0, roll: 0, pitch: 0, v: 60, vy: 0, gaz: 0.5, sx: 0, sy: 0, rebond: 0, regime: 1, pilote: 0 }); Object.assign(D, { signal: 0, prog: 0, pompe: 0, orage: 0, tFoudre: 0, tChoc: 0, tErreur: 0, gele: 0, tRadio: 0, secousse: 0, posee: 0, tDepart: 0 }); D.freq = E.freq > 0.5 ? E.freq - 0.4 : E.freq + 0.4; tient.fill(null); givre.fill(0); givreSale = true; batirMonde(); son.coincoin(); crier('SALUT !', V(-0.36, 1.25, 0.58)); dire(); }
+function lancer() { E = nouvelleManche('jeu'); degats = chrono = tFin = 0; Object.assign(P, { x: 0, y: R.depart, z: 0, h: 0, roll: 0, pitch: 0, v: 60, vy: 0, gaz: 0.5, sx: 0, sy: 0, rebond: 0, regime: 1, pilote: 0 }); Object.assign(D, { signal: 0, prog: 0, pompe: 0, orage: 0, tFoudre: 0, tChoc: 0, tErreur: 0, gele: 0, tRadio: 0, secousse: 0, posee: 0, tDepart: 0 }); D.freq = E.freq > 0.5 ? E.freq - 0.4 : E.freq + 0.4; tient.fill(null); givre.fill(0); givreSale = true; batirMonde(); son.jouer('voix', 1, 0.3) || son.coincoin(); crier('SALUT !', V(-0.36, 1.25, 0.58)); dire(); }
 function finir(ph, motif) { E.phase = ph; E.motif = motif; E.duree = Math.round(chrono); tFin = 0; tient.fill(null); ph === 'perdu' ? son.perdu() : son.bravo(); secouer(1, 400); dire(); }
 function abimer(x, motif) { degats = clamp(degats + x); if (degats >= 1 && jeu()) finir('perdu', motif); }
 function couperRadio() { if (!E.radio) return; E.radio = 0; D.prog = 0; D.tRadio = 0; let f; do f = tire(0.12, 0.88); while (Math.abs(f - D.freq) < 0.28); E.freq = f; dire(); }
@@ -23,8 +23,8 @@ function actionner(k, p) {
   if (k === 0) { son.clac(); } if (k === 1) son.bip(2); if (k === 2) son.bruit(0.2, 0.5, 700); if (k === 3) son.cran();
   if (!jeu() || !E.panne) return; const s = E.manuel[E.sym]; if (k === s[E.k]) { E.k++; son.clonc(); crier('CLAC !', p); if (E.k === 3) { E.panne = 0; E.k = 0; son.vroum(); crier('VROUM !'); secouer(1, 300); } } else if (T - D.tErreur > 0.8) { D.tErreur = T; E.k = 0; son.prout(); crier('RATÉ', p); secouer(0.7, 160); abimer(R.erreur, 'choc'); } dire();
 }
-function frapper() { E.foudres++; son.tonnerre(); uMonde.eclair = 1; foudre.position.set(P.roll > 0 ? -45 : 45, 20, 150); D.tEclair = 0.35; crier('BRAOUM !'); secouer(1, 350); D.secousse = 1; abimer(R.foudre, 'foudre'); if (jeu()) couperRadio(); }
-function racler() { E.chocs++; D.tChoc = T; son.tole(); crier('SCRONTCH !'); secouer(1, 400); P.rebond = 1; D.secousse = 1; abimer(R.choc, 'relief'); dire(); }
+function frapper() { E.foudres++; son.tonnerre(); son.cris(); uMonde.eclair = 1; foudre.position.set(P.roll > 0 ? -45 : 45, 20, 150); D.tEclair = 0.35; crier('BRAOUM !'); secouer(1, 350); D.secousse = 1; abimer(R.foudre, 'foudre'); if (jeu()) couperRadio(); }
+function racler() { E.chocs++; D.tChoc = T; son.tole(); son.cris(); crier('SCRONTCH !'); secouer(1, 400); P.rebond = 1; D.secousse = 1; abimer(R.choc, 'relief'); dire(); }
 
 /* --- vol --- */
 function voler(dt) {

@@ -5,6 +5,9 @@ page = ''.join(f.read_text(encoding='utf-8') for f in sorted((ici / 'source').it
 v = time.strftime('%Y%m%d%H%M', time.gmtime())
 assert page.count("'@V@'") == 1
 page = page.replace("'@V@'", "'" + v + "'")
+sons = sorted(f.stem for f in (ici / 'sons').glob('*.mp3'))
+assert page.count("'@SONS@'") == 1
+page = page.replace("'@SONS@'", json.dumps(sons))
 (ici / 'index.html').write_text(page, encoding='utf-8')
 (ici / 'version.json').write_text(json.dumps({'v': int(v)}))
 print(len(page) // 1024, 'Ko')

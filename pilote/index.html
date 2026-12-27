@@ -59,7 +59,7 @@ const $ = i => document.getElementById(i), clamp = (x, a = 0, b = 1) => Math.min
 /* même pièce, donc ni voix ni identité à transmettre : bouchons pour la brique réseau commune */
 const Id = { inconnu: () => ({ nom: '' }), dire: () => ({ k: 'moi' }), propre: () => ({ nom: '' }) };
 class Voice { signal() { } back() { } cut() { } quit() { } }
-const VERSION = +'202612271725' || 1;
+const VERSION = +'202612271734' || 1;
 /* ============================================================
    À DEUX EN LIGNE : liaison directe entre navigateurs (WebRTC).
    PeerJS ne sert qu'à se trouver avec un code à six chiffres.
@@ -201,22 +201,27 @@ const placeOrage = (o, t) => ({ x: milieu(o.z, E) + o.s + 40 * Math.sin(t * 0.13
 const pente = z => clamp(R.sol + 6 + (R.L + 120 - z) * 0.125, R.sol, 340);
 /* le point à viser : le milieu de la vallée, décalé pour éviter un orage. Sert aux conseils de la tour */
 function viseVallee() { const z = P.z + 600; let x = milieu(z, E); for (const o of E.orages) if (o.z > P.z - 200 && o.z - P.z < 1000) x = milieu(z, E) - Math.sign(o.s) * 260; return plie(Math.atan2(x - P.x, z - P.z) - P.h); }
-/* SONS : tout est synthétisé */
-const son = {
+/* SONS : enregistrés si le fichier est dans sons/ (liste remplie par construire.py), sinon synthétisés.
+   moteur (boucle), panne, demarre, tonnerre, tole, cris, bravo, voix */
+const SONS = [], son = {
+  t: {}, async charger() { if (!this.c) return; for (const n of SONS) try { const q = await fetch('sons/' + n + '.mp3'); if (q.ok) this.t[n] = await this.c.decodeAudioData(await q.arrayBuffer()); } catch (e) { } },
+  jouer(n, g = 1, del = 0) { const b = this.t[n]; if (!b || !this.c) return false; const c = this.c, q = c.createBufferSource(), a = c.createGain(); q.buffer = b; a.gain.value = g; q.connect(a).connect(this.s); q.start(c.currentTime + del); return true; },
+  boucle(regime) { const b = this.t.moteur, c = this.c; if (!b) return false; if (!this.m) { const q = c.createBufferSource(), a = c.createGain(); q.buffer = b; q.loop = true; q.loopStart = 0.04; q.loopEnd = b.duration - 0.04; a.gain.value = 0; q.connect(a).connect(this.s); q.start(0, 0.04); this.m = [q, a]; } const t = c.currentTime; this.m[0].playbackRate.setTargetAtTime(0.72 + 0.5 * regime, t, 0.15); this.m[1].gain.setTargetAtTime(regime > 0.01 ? 0.3 + 0.25 * regime : 0, t, 0.15); return true; },
+  cris() { this.jouer('cris', 0.6, 0.25); },
   init() { if (this.c) return this.c.resume(); const A = window.AudioContext || window.webkitAudioContext; if (!A) return; const c = this.c = new A(); this.s = c.createGain(); this.s.gain.value = 0.7; const k = c.createDynamicsCompressor(); this.s.connect(k); k.connect(c.destination); const b = this.b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; },
   note(f, d, g = 0.2, type = 'sine', f1 = f, del = 0, filtre = 0) { if (!this.c) return; const c = this.c, t = c.currentTime + del, o = c.createOscillator(), a = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); a.gain.setValueAtTime(1e-4, t); a.gain.linearRampToValueAtTime(g, t + 0.008); a.gain.exponentialRampToValueAtTime(1e-4, t + d); let s = o; if (filtre) { const l = c.createBiquadFilter(); l.type = 'bandpass'; l.frequency.value = filtre; l.Q.value = 3; o.connect(l); s = l; } s.connect(a).connect(this.s); o.start(t); o.stop(t + d + 0.03); },
   bruit(d, g, f, del = 0, type = 'bandpass') { if (!this.c) return; const c = this.c, t = c.currentTime + del, q = c.createBufferSource(), l = c.createBiquadFilter(), a = c.createGain(); q.buffer = this.b; q.loop = true; l.type = type; l.frequency.value = f; a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(1e-4, t + d); q.connect(l).connect(a).connect(this.s); q.start(t, Math.random()); q.stop(t + d); },
   /* fond continu : moteur, vent, souffle de la radio. Un seul réglage par image */
   fond(regime, vent, souffle) {
     if (!this.c) return; const c = this.c, t = c.currentTime; if (!this.f) { const f = this.f = { o: [], g: c.createGain(), l: c.createBiquadFilter(), h: c.createGain() }; f.g.gain.value = f.h.gain.value = 0; f.h.gain.value = 0.6; f.l.type = 'lowpass'; f.l.frequency.value = 300; for (const [k, ty] of [[1, 'sawtooth'], [1.503, 'square'], [0.5, 'triangle']]) { const o = c.createOscillator(); o.type = ty; o.k = k; o.connect(f.l); o.start(); f.o.push(o); } const helice = c.createOscillator(), p = c.createGain(); p.gain.value = 0.4; helice.frequency.value = 11; helice.connect(p).connect(f.h.gain); helice.start(); f.helice = helice; f.l.connect(f.h).connect(f.g).connect(this.s); const br = (fr, ty) => { const q = c.createBufferSource(), l = c.createBiquadFilter(), g = c.createGain(); q.buffer = this.b; q.loop = true; l.type = ty; l.frequency.value = fr; g.gain.value = 0; q.connect(l).connect(g).connect(this.s); q.start(); return [g, l]; }; [f.v, f.vl] = br(500, 'bandpass'); [f.r] = br(2600, 'bandpass'); }
-    const f = this.f; for (const o of f.o) o.frequency.setTargetAtTime((48 + 42 * regime) * o.k, t, 0.12); f.helice.frequency.setTargetAtTime(7 + 11 * regime, t, 0.12); f.l.frequency.setTargetAtTime(180 + 330 * regime, t, 0.1); f.g.gain.setTargetAtTime(regime > 0.01 ? 0.13 + 0.08 * regime : 0, t, 0.12); f.v.gain.setTargetAtTime(vent * 0.2, t, 0.2); f.vl.frequency.setTargetAtTime(350 + 500 * vent, t, 0.2); f.r.gain.setTargetAtTime(souffle * 0.16, t, 0.05);
+    const f = this.f; for (const o of f.o) o.frequency.setTargetAtTime((48 + 42 * regime) * o.k, t, 0.12); f.helice.frequency.setTargetAtTime(7 + 11 * regime, t, 0.12); f.l.frequency.setTargetAtTime(180 + 330 * regime, t, 0.1); f.g.gain.setTargetAtTime(!this.boucle(regime) && regime > 0.01 ? 0.13 + 0.08 * regime : 0, t, 0.12); f.v.gain.setTargetAtTime(vent * 0.2, t, 0.2); f.vl.frequency.setTargetAtTime(350 + 500 * vent, t, 0.2); f.r.gain.setTargetAtTime(souffle * 0.16, t, 0.05);
   },
   cran() { this.bruit(0.025, 0.35, 2400); }, clac() { this.bruit(0.12, 0.5, 1800); }, clonc() { this.note(120, 0.3, 0.8, 'triangle', 70); this.bruit(0.09, 0.8, 900); }, bip(i = 0) { this.note([330, 392, 494, 587][i], 0.18, 0.25, 'triangle'); }, tic() { this.bruit(0.03, 0.4, 3000); },
   prout() { this.note(130, 0.5, 0.7, 'sawtooth', 62, 0, 300); this.note(137, 0.45, 0.5, 'square', 58, 0.02, 420); }, essuie() { this.note(520, 0.12, 0.1, 'triangle', 760, 0, 900); this.bruit(0.1, 0.25, 2200); },
-  tousse() { for (const t of [0, 0.22, 0.55]) { this.note(90, 0.16, 0.8, 'sawtooth', 45, t, 260); this.bruit(0.12, 0.7, 500, t); } this.note(200, 1.4, 0.35, 'sawtooth', 38, 0.8, 400); }, vroum() { this.note(38, 1, 0.8, 'sawtooth', 120, 0, 300); this.bruit(0.3, 0.6, 400); },
-  tonnerre(g = 1) { this.bruit(0.12, 1 * g, 3000); this.bruit(1.9, 1.3 * g, 130, 0.05, 'lowpass'); this.note(70, 1.2, 0.6 * g, 'sine', 32, 0.05); }, tole() { this.bruit(0.5, 1, 700); this.note(170, 0.4, 0.6, 'square', 60, 0, 500); this.note(410, 0.3, 0.3, 'square', 190, 0.08, 1200); }, crisse() { this.note(1500, 0.28, 0.3, 'sawtooth', 1050, 0, 2000); this.bruit(0.4, 0.5, 1500); },
+  tousse() { if (this.jouer('panne', 0.9)) return; for (const t of [0, 0.22, 0.55]) { this.note(90, 0.16, 0.8, 'sawtooth', 45, t, 260); this.bruit(0.12, 0.7, 500, t); } this.note(200, 1.4, 0.35, 'sawtooth', 38, 0.8, 400); }, vroum() { if (this.jouer('demarre', 0.9)) return; this.note(38, 1, 0.8, 'sawtooth', 120, 0, 300); this.bruit(0.3, 0.6, 400); },
+  tonnerre(g = 1) { if (this.jouer('tonnerre', g)) return; this.bruit(0.12, 1 * g, 3000); this.bruit(1.9, 1.3 * g, 130, 0.05, 'lowpass'); this.note(70, 1.2, 0.6 * g, 'sine', 32, 0.05); }, tole() { if (this.jouer('tole', 0.9)) return; this.bruit(0.5, 1, 700); this.note(170, 0.4, 0.6, 'square', 60, 0, 500); this.note(410, 0.3, 0.3, 'square', 190, 0.08, 1200); }, crisse() { this.note(1500, 0.28, 0.3, 'sawtooth', 1050, 0, 2000); this.bruit(0.4, 0.5, 1500); },
   alerte() { this.note(660, 0.16, 0.4, 'square', 660, 0, 1200); this.note(880, 0.26, 0.4, 'square', 880, 0.18, 1200); }, accroche() { [587, 784, 1175].forEach((f, i) => this.note(f, 0.14, 0.25, 'triangle', f, i * 0.09)); }, coincoin() { for (const t of [0, 0.25]) this.note(420, 0.16, 0.4, 'sawtooth', 300, t, 900); },
-  bravo() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.note(f, 0.3, 0.25, 'triangle', f, i * 0.13)); }, perdu() { [392, 370, 349, 294].forEach((f, i) => this.note(f, i === 3 ? 1.1 : 0.32, 0.4, 'sawtooth', f * 0.94, 0.5 + i * 0.34, 700)); this.note(900, 0.6, 0.4, 'sine', 180); this.bruit(0.5, 0.9, 400, 0.45); }
+  bravo() { this.jouer('bravo', 0.8, 0.5); [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.note(f, 0.3, 0.25, 'triangle', f, i * 0.13)); }, perdu() { [392, 370, 349, 294].forEach((f, i) => this.note(f, i === 3 ? 1.1 : 0.32, 0.4, 'sawtooth', f * 0.94, 0.5 + i * 0.34, 700)); this.note(900, 0.6, 0.4, 'sine', 180); this.bruit(0.5, 0.9, 400, 0.45); }
 };
 
 /* ============================================================
@@ -465,7 +470,7 @@ const crier = (t, p = V(0, 1.22, 0.56)) => { mot(t, p); net.tell({ k: 'mot', t }
 const manettes = [null, null], vibrer = (i, g, d) => { try { const s = manettes[i], h = s && s.inputSource.gamepad && s.inputSource.gamepad.hapticActuators; if (h && h[0]) h[0].pulse(g, d); } catch (e) { } }, secouer = (g, d) => { vibrer(0, g, d); vibrer(1, g, d); }, jeu = () => E.phase === 'jeu', enVol = () => jeu() && E.etape < 3;
 
 /* --- déroulé --- */
-function lancer() { E = nouvelleManche('jeu'); degats = chrono = tFin = 0; Object.assign(P, { x: 0, y: R.depart, z: 0, h: 0, roll: 0, pitch: 0, v: 60, vy: 0, gaz: 0.5, sx: 0, sy: 0, rebond: 0, regime: 1, pilote: 0 }); Object.assign(D, { signal: 0, prog: 0, pompe: 0, orage: 0, tFoudre: 0, tChoc: 0, tErreur: 0, gele: 0, tRadio: 0, secousse: 0, posee: 0, tDepart: 0 }); D.freq = E.freq > 0.5 ? E.freq - 0.4 : E.freq + 0.4; tient.fill(null); givre.fill(0); givreSale = true; batirMonde(); son.coincoin(); crier('SALUT !', V(-0.36, 1.25, 0.58)); dire(); }
+function lancer() { E = nouvelleManche('jeu'); degats = chrono = tFin = 0; Object.assign(P, { x: 0, y: R.depart, z: 0, h: 0, roll: 0, pitch: 0, v: 60, vy: 0, gaz: 0.5, sx: 0, sy: 0, rebond: 0, regime: 1, pilote: 0 }); Object.assign(D, { signal: 0, prog: 0, pompe: 0, orage: 0, tFoudre: 0, tChoc: 0, tErreur: 0, gele: 0, tRadio: 0, secousse: 0, posee: 0, tDepart: 0 }); D.freq = E.freq > 0.5 ? E.freq - 0.4 : E.freq + 0.4; tient.fill(null); givre.fill(0); givreSale = true; batirMonde(); son.jouer('voix', 1, 0.3) || son.coincoin(); crier('SALUT !', V(-0.36, 1.25, 0.58)); dire(); }
 function finir(ph, motif) { E.phase = ph; E.motif = motif; E.duree = Math.round(chrono); tFin = 0; tient.fill(null); ph === 'perdu' ? son.perdu() : son.bravo(); secouer(1, 400); dire(); }
 function abimer(x, motif) { degats = clamp(degats + x); if (degats >= 1 && jeu()) finir('perdu', motif); }
 function couperRadio() { if (!E.radio) return; E.radio = 0; D.prog = 0; D.tRadio = 0; let f; do f = tire(0.12, 0.88); while (Math.abs(f - D.freq) < 0.28); E.freq = f; dire(); }
@@ -475,8 +480,8 @@ function actionner(k, p) {
   if (k === 0) { son.clac(); } if (k === 1) son.bip(2); if (k === 2) son.bruit(0.2, 0.5, 700); if (k === 3) son.cran();
   if (!jeu() || !E.panne) return; const s = E.manuel[E.sym]; if (k === s[E.k]) { E.k++; son.clonc(); crier('CLAC !', p); if (E.k === 3) { E.panne = 0; E.k = 0; son.vroum(); crier('VROUM !'); secouer(1, 300); } } else if (T - D.tErreur > 0.8) { D.tErreur = T; E.k = 0; son.prout(); crier('RATÉ', p); secouer(0.7, 160); abimer(R.erreur, 'choc'); } dire();
 }
-function frapper() { E.foudres++; son.tonnerre(); uMonde.eclair = 1; foudre.position.set(P.roll > 0 ? -45 : 45, 20, 150); D.tEclair = 0.35; crier('BRAOUM !'); secouer(1, 350); D.secousse = 1; abimer(R.foudre, 'foudre'); if (jeu()) couperRadio(); }
-function racler() { E.chocs++; D.tChoc = T; son.tole(); crier('SCRONTCH !'); secouer(1, 400); P.rebond = 1; D.secousse = 1; abimer(R.choc, 'relief'); dire(); }
+function frapper() { E.foudres++; son.tonnerre(); son.cris(); uMonde.eclair = 1; foudre.position.set(P.roll > 0 ? -45 : 45, 20, 150); D.tEclair = 0.35; crier('BRAOUM !'); secouer(1, 350); D.secousse = 1; abimer(R.foudre, 'foudre'); if (jeu()) couperRadio(); }
+function racler() { E.chocs++; D.tChoc = T; son.tole(); son.cris(); crier('SCRONTCH !'); secouer(1, 400); P.rebond = 1; D.secousse = 1; abimer(R.choc, 'relief'); dire(); }
 
 /* --- vol --- */
 function voler(dt) {
@@ -587,7 +592,7 @@ function recevoir(dt) {
    ============================================================ */
 const erreur = t => { $('erreur').textContent = t || ''; };
 let veille = null; const eveil = async () => { try { veille = await navigator.wakeLock.request('screen'); } catch (e) { } };
-$('b-casque').onclick = async () => { son.init(); role = 'hote'; $('p-role').hidden = true; $('p-hote').hidden = false; net.create(); let ok = false; try { ok = !!navigator.xr && await navigator.xr.isSessionSupported('immersive-vr'); } catch (e) { } $('b-vr').hidden = !ok; $('b-ecran').hidden = false; $('b-ecran').className = ok ? '' : 'fort'; };
+$('b-casque').onclick = async () => { son.init(); son.charger(); role = 'hote'; $('p-role').hidden = true; $('p-hote').hidden = false; net.create(); let ok = false; try { ok = !!navigator.xr && await navigator.xr.isSessionSupported('immersive-vr'); } catch (e) { } $('b-vr').hidden = !ok; $('b-ecran').hidden = false; $('b-ecran').className = ok ? '' : 'fort'; };
 $('b-tel').onclick = () => { son.init(); role = 'client'; $('p-role').hidden = true; $('p-client').hidden = false; $('saisie').focus(); };
 const rejoindre = () => { const c = $('saisie').value.replace(/\D/g, ''); if (c.length !== 6) return erreur('Il faut six chiffres.'); son.init(); erreur('Connexion…'); eveil(); net.join(c); };
 $('b-join').onclick = rejoindre; $('saisie').onkeydown = e => { if (e.key === 'Enter') rejoindre(); };
