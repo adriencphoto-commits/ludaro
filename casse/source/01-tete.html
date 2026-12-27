@@ -4,6 +4,7 @@
 <title>Le Casse du Capybara</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1e2124">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&display=swap">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -52,6 +53,17 @@ input{font:700 32px system-ui;letter-spacing:.15em;width:100%;padding:12px;borde
 #erreur{color:#ff8fb1;min-height:1.4em}
 #b-go{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:20px;padding:18px 28px}
 @media (orientation:landscape) and (max-height:600px){.op#jeu,.op{flex-direction:row}.op #pupitre{width:46%;max-height:none}h1{font-size:30px}}
+.op #lignes{background:none;box-shadow:inset 0 0 0 4px #0a0f14}
+/* habillage BD : papier, encre, aplats */
+html,body,#accueil{background:#13232c}body,input,button{font-family:Oswald,"Arial Narrow",system-ui,sans-serif}
+button{border:3px solid #0a0f14;border-radius:4px;background:#f3e8cc;color:#0a0f14;font-weight:500;font-size:17px}
+.fort{background:#e6ae35;color:#0a0f14;font-weight:600}h1{font:700 52px/.98 Oswald,"Arial Narrow",sans-serif;text-transform:uppercase;color:#f3e2a9}
+#code{color:#e6ae35;font-weight:700}#erreur{color:#ff8a70}input{border:3px solid #0a0f14;border-radius:4px;background:#f3e8cc;color:#0a0f14}
+#alarme{border:3px solid #0a0f14;border-radius:3px;background:#13232c;height:30px}#msg span{background:#f3e2a9;color:#0a0f14;border:3px solid #0a0f14;border-radius:3px;font-weight:500}
+#pupitre{background:#0a0f14;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}.rang{gap:6px}.rang button.la{background:#e6ae35;color:#0a0f14}.meca{margin:8px 4px}.meca p{color:#d8d0b8;font-size:15px}
+#manivelle{background:radial-gradient(circle,#0a0f14 0 15%,#b98a3e 16% 25%,#0a0f14 26% 29%,#2b3f4b 30% 88%,#0a0f14 89% 92%,#b98a3e 93%)}#manivelle i::before{background:#b98a3e;box-shadow:0 0 0 3px #0a0f14}#manivelle i::after{background:#c8402f;box-shadow:0 0 0 3px #0a0f14}
+#pile{border-radius:2px;background:#2b3f4b}#pile i{background:#e6ae35}#b-div{background:#c8402f;color:#fff6e0;font-weight:600}#dossier{background:#f3e8cc;color:#0a0f14;border-radius:3px;font-family:inherit;font-size:16px}#codes i{border-radius:2px;border-width:2.5px;border-color:#0a0f14}
+.oeil{border:0}.oeil::before{background:#efe4c8;border-color:#0a0f14}.oeil i{background:radial-gradient(circle,#0a0f14 0 36%,#c8402f 40% 78%,#0a0f14 82%)}.oeil.voit::before{background:#ff8a70;border-color:#0a0f14}.oeil.clos::before{background:#b98a3e}
 </style></head><body>
 <div id="jeu"><div id="vue"><canvas id="c"></canvas><div id="lignes"></div><div id="neige"></div>
 <div id="alarme" hidden><i></i><b>Alarme</b></div><div id="msg"></div><button id="b-go" class="fort"></button></div>

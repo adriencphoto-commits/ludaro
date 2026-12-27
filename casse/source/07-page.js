@@ -17,6 +17,7 @@ net.dit = m => {
   if (role === 'hote') { if (m.k === '_connecte' || m.k === '_retour') { dire(); net.tell({ k: 'pret', v: enJeu }); } else ordre(m); return; }
   if (m.k === 'pret') { enJeu = !!m.v; pupitre(); }
   if (m.k === 'etat' && m.E && Array.isArray(m.E.tab)) { const a = E; E = m.E; if (a.cam !== E.cam) { son.neige(); $('neige').animate([{ opacity: 0.9 }, { opacity: 0 }], 350); } if (a.phase !== E.phase) { if (E.phase === 'perdu') { son.perdu(); cage.position.set(corps.tete.x, 3, corps.tete.z); } else son.bravo(); } if (E.phase === 'jeu') { if (E.etape > a.etape) son.bip(3); if (E.ouverts.some((o, i) => o && !a.ouverts[i] && i !== E.bon)) son.prout(); } pupitre(); }
+  if (m.k === 'mot' && ['VU !', 'RATÉ', 'CLIC', 'COUIC'].includes(m.t) && Array.isArray(m.p) && m.p.length === 3 && m.p.every(Number.isFinite)) mot(m.t, V(...m.p));
   if (m.k === '_parti') { $('msg').innerHTML = '<span>L’infiltré est parti. Recharge la page.</span>'; }
 };
 /* pupitre */
@@ -28,16 +29,16 @@ CAMS.forEach((c, i) => { const b = document.createElement('button'); b.textConte
 /* un œil à toucher par caméra, ramené dans le cadre quand il en sort */
 const oeils = CAMS.map((c, i) => { const b = document.createElement('button'); b.className = 'oeil'; b.setAttribute('aria-label', 'Faire cligner la caméra ' + c.n); b.innerHTML = '<i></i>'; b.onclick = () => { net.tell({ k: 'clin', i }); if (pile >= 1 && !clins[i]) son.clin(); if (navigator.vibrate) navigator.vibrate(20); }; $('vue').append(b); return b; });
 function placerOeils() { const w = $('vue').clientWidth, h = $('vue').clientHeight, M = vueOp.getTransformationMatrix(), id = B.Matrix.Identity(), vp = new B.Viewport(0, 0, w, h); oeils.forEach((b, i) => { const la = E.phase === 'jeu' && i !== E.cam; b.style.display = la ? 'block' : 'none'; if (!la) return; const p = B.Vector3.Project(yeux[i].n.getAbsolutePosition(), id, M, vp); b.style.transform = `translate(${clamp(p.x, 36, w - 36) - 30}px,${clamp(p.y, 76, h - 90) - 30}px)`; b.classList.toggle('clos', !!clins[i]); b.classList.toggle('voit', !!vuPar[i]); b.style.opacity = pile >= 1 || clins[i] ? 1 : 0.5; }); }
-$('b-div').onclick = () => net.tell({ k: 'poulet' }); $('b-go').onclick = () => { son.init(); net.tell({ k: 'go' }); };
+$('b-div').onclick = () => net.tell({ k: 'gramo' }); $('b-go').onclick = () => { son.init(); net.tell({ k: 'go' }); };
 let nCodes = 0; function pupitre() {
-  const jeu = E.phase === 'jeu'; [...$('cams').children].forEach((b, i) => b.classList.toggle('la', i === E.cam)); $('b-div').textContent = E.poulets ? 'Faire hurler le poulet' : 'Poulet aphone'; $('b-go').style.display = jeu || !enJeu ? 'none' : 'block'; $('b-go').textContent = E.phase === 'attente' ? 'Lancer le casse' : 'Rejouer';
+  const jeu = E.phase === 'jeu'; [...$('cams').children].forEach((b, i) => b.classList.toggle('la', i === E.cam)); $('b-div').textContent = E.gramos ? 'Lancer le gramophone' : 'Gramophone à plat'; $('b-go').style.display = jeu || !enJeu ? 'none' : 'block'; $('b-go').textContent = E.phase === 'attente' ? 'Lancer le casse' : 'Rejouer';
   $('indice').innerHTML = '<b>Le secret est derrière ce portrait</b><br>'; $('indice').append(jeu ? TRAITS[E.tab[E.bon]] : 'Top secret jusqu’au départ.'); $('aide').innerHTML = '<b>Le dessin caché donne le code du socle</b>';
   if (nCodes !== E.n) { nCodes = E.n; $('codes').textContent = ''; E.codes.forEach((c, s) => { const d = document.createElement('div'), k = document.createElement('canvas'); k.width = k.height = 88; symbole(k.getContext('2d'), 88, s); d.append(k); for (const x of c) { const i = document.createElement('i'); i.style.background = COULEURS[x][1]; i.title = COULEURS[x][0]; d.append(i); } $('codes').append(d); }); }
   $('codes').style.visibility = jeu ? 'visible' : 'hidden';
 }
 let der = ''; function affiche() {
   if (role !== 'client' || !net.on) return; $('alarme').firstChild.style.transform = `scaleX(${alarme})`; $('alarme').firstChild.style.background = alarme > 0.6 ? '#ff3b55' : alarme > 0.3 ? '#ffb13c' : '#49d6a4'; $('pile').firstChild.style.transform = `scaleX(${pile / R.pile})`;
-  [...$('cams').children].forEach((b, i) => { b.disabled = E.phase !== 'jeu' || i !== E.cam && pile < 1; }); $('b-div').disabled = E.phase !== 'jeu' || !E.poulets || tPoulet > 0;
+  [...$('cams').children].forEach((b, i) => { b.disabled = E.phase !== 'jeu' || i !== E.cam && pile < 1; }); $('b-div').disabled = E.phase !== 'jeu' || !E.gramos || tGramo > 0;
   const t = net.cut ? 'Liaison coupée. Reprise en cours…' : !enJeu ? 'L’infiltré enfile son casque…' : E.phase === 'attente' ? '' : E.phase !== 'jeu' ? resultat() : tManche < R.repit ? 'Les caméras se réveillent…' : vuPar.some(Boolean) ? 'IL EST VU !' : ['Touche un œil pour le faire cligner.', 'Demande-lui ce qu’il voit, donne les couleurs.', 'La cloche est levée !', 'Vers la trappe, doucement !'][E.etape]; if (t !== der) { der = t; $('msg').innerHTML = ''; if (t) { const s = document.createElement('span'); s.textContent = t; $('msg').append(s); } }
 }
 /* infiltré à l'écran : souris ou doigt pour regarder, ZQSD pour marcher, C pour s'accroupir */
