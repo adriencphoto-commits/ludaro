@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<title>Fléchettes AR · sons elevenlabs.io</title>
+<meta name="claude:search" content="Jeu de fléchettes en réalité augmentée pour casque Quest, jouable aussi à l'écran, au doigt ou à la souris. Une cible de bistrot accrochée au vrai mur, 301 et 501, quatre adversaires, à deux en ligne ou sur le même écran, entraînement. Autres noms : darts, 501, WebXR.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+/*@INTERFACE@*/
+:root{color-scheme:dark;--ui-fond:#4a1a1c;--ui-fond2:#5e2628;--ui-texte:#f6ecd9;--ui-doux:#dcbfae;--ui-filet:rgba(246,236,217,.32);--ui-accent:#efb94d;--ui-voile:rgba(239,185,77,.15);--ui-fort:#f6ecd9;--ui-surfort:#3a1214;--ui-alerte:#ffc3b0;--ombre:0 3px 14px rgba(0,0,0,.4)}
+*{box-sizing:border-box;min-width:0}
+html{overscroll-behavior:none}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#1a120e;color:var(--ui-texte);font:17px/1.4 var(--ui-police);overflow:hidden}
+#vue{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:0;display:block}
+p{margin:0}[hidden]{display:none!important}button{cursor:pointer}
+#bilan{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;text-align:center;overflow:hidden}#bilan div{padding:8px;background:var(--c);color:var(--t)}#bilan span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bilan.trois b{font-size:36px!important}
+/* en jeu */
+#jeu{position:fixed;inset:0;display:none;pointer-events:none;z-index:2}#jeu button{pointer-events:auto}
+#haut{position:absolute;left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));display:flex;align-items:flex-start;gap:8px}
+#joueurs{display:flex;gap:8px;flex:1}#joueurs.quatre{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:300px}
+.eq{background:var(--c);color:var(--t);border-radius:6px;padding:3px 11px 4px;flex:0 1 160px;box-shadow:var(--ombre);border:3px solid transparent;display:flex;align-items:center;gap:8px;min-height:46px;line-height:1.15}
+.eq.tour{border-color:var(--ui-accent)}.eq span{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.eq b{font:400 34px/1 var(--ui-titre);margin-left:auto;font-variant-numeric:tabular-nums}
+.quatre .eq{min-height:38px;padding:1px 9px 2px}.quatre~*{align-self:flex-start}
+#micro{width:46px;height:46px;padding:0;display:grid;place-items:center;border:1px solid var(--ui-filet);border-radius:6px;background:var(--ui-fond);color:var(--ui-texte)}#micro svg{width:22px;height:22px}#pause svg{width:20px;height:20px}
+#micro[aria-pressed=true],#menu #b-micro[aria-pressed=true]{background:var(--ui-fort);color:var(--ui-surfort)}#micro[aria-pressed=true] .barre{display:none}#menu #b-micro{width:100%;margin-top:12px}
+#basj{position:absolute;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));display:grid;justify-items:center;gap:10px}
+#volee{display:flex;gap:6px;align-items:center}#volee i{font:400 24px/1 var(--ui-titre);width:62px;height:46px;display:grid;place-items:center;border-radius:6px;background:rgba(26,18,14,.72);border:1px solid var(--ui-filet)}#volee i.la{background:var(--ui-fort);color:var(--ui-surfort);border-color:var(--ui-fort)}#volee b{font:400 34px/1 var(--ui-titre);min-width:66px;text-align:center;text-shadow:0 2px 10px #000}
+#conseil{background:var(--ui-fond);border-radius:6px;padding:8px 14px;text-align:center;box-shadow:var(--ombre);max-width:440px}
+#annonce{position:fixed;left:0;right:0;top:calc(20% + env(safe-area-inset-top));text-align:center;font:400 clamp(38px,11vw,68px)/1.05 var(--ui-titre);color:#fff3da;opacity:0;transition:opacity .18s;pointer-events:none;text-shadow:0 2px 14px #000,0 0 4px #000;padding:0 14px;z-index:2}#annonce.on{opacity:1}#annonce small{display:block;font:600 20px/1.3 var(--ui-police);margin-top:4px}
+[data-etat=jeu] #menu{display:none}[data-etat=jeu] #jeu{display:block}[data-etat=menu] #annonce,[data-etat=accueil] #annonce{display:none}
+.xr #menu,.xr #jeu,.xr #annonce{display:none!important}
+#maj{margin-top:12px;width:100%}
+#charge{position:fixed;inset:0;display:grid;place-items:center;background:#1a120e;color:var(--ui-texte);z-index:9;font:400 26px/1.2 var(--ui-titre);padding:24px;text-align:center}
+#joueurs.quatre .eq b{font-size:26px}#haut:has(.quatre)~#volee{top:calc(108px + env(safe-area-inset-top))}
+#volee{position:absolute;left:0;right:0;justify-content:center;top:calc(80px + env(safe-area-inset-top))}
+@media(orientation:landscape){#joueurs{visibility:hidden}#volee{display:none}#conseil{max-width:none}}
+@media(max-height:480px){#annonce{top:12%}#basj{bottom:8px;gap:6px}#conseil{padding:4px 12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-etat="accueil">
+<canvas id="vue" aria-label="Cible de fléchettes dans un bistrot, en 3D"></canvas>
+<style>#biblio{position:fixed;z-index:30;top:calc(12px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;box-sizing:border-box;border:1.5px solid rgba(243,234,214,.45);border-radius:10px;background:#4a1a1c;color:#f3ead6;font:600 16px/1 Jost,system-ui,sans-serif;text-decoration:none;white-space:nowrap}#biblio:focus-visible{outline:3px solid #f3ead6;outline-offset:2px}@media (min-width:760px),(orientation:landscape){#biblio{left:auto;right:calc(16px + env(safe-area-inset-right))}}body.xr #biblio,body[data-etat]:not([data-etat=accueil]):not([data-etat=menu]) #biblio,body:has(#menu[hidden]) #biblio,#biblio[hidden]{display:none}</style>
+<a id="biblio" class="biblio" href="../ludaro/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>Tous les jeux</a>
+<script>/* retour à la bibliothèque Ludaro ; une partie en pause se confirme */
+{ const a = document.getElementById('biblio'); a.hidden = !/\.github\.io$|^127\.0\.0\.1$|^localhost$/.test(location.hostname); a.onclick = e => { if (document.body.dataset.etat === 'menu' && !confirm('Quitter cette partie et revenir à tous les jeux ?')) e.preventDefault(); }; }</script>
+<main id="menu">
+  <header id="tete"><button id="arriere" type="button" aria-label="Retour">←</button><h1 id="titre">Fléchettes</h1><p id="sous"></p></header>
+  <section data-v="accueil" class="modes"><button id="v-solo" type="button"><b>Contre un bot</b><span>quatre adversaires, quatre niveaux</span></button><button id="v-ligne" type="button"><b>À deux</b><span>en ligne, chacun son appareil</span></button><button id="v-duo" type="button"><b>Même écran</b><span>de deux à quatre, chacun son tour</span></button><button id="v-essai" type="button"><b>Entraînement</b><span>lancer sans adversaire</span></button><p id="note"></p></section>
+  <section data-v="solo"><div id="gens" role="group" aria-label="Adversaire"></div></section>
+  <section data-v="ligne"><div id="identite"></div><p id="etatnet" role="status"></p><div id="moncode"><p>Donne ce code à ton ami</p><b id="lecode"></b><button id="copier" type="button">Copier le lien</button></div><div class="choix"><h2>Inviter un ami</h2><p>Tu reçois un code à lui donner.</p><button id="creer" class="fort" type="button">Créer la partie</button></div><div class="choix"><h2>Rejoindre un ami</h2><p>Tape le code qu’il t’a envoyé.</p><form id="rejoindre"><input id="code" maxlength="6" inputmode="numeric" pattern="[0-9]*" placeholder="000000" aria-label="Code de la partie, six chiffres" autocomplete="off" spellcheck="false"><button type="submit">Rejoindre</button></form></div></section>
+  <section data-v="pause" id="fin"><div id="bilan"></div><dl id="stats"></dl></section>
+  <button id="b-micro" type="button" hidden>Micro coupé, ouvrir</button>
+  <section data-v="solo duo ligne essai" id="o-partie"></section>
+  <section data-v="reglages" id="options"></section>
+  <section data-v="regles"><p>Chacun part de <b>301</b> ou <b>501</b> points et lance <b>trois fléchettes</b> par tour. Tes points se retirent, et le premier à <b>zéro pile</b> gagne.</p><p>L’anneau du bord <b>double</b> la case, l’anneau du milieu la <b>triple</b>. Le centre vaut 50, le petit cercle autour vaut 25.</p><p>Pour finir, la dernière fléchette doit toucher un <b>double</b> ou le centre. Tu peux changer cette règle avant la partie.</p><p>Si tu descends sous zéro, ou à 1 quand il faut un double, ton tour s’arrête et tu reprends le score d’avant.</p></section>
+  <div class="go"><button id="ar" class="fort" type="button" hidden>Jouer en AR</button><button id="essai" class="fort" type="button">Jouer</button></div>
+  <p id="erreur" role="alert"></p>
+  <button id="maj" type="button" hidden>Nouvelle version du jeu, mettre à jour</button>
+  <footer id="pied"><button id="regler" class="lien" type="button">Réglages</button><button id="regles" class="lien" type="button">Règles du jeu</button><button id="retour" class="lien" type="button">Quitter la partie</button></footer>
+  <section data-v="accueil" class="pied2"><a class="lien" href="credits.html">Crédits</a></section>
+</main>
+<div id="jeu">
+  <div id="haut"><div id="joueurs"></div><button id="micro" type="button" aria-pressed="false" aria-label="Ouvrir le micro" hidden><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="6.4" y="1.4" width="5.2" height="9" rx="2.6"/><path d="M3.4 8.6a5.6 5.6 0 0 0 11.2 0M9 14.2v2.4"/><path class="barre" d="M2.5 2.5l13 13"/></svg></button><button id="pause" type="button" aria-label="Pause"><svg viewBox="0 0 18 18" fill="currentColor"><path d="M3 2h4v14H3zM11 2h4v14h-4z"/></svg></button></div>
+  <div id="volee" role="status"></div><div id="basj"><p id="conseil" role="status" hidden></p></div>
+</div>
+<div id="annonce" role="status"></div>
+<div id="charge">On accroche la cible…</div>
+<script src="https://cdn.jsdelivr.net/npm/babylonjs@9.38.1/babylon.js" integrity="sha384-XfXiVN6DZt3wb36Y5cmq7/BNklkkZPfLx6z/nsqk3MHwiB/bPdnEs6Yagwa9aaEq" crossorigin="anonymous"></script>
+<script>
+// un message clair plutôt qu'un chargement sans fin
+addEventListener('error', () => { const c = document.getElementById('charge'); if (!c) return; let gl = null; try { gl = document.createElement('canvas').getContext('webgl2'); } catch (e) { } c.textContent = !window.BABYLON ? 'Le moteur 3D n’a pas pu se charger. Vérifie ta connexion, puis recharge la page.' : !gl ? 'Ce navigateur n’affiche pas la 3D. Essaie avec Chrome ou Safari à jour.' : 'Le jeu n’a pas pu démarrer. Recharge la page.'; c.setAttribute('role', 'alert'); });
+</script>
+<script>
+{
