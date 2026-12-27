@@ -67,24 +67,33 @@ button{border:3px solid #0a0f14;border-radius:4px;background:#f3e8cc;color:#0a0f
 #alarme{display:block;overflow:visible;right:92px}#alarme[hidden]{display:none}#heure{position:absolute;left:calc(100% + 9px);top:-3px;width:74px;height:30px;display:grid;place-items:center;background:#0a0f14;color:#e6ae35;border-radius:3px;font-weight:700;font-size:21px;font-variant-numeric:tabular-nums}#heure.vite{background:#c8402f;color:#fff6e0}
 .sonne{position:absolute;bottom:10px;width:104px;padding:6px 4px;min-height:48px;background:#c8402f;color:#fff6e0;font-weight:600;font-size:16px}#s-0{left:8px}#s-1{right:8px}#msg{bottom:68px}.yeux::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 6px #c8402f,inset 0 0 60px #0a0f14}
 #pupitre .meca p{margin:0 0 7px;font-size:14px}#indices{margin:0 0 8px;padding-left:22px}#indices li{margin:2px 0}#indices .fait{text-decoration:line-through;opacity:.55}#codes{grid-template-columns:repeat(4,1fr);gap:4px}#codes div{gap:5px}#codes canvas{width:36px;height:36px}.secret #indices,.secret #codes{visibility:hidden}#dossier p{margin:0 0 4px}
+/* écran du guide */
+.op#jeu:not(.enjeu) #fiche{display:none}.op.enjeu #regle{display:none}#pupitre{flex:0 0 auto;max-height:none;overflow:visible;padding:0 8px calc(8px + env(safe-area-inset-bottom))}
+#fiche,#regle{background:#f3e8cc;color:#0a0f14;border-radius:4px;padding:10px 12px}#entete{display:flex;align-items:center;gap:10px}#titre{font-size:20px;font-weight:700;line-height:1.1;flex:1}#num{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}#etapes{display:flex;gap:4px}#etapes i{width:11px;height:11px;border:2.5px solid #0a0f14;border-radius:50%;background:#f3e8cc}#etapes .fait{background:#2fae7c}#etapes .ici{background:#e6ae35}
+#dis{margin:8px 0 6px;min-height:52px;display:grid;place-items:center start;font-size:21px;line-height:1.2;font-weight:600;color:#a8322a;text-wrap:balance}#outil{position:static;display:block;width:100%;height:clamp(112px,23vh,210px)}#aide{margin:6px 0 0;font-size:15px;line-height:1.3;color:#4c4636}
+#regle b{font-size:20px}#regle p{margin:6px 0 0;font-size:17px;line-height:1.35}#regle strong{color:#a8322a}
+#alarme{top:calc(8px + env(safe-area-inset-top))}#heure.pause{opacity:.55}.sonne{width:78px;bottom:8px;min-height:46px;font-variant-numeric:tabular-nums}#msg{bottom:14px;padding:0 84px;left:0;right:0}#msg .grave{background:#c8402f;color:#fff6e0}
+#alerte{position:absolute;left:8px;right:8px;top:calc(44px + env(safe-area-inset-top));display:flex;align-items:center;gap:12px;padding:9px 14px;background:#c8402f;color:#fff6e0;border:3px solid #0a0f14;border-radius:4px;animation:tremble .35s 3}#alerte[hidden]{display:none}#alerte div{flex:1}#alerte b{display:block;font-size:22px;line-height:1.1}#alerte span{font-size:16px}#alerte strong{font-size:34px;font-variant-numeric:tabular-nums}
+@keyframes tremble{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}@media (prefers-reduced-motion:reduce){#alerte{animation:none}}
+@media (orientation:portrait){.op#jeu.enjeu #vue{flex:0 0 auto;height:min(calc(100vw + 34px),54vh);max-height:540px}.op#jeu.enjeu #pupitre{flex:1 1 0;min-height:0;display:flex}.op.enjeu #fiche{flex:1;min-width:0;display:flex;flex-direction:column}.op.enjeu #outil{flex:1 1 0;min-height:104px;height:0}#titre{white-space:nowrap}#aide{min-height:39px}}
+@media (max-height:700px){#dis{min-height:46px;font-size:19px}}@media (orientation:landscape) and (max-height:600px){.op #pupitre{width:46%;overflow:auto;padding:8px}}
 </style></head><body>
 <div id="jeu"><div id="vue"><canvas id="c"></canvas><canvas id="plan" hidden></canvas><div id="lignes"></div>
-<div id="alarme" hidden><i></i><b>Soupçon</b><span id="heure">5:00</span></div><div id="msg"></div><button id="s-0" class="sonne" hidden>Faire sonner</button><button id="s-1" class="sonne" hidden>Faire sonner</button><button id="b-go" class="fort"></button></div>
-<div id="pupitre">
-<div class="meca"><div id="manivelle" role="slider" aria-label="Manivelle"><i></i></div><div><p>Tourne pour faire du courant</p><div id="pile"><i></i></div><p>Une sonnerie attire le garde au bout du couloir.</p></div></div>
-<div id="dossier"><p><b>Trois portraits, dans cet ordre</b></p><ol id="indices"></ol><p><b>Le dessin caché donne la couleur</b></p><div id="codes"></div></div>
-</div></div>
+<div id="alarme" hidden><i></i><b>Soupçon</b><span id="heure">5:00</span></div><div id="msg"></div><button id="s-0" class="sonne" hidden>Sonner</button><button id="s-1" class="sonne" hidden>Sonner</button>
+<div id="alerte" role="alert" hidden><div><b id="al-t"></b><span id="al-c"></span></div><strong id="al-s"></strong></div><button id="b-go" class="fort"></button></div>
+<div id="pupitre"><div id="fiche"><div id="entete"><b id="titre"></b><span id="etapes"></span><span id="num"></span></div><p id="dis"></p><canvas id="outil"></canvas><p id="aide"></p></div>
+<div id="regle"><b>Ton rôle</b><p>Tu vois ce que ton complice ne voit pas : où aller, quel levier, quel fil. <strong>Dis-le-lui.</strong></p><p>Surveille le garde. Quand il arrive, fais cacher ton complice. « Sonner » attire le garde au bout du couloir.</p></div></div></div>
 <div id="accueil"><div>
 <div id="p-role"><h1>Le Casse du Capybara</h1>
-<p>Cinq minutes pour voler un capybara en or. L’un s’infiltre et se cache pour de vrai, l’autre surveille le garde.</p>
+<p>Cinq minutes pour voler un capybara en or. Le téléphone sait, le casque agit. Parlez-vous !</p>
 <button id="b-casque" class="fort">J’ai le casque, je m’infiltre</button>
-<button id="b-tel">J’ai le téléphone, je fais le guet</button>
+<button id="b-tel">J’ai le téléphone, je guide</button>
 <p class="petit">Prévoyez 2 m sur 2 m dégagés. Restez dans la même pièce, chuchotez.</p><a id="biblio" href="../">← Tous les jeux</a></div>
 <div id="p-hote" hidden><h1>L’infiltré</h1>
 <p>Code à taper sur le téléphone</p><span id="code">······</span><p id="etat-hote">Connexion…</p>
 <button id="b-vr" class="fort" hidden>Entrer en VR</button><button id="b-ecran" hidden>Jouer sur cet écran</button>
 <p class="petit">Place-toi au milieu de ton espace libre, face à un côté, avant d’entrer.</p></div>
-<div id="p-client" hidden><h1>Le guet</h1><p>Tape le code affiché dans le casque.</p>
+<div id="p-client" hidden><h1>Le guide</h1><p>Tape le code affiché dans le casque.</p>
 <input id="saisie" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="Code à six chiffres"><button id="b-join" class="fort">Me connecter</button></div>
 <p id="erreur" role="status"></p>
 </div></div>
