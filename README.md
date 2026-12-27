@@ -16,3 +16,7 @@ Pour ajouter un jeu, copie une ligne `<a>` dans `index.html`, dépose son image 
 | `data-date` | première mise en ligne, par exemple `2026-12-26T22:36` |
 
 Un nouveau type demande aussi un bouton dans `#types`.
+
+## Interface commune
+
+`commun/interface.css` est l'original de l'interface des menus, partagée par tous les jeux (modèle : le Babyfoot). `commun/polices.css` contient Abril Fatface et Jost. Le Casse et Le pilote a disparu les intègrent à la construction. Après un changement, recopier `interface.css` dans `echecs`, `shuffleboard`, `palet`, `joute` et `flipper`, puis reconstruire chaque jeu.
