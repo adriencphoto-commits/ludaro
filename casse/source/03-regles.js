@@ -8,10 +8,10 @@
    ============================================================ */
 const R = {
   duree: 300, bonus: 45, sursis: 80, accroupi: 1.05, vitesseCouic: 1.4, pasStick: 1.55,
-  premiere: 52, ronde: [42, 66], rondeFuite: [15, 22], vRonde: 0.2, vEnquete: 0.36, vFuite: 0.5, vAppel: 0.5, mini: 5, secoue: 2.6, ecoute: 3.2, allo: 3, regard: [5, 6.5, 8], grace: 1.4,
+  premiere: 55, ronde: [52, 78], rondeFuite: [17, 24], vRonde: 0.2, vEnquete: 0.36, vFuite: 0.5, vAppel: 0.5, mini: 5, secoue: 2.6, ecoute: 3.2, allo: 3, coupOeil: [3.2, 4.6], arret: 1.4, pasGarde: 1.1, cone: 0.68, pres: 0.8, grace: 1.4,
   tete: 0.3, buste: 0.18, main: 0.08, desordre: 0.2, oubli: 0.004, faute: [0.12, 0.2, 0.28], appels: 3, retour: [12, 18],
   alarme: 24, tire: 0.08,
-  tenue: 0.8, aiguille: 3.6, vertAiguille: 0.28,
+  tenue: 0.8, aiguille: 4.4, vertAiguille: 0.36, ecartFil: 0.12, arrache: 0.13,
   pic: 0.18, zone: 0.08, tenuePic: 0.5,
   aimant: 0.13, chauffe: 0.2, refroidit: 0.28, tours: 3
 };
@@ -26,12 +26,14 @@ const CACHES = [
   [[1.4, -1.3, 0.36, 0.36, 1.25], [-1.0, 0.55, 0.3, 0.42, 1.15]],
   [[-1.6, -0.65, 0.2, 0.2, HT], [1.6, -0.65, 0.2, 0.2, HT], [0, 2.35, 0.34, 0.26, 0.95], [2.45, -1.9, 0.28, 0.42, 0.9], [-0.85, 2.4, 0.19, 0.19, 0.86]]
 ];
+/* tour du garde dans chaque salle : deux arrêts, reliés aux portes par des lignes dégagées */
+const TOURS = [[[0, 0.9], [0.1, -0.6]], [[0.1, 1.35], [0.2, -0.4]], [[0, 0.95], [0, -0.9]]], yFil = k => 0.24 - k * R.ecartFil;
 /* le rideau de la galerie, en travers du coin */
 const RID = { a: V(-2.96, 2.15, -1.6), b: V(-1.7, 2.15, -2.96), min: 0.12 }; RID.l = Math.hypot(RID.b.x - RID.a.x, RID.b.z - RID.a.z); RID.d = V((RID.b.x - RID.a.x) / RID.l, 0, (RID.b.z - RID.a.z) / RID.l);
 const CROCHET = V(H - 0.04, 1.42, -2.15), SOCLE = { x: -2, z: -2.1, r: 0.36 }; // cadre vide de la galerie, socle vide de la rotonde
 /* postes fixes : p sur le mur, a son orientation. surMur donne un point en repère du mur (x à droite, z vers le mur) */
 const N0 = H - 0.01, OUEST = -Math.PI / 2, EST = Math.PI / 2, SUD = Math.PI;
-const POSTES = { courant: { s: 0, p: V(-N0, 1.35, -0.2), a: OUEST }, cles: { s: 0, p: V(1.65, 1.28, N0), a: 0 }, coffre: { s: 1, p: V(1.03, 0.98, -1.3), a: EST }, crochet: { s: 1, p: V(0.72, 1.3, N0), a: 0 }, fils: { s: 1, p: V(0.72, 1.3, N0), a: 0 }, treuil1: { s: 1, p: V(-0.72, 1.2, -N0), a: SUD }, treuil2: { s: 2, p: V(-0.72, 1.2, -N0), a: SUD } };
+const POSTES = { courant: { s: 0, p: V(-N0, 1.35, -0.2), a: OUEST }, cles: { s: 0, p: V(1.65, 1.28, N0), a: 0 }, coffre: { s: 1, p: V(1.03, 0.98, -1.3), a: EST }, crochet: { s: 1, p: V(0.72, 1.3, N0), a: 0 }, fils: { s: 1, p: V(0.88, 1.32, N0), a: 0 }, treuil1: { s: 1, p: V(-0.72, 1.2, -N0), a: SUD }, treuil2: { s: 2, p: V(-0.72, 1.2, -N0), a: SUD } };
 const surMur = ({ p, a }, x, y, z) => V(p.x + x * Math.cos(a) + z * Math.sin(a), p.y + y, p.z - x * Math.sin(a) + z * Math.cos(a)), droite = a => V(Math.cos(a), 0, -Math.sin(a));
 const TABLEAUX = [{ p: V(-N0, 1.5, -0.35), a: OUEST }, { p: V(-1.6, 1.5, N0), a: 0 }, { p: V(1.9, 1.5, N0), a: 0 }, { p: V(N0, 1.5, -0.6), a: EST }, { p: V(1.55, 1.5, -N0), a: SUD }];
 /* boîtiers d'alarme, tous pareils : seul le téléphone sait lesquels sont armés */
