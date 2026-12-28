@@ -4,6 +4,6 @@ Jeu de plateau sur écran. Deux clans de trois nains traversent la forêt et gri
 
 - Modifier `source/`, puis `python3 construire.py`.
 - `01-regles.js` : cases (`PLAN`), chantiers, 16 cartes (`CARTES`), déplacements, bots.
-- `04-plateau.js` : `champ` et `COUCHE` (relief en couches de bois), `imprimer` (dessin du plateau, cases, symboles), décor, pièces, figurines. `05b-humour.js` : répliques. `06-jeu.js` : déroulé et caméra.
+- `04-plateau.js` : `LIEUX` (place des cases), `BLOCS` (étages en bois massif), `imprimer` et `graver` (dessins sur le bois), décor, pièces, figurines. `05b-humour.js` : répliques. `06-jeu.js` : déroulé et caméra.
 - `03-nains.js` est cuit. Pour changer un nain : `outils/nains.sculpture.js`, puis `node outils/cuire.js 0.95`.
 - `03b-cartes.js` contient les illustrations, photographiées sur le plateau.

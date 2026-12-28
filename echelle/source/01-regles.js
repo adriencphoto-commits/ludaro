@@ -6,23 +6,19 @@
 const NB = 3, MAIN = 5, DEPART = 3;
 // [nom, type, suite vers la mine]. Types : camp, sente, tronc, marais, palier, roche, mine. L'ordre compte : la première case qui mène à une autre sert de chemin de repli.
 const PLAN = [
-  ['camp', 'camp', 's1 m1'], ['s1', 'sente', 's2'], ['s2', 'sente', 's3 m2'], ['s3', 'sente', 's4 m4'], ['s4', 'sente', 's5'], ['s5', 'sente', 's6'], ['s6', 'sente', 's7'], ['s7', 'sente', 'n7'],
-  ['m1', 'sente', 'm2'], ['m2', 'sente', 'm3'], ['m3', 'sente', 't1 m4'], ['m4', 'sente', 'm5'], ['m5', 'sente', 's7'],
-  ['t1', 'tronc', 't2'], ['t2', 'tronc', 'n3'],
-  ['n7', 'sente', 'n6 e1'], ['n6', 'palier', 'n5 e1'], ['n5', 'sente', 'n4'], ['n4', 'sente', 'g'], ['n3', 'sente', 'g n2 n4'], ['n2', 'sente', 'n1 w1'], ['n1', 'sente', 'w0'],
-  ['g', 'palier', 'h1 g1'], ['w0', 'sente', 'w2'], ['w1', 'sente', 'w2'], ['w2', 'sente', 'f'], ['h1', 'marais', 'h2'], ['h2', 'marais', 'f'], ['g1', 'sente', 'g2'], ['g2', 'sente', 'g3'], ['g3', 'sente', 'a1'],
-  ['e1', 'marais', 'e2'], ['e2', 'marais', 'e3'], ['e3', 'sente', 'v'], ['f', 'palier', 'a1'],
-  ['a1', 'roche', 'a2'], ['a2', 'roche', 'a3'], ['a3', 'roche', 'a4'], ['a4', 'roche', 'a5'], ['a5', 'roche', 'v'], ['v', 'palier', 'b5'],
-  ['b5', 'roche', 'b4'], ['b4', 'roche', 'b3'], ['b3', 'roche', 'b2'], ['b2', 'roche', 'b1'], ['b1', 'roche', 'k'], ['k', 'palier', 'c1'],
-  ['c1', 'roche', 'c2'], ['c2', 'roche', 'c3'], ['c3', 'roche', 'c4'], ['c4', 'roche', 'c5'], ['c5', 'roche', 'c6'], ['c6', 'roche', 'mine'], ['mine', 'mine', '']];
+  ['camp', 'camp', 's1 m1'], ['s1', 'sente', 's2'], ['s2', 'sente', 's3 m2'], ['s3', 'sente', 's4'], ['s4', 'sente', 's5'], ['s5', 'sente', 's6 m5'], ['s6', 'sente', 's7'], ['s7', 'sente', 's8'], ['s8', 'sente', 's9'], ['s9', 'sente', 'p1'],
+  ['m1', 'sente', 'm2'], ['m2', 'sente', 'm3'], ['m3', 'sente', 'm4'], ['m4', 'sente', 't1 m5'], ['m5', 'sente', 'm6'], ['m6', 'sente', 'm7'], ['m7', 'sente', 's9'], ['p1', 'tronc', 'n8'], ['t1', 'tronc', 't2'], ['t2', 'tronc', 'n4'],
+  ['n8', 'sente', 'n7 e1'], ['n7', 'palier', 'n6 e1'], ['n6', 'sente', 'n5'], ['n5', 'sente', 'n4'], ['n4', 'sente', 'g n3'], ['n3', 'sente', 'g n2'], ['n2', 'sente', 'n1 x1'], ['n1', 'sente', 'w1'], ['w1', 'sente', 'w2'], ['w2', 'sente', 'w3'], ['w3', 'sente', 'w4'], ['w4', 'sente', 'f'], ['x1', 'sente', 'x2'], ['x2', 'sente', 'x3'], ['x3', 'sente', 'f'], ['g', 'palier', 'h1 g1'], ['h1', 'marais', 'h2'], ['h2', 'marais', 'h3'], ['h3', 'sente', 'f'], ['g1', 'sente', 'g2'], ['g2', 'sente', 'g3'], ['g3', 'sente', 'g4'], ['g4', 'sente', 'q2'], ['e1', 'marais', 'e2'], ['e2', 'marais', 'e3'], ['e3', 'sente', 'e4'], ['e4', 'sente', 'q3'], ['f', 'palier', 'q1'],
+  ['q1', 'sente', 'a1'], ['q2', 'sente', 'a3'], ['q3', 'sente', 'v'], ['a1', 'roche', 'a2'], ['a2', 'roche', 'a3'], ['a3', 'roche', 'a4'], ['a4', 'roche', 'a5'], ['a5', 'roche', 'a6'], ['a6', 'roche', 'a7'], ['a7', 'roche', 'v'], ['v', 'palier', 'r1'], ['r1', 'roche', 'b1'],
+  ['b1', 'roche', 'b2'], ['b2', 'roche', 'b3'], ['b3', 'roche', 'b4'], ['b4', 'roche', 'b5'], ['b5', 'roche', 'b6'], ['b6', 'roche', 'b7'], ['b7', 'roche', 'b8'], ['b8', 'roche', 'k'], ['k', 'palier', 'r2'], ['r2', 'roche', 'c1'], ['c1', 'roche', 'c2'], ['c2', 'roche', 'c3'], ['c3', 'roche', 'c4'], ['c4', 'roche', 'c5'], ['c5', 'roche', 'c6'], ['c6', 'roche', 'c7'], ['c7', 'roche', 'c8'], ['c8', 'roche', 'mine'], ['mine', 'mine', '']];
 const ID = Object.fromEntries(PLAN.map((c, i) => [c[0], i])), ids = s => s ? s.split(' ').map(n => ID[n]) : [];
 const CASES = PLAN.map(([nom, type, suite], i) => ({ i, nom, type, suite: ids(suite), sur: ['camp', 'palier', 'mine'].includes(type), mont: i >= ID.a1 }));
 const NC = CASES.length, MINE = ID.mine;
 // Raccourcis : échelles puis ponts, et galeries. Chacun compte un seul pas.
-const SITES = ['a1 b1', 'a2 b2', 'a3 b3', 'a4 b4', 'b1 c3', 'b2 c4', 'b3 c5', 'b4 c6', 'm1 n1', 'm2 n2', 'm5 n5', 'n6 e3'].map(ids), NE = 8, GAL = ['w0 a2', 'g1 b4'].map(ids);
+const SITES = ['a3 b6', 'a4 b5', 'a5 b4', 'a7 b2', 'b5 c6', 'b6 c5', 'b7 c4', 'b8 c3', 'm1 n1', 'm2 n2', 'm6 n6', 'n7 e3'].map(ids), NE = 8, GAL = ['w2 a2', 'g2 b4'].map(ids);
 const TOT = NC + SITES.length, estEch = s => s < NE;
-const PEUT_GELER = 'a2 a3 a4 a5 b5 b4 b3 b2 b1 c1 c2 c3 c4 c5 c6'.split(' ').map(n => ID[n]);
-const TERRASSES = [ids('a1 a2 a3 a4 a5 v'), ids('b5 b4 b3 b2 b1'), ids('c1 c2 c3 c4 c5 c6')];
+const PEUT_GELER = 'a2 a3 a4 a5 a6 a7 b1 b2 b3 b4 b5 b6 b7 b8 c1 c2 c3 c4 c5 c6 c7 c8'.split(' ').map(n => ID[n]);
+const TERRASSES = ['a1 a2 a3 a4 a5 a6 a7', 'b1 b2 b3 b4 b5 b6 b7 b8', 'c1 c2 c3 c4 c5 c6 c7 c8'].map(ids);
 const AVANT = Array(TOT).fill(-1); CASES.forEach(c => c.suite.forEach(s => { if (AVANT[s] < 0) AVANT[s] = c.i; })); SITES.forEach(([a], n) => { AVANT[NC + n] = a; }); // les cases sont rangées pour que le repli recule toujours
 const estSur = k => k < NC && CASES[k].sur, REPLI = k => { do k = AVANT[k]; while (!estSur(k)); return k; }, enMontagne = k => k < NC ? CASES[k].mont : k - NC < NE;
 const CARTES = {
@@ -38,7 +34,7 @@ const CARTES = {
 const clanDe = i => i < NB ? 0 : 1, autre = j => 1 - j, lanceDe = () => 1 + (Math.random() * 6 | 0);
 const melanger = (a, h = Math.random) => { for (let i = a.length - 1; i > 0; i--) { const k = h() * (i + 1) | 0;[a[i], a[k]] = [a[k], a[i]]; } return a; };
 function nouvellePartie(premier) {
-  const p = melanger(Object.entries(CARTES).flatMap(([k, c]) => Array(c[2]).fill(k))); let glace; do glace = melanger(PEUT_GELER.slice()).slice(0, 5).sort((a, b) => a - b); while (glace.some((g, i) => glace[i + 1] - g === 1) || TERRASSES.some(T => !T.some(k => glace.includes(k))));
+  const p = melanger(Object.entries(CARTES).flatMap(([k, c]) => Array(c[2]).fill(k))); let glace; do glace = melanger(PEUT_GELER.slice()).slice(0, 6).sort((a, b) => a - b); while (glace.some((g, i) => glace[i + 1] - g === 1) || TERRASSES.some(T => !T.some(k => glace.includes(k))));
   const e = { t: Array.from({ length: TOT }, (_, i) => i ? [] : [0, 3, 1, 4, 2, 5]), glace, corde: [], roc: [], rocJ: {}, ronce: [], piege: [], ech: [], gal: [], garde: [], m: [p.splice(0, DEPART), p.splice(0, DEPART)], p, d: [], j: premier, de: 0, joue: 0, reste: 1, mu: [], pioche: null };
   return piocher(e);
 }
