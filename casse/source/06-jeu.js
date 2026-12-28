@@ -22,8 +22,9 @@ const SALLE_DE = [0, 0, 1, 1, 1, 2, 2];
 function lancer() { E = nouvelleManche('jeu'); alarme = 0; chrono = tPartie = 0; tenu = cadreEn = tireRideau = miroirEn = -1; rid = RID.min; change = 0; volet = 1; for (const k in D) D[k] = 0; D.touche = -1; tient.fill(null); Object.assign(G, { u: 6, sens: 1, etat: 0, t: 0, auto: R.premiere, force: 0, verrou: -1, repos: [0, 0, 0, 0], appel: -1 }); placer(0, 0); son.bravo(); dire(); }
 function finir(ph, motif = '') { E.phase = ph; E.motif = motif; E.duree = Math.round(chrono); tFin = 0; tient.fill(null); ph === 'perdu' ? son.perdu() : son.bravo(); for (const i of [0, 1]) vibrer(i, 1, 400); if (ph === 'perdu') cage.position.set(corps.tete.x, 3, corps.tete.z); dire(); }
 function monter(x) { alarme = clamp(alarme + x); if (alarme >= 1 && jeu()) finir('perdu', 'garde'); }
-function rater(p) { E.rates++; son.prout(); crier('RATÉ', p); for (const i of [0, 1]) vibrer(i, 0.8, 160); bruit(); dire(); }
-function avancer(p, t = 'CLAC !') { son.bravo(); crier(t, p); for (const i of [0, 1]) vibrer(i, 0.7, 200); for (const i of [0, 1]) if (tient[i] && !['rideau', 'cadre', 'miroir'].includes(tient[i].id)) tient[i] = null; E.etape++; E.k = 0; D.prog = D.bloque = D.cadran = D.touche = 0; D.touche = -1; if (E.etape === 2) D.tAl = 99; if (E.etape === 7) { E.leveesG = [0, 0]; E.relies = [0, 0]; D.treuil = 0; chrono = Math.min(chrono, R.duree - R.sursis); G.auto = 7; son.sirene(); } dire(); }
+/* une erreur coûte du soupçon, de plus en plus cher tant qu'on s'entête sur la même étape */
+function rater(p) { E.rates++; monter(R.faute[Math.min(E.fautes++, 2)]); if (!jeu()) return; son.prout(); crier('RATÉ', p); for (const i of [0, 1]) vibrer(i, 0.8, 160); bruit(); dire(); }
+function avancer(p, t = 'CLAC !') { son.bravo(); crier(t, p); for (const i of [0, 1]) vibrer(i, 0.7, 200); for (const i of [0, 1]) if (tient[i] && !['rideau', 'cadre', 'miroir'].includes(tient[i].id)) tient[i] = null; E.etape++; E.k = E.fautes = 0; D.prog = D.bloque = D.cadran = D.touche = 0; D.touche = -1; if (E.etape === 2) D.tAl = 99; if (E.etape === 7) { G.repos.fill(0); E.leveesG = [0, 0]; E.relies = [0, 0]; D.treuil = 0; chrono = Math.min(chrono, R.duree - R.sursis); G.auto = 7; son.sirene(); } dire(); }
 const devant = (k, y = 0.15) => surMur(POSTES[k], 0, y, -0.25);
 function baisser(i) { if (E.leves[i]) return; E.leves[i] = 1; if (E.prises[E.leviers[i]] === 0) { son.coupure(); avancer(devant('courant')); } else rater(devant('courant')); }
 function debrancher(k) { E.deb[k] = 1; const p = ALARMES[k].p.scale(0.88); if (k === E.alarmes[E.k]) { son.clin(); crier('POP !', p); D.tAl = R.alarme; if (++E.k === 3) return avancer(p); } else rater(p); dire(); }
@@ -31,7 +32,7 @@ function composer(n) { E.saisie.push(n); son.clonc(); if (E.saisie.length === 3)
 function couper(i) { const p = devant('fils'); if (E.coupes[i]) return; if (i === E.fils[E.k] && D.aig < R.vertAiguille) { E.coupes[i] = 1; son.clac(); crier('TCHAC', p); if (++E.k === 2) return avancer(p); } else rater(p); dire(); }
 function ordre(m) { // reçu du téléphone : rien n'est cru sur parole
   if (m.k === 'go' && enJeu && !jeu()) lancer(); if (!jeu()) return;
-  if (m.k === 'sonne' && [0, 1, 2, 3].includes(m.i) && G.repos[m.i] <= 0) { G.repos[m.i] = R.sonneRepos; son.dring(); if (Math.abs(ecart(G.u, SONNERIES[m.i])) <= R.ecoute) { if (G.etat === 2) { G.dur = Math.min(G.dur, G.t + 1.2); G.appel = m.i; } else if (G.etat !== 4) appeler(m.i); } }
+  if (m.k === 'sonne' && [0, 1, 2, 3].includes(m.i) && !G.repos[m.i] && G.etat !== 3 && G.etat !== 4 && G.appel < 0 && Math.abs(ecart(G.u, SONNERIES[m.i])) <= R.ecoute) { G.repos[m.i] = 1; if (G.repos.filter(Boolean).length >= R.appels) G.repos.fill(1); son.dring(); if (G.etat === 2) { G.dur = Math.min(G.dur, Math.max(G.t + 1.2, 3.5)); G.appel = m.i; } else appeler(m.i); }
   if (m.k === 'verrou' && Number.isInteger(m.i) && m.i >= -1 && m.i < 6 && G.etat !== 4) { G.verrou = m.i === G.verrou ? -1 : m.i; if (m.i >> 1 === E.salle) son.clac(); }
   if (m.k === 'feu') D.feu = etape(5) && m.v && D.chaud < 1 && !D.bloque ? 1 : 0;
   if (m.k === 'circuit' && fuite() && E.salle && !E.relies[E.salle - 1] && Array.isArray(m.t) && m.t.length === 9) { const C = E.circuits[E.salle - 1]; if (m.t.every((v, i) => [0, 1, 2, 3].some(n => { let q = C.t[i]; while (n--) q = tourne4(q); return q === v; })) && relie({ ...C, t: m.t })) { E.relies[E.salle - 1] = 1; son.clin(); dire(); } }
@@ -41,7 +42,8 @@ function ordre(m) { // reçu du téléphone : rien n'est cru sur parole
 const marcher = (but, v, dt) => { const e = ecart(G.u, but), p = v * dt; if (Math.abs(e) > 0.001) G.sens = Math.sign(e); if (Math.abs(e) <= p) { G.u = (but + 8) % 8; return true; } G.u = (G.u + Math.sign(e) * p + 8) % 8; return false; };
 function bruit() { if (G.etat === 2) monter(R.desordre); else if (G.etat === 3) G.rappel = 1; else if (G.etat === 0) venir(); }
 function venir() { G.etat = 1; G.t = G.force = G.rappel = 0; G.porte = Math.abs(ecart(G.u, uPorte(E.salle, 0))) < Math.abs(ecart(G.u, uPorte(E.salle, 1))) ? 0 : 1; }
-function appeler(i) { G.etat = 3; G.but = i; G.t = 0; }
+/* il ne se laisse prendre qu'une fois par téléphone et par salle, et s'il venait voir quelque chose, il revient vite */
+function appeler(i) { if (G.etat === 1) G.auto = tire(...R.retour); G.etat = 3; G.but = i; G.t = 0; }
 const vitesse = () => fuite() ? R.vFuite : R.vEnquete, arrivee = () => Math.max(R.mini - G.t, Math.abs(ecart(G.u, uPorte(E.salle, G.porte))) / vitesse());
 const lacet = q => Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x ** 2 + q.y ** 2));
 /* ce que le garde voit de toi : 1 tête, 2 buste, 4 et 8 les mains */
@@ -53,14 +55,14 @@ function regarder() {
   for (const i of [0, 1]) if (corps.mains[i].y > -1 && vu(corps.mains[i])) v += 4 << i; return v;
 }
 function ronde(dt) {
-  G.t += dt; const p = PORTES[G.porte]; expose = 0; cadreOk = 0; G.repos = G.repos.map(x => Math.max(0, x - dt));
+  G.t += dt; const p = PORTES[G.porte]; expose = 0; cadreOk = 0;
   if (G.etat === 0) { G.u = (G.u + G.sens * R.vRonde * dt + 8) % 8; G.auto -= dt; if (G.auto <= 0) venir(); }
-  else if (G.etat === 1) { const r = arrivee(), la = marcher(uPorte(E.salle, G.porte), vitesse(), dt); if (r < 3.4 && (G.sem -= dt) <= 0) { G.sem = 0.42; son.semelle(p.x * 0.9, 0.9 - r * 0.2); } if (la && G.t >= R.mini) { G.t = 0; if (G.verrou === E.salle * 2 + G.porte && !G.force) { G.etat = 4; son.clonc(); crier('CLONC', V(p.x * 1.9, 1.5, ZP)); } else { G.etat = 2; G.dur = R.regard[des(3)]; G.note = 0; if (G.verrou === E.salle * 2 + G.porte) G.verrou = -1; son.porte(1); } } }
+  else if (G.etat === 1) { const r = arrivee(), la = marcher(uPorte(E.salle, G.porte), vitesse(), dt); if (r < 3.4 && (G.sem -= dt) <= 0) { G.sem = 0.42; son.semelle(p.x * 0.9, 0.9 - r * 0.2); } if (la && G.t >= R.mini) { G.t = 0; if (G.verrou === E.salle * 2 + G.porte && !G.force) { G.etat = 4; son.clonc(); crier('CLONC', V(p.x * (H - 0.2), 1.5, ZP)); } else { G.etat = 2; G.dur = R.regard[des(3)]; G.note = 0; if (G.verrou === E.salle * 2 + G.porte) G.verrou = -1; son.porte(1); } } }
   else if (G.etat === 4) { if (G.t > R.secoue) { G.etat = 1; G.t = 1; G.force = 1; G.porte = 1 - G.porte; } }
   else if (G.etat === 2) {
-    if (G.t > R.grace) { expose = regarder(); if (expose) { monter(dt * ((expose & 1 ? R.tete : 0) + (expose & 2 ? R.buste : 0) + (expose & 4 ? R.main : 0) + (expose & 8 ? R.main : 0))); if (T - tVu > 0.35) { if (T - tVu > 1.6) { E.vus++; crier('VU !', V(p.x * 1.7, 1.95, 0.7)); son.voix('qui'); } tVu = T; son.vu(); for (const i of [0, 1]) vibrer(i, 0.4, 90); } if (!jeu()) return; } }
+    if (G.t > R.grace) { expose = regarder(); if (expose) { monter(dt * ((expose & 1 ? R.tete : 0) + (expose & 2 ? R.buste : 0) + (expose & 4 ? R.main : 0) + (expose & 8 ? R.main : 0))); if (T - tVu > 0.35) { if (T - tVu > 1.6) { E.vus++; crier('VU !', V(p.x * (H - 0.5), 1.95, ZP - 0.2)); son.voix('qui'); } tVu = T; son.vu(); for (const i of [0, 1]) vibrer(i, 0.4, 90); } if (!jeu()) return; } }
     if (G.t >= G.dur) { son.porte(0); G.t = 0; if (!expose) son.voix(cadreOk ? 'portrait' : 'rien'); G.auto = tire(...fuite() ? R.rondeFuite : R.ronde); if (G.appel >= 0) { appeler(G.appel); G.appel = -1; } else G.etat = 0; }
-  } else if (!marcher(SONNERIES[G.but], R.vAppel, dt)) G.t = 0; else if (G.t > R.allo) { G.auto = Math.max(G.auto, fuite() ? 6 : 16); if (G.rappel) venir(); else { G.etat = 0; G.sens = -G.sens; } }
+  } else if (!marcher(SONNERIES[G.but], R.vAppel, dt)) G.t = 0; else if (G.t > R.allo) { G.auto = Math.max(G.auto, fuite() ? 6 : 12); if (G.rappel) venir(); else { G.etat = 0; G.sens = -G.sens; } }
   if (G.etat !== 2) alarme = Math.max(0, alarme - R.oubli * dt);
 }
 
@@ -71,7 +73,7 @@ function bouger(dx, dz) { if (!xrOn) { oeil.position.x += dx; oeil.position.z +=
 const placer = (x, z) => bouger(x - corps.tete.x, z - corps.tete.z);
 function glisser(x, z) { const p = corps.tete; if (libre(p.x + x, p.z)) bouger(x, 0); if (libre(p.x, p.z + z)) bouger(0, z); }
 function passages(dt) {
-  if (change) { change -= dt; volet = clamp(Math.abs(change - 0.4) / 0.4 - 0.1); if (change <= 0) { change = 0; volet = 1; } else if (change <= 0.4 && change + dt > 0.4) { const n = versNord; E.salle += n ? 1 : -1; placer(clamp(corps.tete.x, -0.3, 0.3), n ? -H + 0.5 : H - 0.5); G.verrou = -1; if (E.salle > E.loin) { E.loin = E.salle; chrono = Math.max(0, chrono - R.bonus); crier('+45 S', V(corps.tete.x, 1.9, corps.tete.z + 1)); } if (E.etape === 2 && D.tAl > 90) { D.tAl = R.alarme; son.sirene(); } if (fuite()) { D.treuil = 0; } if (tireRideau >= 0) tireRideau = -1; dire(); } return; }
+  if (change) { change -= dt; volet = clamp(Math.abs(change - 0.4) / 0.4 - 0.1); if (change <= 0) { change = 0; volet = 1; } else if (change <= 0.4 && change + dt > 0.4) { const n = versNord; E.salle += n ? 1 : -1; placer(clamp(corps.tete.x, -0.3, 0.3), n ? -H + 0.5 : H - 0.5); G.verrou = -1; if (fuite()) G.repos.fill(0); if (E.salle > E.loin) { G.repos.fill(0); E.loin = E.salle; chrono = Math.max(0, chrono - R.bonus); crier('+45 S', V(corps.tete.x, 1.9, corps.tete.z + 1)); } if (E.etape === 2 && D.tAl > 90) { D.tAl = R.alarme; son.sirene(); } if (fuite()) { D.treuil = 0; } if (tireRideau >= 0) tireRideau = -1; dire(); } return; }
   const z = corps.tete.z, a = Math.abs(corps.tete.x) < PASSAGE; if (a && z > H - 0.2 && ouvertNord(E.salle)) { change = 0.8; versNord = true; son.etoffe(); } else if (a && z < -H + 0.2 && ouvertSud(E.salle)) { change = 0.8; versNord = false; son.etoffe(); }
 } let versNord = true;
 

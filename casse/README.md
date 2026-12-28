@@ -2,9 +2,9 @@
 
 Jeu à deux dans la même pièce. L'un s'infiltre en VR et se cache pour de vrai, l'autre sait tout sur son téléphone et le guide. Le téléphone sait, le casque fait.
 
-Déroulé : trois salles de 4,2 m à traverser, puis à remonter en fuyant. Réserve (courant, trousseau), galerie (alarmes, coffre à énigmes, serrure tirée au sort entre crochetage et fils), rotonde (miroir et rayon, balance), fuite (circuit au téléphone, manivelle au casque, trappe). Cinq minutes, plus 45 secondes par nouvelle salle et 80 secondes au moins pour fuir.
+Déroulé : trois salles de 6 m à traverser, puis à remonter en fuyant. Réserve (courant, trousseau), galerie (alarmes, coffre à énigmes, serrure tirée au sort entre crochetage et fils), rotonde (miroir et rayon, balance), fuite (circuit au téléphone, manivelle au casque, trappe). Cinq minutes, plus 45 secondes par nouvelle salle et 80 secondes au moins pour fuir.
 
-Le garde circule vraiment dans le couloir. Le téléphone l'attire avec quatre téléphones et verrouille une porte à la fois. Les erreurs et les bruits le font venir.
+Le garde circule vraiment dans le couloir. Le téléphone l'attire avec quatre téléphones (chacun une fois par salle, trois appels au plus) et verrouille une porte à la fois. Les erreurs et les bruits le font venir, et chaque erreur fait monter le soupçon.
 
 Au casque : stick gauche pour marcher, stick droit pour tourner, gâchette ou poignée pour attraper.
 

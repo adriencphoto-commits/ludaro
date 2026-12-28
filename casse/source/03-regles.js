@@ -1,45 +1,45 @@
 
 /* ============================================================
    RÈGLES : tous les réglages du jeu sont ici. Mètres et secondes.
-   Trois salles de 4,2 m en enfilade : 0 réserve, 1 galerie, 2 rotonde. On monte, on vole, on redescend.
+   Trois salles de 6 m en enfilade : 0 réserve, 1 galerie, 2 rotonde. On monte, on vole, on redescend.
    Chaque salle a son repère : x à droite, z vers le nord (salle suivante), centre au milieu.
    Le garde tourne dans le couloir qui fait le tour. « u » est sa place, de 0 (sud) à 8 :
    portes ouest 1, 2, 3, nord 4, portes est 5, 6, 7. La porte est de la salle i est à 7 - i.
    ============================================================ */
 const R = {
-  duree: 300, bonus: 45, sursis: 80, accroupi: 1.05, vitesseCouic: 1.4, pasStick: 1.15,
-  premiere: 52, ronde: [42, 66], rondeFuite: [15, 22], vRonde: 0.2, vEnquete: 0.36, vFuite: 0.5, vAppel: 0.5, mini: 5, secoue: 2.6, ecoute: 3.2, allo: 3, sonneRepos: 22, regard: [5, 6.5, 8], grace: 1.4,
-  tete: 0.3, buste: 0.18, main: 0.08, desordre: 0.2, oubli: 0.008,
+  duree: 300, bonus: 45, sursis: 80, accroupi: 1.05, vitesseCouic: 1.4, pasStick: 1.55,
+  premiere: 52, ronde: [42, 66], rondeFuite: [15, 22], vRonde: 0.2, vEnquete: 0.36, vFuite: 0.5, vAppel: 0.5, mini: 5, secoue: 2.6, ecoute: 3.2, allo: 3, regard: [5, 6.5, 8], grace: 1.4,
+  tete: 0.3, buste: 0.18, main: 0.08, desordre: 0.2, oubli: 0.004, faute: [0.12, 0.2, 0.28], appels: 3, retour: [12, 18],
   alarme: 24, tire: 0.08,
   tenue: 0.8, aiguille: 3.6, vertAiguille: 0.28,
   pic: 0.18, zone: 0.08, tenuePic: 0.5,
   aimant: 0.13, chauffe: 0.2, refroidit: 0.28, tours: 3
 };
 const V = (x, y, z) => new BABYLON.Vector3(x, y, z), TAU = Math.PI * 2, plie = a => Math.atan2(Math.sin(a), Math.cos(a));
-const H = 2.1, HT = 2.8, ZP = 0.9, PASSAGE = 0.44; // demi-largeur, hauteur, place des portes du garde, demi-largeur des passages
+const H = 3, HT = 3.1, ZP = 1.3, PASSAGE = 0.44, BORD = H - 0.1; // demi-largeur, hauteur, place des portes du garde, demi-largeur des passages, au-delà c'est un mur
 const SALLES = ['La réserve', 'La galerie', 'La rotonde'];
 const PORTES = [{ n: 'A', x: -1, z: ZP }, { n: 'B', x: 1, z: ZP }].map(p => ({ ...p, oeil: V(p.x * (H - 0.2), 1.6, p.z) })), uPorte = (s, p) => p ? 7 - s : 1 + s;
 const SONNERIES = [0, 2.5, 4, 5.5], ecart = (a, b) => ((b - a) % 8 + 12) % 8 - 4; // téléphones du couloir, et chemin le plus court de a vers b
 /* ce qui cache et ce qu'on contourne : [centre x, z, demi-largeur x, z, hauteur] */
 const CACHES = [
-  [[1.2, -0.75, 0.33, 0.33, 1.15], [-1.15, -1.1, 0.4, 0.3, 1.25]],
-  [[1.15, -1.0, 0.34, 0.34, 1.25]],
-  [[-1.15, -0.45, 0.2, 0.2, HT], [1.15, -0.45, 0.2, 0.2, HT], [0, 1.62, 0.34, 0.26, 0.95], [1.62, -1.45, 0.28, 0.42, 0.9], [-0.78, 1.68, 0.19, 0.19, 0.86]]
+  [[1.5, -0.95, 0.4, 0.4, 1.2], [-1.75, -1.6, 0.42, 0.32, 1.25], [-0.15, -1.95, 0.5, 0.3, 1.1]],
+  [[1.4, -1.3, 0.36, 0.36, 1.25], [-1.0, 0.55, 0.3, 0.42, 1.15]],
+  [[-1.6, -0.65, 0.2, 0.2, HT], [1.6, -0.65, 0.2, 0.2, HT], [0, 2.35, 0.34, 0.26, 0.95], [2.45, -1.9, 0.28, 0.42, 0.9], [-0.85, 2.4, 0.19, 0.19, 0.86]]
 ];
 /* le rideau de la galerie, en travers du coin */
-const RID = { a: V(-2.06, 2.15, -0.75), b: V(-1.05, 2.15, -2.06), min: 0.12 }; RID.l = Math.hypot(RID.b.x - RID.a.x, RID.b.z - RID.a.z); RID.d = V((RID.b.x - RID.a.x) / RID.l, 0, (RID.b.z - RID.a.z) / RID.l);
-const CROCHET = V(2.06, 1.42, -1.55), SOCLE = { x: -1.3, z: -1.5, r: 0.36 }; // cadre vide de la galerie, socle vide de la rotonde
+const RID = { a: V(-2.96, 2.15, -1.6), b: V(-1.7, 2.15, -2.96), min: 0.12 }; RID.l = Math.hypot(RID.b.x - RID.a.x, RID.b.z - RID.a.z); RID.d = V((RID.b.x - RID.a.x) / RID.l, 0, (RID.b.z - RID.a.z) / RID.l);
+const CROCHET = V(H - 0.04, 1.42, -2.15), SOCLE = { x: -2, z: -2.1, r: 0.36 }; // cadre vide de la galerie, socle vide de la rotonde
 /* postes fixes : p sur le mur, a son orientation. surMur donne un point en repère du mur (x à droite, z vers le mur) */
 const N0 = H - 0.01, OUEST = -Math.PI / 2, EST = Math.PI / 2, SUD = Math.PI;
-const POSTES = { courant: { s: 0, p: V(-N0, 1.35, 0), a: OUEST }, cles: { s: 0, p: V(1.42, 1.28, N0), a: 0 }, coffre: { s: 1, p: V(0.8, 0.98, -1), a: EST }, crochet: { s: 1, p: V(0.72, 1.3, N0), a: 0 }, fils: { s: 1, p: V(0.72, 1.3, N0), a: 0 }, treuil1: { s: 1, p: V(-0.72, 1.2, -N0), a: SUD }, treuil2: { s: 2, p: V(-0.72, 1.2, -N0), a: SUD } };
+const POSTES = { courant: { s: 0, p: V(-N0, 1.35, -0.2), a: OUEST }, cles: { s: 0, p: V(1.65, 1.28, N0), a: 0 }, coffre: { s: 1, p: V(1.03, 0.98, -1.3), a: EST }, crochet: { s: 1, p: V(0.72, 1.3, N0), a: 0 }, fils: { s: 1, p: V(0.72, 1.3, N0), a: 0 }, treuil1: { s: 1, p: V(-0.72, 1.2, -N0), a: SUD }, treuil2: { s: 2, p: V(-0.72, 1.2, -N0), a: SUD } };
 const surMur = ({ p, a }, x, y, z) => V(p.x + x * Math.cos(a) + z * Math.sin(a), p.y + y, p.z - x * Math.sin(a) + z * Math.cos(a)), droite = a => V(Math.cos(a), 0, -Math.sin(a));
-const TABLEAUX = [{ p: V(-N0, 1.5, 0), a: OUEST }, { p: V(-1.15, 1.5, N0), a: 0 }, { p: V(1.38, 1.5, N0), a: 0 }, { p: V(N0, 1.5, -0.45), a: EST }, { p: V(1.25, 1.5, -N0), a: SUD }];
+const TABLEAUX = [{ p: V(-N0, 1.5, -0.35), a: OUEST }, { p: V(-1.6, 1.5, N0), a: 0 }, { p: V(1.9, 1.5, N0), a: 0 }, { p: V(N0, 1.5, -0.6), a: EST }, { p: V(1.55, 1.5, -N0), a: SUD }];
 /* boîtiers d'alarme, tous pareils : seul le téléphone sait lesquels sont armés */
-const ALARMES = [{ p: V(-2.08, 0.6, 0.05), a: OUEST, h: 0 }, { p: V(2.08, 0.6, -1.0), a: EST, h: 0 }, { p: V(-1.75, 1.85, 2.08), a: 0, h: 2 }, { p: V(1.85, 1.85, 2.08), a: 0, h: 2 }, { p: V(0.74, 1.85, -2.08), a: SUD, h: 2 }, { p: V(1.75, 0.6, -2.08), a: SUD, h: 0 }, { p: V(2.08, 1.25, 0.15), a: EST, h: 1 }];
+const N1 = H - 0.02, ALARMES = [{ p: V(-N1, 0.6, 0.35), a: OUEST, h: 0 }, { p: V(N1, 0.6, -1.4), a: EST, h: 0 }, { p: V(-2.45, 1.85, N1), a: 0, h: 2 }, { p: V(2.6, 1.85, N1), a: 0, h: 2 }, { p: V(0.92, 1.85, -N1), a: SUD, h: 2 }, { p: V(2.4, 0.6, -N1), a: SUD, h: 0 }, { p: V(N1, 1.25, 0.35), a: EST, h: 1 }];
 const CLES = [0, 1, 2, 3, 4, 5, 6, 7].map(i => [-0.595 + (i % 4) * 0.085, i < 4 ? 0.13 : -0.08]); // place sur leur tableau, en repère du poste
 /* le rayon de la rotonde et ses capteurs */
-const EMETTEUR = V(-2.02, 1.35, 0.25), CAPTEURS = [V(-1.35, 1.9, 2.07), V(1.35, 1.9, 2.07), V(1.6, 2.1, -2.07), V(0.95, 1.1, -2.07), V(-2.07, 1.05, -0.65), V(-1.5, 2.3, -2.07)];
-const OBJETS = [V(1.52, 0.9, -1.78), V(1.72, 0.9, -1.62), V(1.52, 0.9, -1.46), V(1.72, 0.9, -1.3), V(1.52, 0.9, -1.14)], PLATEAU = V(-0.78, 0.9, 1.66), BUTIN = V(0, 0.966, 1.665);
+const N2 = H - 0.03, EMETTEUR = V(-H + 0.08, 1.35, 0.3), CAPTEURS = [V(-1.9, 1.9, N2), V(1.9, 1.9, N2), V(2.2, 2.1, -N2), V(1.2, 1.1, -N2), V(-N2, 1.05, -0.95), V(-1.9, 2.3, -N2)];
+const OBJETS = [V(2.35, 0.9, -2.23), V(2.55, 0.9, -2.07), V(2.35, 0.9, -1.91), V(2.55, 0.9, -1.75), V(2.35, 0.9, -1.59)], PLATEAU = V(-0.85, 0.9, 2.38), BUTIN = V(0, 0.966, 2.395);
 const COULEURS = ['rouge', 'jaune', 'bleu', 'vert'], TEINTES = ['#c8402f', '#e6ae35', '#2f74a8', '#3f9a5c'], SIGNES = ['rond', 'triangle', 'carré', 'croix', 'étoile'];
 const ENIGMES = [
   ['Il garde la soupe pour plus tard.', 'Son nez a une balayette.'], ['Ses cheveux dorment sur une tête en bois.', 'Il a plus de boucles qu’un mouton.'], ['Il ne lit que d’un œil, et il paie moitié prix.', 'Sa lunette a perdu sa jumelle.'],
@@ -60,7 +60,7 @@ function nouvelleManche(phase) {
   return { phase, etape: 0, salle: 0, k: 0, leviers: melange([0, 1, 2, 3]), prises: melange([0, 1, 2, 3]), detours: [0, 1, 2, 3].map(() => [Math.random(), Math.random()]), leves: [0, 0, 0, 0], ...trousseau(),
     alarmes: melange(serie(7)).slice(0, 3), deb: serie(7).map(() => 0), tab, plaques: melange([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 5), carnet: melange(serie(5)).slice(0, 3), mots: [des(2), des(2), des(2)], saisie: [],
     serrure: des(2) ? 'crochet' : 'fils', pins: serie(4).map(() => tire(0.4, 0.8)), signes: melange(serie(5)), fils: melange(serie(5)).slice(0, 2), coupes: [0, 0, 0, 0, 0],
-    capteurs: rec, kg, cible: kg[duo[0]] + kg[duo[1]], plateau: [0, 0, 0, 0, 0], circuits: [circuit(), circuit()], relies: [0, 0], leveesG: [0, 0], rates: 0, vus: 0, loin: 0, duree: 0, motif: '', n: Math.random() };
+    capteurs: rec, kg, cible: kg[duo[0]] + kg[duo[1]], plateau: [0, 0, 0, 0, 0], circuits: [circuit(), circuit()], relies: [0, 0], leveesG: [0, 0], rates: 0, fautes: 0, vus: 0, loin: 0, duree: 0, motif: '', n: Math.random() };
 }
 /* passages entre salles : vers le nord depuis la salle s, ou vers le sud */
 const ouvertNord = s => s < 2 && (E.etape < 7 ? E.etape > (s ? 4 : 1) : false), ouvertSud = s => s > 0 && (E.etape < 7 || !!E.leveesG[s - 1]);
