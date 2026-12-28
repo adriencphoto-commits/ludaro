@@ -228,7 +228,7 @@ class Voice {
   quit() { this.cut(); if (this.stream) for (const t of this.stream.getTracks()) t.stop(); this.stream = null; this.mic = false; this.err = ''; }
 }
 
-const VERSION = +'202612281847' || 1;
+const VERSION = +'202612282042' || 1;
 /* à augmenter seulement quand les messages échangés changent : deux versions de même PROTO jouent ensemble */
 const PROTO = 3;
 /* le jeu en ligne de deux à quatre : ludaro/commun/salon.js, inséré par construire.py */
@@ -1142,7 +1142,7 @@ function nouvelle(r) { // r : { depart, double, n, ouvre }
   Verdict.raz(); M = manche(r.depart, r.double, r.n, r.ouvre); P.J = []; P.vol = null; P.dernier = []; P.sieges = []; recu.clear(); ranger(); donner();
 }
 function donner() { // à la fléchette suivante
-  P.t = 0; const e = M.tour; if (ami()) net.vu = siegeDe(e || 1); P.phase = humain(e) ? 'attente' : 'autre'; P.vise = null; viseeAR.raz(); flat.id = null; bot.plan = null; P.c = conseil(M, !xrOn); // au casque, le gros 20 est plus sage que le triple
+  P.t = 0; const e = M.tour; if (ami()) net.vu = siegeDe(e || 1); P.phase = humain(e) ? 'attente' : 'autre'; P.vise = null; viseeAR.raz(); if (!flat.touche) flat.id = null; bot.plan = null; P.c = conseil(M, !xrOn); // au casque, le gros 20 est plus sage que le triple
    if (!humain(e) && !ami()) P.c = conseil(M, FORCE[cfg.level].fort);
   const f = D.flechettes[M.f]; f.peindre(essai() ? 0 : e); f.tombe = f.plante = null; f.t = 0; main.p = null; hudSale = craieSale = true; conseiller(); if (ami()) verifierPresent();
 }
@@ -1260,28 +1260,34 @@ function envoyerGeste(now) {
 function vivreAmi(dt) { const on = net.on && ami() && xrOn && state !== 'placement'; let p = null; if (on && avatarVif()) { const g = Array.from(net.geste); p = { h: g.slice(2, 9), m: [0, 1].map(i => g[9 + i * 8] ? g.slice(10 + i * 8, 17 + i * 8) : null) }; const t = Math.round(g[24]) - 1, m = p.m[t]; if (m) { poing(_q, 0); const k = t ? 1 : -1; new Q4(m[3], m[4], m[5], m[6]).multiplyToRef(new Q4(_q.x, _q.y * k, _q.z * k, _q.w), _q); m.splice(3, 4, _q.x, _q.y, _q.z, _q.w); } } avatar.update(on, p, dt, xrOn, false, on ? versJeu(xr.baseExperience.camera.position, _o) : null); if (net.on) avatar.habit.vivre(net.autre, net.voix.niveau(), dt, xrOn); }
 
 /* ============================================================
-   À L'ÉCRAN. Au doigt : on pose la mire, puis on balaie vers le haut ;
-   la force donne la hauteur, la direction donne le côté. À la souris :
+   À L'ÉCRAN. Au doigt : la mire reste sur la cible. On la déplace en
+   glissant ou en touchant une case, et un balayage vers le haut, d'où
+   qu'il parte, lance dessus. La force donne la hauteur, la direction le côté. À la souris :
    le cercle se resserre, on lâche quand il est petit.
    ============================================================ */
-const flat = { id: null, x: 0, y: 0, t: 0, dedans: false }, CERCLE = [[0.060, 0.0085, 0.0095], [0.044, 0.0060, 0.0060], [0.032, 0.0038, 0.0030]], portrait = () => innerWidth < innerHeight;
+const flat = { id: null, x: 0, y: 0, t: 0, dedans: false, mire: [0, 0.134], L: [] }, CERCLE = [[0.060, 0.0085, 0.0095], [0.044, 0.0060, 0.0060], [0.032, 0.0038, 0.0030]], portrait = () => innerWidth < innerHeight;
 const vibre = ms => { if (!xrOn && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) { } };
 function versCible(x, y) { const r = scene.createPickingRay(x, y, BABYLON.Matrix.IdentityReadOnly, cam), o = V3.TransformCoordinates(r.origin, inverseCible()), d = V3.TransformNormal(r.direction, inverseCible()), t = (FACE - o.z) / d.z; return t > 0 ? [o.x + d.x * t, o.y + d.y * t] : null; }
 const inverseCible = () => D.cible.computeWorldMatrix(true).clone().invert();
 /* le geste : MIN et BON en pixels par seconde ; à BON la fléchette arrive pile à la hauteur visée */
-const DOIGTE = { min: 330, bon: 1450, haut: 0.13, cote: 0.24 };
-const allure = (a, b) => Math.hypot(b.x - a.x, b.y - a.y) / Math.max(1, b.t - a.t) * 1000;
+const DOIGTE = { min: 420, bon: 1450, haut: 0.13, cote: 0.24 };
+const allure = (a, b) => Math.hypot(b.x - a.x, b.y - a.y) / Math.max(8, b.t - a.t) * 1000;
 function balayage(L, fin) { // l'élan le plus vif des derniers instants, et l'endroit d'où il est parti
-  let m = null; for (let j = L.length - 1; j > 0 && fin - L[j].t < 110; j--) { let i = j - 1; while (i > 0 && L[j].t - L[i].t < 28) i--; const v = allure(L[i], L[j]); if (L[i].y > L[j].y && (!m || v > m.v)) m = { v, i, j }; }
+  let m = null; for (let j = L.length - 1; j > 0 && fin - L[j].t < 210; j--) { let i = j - 1; while (i > 0 && L[j].t - L[i].t < 28) i--; const v = allure(L[i], L[j]); if (L[i].y > L[j].y && (!m || v > m.v)) m = { v, i, j }; }
   if (!m || m.v < DOIGTE.min) return null; let k = m.j; const lent = Math.max(200, m.v * 0.35); while (k > 0 && L[k - 1].y >= L[k].y && allure(L[k - 1], L[k]) > lent) k--; if (k) k--; return { v: m.v, a: Math.atan2(L[m.j].x - L[m.i].x, L[m.i].y - L[m.j].y), de: L[k], vers: L[L.length - 1] };
 }
+// la mire suit le doigt de façon relative : on peut viser le pouce en bas, sans cacher la cible
+function mireDoigt(q) { const k = 2 * Math.tan(cam.fov / 2) * (cam.position.z - FACE) / innerHeight, a = flat.L0; let x = flat.mire[0] + (q.x - a.x) * k, y = flat.mire[1] - (q.y - a.y) * k; const r = Math.hypot(x, y), m = 0.185; if (r > m) { x *= m / r; y *= m / r; } return [x, y]; }
 function lancerDoigt(fin) {
-  const g = balayage(flat.L, fin); if (!g || Math.abs(g.a) > 1.1) return conseiller('Vise, puis balaie vers le haut pour lancer.'); const c = versCible(g.de.x, g.de.y - 74); if (!c) return;
+  const g = balayage(flat.L, fin), a = flat.L0, z = flat.L[flat.L.length - 1]; if (!g || Math.abs(g.a) > 1.1) { // pas un lancer : on a visé
+    const t = Math.hypot(z.x - a.x, z.y - a.y) < 10 && fin - a.t < 400 && versCible(a.x, a.y); flat.mire = t && Math.hypot(...t) < 0.2 ? t : mireDoigt(z); return conseiller('Balaie vers le haut pour lancer.'); }
+  const c = flat.mire = mireDoigt(g.de);
   const ex = clamp(Math.tan(g.a) * DOIGTE.cote, -0.35, 0.35), ey = clamp(Math.log(g.v / DOIGTE.bon) * DOIGTE.haut, -0.35, 0.35), p = main.p || [0, -0.2, 1]; lancer(p, corriger(p, tirVers(p, c[0] + ex, c[1] + ey, 6.2), c, cfg.aide)); vibre(10);
   const t = Math.abs(ey) > Math.abs(ex) ? ey > 0.085 ? 'Un peu trop fort' : ey < -0.085 ? 'Un peu trop doux' : '' : Math.abs(ex) > 0.085 ? 'Balaie plus droit' : ''; if (t) { $('conseil').textContent = t; $('conseil').hidden = false; }
 }
 canvas.addEventListener('pointerdown', e => {
-  if (xrOn || state !== 'jeu') return; if (P.phase === 'fin') { P.t = Math.max(P.t, P.attente - 0.05); return; } if (!aLancer() || flat.id !== null) return; flat.id = e.pointerId; flat.touche = e.pointerType !== 'mouse'; flat.t = 0; flat.x = e.clientX; flat.y = e.clientY; flat.m = null; flat.L = [{ t: e.timeStamp, x: e.clientX, y: e.clientY }]; try { canvas.setPointerCapture(e.pointerId); } catch (_) { } vibre(6);
+  if (xrOn || state !== 'jeu') return; if (P.phase === 'fin') { P.t = Math.max(P.t, P.attente - 0.05); return; } const doigt = e.pointerType !== 'mouse'; if (flat.id !== null || !aLancer() && !(doigt && humain(M.tour) && ['vol', 'plante'].includes(P.phase))) return; flat.id = e.pointerId; flat.touche = doigt; // un geste commencé pendant que la précédente vole compte aussi
+  flat.t = 0; flat.x = e.clientX; flat.y = e.clientY; flat.m = null; flat.L0 = { t: e.timeStamp, x: e.clientX, y: e.clientY }; flat.L = [flat.L0]; try { canvas.setPointerCapture(e.pointerId); } catch (_) { } vibre(6);
 });
 canvas.addEventListener('pointermove', e => { if (flat.id === null || e.pointerId === flat.id) { flat.x = e.clientX; flat.y = e.clientY; if (flat.id === null) flat.touche = e.pointerType !== 'mouse'; flat.survol = !flat.touche; if (flat.id !== null && flat.touche) { flat.L.push({ t: e.timeStamp, x: e.clientX, y: e.clientY }); if (flat.L.length > 90) flat.L.shift(); } } });
 canvas.addEventListener('pointerleave', () => { flat.survol = false; });
@@ -1293,16 +1299,16 @@ function cercle(t) { const [gros, petit] = CERCLE[cfg.aide], u = 0.5 + 0.5 * Mat
 function flatUpdate(dt) {
   if (xrOn) return; const on = aLancer(), tient = on && flat.id !== null, now = performance.now() / 1000; D.mire.setEnabled(false); D.point.setEnabled(false);
   if (on) {
-    if (tient) { flat.t += dt; if (flat.t > 0.2) $('conseil').hidden = true; } const elan = tient && flat.touche ? balayage(flat.L, performance.now()) : null, c = elan ? versCible(elan.de.x, elan.de.y - 74) : tient || flat.survol ? versCible(flat.x, flat.y - (flat.touche ? 74 : 0)) : null;
-    if (c && tient && flat.touche) { flat.m = { x: c[0], y: c[1] }; D.mire.setEnabled(true); D.mire.position.set(c[0], c[1], FACE + 0.003); D.mire.scaling.setAll(0.011); D.point.setEnabled(true); D.point.position.set(c[0], c[1], FACE + 0.0035); }
+    if (tient) { flat.t += dt; if (flat.t > 0.2) $('conseil').hidden = true; } const elan = tient && flat.touche ? balayage(flat.L, performance.now()) : null, tactile = flat.touche || flat.touche === undefined && DOIGT, c = tactile ? tient ? mireDoigt(elan ? elan.de : flat) : flat.mire : tient || flat.survol ? versCible(flat.x, flat.y) : null;
+    if (tactile) { flat.m = { x: c[0], y: c[1] }; D.mire.setEnabled(true); D.mire.position.set(c[0], c[1], FACE + 0.003); D.mire.scaling.setAll(0.011); D.point.setEnabled(true); D.point.position.set(c[0], c[1], FACE + 0.0035); }
     else if (c && tient) { const b = CERCLE[cfg.aide][2] * Math.min(1.6, 0.4 + flat.t * 0.4), x = c[0] + (Math.sin(now * 2.3) + 0.5 * Math.sin(now * 5.1)) * b * 0.66, y = c[1] + (Math.cos(now * 1.9) + 0.5 * Math.sin(now * 4.3)) * b * 0.66; flat.m = { x, y, r: cercle(flat.t) }; D.mire.setEnabled(true); D.mire.position.set(x, y, FACE + 0.003); D.mire.scaling.setAll(flat.m.r); D.point.setEnabled(true); D.point.position.set(x, y, FACE + 0.0035); }
     // la fléchette tenue au bas de l'écran, tournée vers la mire
-    const h = Math.tan(cam.fov / 2) * 0.46, z = cam.position.z, cx = cam.position.x, cy = cam.position.y - cfg.haut, r = tient ? Math.min(1, flat.t * 3) : 0, but = flat.m && tient ? [flat.m.x, flat.m.y] : c || [0, 0], cible = [cx + (portrait() ? 0.025 : 0.055), cy - h * (portrait() ? 0.50 : 0.62) + (tient || CALME.matches ? 0 : Math.sin(now * 2) * 0.0015), z - 0.50 + r * 0.055]; if (elan) { const f = Math.min(1, (elan.de.y - elan.vers.y) / 130); cible[1] += f * 0.035; cible[2] -= f * 0.13; } const k = main.p ? 1 - Math.exp(-dt * 16) : 1, q = main.p || [cible[0], cible[1] - 0.10, cible[2]]; main.p = q.map((v, i) => v + (cible[i] - v) * k); main.d.set(but[0] - main.p[0], but[1] - main.p[1] + 0.16, FACE - main.p[2]).normalize();
+    const h = Math.tan(cam.fov / 2) * 0.46, z = cam.position.z, cx = cam.position.x, cy = cam.position.y - cfg.haut, r = tient ? Math.min(1, flat.t * 3) : 0, but = tactile ? c : flat.m && tient ? [flat.m.x, flat.m.y] : c || [0, 0], cible = [cx + (portrait() ? 0.025 : 0.055), cy - h * (portrait() ? 0.50 : 0.62) + (tient || CALME.matches ? 0 : Math.sin(now * 2) * 0.0015), z - 0.50 + r * 0.055]; if (elan) { const f = Math.min(1, (elan.de.y - elan.vers.y) / 130); cible[1] += f * 0.035; cible[2] -= f * 0.13; } const k = main.p ? 1 - Math.exp(-dt * 16) : 1, q = main.p || [cible[0], cible[1] - 0.10, cible[2]]; main.p = q.map((v, i) => v + (cible[i] - v) * k); main.d.set(but[0] - main.p[0], but[1] - main.p[1] + 0.16, FACE - main.p[2]).normalize();
   }
 }
 function conseiller(t) {
   const f = $('conseil'); if (xrOn || P.phase !== 'attente') { f.hidden = P.phase !== 'autre' || !ami() || xrOn; if (!f.hidden) f.textContent = `À ${nomDe(M.tour)} de lancer`; return; } const c = P.c, e = M.tour, vise = c.n === 25 ? (c.m === 2 ? 'le centre' : 'le 25') : `le ${long({ ...c, v: c.n * c.m }).toLowerCase()}`, debut = M.st.every(q => q.f < 2);
-  f.textContent = t || (debut ? (DOIGT ? 'Vise avec le doigt, puis balaie vers le haut.' : 'Reste appuyé sur la case visée, lâche quand le cercle est petit.') : (duo() ? nomDe(e) + '. ' : '') + (M.depart ? c.finit ? `${Maj(vise)} pour finir` : c.suite ? `Pour finir : ${c.suite.map(court).join(', ')}` : `Vise ${vise}` : 'Lance où tu veux')); f.hidden = false;
+  f.textContent = t || (debut ? (DOIGT ? 'Glisse pour viser, balaie vers le haut pour lancer.' : 'Reste appuyé sur la case visée, lâche quand le cercle est petit.') : (duo() ? nomDe(e) + '. ' : '') + (M.depart ? c.finit ? `${Maj(vise)} pour finir` : c.suite ? `Pour finir : ${c.suite.map(court).join(', ')}` : `Vise ${vise}` : 'Lance où tu veux')); f.hidden = false;
 }
 
 /* ============================================================
