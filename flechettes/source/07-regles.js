@@ -19,7 +19,7 @@ const court = z => !z || !z.v ? '0' : z.n === 25 ? '' + z.v : (z.m === 3 ? 'T' :
 const long = z => !z || !z.v ? 'À côté' : z.v === 50 ? 'Plein centre' : z.v === 25 ? 'Demi-centre' : (z.m === 3 ? 'Triple ' : z.m === 2 ? 'Double ' : '') + z.n;
 
 /* une manche : depart vaut 301, 501 ou 0 (entraînement, on additionne) */
-const manche = (depart, double, n, ouvre) => ({ depart, double, n, ouvre, s: Array(n).fill(depart), tour: ouvre, f: 0, debut: depart, vol: [], gagnant: -1, st: Array.from({ length: n }, () => ({ pts: 0, f: 0, best: 0, volees: 0 })) });
+const manche = (depart, double, n, ouvre) => ({ depart, double, n, ouvre, s: Array(n).fill(depart), tour: ouvre, f: 0, debut: depart, vol: [], gagnant: -1, parti: Array(n).fill(false), st: Array.from({ length: n }, () => ({ pts: 0, f: 0, best: 0, volees: 0 })) });
 /* une fléchette plantée en z ; rend ce qui s'est passé */
 function compterFlechette(M, z) {
   const e = M.tour, q = M.st[e]; if (!M.f) M.debut = M.s[e]; M.f++; q.f++; M.vol.push(z); const r = { e, z, creve: false, gagne: false, fin: false };
@@ -27,7 +27,10 @@ function compterFlechette(M, z) {
   r.fin = r.creve || r.gagne || M.f === 3; r.total = r.creve ? 0 : M.vol.reduce((a, b) => a + b.v, 0);
   if (r.fin) { q.pts += r.total; q.volees++; q.best = Math.max(q.best, r.total); } if (r.gagne) M.gagnant = e; return r;
 }
-function suivant(M) { M.tour = (M.tour + 1) % M.n; M.f = 0; M.vol = []; M.debut = M.s[M.tour]; }
+function suivant(M) { do M.tour = (M.tour + 1) % M.n; while (M.parti[M.tour] && M.parti.includes(false)); M.f = 0; M.vol = []; M.debut = M.s[M.tour]; }
+
+/* le joueur du tour est parti pour de bon : on passe, et s'il n'en reste qu'un, il gagne */
+function forfait(M) { M.parti[M.tour] = true; const L = M.parti.map((p, e) => p ? -1 : e).filter(e => e >= 0); if (L.length === 1) M.gagnant = L[0]; else suivant(M); }
 
 /* le chemin le plus simple pour finir : C[k][r] est l'effort avec k fléchettes pour r points */
 const COUPS = (() => { const L = []; for (const n of [...ORDRE].sort((a, b) => b - a)) L.push({ n, m: 1, v: n, d: 1 }); for (const n of ORDRE) L.push({ n, m: 2, v: 2 * n, d: 2.6 + (n % 4 ? 0.12 : 0) + (n % 2 ? 0.2 : 0) }, { n, m: 3, v: 3 * n, d: 2.8 + (20 - n) * 0.02 }); L.push({ n: 25, m: 1, v: 25, d: 3 }, { n: 25, m: 2, v: 50, d: 4 }); return L; })();
@@ -66,4 +69,4 @@ function bras(p, v, vise, aide) {
   if (!aide || !vise || v[2] > -0.5) return v; const elan = Math.min(9.5, Math.hypot(v[2], 4.8)), k = elan / -v[2], a = arrivee(p, v.map(q => q * k)); if (!a) return v; const chute = G / 2 * a.t * a.t * (aide === 2 ? 1 : 0.5), bas = a.y - vise[1], haut = bas + chute;
   const ey = (bas > 0 ? bas : haut < 0 ? haut : 0) + 0.15 * (bas + chute / 2); return corriger(p, tirVers(p, a.x, vise[1] + ey, elan), vise, aide);
 }
-if (typeof module !== 'undefined') module.exports = { ORDRE, zone, lieuDe, court, long, manche, compterFlechette, suivant, chemin, conseil, FORCE, gauss, arrivee, tirVers, corriger, bras, FACE };
+if (typeof module !== 'undefined') module.exports = { ORDRE, zone, lieuDe, court, long, manche, compterFlechette, suivant, forfait, chemin, conseil, FORCE, gauss, arrivee, tirVers, corriger, bras, FACE };
