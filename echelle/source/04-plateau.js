@@ -188,6 +188,5 @@ function creerPlateau(scene, pret) {
   const CAMP = [[-0.028, -0.026], [0.004, -0.040], [0.034, -0.020], [-0.040, 0.012], [0.036, 0.018], [-0.004, 0.034]];
   function lieu(k, r, n) { const p = POS[k]; if (k === 0) return V(p[0] + CAMP[r][0], hauteur(p[0] + CAMP[r][0], p[1] + CAMP[r][1]) + 0.0006, p[1] + CAMP[r][1]); if (k === MINE) return V(p[0], HC[k], p[1] + 0.004); if (estSur(k)) { const e = n > 1 ? RANG[r] : [0, 0], s = 0.60; return V(p[0] + e[0] * s, HC[k], p[1] + e[1] * s); } return V(p[0], HC[k] + r * 0.0270, p[1] + r * 0.0066 - (k >= NC && estEch(k - NC) ? 0.006 : 0)); }
   function placer(e, vue = -1) { e.t.forEach((T, k) => T.forEach((id, r) => { const n = nains[id]; n.setEnabled(k !== MINE); n.scaling.setAll(1); n.position.copyFrom(lieu(k, r, T.length)); n.rotation.set(0, ((id * 37) % 7 - 3) * 0.06, 0); n.metadata.socle.isVisible = estSur(k) || r === 0; })); for (let i = 0; i < 6; i++) halos[i].forEach(h => h.setEnabled(!!e.garde && e.garde.includes(i))); if (e.glace) pieces(e, vue); }
-  const de2 = de.clone('de2'); de2.setEnabled(false);
-  return { de2, pastilles, compter, fleches, sg, racine, nains, lieu, placer, pieces, pieceEn, HC, anneau, mRep, mRouge, pts, de, versMoi, boules, GROTTES, ombres, carte, soleil, scene, mNain, lampeH };
+  return { pastilles, compter, fleches, sg, racine, nains, lieu, placer, pieces, pieceEn, HC, anneau, mRep, mRouge, pts, de, versMoi, boules, GROTTES, ombres, carte, soleil, scene, mNain, lampeH };
 }

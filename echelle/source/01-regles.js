@@ -1,5 +1,5 @@
 /* RÈGLES de La Courte Échelle. Aucune dépendance à l'affichage.
-   Un tour : on pioche une carte, on lance deux dés, on avance un nain d'exactement leur total, toujours vers la mine. Une carte jouable, avant ou après le dé.
+   Un tour : on pioche une carte, on lance le dé, on avance un nain d'exactement ce nombre, toujours vers la mine. Une carte jouable, avant ou après le dé.
    Une seule punition partout : retour au dernier abri (glace, bousculade, trappe, boule de neige, avalanche).
    État e : t = nains par case ; glace, corde, roc, ronce = cases ; rocJ = qui a posé chaque rocher ; piege = [{k, j}] trappes secrètes ; ech, gal = raccourcis ouverts ;
    garde = nains sous lanterne ; m = mains ; p = pioche ; d = défausse ; j = joueur ; de = résultat (0 = pas lancé) ; joue = carte jouée ; reste = nains à bouger ; mu = nains déjà bougés. */
@@ -36,10 +36,10 @@ const CARTES = {
   trappe: ['Trappe', 'Posée en secret. Le prochain nain qui s\'y arrête retourne au dernier abri.', 3, 'coup', 'Attention à la marche.'],
   neige: ['Boule de neige', 'Renvoie un nain adverse au dernier abri.', 3, 'coup', 'Avec un caillou dedans, c\'est de la triche. Il y en a un.'], pied: ['Pied-de-biche', 'Démonte un raccourci ou un obstacle.', 4, 'coup', 'Aucun pied ni aucune biche maltraités.'],
   passe: ['Passe-passe', 'Échange un de tes nains avec un adverse, tous deux en forêt ou tous deux en montagne.', 2, 'coup', 'Rien dans les mains, tout dans la barbe.'], avalanche: ['Avalanche', 'Les nains d\'une terrasse retournent au dernier abri, les tiens aussi.', 1, 'coup', 'Qui a éternué ?!'],
-  elan: ['Élan', 'Ajoute 3 au total de tes dés.', 5, 'aide', 'Il a cru voir une taverne.'], relance: ['Relance', 'Relance tes deux dés.', 3, 'aide', 'Le premier ne comptait pas.'], pipe: ['Dés pipés', 'Choisis toi-même le total, de 1 à 12.', 2, 'aide', 'Des dés parfaitement honnêtes, juré.'],
-  deux: ['Deux par deux', 'Avance deux nains du même total.', 2, 'aide', 'Le premier sait où il va. L\'autre suit la bière.'], lanterne: ['Lanterne', 'Un de tes nains est intouchable jusqu\'à ton prochain tour.', 3, 'aide', 'Lumière allumée, bagarre interdite.'],
+  elan: ['Élan', 'Ajoute 2 à ton dé.', 5, 'aide', 'Il a cru voir une taverne.'], relance: ['Relance', 'Relance ton dé.', 3, 'aide', 'Le premier ne comptait pas.'], pipe: ['Dé pipé', 'Choisis toi-même le chiffre du dé.', 2, 'aide', 'Un dé parfaitement honnête, juré.'],
+  deux: ['Deux par deux', 'Avance deux nains du même nombre.', 2, 'aide', 'Le premier sait où il va. L\'autre suit la bière.'], lanterne: ['Lanterne', 'Un de tes nains est intouchable jusqu\'à ton prochain tour.', 3, 'aide', 'Lumière allumée, bagarre interdite.'],
 };
-const clanDe = i => i < NB ? 0 : 1, autre = j => 1 - j, unDe = () => 1 + (Math.random() * 6 | 0), lanceDes = () => { const des = [unDe(), unDe()]; return { v: des[0] + des[1], des }; };
+const clanDe = i => i < NB ? 0 : 1, autre = j => 1 - j, unDe = () => 1 + (Math.random() * 6 | 0), lanceDes = () => { const v = unDe(); return { v, des: [v] }; };
 const melanger = (a, h = Math.random) => { for (let i = a.length - 1; i > 0; i--) { const k = h() * (i + 1) | 0;[a[i], a[k]] = [a[k], a[i]]; } return a; };
 function nouvellePartie(premier) {
   const p = melanger(Object.entries(CARTES).flatMap(([k, c]) => Array(c[2]).fill(k))); let glace; do glace = melanger(PEUT_GELER.slice()).slice(0, 8).sort((a, b) => a - b); while (glace.some((g, i) => glace[i + 1] - g === 1) || TERRASSES.some(T => !T.some(k => glace.includes(k))));
@@ -77,7 +77,7 @@ function actions(e, kinds) { // ce qu'on peut faire des cartes en main
     else if (carte === 'avalanche') TERRASSES.forEach((T, s) => { if (T.some(k => !estSur(k) && e.t[k].some(i => !e.garde.includes(i)))) plus(T[2], { s }); });
     else if (carte === 'elan' || carte === 'deux') { if (!bouge) plus(-1); }
     else if (carte === 'relance') { if (e.de && !bouge) plus(-1); }
-    else if (carte === 'pipe') { if (!bouge) for (let v = 1; v <= 12; v++) plus(-1, { v }); }
+    else if (carte === 'pipe') { if (!bouge) for (let v = 1; v <= 6; v++) plus(-1, { v }); }
     else if (carte === 'lanterne') { for (const i of tous) if (clanDe(i) === j && caseDe(e, i) !== MINE && !estSur(caseDe(e, i))) plus(caseDe(e, i), { id: i }); } });
   return L;
 }
@@ -102,7 +102,7 @@ function jouerCoup(e0, c) {
     case 'pied': E.push({ retire: k, quoi: c.quoi, s: c.s }); if (c.quoi === 'rocher') e.roc = e.roc.filter(x => x !== k); else if (c.quoi === 'ronces') e.ronce = e.ronce.filter(x => x !== k); else if (c.quoi === 'galerie') e.gal = e.gal.filter(x => x !== c.s); else { e.ech = e.ech.filter(x => x !== k - NC); for (const i of e.t[k].slice()) tomber(e, i, E, 'chute'); } e.d = [...e.d, c.quoi]; break;
     case 'passe': { const a = caseDe(e, c.moi), b = caseDe(e, c.id); mettre(e, c.moi, b); mettre(e, c.id, a); E.push({ echange: [c.moi, c.id], de: undefined }); break; }
     case 'avalanche': E.push({ avalanche: c.s }); for (const q of TERRASSES[c.s]) if (!estSur(q)) for (const i of e.t[q].slice()) if (!e.garde.includes(i)) tomber(e, i, E, 'avalanche'); break;
-    case 'elan': e.elan = 3; if (e.de) e.de += 3; break; case 'relance': e.de = c.v + (e.elan || 0); e.des = c.des; E.push({ de: c.v, des: c.des }); break; case 'pipe': e.de = c.v; e.des = null; E.push({ choisi: c.v }); break;
+    case 'elan': e.elan = 2; if (e.de) e.de += 2; break; case 'relance': e.de = c.v + (e.elan || 0); e.des = c.des; E.push({ de: c.v, des: c.des }); break; case 'pipe': e.de = c.v; e.des = null; E.push({ choisi: c.v }); break;
     case 'deux': e.reste = 2; break; case 'lanterne': e.garde.push(c.id); E.push({ garde: c.id }); break;
   }
   return { e, E };
@@ -123,7 +123,7 @@ function choisirBot(e0, niveau) { // appelé après le dé ; rend la suite de co
   const B = bouges(e).map(b => { const x = jouerCoup(e, b).e; return { b, x, v: note(x, j) }; }).sort((a, b) => b.v - a.v); for (const o of B) ajoute([o.b], o.x); if (!B.length) ajoute([], e);
   if (niveau || Math.random() < 0.6) { for (const o of (B.length ? B.slice(0, 5) : [{ x: e }])) if (gagnant(o.x) < 0) for (const a of actions(o.x, AP)) ajoute(o.b ? [o.b, a] : [a], jouerCoup(o.x, a).e);
     for (const a of actions(e, AV)) { const x = jouerCoup(e, a).e; if (a.carte === 'deux') { for (const o of bouges(x)) { const y = jouerCoup(x, o).e; let b = null; for (const q of bouges(y)) { const z = jouerCoup(y, q).e, v = note(z, j); if (!b || v > b.v) b = { q, z, v }; } if (b) ajoute([a, o, b.q], b.z); } } else for (const b of bouges(x)) ajoute([a, b], jouerCoup(x, b).e); }
-    const rel = actions(e, ['relance'])[0]; if (rel && B.length) { let s = 0; for (const v of [4, 6, 7, 8, 10]) { const x = jouerCoup(e, { ...rel, v }).e; s += Math.max(...bouges(x).map(b => note(jouerCoup(x, b).e, j)), -99); } L.push({ s: [rel], e, v: s / 5 + Math.random() * flou, rel: 1 }); } }
+    const rel = actions(e, ['relance'])[0]; if (rel && B.length) { let s = 0; for (const v of [1, 2, 3, 4, 5, 6]) { const x = jouerCoup(e, { ...rel, v }).e; s += Math.max(...bouges(x).map(b => note(jouerCoup(x, b).e, j)), -99); } L.push({ s: [rel], e, v: s / 6 + Math.random() * flou, rel: 1 }); } }
   L.sort((a, b) => b.v - a.v); if (niveau < 2) return L[0].s;
-  let b = null; for (const o of L.slice(0, 8)) { if (gagnant(o.e) >= 0 || o.rel) o.w = o.v; else { let s = 0; const y = finTour(o.e); for (const v of [4, 6, 7, 8, 10]) { y.de = v; let q = note(y, j); for (let i = y.j * NB; i < (y.j + 1) * NB; i++) for (const c of trajets(y, i)) q = Math.min(q, note(jouerCoup(y, c).e, j)); s += q; } o.w = s / 5 * 0.7 + o.v * 0.3 + 1; } if (!b || o.w > b.w) b = o; } return b.s;
+  let b = null; for (const o of L.slice(0, 8)) { if (gagnant(o.e) >= 0 || o.rel) o.w = o.v; else { let s = 0; const y = finTour(o.e); for (const v of [1, 2, 3, 4, 5, 6]) { y.de = v; let q = note(y, j); for (let i = y.j * NB; i < (y.j + 1) * NB; i++) for (const c of trajets(y, i)) q = Math.min(q, note(jouerCoup(y, c).e, j)); s += q; } o.w = s / 6 * 0.7 + o.v * 0.3 + 1; } if (!b || o.w > b.w) b = o; } return b.s;
 }
