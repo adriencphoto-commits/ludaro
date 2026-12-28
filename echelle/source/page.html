@@ -52,14 +52,15 @@ body #menu #regles li{margin:9px 0}body #menu #regles i{color:var(--ui-doux)}bod
 <div id="fin" hidden><div class="tete"><h2 id="finT" style="grid-column:1/-1"></h2><p id="finP"></p></div><section><button class="fort" id="rejouer">Rejouer</button><button id="finM">Retour à l'accueil</button></section></div>
 <div id="regles" hidden><div class="tete"><h2 style="grid-column:1/-1">Règles du jeu</h2></div><section><ul>
 <li><b>But :</b> faire entrer tes trois nains dans la mine avant l'autre clan.</li>
-<li><b>À ton tour,</b> tu pioches une carte, tu lances le dé et tu avances un nain, de ce nombre de pas au plus.</li>
+<li><b>À ton tour,</b> tu pioches une carte, tu lances le dé et tu avances un nain, de ce nombre de pas au plus. Un pas, c'est une dalle.</li>
+<li><b>Aller plus loin que le dé,</b> c'est possible avec un tunnel (un seul pas), la carte Élan (+2) ou la courte échelle.</li>
 <li><b>Une carte par tour,</b> si tu veux, avant ou après le dé. Tu en gardes cinq au maximum.</li>
 <li><b>Ce que tu construis sert à tout le monde.</b> Fanion jaune pour les échelles, bleu pour les ponts.</li>
-<li><b>Glace et mousse :</b> on peut les traverser, mais si on s'y arrête, on glisse jusqu'au dernier abri.</li>
-<li><b>Marais et ronces :</b> le nain qui y entre s'arrête net.</li>
+<li><b>Flocon ou mousse verte :</b> on peut les traverser, mais si on s'y arrête, on glisse jusqu'au dernier abri.</li>
+<li><b>Marais (les vagues) et ronces :</b> le nain qui y entre s'arrête net.</li>
 <li><b>Bousculer :</b> arrive sur un nain adverse seul, et il recule d'une case. Deux nains ensemble ne se bousculent pas.</li>
 <li><b>La courte échelle :</b> deux de tes nains au pied d'un fanion jaune ? L'un hisse l'autre en haut, quel que soit le dé.</li>
-<li><b>Les abris,</b> ce sont les grandes dalles. Personne ne peut t'y toucher.</li></ul><h3>Les 16 cartes</h3><ul id="listeC"></ul><button class="fort" id="regOk">Compris</button></section></div>
+<li><b>Les abris,</b> ce sont les grandes dalles dorées, avec un bouclier. Personne ne peut t'y toucher.</li></ul><h3>Les 16 cartes</h3><ul id="listeC"></ul><button class="fort" id="regOk">Compris</button></section></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/babylonjs@9.38.1/babylon.js" integrity="sha384-XfXiVN6DZt3wb36Y5cmq7/BNklkkZPfLx6z/nsqk3MHwiB/bPdnEs6Yagwa9aaEq" crossorigin="anonymous"></script>
 <script>

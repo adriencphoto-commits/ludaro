@@ -56,7 +56,7 @@ function trajets(e, id, n = e.de) {
   const j = clanDe(id), k0 = caseDe(e, id); if (k0 === MINE || !n || e.mu.includes(id)) return []; const C = { [k0]: 0 }, D = { [k0]: [k0] }, F = [[], [], [], [], [], [], [], [], []]; F[0].push(k0); const R = [];
   for (let s = 0; s <= n; s++) for (const k of F[s]) { if (C[k] !== s || k === MINE || (k !== k0 && freine(e, k))) continue; for (const v of voisins(e, k)) { const c = s + (v < NC && e.roc.includes(v) ? 4 : 1); if (c > n || (C[v] !== undefined && C[v] <= c)) continue; C[v] = c; D[v] = [...D[k], v]; F[c].push(v); } }
   SITES.forEach(([a, b], s) => { if (estEch(s) && k0 === a && !e.ech.includes(s) && chez(e, a, j) >= 2 && !e.roc.includes(b) && !D[b]) { D[b] = [a, b]; D[b].hisse = true; } }); // la courte échelle
-  for (const q in D) { const k = +q; if (k === k0 || (k < NC && e.roc.includes(k))) continue; const A = estSur(k) ? [] : e.t[k].filter(i => clanDe(i) !== j); if (A.length < 2 && !(A.length && (A[0] === e.fier || e.garde.includes(A[0])))) R.push({ type: 'bouge', id, c: D[q], a: k, pousse: A.length ? A[0] : -1, hisse: !!D[q].hisse, glisse: glisse(e, k) }); }
+  for (const q in D) { const k = +q; if (k === k0 || (k < NC && e.roc.includes(k))) continue; const A = estSur(k) ? [] : e.t[k].filter(i => clanDe(i) !== j); if (A.length < 2 && !(A.length && (A[0] === e.fier || e.garde.includes(A[0])))) R.push({ type: 'bouge', id, c: D[q], a: k, pas: D[q].hisse ? 0 : C[k], pousse: A.length ? A[0] : -1, hisse: !!D[q].hisse, glisse: glisse(e, k) }); }
   return R;
 }
 const posable = (e, k) => !estSur(k) && !['mousse', 'marais'].includes(CASES[k].type) && !e.roc.includes(k) && !e.ronce.includes(k) && !e.t[k].length;
