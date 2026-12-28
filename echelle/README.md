@@ -1,10 +1,10 @@
 # La Courte Échelle
 
-Jeu de plateau sur écran. Deux clans de trois nains traversent la forêt et grimpent à la mine. Le premier qui y met ses trois nains gagne. Contre un bot ou à deux sur le même écran. Pas de mode casque pour l'instant.
+Jeu de plateau, sur écran ou en AR sur Quest. Deux clans de trois nains traversent la forêt et grimpent à la mine. Le premier qui y met ses trois nains gagne. Contre un bot ou à deux sur le même écran. En AR, contre un bot seulement.
 
 - Modifier `source/`, puis `python3 construire.py`.
 - `01-regles.js` : cases (`PLAN`), chantiers, 16 cartes (`CARTES`), déplacements, bots.
-- `04-plateau.js` : `LIEUX` (place des cases), `hauteur` (relief), décor, pièces, figurines. `05b-humour.js` : répliques. `06-jeu.js` : déroulé et caméra.
+- `04-plateau.js` : `LIEUX` (place des cases), `hauteur` (relief), décor, pièces, figurines. `05b-humour.js` : répliques. `06-jeu.js` : déroulé et caméra. `05c-menu.js` : menu du casque, copié de `pilote/source/05b-menu.js` (avec un `t.update()` en plus, sinon le chargement attend la texture). `07-ar.js` : mode AR (placement, panneau, cartes, nains pris à la main).
 - `03-nains.js` est cuit. Pour changer un nain : `outils/nains.sculpture.js`, puis `node outils/cuire.js 0.95`.
 - `03b-cartes.js` contient les illustrations, photographiées sur le plateau.
 - `outils/trace.py` dessine le parcours : `python3 trace.py ecrire` met à jour les cases dans `01-regles.js` et donne `LIEUX` dans `lieux.txt`, à coller dans `04-plateau.js`.
