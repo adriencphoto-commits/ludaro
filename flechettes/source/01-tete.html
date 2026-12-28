@@ -37,6 +37,8 @@ p{margin:0}[hidden]{display:none!important}button{cursor:pointer}
 @media(orientation:landscape){#joueurs{visibility:hidden}#volee{display:none}#conseil{max-width:none}}
 @media(max-height:480px){#annonce{top:12%}#basj{bottom:8px;gap:6px}#conseil{padding:4px 12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* le lien d'abord, le code en petit ; au casque, le code reste grand */
+body:not(.casque) #menu :is(#ticket,#moncode){background:none;color:var(--ui-doux);padding:0;display:flex;align-items:baseline;justify-content:center;gap:10px}body:not(.casque) #menu :is(#ticket,#moncode) p{opacity:1;font-size:16px}body:not(.casque) #menu #lecode{font-size:26px;letter-spacing:.1em;text-indent:0;margin:0;color:var(--ui-texte)}
 </style>
 </head>
 <body data-etat="accueil">
@@ -47,9 +49,9 @@ p{margin:0}[hidden]{display:none!important}button{cursor:pointer}
 { const a = document.getElementById('biblio'); a.hidden = !/\.github\.io$|^127\.0\.0\.1$|^localhost$/.test(location.hostname); a.onclick = e => { if (document.body.dataset.etat === 'menu' && !confirm('Quitter cette partie et revenir à tous les jeux ?')) e.preventDefault(); }; }</script>
 <main id="menu">
   <header id="tete"><button id="arriere" type="button" aria-label="Retour">←</button><h1 id="titre">Fléchettes</h1><p id="sous"></p></header>
-  <section data-v="accueil" class="modes"><button id="v-solo" type="button"><b>Contre un bot</b><span>quatre adversaires, quatre niveaux</span></button><button id="v-ligne" type="button"><b>En ligne</b><span>de deux à quatre, chacun son appareil</span></button><button id="v-duo" type="button"><b>Même écran</b><span>de deux à quatre, chacun son tour</span></button><button id="v-essai" type="button"><b>Entraînement</b><span>lancer sans adversaire</span></button><p id="note"></p></section>
+  <section data-v="accueil" class="modes"><button id="v-solo" type="button"><b>Contre un bot</b><span>quatre adversaires, quatre niveaux</span></button><button id="v-duo" type="button"><b>Même écran</b><span>de deux à quatre, on se passe l’appareil</span></button><button id="v-ligne" type="button"><b>En direct</b><span>chacun son appareil, en même temps</span></button><button id="v-essai" type="button"><b>Entraînement</b><span>lancer sans adversaire</span></button><p id="note"></p></section>
   <section data-v="solo"><div id="gens" role="group" aria-label="Adversaire"></div></section>
-  <section data-v="ligne"><div id="identite"></div><p id="etatnet" role="status"></p><div id="moncode"><p>Donne ce code à tes amis</p><b id="lecode"></b><button id="copier" type="button">Copier le lien</button></div><div id="salon"></div><div class="choix"><h2>Inviter des amis</h2><p>Tu reçois un code à leur donner, pour trois amis au plus.</p><button id="creer" class="fort" type="button">Créer la partie</button></div><div class="choix"><h2>Rejoindre un ami</h2><p>Tape le code qu’il t’a envoyé.</p><form id="rejoindre"><input id="code" maxlength="6" inputmode="numeric" pattern="[0-9]*" placeholder="000000" aria-label="Code de la partie, six chiffres" autocomplete="off" spellcheck="false"><button type="submit">Rejoindre</button></form></div></section>
+  <section data-v="ligne"><div id="identite"></div><p id="etatnet" role="status"></p><button id="copier" class="fort" type="button" hidden>Envoyer le lien</button><div id="moncode"><p>Ou donne-leur ce code</p><b id="lecode"></b></div><div id="salon"></div><div class="choix"><h2>Inviter des amis</h2><p>Envoie-leur un lien, pour trois amis au plus.</p><button id="creer" class="fort" type="button">Inviter</button></div><div class="choix"><h2>Rejoindre un ami</h2><p>Ouvre son lien, ou tape son code.</p><form id="rejoindre"><input id="code" maxlength="6" inputmode="numeric" pattern="[0-9]*" placeholder="000000" aria-label="Code de la partie, six chiffres" autocomplete="off" spellcheck="false"><button type="submit">Rejoindre</button></form></div></section>
   <section data-v="pause" id="fin"><div id="bilan"></div><dl id="stats"></dl></section>
   <button id="b-micro" type="button" hidden>Micro coupé, ouvrir</button>
   <section data-v="solo duo ligne essai" id="o-partie"></section>
