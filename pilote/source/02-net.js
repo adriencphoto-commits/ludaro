@@ -7,7 +7,7 @@ const VERSION = +'@V@' || 1;
    ============================================================ */
 const PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', GARDE = 180000;
 /* à augmenter seulement quand les messages échangés changent : deux versions de même PROTO jouent ensemble */
-const PROTO = 3;
+const PROTO = 4;
 
 /* Trop de codes faux : on attend 5 minutes, puis 10, 20… une heure au plus. Le compte est commun aux jeux du site. */
 const ESSAIS = {

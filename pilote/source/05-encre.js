@@ -18,9 +18,9 @@ precision highp float; varying vec3 vP; varying vec2 vU; uniform sampler2D image
 B.Effect.ShadersStore.encreVertexShader = `precision highp float; attribute vec3 position, normal; attribute vec4 color; uniform mat4 world, viewProjection; varying vec3 vP, vN; varying vec4 vC;
 void main() { vec4 p = world * vec4(position, 1.); vP = p.xyz; vN = mat3(world) * normal; vC = color; gl_Position = viewProjection * p; }`;
 B.Effect.ShadersStore.encreFragmentShader = `#extension GL_OES_standard_derivatives : enable
-precision highp float; varying vec3 vP, vN; varying vec4 vC; uniform vec3 lampe, lune, oeilP, teinte; ${FRONTALE}
+precision highp float; varying vec3 vP, vN; varying vec4 vC; uniform vec3 lampe, lune, oeilP, teinte; uniform float plein; ${FRONTALE}
 void main() { vec3 n = normalize(vN), l = lampe - vP; float d = length(l); l /= d;
-  float s = max(dot(n, l), 0.) * 1.25 / (0.55 + 0.45 * d * d), m = max(dot(n, lune), 0.);
+  float s = plein > .5 ? max(dot(n, l), 0.) * .95 + .12 : max(dot(n, l), 0.) * 1.25 / (0.55 + 0.45 * d * d), m = max(dot(n, lune), 0.);
   float h = 0., e = fwidth(s) + .07; bool dore = vC.a < .5;
   vec3 c = vC.rgb; vec3 t = c * (dore ? vec3(.36, .24, .2) : vec3(.24, .33, .43)); t = mix(t, c * (dore ? vec3(.74, .6, .42) : vec3(.62, .68, .7)), smoothstep(.2 - e, .2 + e, s)); t = mix(t, min(c * vec3(1.18, 1.06, .84), 1.), smoothstep(.52 - e, .52 + e, s));
   float r = smoothstep(.72, .75, m + h * .1) * (1. - smoothstep(.2, .24, s)); t = mix(t, c * vec3(.5, .74, 1.), r);
@@ -33,9 +33,9 @@ B.Effect.ShadersStore.verreVertexShader = B.Effect.ShadersStore.encreVertexShade
 B.Effect.ShadersStore.verreFragmentShader = `precision highp float; varying vec3 vP, vN; varying vec4 vC; uniform vec3 oeilP;
 void main() { vec3 n = normalize(vN), v = normalize(oeilP - vP); float k = dot(n, v); if (k < 0.) { n = -n; k = -k; } float bord = 1. - smoothstep(.2, .25, k), a = atan(n.x, -n.z), r = smoothstep(.0, .02, a + 1.02) * smoothstep(.0, .02, -.72 - a) + smoothstep(.0, .02, a + .62) * smoothstep(.0, .02, -.54 - a); r *= step(vP.y, 1.27); vec3 c = mix(mix(vec3(.6, .8, .85), vec3(1.), r), vec3(.03, .045, .06), bord); gl_FragColor = vec4(c, max(max(bord, r * .8), .1)); }`;
 const shader = (n, a, u, alpha) => new B.ShaderMaterial(n, scene, { vertex: n, fragment: n }, { attributes: a, uniforms: ['world', 'viewProjection', ...u], needAlphaBlending: n === 'verre' || !!alpha, samplers: n === 'peint' ? ['image'] : [] });
-const mEncre = shader('encre', ['position', 'normal', 'color'], ['lampe', 'lune', 'oeilP', 'teinte', 'torP', 'torD', 'noir']), mTrait = shader('contour', ['position', 'normal'], ['oeilP', 'trait']), mVerre = shader('verre', ['position', 'normal'], ['oeilP']);
+const UE = ['lampe', 'lune', 'oeilP', 'teinte', 'torP', 'torD', 'noir', 'plein'], mEncre = shader('encre', ['position', 'normal', 'color'], UE), mSoleil = shader('encre', ['position', 'normal', 'color'], UE), mTrait = shader('contour', ['position', 'normal'], ['oeilP', 'trait']), mVerre = shader('verre', ['position', 'normal'], ['oeilP']);
 mTrait.cullBackFaces = false; mVerre.backFaceCulling = false; mTrait.setFloat('trait', 0.0017); const teinte = new B.Color3(1, 1, 1), LAMPE = V(-0.1, 1.72, 0.1), LUNEV = V(-0.32, 1, 0.26).normalize();
-scene.onBeforeCameraRenderObservable.add(c => { const p = c.globalPosition; for (const m of [mEncre, mTrait, mVerre]) m.setVector3('oeilP', p); });
+scene.onBeforeCameraRenderObservable.add(c => { const p = c.globalPosition; for (const m of [mEncre, mSoleil, mTrait, mVerre]) m.setVector3('oeilP', p); });
 
 /* couleur d'encre : simple étiquette, lue au moment de fondre un groupe */
 const mat = (c, brille) => ({ c: hex(c), g: brille ? 0 : 1 });
@@ -56,7 +56,8 @@ function tourne(L, x, y, z, m, p, { n = 36, lisse = false, cote = 0 } = {}) {
   const M = new B.Mesh('tour', scene), D = new B.VertexData(); Object.assign(D, { positions: P, normals: N, indices: I }); D.applyToMesh(M); return pose(M, x, y, z, m, p);
 }
 /* fond tous les objets encrés d'un groupe en un maillage et son contour */
-function fondre(node, trait = true) {
+mEncre.setFloat('plein', 0); mSoleil.setFloat('plein', 1);
+function fondre(node, trait = true, mt0 = mEncre) {
   node.computeWorldMatrix(true); const inv = node.getWorldMatrix().clone().invert(), P = [], N = [], C = [], I = [], T = V(0, 0, 0);
   for (const m of node.getChildMeshes(false).filter(m => m.encre)) {
     m.computeWorldMatrix(true); let q = m.parent; while (q !== node && q) { q.computeWorldMatrix(true); q = q.parent; } const W = m.computeWorldMatrix(true).multiply(inv), Wn = W.clone().invert().transpose(), p = m.getVerticesData('position'), n = m.getVerticesData('normal'), i = m.getIndices(), b = P.length / 3, { c, g } = m.encre;
@@ -64,7 +65,7 @@ function fondre(node, trait = true) {
     for (let k = 0; k < i.length; k += 3) { const t = [i[k] + b, i[k + 1] + b, i[k + 2] + b], v = t.map(j => V(P[j * 3], P[j * 3 + 1], P[j * 3 + 2])), f = B.Vector3.Cross(v[1].subtract(v[0]), v[2].subtract(v[0])); if (f.lengthSquared() < 1e-18) continue; let s = 0; for (const j of t) s += f.x * N[j * 3] + f.y * N[j * 3 + 1] + f.z * N[j * 3 + 2]; s > 0 ? I.push(t[0], t[2], t[1]) : I.push(...t); } // même sens partout
     m.dispose();
   }
-  if (!P.length) return null; const faire = (nom, n, c, mt) => { const M = new B.Mesh(nom, scene), D = new B.VertexData(); D.positions = P; D.normals = n; if (c) D.colors = c; D.indices = I; D.applyToMesh(M); M.parent = node; M.material = mt; M.isPickable = false; return M; }, M = faire('encre', N, C, mEncre);
+  if (!P.length) return null; const faire = (nom, n, c, mt) => { const M = new B.Mesh(nom, scene), D = new B.VertexData(); D.positions = P; D.normals = n; if (c) D.colors = c; D.indices = I; D.applyToMesh(M); M.parent = node; M.material = mt; M.isPickable = false; return M; }, M = faire('encre', N, C, mt0);
   if (trait) { const H = new Map(), S = new Array(N.length), cle = k => `${Math.round(P[k] * 4000)},${Math.round(P[k + 1] * 4000)},${Math.round(P[k + 2] * 4000)}`; for (let k = 0; k < P.length; k += 3) { const e = H.get(cle(k)) || [0, 0, 0]; for (let j = 0; j < 3; j++) e[j] += N[k + j]; H.set(cle(k), e); } for (let k = 0; k < P.length; k += 3) { const e = H.get(cle(k)), l = Math.hypot(...e); for (let j = 0; j < 3; j++) S[k + j] = l > 1e-3 ? e[j] / l : N[k + j]; } faire('trait', S, null, mTrait); }
   return M;
 }
@@ -97,7 +98,30 @@ const PELAGE = '#9a6b42', teteCapy = (y, z, c = 1) => { const p = q => [q[0] * c
 
 
 const POLICE = 'Jost,"Century Gothic",sans-serif';
-/* gants : cuir souple et manche de manteau */
-const CUIR = mat('#59636b'), MANTEAU = mat('#3c4d5c');
-const gants = [1, -1].map(s => { const n = noeud(rig, 0, -5, 0), S = noeud(n); S.scaling.x = s; const e = 0.0102; sculpter([[oeuf([0, 0, 0], [4, 2.5, 4.4]), 0, 0], ...[[-2.7, 5.9], [-0.9, 7], [0.9, 7.1], [2.6, 6.2]].map(([x, z]) => [capsule([x * 0.9, 0.3, 2.4], [x, -0.7, z], 1.1, 0.85), 0, 0.8]), [capsule([3, 0, -1], [5.6, 0.4, 3.2], 1.25, 0.95), 0, 1.2]], [-6, -4, -6], [8, 5, 10], 0.42, e, CUIR, S); tourne([[0.03, 0], [0.036, 0.0], [0.034, 0.03], [0.028, 0.034]], 0, 0, -0.036, CUIR, S).rotation.x = -Math.PI / 2; tourne([[0.03, 0], [0.041, 0], [0.043, 0.12], [0.001, 0.12]], 0, 0, -0.062, MANTEAU, S).rotation.x = -Math.PI / 2; fondre(n); return n; });
+/* ---------- gants d'aviateur : une main articulée, sculptée une fois par pose, la droite en miroir ----------
+   Anatomie reprise des mains du Shuffleboard. Main gauche à plat : x vers le pouce, y vers le dos, z vers les doigts, en millimètres.
+   L'origine finale est le creux du poing, là où le casque place la manette. */
+const CUIR = mat('#7a4a2a'), CUIR2 = mat('#5c3620'), LAINE = mat('#d9c9a4'), MANTEAU = mat('#39464e'), PAUME = [0, -33, 78];
+const DOIGTS = [[[20, -9, 36], [24, -7, 96], [30, -9, 133], [33, -15, 157], [35, -22, 178]], [[4, -7, 34], [2, -4, 97], [-2, -4, 139], [-6, -11, 165], [-9, -18, 188]], [[-14, -7, 35], [-17, -6, 90], [-26, -4, 127], [-31, -9, 152], [-34, -15, 176]], [[-23, -9, 34], [-35, -12, 78], [-47, -11, 106], [-54, -16, 125], [-60, -21, 144]]], GROS = [[14.5, 13, 11.2, 10.2, 9.2], [14.5, 13.4, 11.4, 10.4, 9.4], [14, 12.8, 10.8, 10, 9], [13.4, 11.8, 9.8, 9, 8.2]];
+/* poses : flexion des trois phalanges de chaque doigt, resserrement, et chemin du pouce */
+const POSES = {
+  repos: { f: [[0.42, 0.5, 0.3], [0.52, 0.6, 0.35], [0.6, 0.65, 0.4], [0.62, 0.65, 0.4]], s: 0.35, p: [[28, -15, 33], [50, -32, 56], [62, -45, 80], [66, -54, 99]] },
+  poing: { f: [[1.22, 1.42, 0.8], [1.3, 1.45, 0.8], [1.34, 1.42, 0.8], [1.36, 1.38, 0.8]], s: 0.9, p: [[28, -15, 33], [47, -37, 52], [44, -60, 74], [27, -70, 86]] },
+  pince: { f: [[0.95, 0.85, 0.35], [1.02, 0.95, 0.4], [1.15, 1.1, 0.5], [1.2, 1.1, 0.5]], s: 0.8, p: [[28, -15, 33], [50, -38, 58], [50, -60, 84], [38, -72, 104]] }
+};
+const gants = []; function creerGants() {
+  if (gants.length) return; const faits = {}; for (const nom in POSES) {
+    const q = POSES[nom], F = [[capsule([0, -4, -22], [0, -6, 30], 25, 24.5), 0, 0]], tr = L => L.map(p => p.map((v, i) => v - PAUME[i]));
+    DOIGTS.forEach((D, d) => { const P = [D[0], D[1]]; let a = 0; const dx = (D[4][0] - D[1][0]) * (1 - q.s); for (let k = 1; k < 4; k++) { a += q.f[d][k - 1]; const l = Math.hypot(D[k + 1][0] - D[k][0], D[k + 1][1] - D[k][1], D[k + 1][2] - D[k][2]), o = P[k]; P.push([o[0] + dx / 3 * Math.max(0, Math.cos(a)), o[1] - Math.sin(a) * l, o[2] + Math.cos(a) * l]); } F.push([capsule(P[0], P[1], GROS[d][0], GROS[d][1]), 0, 14]); for (let k = 1; k < 4; k++) F.push([capsule(P[k], P[k + 1], GROS[d][k], GROS[d][k + 1]), 0, k === 1 ? 5 : 2.5]); });
+    q.p.slice(0, -1).forEach((a, k) => F.push([capsule(a, q.p[k + 1], [16.5, 14, 12][k], [14, 12, 10.6][k]), 0, k ? 3 : 18])); faits[nom] = sculpter(F, [-78, -100, -34], [84, 28, 204], 4, 0.001, CUIR, noeud());
+  }
+  for (const s of [1, -1]) { // gauche, puis droite
+    const n = noeud(rig, 0, -5, 0), S = n.S = noeud(n); n.poses = {}; S.rotationQuaternion = new B.Quaternion(); n.cote = s;
+    for (const nom in faits) { const g = noeud(S), c = noeud(g, -s * PAUME[0] / 1000, -PAUME[1] / 1000, -PAUME[2] / 1000); c.scaling.x = s; const m = faits[nom].clone('main'); m.encre = CUIR; m.parent = c; m.position.setAll(0); for (const [L, M] of [[[[0.026, 0], [0.034, 0.004], [0.046, 0.075], [0.049, 0.082], [0.03, 0.084]], CUIR2], [[[0.03, 0.078], [0.052, 0.08], [0.053, 0.094], [0.03, 0.097]], LAINE], [[[0.001, 0.09], [0.043, 0.092], [0.052, 0.27], [0.001, 0.27]], MANTEAU]]) { const t = tourne(L, 0, -0.005, -0.012, M, c, { n: 22 }); t.rotation.x = -Math.PI / 2; t.scaling.z = 0.86; } boite(0.02, 0.004, 0.01, 0, 0.034, -0.05, LAITON, c); fondre(g); g.setEnabled(false); n.poses[nom] = g; }
+    gants.push(n);
+  } for (const nom in faits) faits[nom].dispose();
+}
+/* place une main : libre, elle suit la manette, paume tournée vers l'autre main. Sur une barre, elle se pose dessus */
+const qLibre = [1, -1].map(s => B.Quaternion.RotationYawPitchRoll(s * 0.12, -0.42, s * 1.28)), qBarre = [1, -1].map(s => B.Quaternion.RotationYawPitchRoll(0, 0.35, s * 0.08)), qPince = [1, -1].map(s => B.Quaternion.RotationYawPitchRoll(s * 0.1, 0.1, s * 0.5));
+function gantVers(i, p, q, pose, tenue) { const n = gants[i]; n.position.copyFrom(p); n.rotationQuaternion = q; n.S.rotationQuaternion.copyFrom((tenue === 'barre' ? qBarre : tenue === 'pince' ? qPince : qLibre)[i]); for (const k in n.poses) n.poses[k].setEnabled(k === pose); }
 const mAnneau = new B.StandardMaterial('anneau', scene); mAnneau.disableLighting = true; mAnneau.emissiveColor = hex('#fff1b8'); mAnneau.disableDepthWrite = true; const anneaux = [0, 1].map(() => { const a = tore(0.13, 0.006, 0, -5, 0, mAnneau, noeud()); a.rotation.x = Math.PI / 2; a.renderingGroupId = 1; a.parent.billboardMode = 7; return a.parent; });
