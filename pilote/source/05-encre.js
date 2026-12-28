@@ -21,27 +21,27 @@ B.Effect.ShadersStore.encreFragmentShader = `#extension GL_OES_standard_derivati
 precision highp float; varying vec3 vP, vN; varying vec4 vC; uniform vec3 lampe, lune, oeilP, teinte; ${FRONTALE}
 void main() { vec3 n = normalize(vN), l = lampe - vP; float d = length(l); l /= d;
   float s = max(dot(n, l), 0.) * 1.25 / (0.55 + 0.45 * d * d), m = max(dot(n, lune), 0.);
-  float h = dot(vP, vec3(70., 92., 58.)), f = fwidth(h); h = mix(abs(fract(h) - .5) * 2. - .5, 0., smoothstep(.25, .6, f)); float e = fwidth(s) + .004 + .13 * min(f, .25); s += h * .13; bool dore = vC.a < .5;
+  float h = 0., e = fwidth(s) + .07; bool dore = vC.a < .5;
   vec3 c = vC.rgb; vec3 t = c * (dore ? vec3(.36, .24, .2) : vec3(.24, .33, .43)); t = mix(t, c * (dore ? vec3(.74, .6, .42) : vec3(.62, .68, .7)), smoothstep(.2 - e, .2 + e, s)); t = mix(t, min(c * vec3(1.18, 1.06, .84), 1.), smoothstep(.52 - e, .52 + e, s));
   float r = smoothstep(.72, .75, m + h * .1) * (1. - smoothstep(.2, .24, s)); t = mix(t, c * vec3(.5, .74, 1.), r);
   if (dore) { vec3 v = normalize(oeilP - vP), k = normalize(l + v); float b = dot(n, k), g = fwidth(b) + .002; t = mix(t, vec3(1., .95, .76), smoothstep(.955 - g, .955 + g, b)); float q = reflect(-v, n).y; t = mix(t, t * .6, smoothstep(.0, .04, -q) * smoothstep(-.5, -.46, q)); }
   gl_FragColor = vec4(frontale(t * teinte, vP), 1.); }`;
 B.Effect.ShadersStore.contourVertexShader = `precision highp float; attribute vec3 position, normal; uniform mat4 world, viewProjection; uniform vec3 oeilP; uniform float trait;
 void main() { vec4 p = world * vec4(position, 1.); float d = clamp(distance(p.xyz, oeilP), .25, 4.); p.xyz += normalize(mat3(world) * normal) * trait * (.35 + .65 * d); gl_Position = viewProjection * p; }`;
-B.Effect.ShadersStore.contourFragmentShader = `precision highp float; void main() { gl_FragColor = vec4(.03, .045, .06, 1.); }`;
+B.Effect.ShadersStore.contourFragmentShader = `precision highp float; void main() { gl_FragColor = vec4(.1, .08, .09, 1.); }`;
 B.Effect.ShadersStore.verreVertexShader = B.Effect.ShadersStore.encreVertexShader.replace('attribute vec4 color;', '').replace('vC = color;', 'vC = vec4(1.);');
 B.Effect.ShadersStore.verreFragmentShader = `precision highp float; varying vec3 vP, vN; varying vec4 vC; uniform vec3 oeilP;
 void main() { vec3 n = normalize(vN), v = normalize(oeilP - vP); float k = dot(n, v); if (k < 0.) { n = -n; k = -k; } float bord = 1. - smoothstep(.2, .25, k), a = atan(n.x, -n.z), r = smoothstep(.0, .02, a + 1.02) * smoothstep(.0, .02, -.72 - a) + smoothstep(.0, .02, a + .62) * smoothstep(.0, .02, -.54 - a); r *= step(vP.y, 1.27); vec3 c = mix(mix(vec3(.6, .8, .85), vec3(1.), r), vec3(.03, .045, .06), bord); gl_FragColor = vec4(c, max(max(bord, r * .8), .1)); }`;
 const shader = (n, a, u, alpha) => new B.ShaderMaterial(n, scene, { vertex: n, fragment: n }, { attributes: a, uniforms: ['world', 'viewProjection', ...u], needAlphaBlending: n === 'verre' || !!alpha, samplers: n === 'peint' ? ['image'] : [] });
 const mEncre = shader('encre', ['position', 'normal', 'color'], ['lampe', 'lune', 'oeilP', 'teinte', 'torP', 'torD', 'noir']), mTrait = shader('contour', ['position', 'normal'], ['oeilP', 'trait']), mVerre = shader('verre', ['position', 'normal'], ['oeilP']);
-mTrait.cullBackFaces = false; mVerre.backFaceCulling = false; mTrait.setFloat('trait', 0.0032); const teinte = new B.Color3(1, 1, 1), LAMPE = V(-0.1, 1.72, 0.1), LUNEV = V(-0.32, 1, 0.26).normalize();
+mTrait.cullBackFaces = false; mVerre.backFaceCulling = false; mTrait.setFloat('trait', 0.0017); const teinte = new B.Color3(1, 1, 1), LAMPE = V(-0.1, 1.72, 0.1), LUNEV = V(-0.32, 1, 0.26).normalize();
 scene.onBeforeCameraRenderObservable.add(c => { const p = c.globalPosition; for (const m of [mEncre, mTrait, mVerre]) m.setVector3('oeilP', p); });
 
 /* couleur d'encre : simple étiquette, lue au moment de fondre un groupe */
 const mat = (c, brille) => ({ c: hex(c), g: brille ? 0 : 1 });
 const OR = mat('#e2a93b', 1), LAITON = mat('#b98a3e', 1), NOYER = mat('#7a4228'), PIERRE = mat('#cfc6ae'), FER = mat('#46525c', 1);
 /* toile peinte. alpha : découpée. libre : reste lisible dans le noir */
-const peints = []; function dessin(w, h, f, o = {}) { const t = new B.DynamicTexture('t', { width: w, height: h }, scene, true), g = t.getContext(); f(g, w, h); t.hasAlpha = !!o.alpha; t.update(); t.anisotropicFilteringLevel = 8; const m = shader('peint', ['position', 'uv'], ['teinte', 'torP', 'torD', 'noir'], o.alpha); m.setTexture('image', t); m.setColor3('teinte', new B.Color3(1, 1, 1)); m.setFloat('noir', 0); m.setVector3('torP', V(0, 0, 0)); m.setVector3('torD', V(0, 0, 1)); m.libre = !!o.libre; m.tex = t; peints.push(m); return m; }
+const peints = []; function dessin(w, h, f, o = {}) { const t = new B.DynamicTexture('t', { width: w, height: h }, scene, true), g = t.getContext(); const refaire = () => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, w, h); f(g, w, h); t.update(); }; refaire(); t.hasAlpha = !!o.alpha; t.anisotropicFilteringLevel = 8; const m = shader('peint', ['position', 'uv'], ['teinte', 'torP', 'torD', 'noir'], o.alpha); m.setTexture('image', t); m.setColor3('teinte', new B.Color3(1, 1, 1)); m.setFloat('noir', 0); m.setVector3('torP', V(0, 0, 0)); m.setVector3('torD', V(0, 0, 1)); m.refaire = refaire; m.lumi = !!o.lumi; m.libre = !!o.libre; m.tex = t; peints.push(m); return m; }
 function pose(m, x, y, z, mt, par = decor) { m.position.set(x, y, z); if (mt && mt.c) m.encre = mt; else m.material = mt; m.parent = par; m.isPickable = false; return m; }
 const noeud = (par = rig, x = 0, y = 0, z = 0) => { const n = new B.TransformNode('n', scene); n.parent = par; n.position.set(x, y, z); return n; }, decor = noeud();
 const boite = (w, h, d, x, y, z, m, p) => pose(MB.CreateBox('b', { width: w, height: h, depth: d }, scene), x, y, z, m, p);
@@ -96,10 +96,8 @@ function sculpter(P, A, Z, pas, ech, m, par) {
 const PELAGE = '#9a6b42', teteCapy = (y, z, c = 1) => { const p = q => [q[0] * c, q[1] * c + y, q[2] * c + z], r = q => q.map(v => v * c); return [[pave(p([0, 0, 0]), r([10, 9.5, 13]), 7.5 * c), PELAGE, 2], [pave(p([0, -1.6, 13]), r([7.6, 7.4, 7.5]), 5 * c), '#7f5534', 4 * c], [oeuf(p([0, 3.6, 19.4]), r([4.4, 2.4, 2])), '#33221a', c], [paire(oeuf(p([7.8, 9.6, -7]), r([2.6, 3, 1.7]))), '#5d3b25', c], [paire(capsule(p([6.6, 7.4, 5]), p([9.2, 6.4, 1]), 1.5 * c, 1.3 * c)), PELAGE, 1.5 * c]]; };
 
 
-const POLICE = 'Oswald,"Arial Narrow",sans-serif';
+const POLICE = 'Jost,"Century Gothic",sans-serif';
 /* gants : cuir souple et manche de manteau */
 const CUIR = mat('#59636b'), MANTEAU = mat('#3c4d5c');
 const gants = [1, -1].map(s => { const n = noeud(rig, 0, -5, 0), S = noeud(n); S.scaling.x = s; const e = 0.0102; sculpter([[oeuf([0, 0, 0], [4, 2.5, 4.4]), 0, 0], ...[[-2.7, 5.9], [-0.9, 7], [0.9, 7.1], [2.6, 6.2]].map(([x, z]) => [capsule([x * 0.9, 0.3, 2.4], [x, -0.7, z], 1.1, 0.85), 0, 0.8]), [capsule([3, 0, -1], [5.6, 0.4, 3.2], 1.25, 0.95), 0, 1.2]], [-6, -4, -6], [8, 5, 10], 0.42, e, CUIR, S); tourne([[0.03, 0], [0.036, 0.0], [0.034, 0.03], [0.028, 0.034]], 0, 0, -0.036, CUIR, S).rotation.x = -Math.PI / 2; tourne([[0.03, 0], [0.041, 0], [0.043, 0.12], [0.001, 0.12]], 0, 0, -0.062, MANTEAU, S).rotation.x = -Math.PI / 2; fondre(n); return n; });
 const mAnneau = new B.StandardMaterial('anneau', scene); mAnneau.disableLighting = true; mAnneau.emissiveColor = hex('#fff1b8'); mAnneau.disableDepthWrite = true; const anneaux = [0, 1].map(() => { const a = tore(0.13, 0.006, 0, -5, 0, mAnneau, noeud()); a.rotation.x = Math.PI / 2; a.renderingGroupId = 1; a.parent.billboardMode = 7; return a.parent; });
-/* onomatopées, comme dans une case */
-const mots = {}; function mot(t, p) { let m = mots[t]; if (!m) { m = mots[t] = plan(0.46, 0.27, 0, 0, 0, 0, dessin(512, 300, (g, w, h) => { g.clearRect(0, 0, w, h); const P = []; for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283, r = i % 2 ? 0.74 : 0.9 + (i * 7 % 5) * 0.02; P.push([w / 2 + Math.cos(a) * w * 0.49 * r, h / 2 + Math.sin(a) * h * 0.49 * r]); } g.beginPath(); P.forEach(q => g.lineTo(...q)); g.closePath(); g.fillStyle = ['VU !', 'HEIN ?', 'DRIIING'].includes(t) ? '#d63a28' : '#f3d16a'; g.fill(); g.lineWidth = 11; g.lineJoin = 'round'; g.strokeStyle = ENCRE; g.stroke(); g.translate(w / 2, h / 2 + 6); g.rotate(-0.08); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${Math.min(118, 560 / t.length)}px ${POLICE}`; g.lineWidth = 16; g.strokeText(t, 0, 0); g.fillStyle = '#fff8e2'; g.fillText(t, 0, 0); }, { alpha: true, libre: true })); m.billboardMode = B.Mesh.BILLBOARDMODE_ALL; } m.position.copyFrom(p); m.t = 0.8; }

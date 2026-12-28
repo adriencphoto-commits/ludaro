@@ -1,26 +1,33 @@
 
 /* ============================================================
    LES ÉPREUVES DU VOL : feu, porte, patrouille, train.
-   Toujours le même partage : la tour voit ce qui manque au pilote.
-   Manche lâché, l'avion suit la vallée tout seul, donc les deux mains sont libres.
+   Chacun a une moitié de la réponse. À partir du troisième vol, une panne peut tomber pendant une épreuve.
+   Manche lâché, l'avion suit la vallée, de moins en moins bien selon le niveau.
    ============================================================ */
-Object.assign(D, { tEp: 0, porte: 0, arrose: 0, tenu: 0, train: 0, tTrain: 0, salue: 0, menace: 0, jet: 0, X: [0, 0, 0, 0, 0, 0, 0, 0], vise: [0, 0] });
+Object.assign(D, { tEp: 0, porte: 0, arrose: 0, tenu: 0, train: 0, tTrain: 0, salue: 0, menace: 0, jet: 0, X: [0, 0, 0, 0, 0, 0, 0, 0], vise: [0, 0], f: [0, 0, 0], tx: 0, ty: 0, tCmd: -9, air: 0, tDbl: 0 });
 const etoiles = n => '★'.repeat(n) + '☆'.repeat(3 - n), YAILE = 0.47;
 
 /* --- déroulé : une épreuve à la fois, jamais dans un orage ni sans radio --- */
 function epreuves(dt) {
-  D.salue = Math.max(0, D.salue - dt); if (E.etape === 1 && !E.ep && !E.panne && E.radio && !D.orage && E.suite.length && P.z > E.suite[0].z) { const { t } = E.suite.shift(); if (t === 'panne') tomberEnPanne(); else if (t === 'radio') { son.bruit(0.5, 0.7, 2600); couperRadio(); } else commencer(t); }
-  if (E.ep) { D.tEp += dt; if (E.ep === 'feu') feu(dt); else if (E.ep === 'porte') claquer(dt); else saluer(dt); }
-  if (!E.train && (P.z > R.L - 3400 || P.z > R.L - 4500 && !E.ep && !E.panne)) { E.train = 1; D.train = D.tTrain = 0; son.alerte(); dire(); } if (E.train === 1) verrouiller(dt);
+  D.salue = Math.max(0, D.salue - dt); if (E.etape === 1 && !E.ep && !E.panne && E.radio && !D.orage && E.suite.length && P.z > E.suite[0].z) { const { t, d } = E.suite.shift(); D.tDbl = d ? tire(5, 8) : 0; if (t === 'panne') tomberEnPanne(); else if (t === 'radio') { son.bruit(0.5, 0.7, 2600); couperRadio(); } else if (t !== 'guide' || P.z < R.L - 5700) commencer(t); }
+  if (D.tDbl > 0 && (D.tDbl -= dt) <= 0 && !E.panne && E.etape === 1) tomberEnPanne();
+  if (E.ep) { D.tEp += dt; if (E.ep === 'feu') feu(dt); else if (E.ep === 'porte') claquer(dt); else if (E.ep === 'guide') radioguider(); else saluer(dt); }
+  if (!E.train && (P.z > R.L - 3400 && E.ep !== 'guide' || P.z > R.L - 2900 || P.z > R.L - 4500 && !E.ep && !E.panne)) { E.train = 1; D.train = D.tTrain = 0; son.alerte(); dire(); } if (E.train === 1) verrouiller(dt);
 }
-function commencer(t) { E.ep = t; E.nEp++; E.k = 0; D.tEp = D.arrose = D.tenu = D.menace = 0; D.porte = 1; if (t === 'feu') { son.bruit(0.8, 0.7, 500); son.alerte(); crier('POUET !'); } if (t === 'porte') { son.tole(); son.cris(); crier('VLAM !', V(-0.45, 1.15, 0.4)); D.secousse = 1; } if (t === 'patrouille') { son.bruit(2.2, 0.8, 900); son.alerte(); } secouer(0.8, 300); dire(); }
+function commencer(t) { if (t === 'guide') { E.balises = poserBalises(); E.pris = 0; D.tx = D.ty = 0; D.tCmd = -9; P.sx = P.sy = 0; tient.forEach((q, k) => { if (q && q.id === 'manche') tient[k] = null; }); son.tole(); son.alerte(); } E.ep = t; E.nEp++; E.k = 0; D.tEp = D.arrose = D.tenu = D.menace = 0; D.porte = 1; if (t === 'feu') { D.f = melange([0.4, 0.55, 0.72]); son.bruit(0.8, 0.7, 500); son.alerte(); crier('POUET !'); } if (t === 'porte') { son.tole(); son.cris(); crier('VLAM !', V(-0.45, 1.15, 0.4)); D.secousse = 1; } if (t === 'patrouille') { son.bruit(2.2, 0.8, 900); son.alerte(); } secouer(0.8, 300); dire(); }
 function reussir(mot, p) { E.ep = ''; E.k = 0; son.accroche(); crier(mot, p); secouer(0.6, 200); dire(); }
 
-/* --- feu : trois foyers cachés par la fumée, la tour voit où tombe la mousse --- */
+/* --- feu : trois foyers qui grossissent, cachés par la fumée. La tour choisit lequel éteindre d'abord --- */
 function feu(dt) {
-  abimer(dt * 0.0055, 'feu'); if (!jeu()) return; const i = tient.findIndex(q => q && q.id === 'extincteur'); D.jet = i >= 0 ? 1 : 0; if (i < 0) return; const o = corps.mains[i], d = V(0, 0, 1).applyRotationQuaternion(corps.mq[i]), k = d.y < -0.02 ? Math.min((YAILE - o.y) / d.y, 7) : 7; D.vise = [o.x + d.x * k, o.z + d.z * k];
-  if (T - (D.tMousse || 0) > 0.09) { D.tMousse = T; son.bruit(0.16, 0.34, 3400); vibrer(i, 0.25, 60); } const [x, z] = E.feux[E.k], e = Math.hypot(D.vise[0] - x, (D.vise[1] - z) * 0.8), bon = e < 0.42 + 0.1 * Math.abs(x); D.arrose = clamp(D.arrose + dt * (bon ? 0.75 : -0.3)); if (bon) vibrer(i, 0.8, 60);
-  if (D.arrose >= 1) { D.arrose = 0; son.bruit(1.1, 0.8, 4200); if (++E.k === 3) return reussir('PSCHIT !', V(Math.sign(x) * 0.4, 1.2, 0.45)); crier('PSCHIT !', V(Math.sign(x) * 0.4, 1.2, 0.45)); dire(); }
+  let fort = 0; const pousse = 0.02 * (1 + 0.14 * (E.niveau - 1)); D.f.forEach((f, i) => { if (f > 0) { D.f[i] = Math.min(1, f + pousse * dt); fort += f > 0.97 ? 1.9 : 0.3 + 0.5 * f; } }); abimer(dt * 0.0042 * fort, 'feu'); if (!jeu()) return;
+  const i = tient.findIndex(q => q && q.id === 'extincteur'); D.jet = i >= 0 ? 1 : 0; if (i < 0) return; const o = corps.mains[i], d = V(0, 0, 1).applyRotationQuaternion(corps.mq[i]), k = d.y < -0.02 ? Math.min((YAILE - o.y) / d.y, 7) : 7; D.vise = [o.x + d.x * k, o.z + d.z * k];
+  if (T - (D.tMousse || 0) > 0.09) { D.tMousse = T; son.bruit(0.16, 0.34, 3400); vibrer(i, 0.25, 60); }
+  E.feux.forEach(([x, z], j) => { if (D.f[j] <= 0) return; if (Math.hypot(D.vise[0] - x, (D.vise[1] - z) * 0.8) > 0.42 + 0.1 * Math.abs(x)) return; vibrer(i, 0.8, 60); if ((D.f[j] -= dt * 0.55) > 0) return; D.f[j] = 0; son.bruit(1.1, 0.8, 4200); crier('PSCHIT !'); if (++E.k < 3) dire(); }); if (E.k === 3) reussir('PSCHIT !');
+}
+/* --- radioguidage : le manche est cassé. La tour pilote sans rien voir, le passager la guide vers trois faisceaux --- */
+function radioguider() {
+  const b = E.balises[E.k]; if (!b || P.z < b[1]) return; const bon = Math.abs(P.x - b[0]) < 125; if (bon) { E.pris++; son.accroche(); secouer(0.7, 200); crier('BIEN VU !'); } else { chrono += 9; son.rate(); secouer(0.5, 300); crier('RATÉ'); }
+  if (++E.k === 3) { son.clonc(); reussir('ROGER !'); } else dire();
 }
 /* --- porte : on tire entre deux rafales, sinon le vent l'arrache des mains --- */
 const poigneePorte = () => { const a = D.porte * 0.48, c = Math.cos(a), s = Math.sin(a); return V(porte.position.x + POIGNEE.x * c + POIGNEE.z * s, POIGNEE.y, porte.position.z - POIGNEE.x * s + POIGNEE.z * c); };
@@ -34,7 +41,7 @@ const mainsTete = () => corps.mains.map(m => m.subtract(corps.tete));
 function saluer(dt) {
   if (D.tEp < 3) return; const [g, d] = mainsTete(), libre = !tient[0] && !tient[1], bon = libre && GESTES[E.gestes[E.k]].ok(g, d); D.tenu = bon ? D.tenu + dt / 0.9 : Math.max(0, D.tenu - dt * 1.5); if (bon) secouer(0.3, 50); else D.menace += dt;
   if (D.tenu >= 1) { D.tenu = D.menace = 0; D.salue = 1; son.bip(E.k % 4); if (++E.k === E.gestes.length) return reussir('ROGER !', V(-0.4, 1.25, 0.5)); crier('BIEN VU !', V(-0.4, 1.25, 0.5)); dire(); }
-  if (D.menace > 16) { D.menace = 4; for (let k = 0; k < 7; k++) son.bruit(0.07, 0.8, 1400, k * 0.08); crier('RATATATA', V(-0.4, 1.25, 0.5)); secouer(1, 500); D.secousse = 1; abimer(0.08, 'relief'); }
+  if (D.menace > 24) { D.menace = 10; for (let k = 0; k < 7; k++) son.bruit(0.07, 0.8, 1400, k * 0.08); crier('RATATATA', V(-0.4, 1.25, 0.5)); secouer(1, 500); D.secousse = 1; abimer(0.08, 'relief'); }
 }
 /* --- train : quatre tours, dans un sens que seule la tour connaît, et s'arrêter au bon moment --- */
 let angleM = 0; const TOURS = 4, poigneeMan = () => MAN.add(V(-0.045, Math.cos(angleM) * RMAN, Math.sin(angleM) * RMAN));
@@ -48,19 +55,23 @@ prise({ id: 'manivelle', r: 0.11, p: poigneeMan, prendre: i => { base[i] = { a: 
 
 /* --- ce que lit le pilote --- */
 function phraseEpreuve() {
-  if (E.ep === 'feu') return ['Au feu !', tient.some(q => q && q.id === 'extincteur') ? `Vise l’aile par la fenêtre. La tour voit les flammes. Encore ${3 - E.k}.` : 'Prends l’extincteur rouge, à ta gauche.'];
-  if (E.ep === 'porte') return ['La porte est ouverte !', 'Tire la poignée jaune vers toi. La tour voit venir les rafales, lâche quand elle le dit.'];
-  if (E.ep === 'patrouille') return ['Chasseur à gauche !', D.tEp < 3 ? 'Il veut vérifier qui pilote…' : 'Lâche tout et fais les gestes que dit la tour.'];
+  if (E.ep === 'feu') return ['L’aile brûle !', tient.some(q => q && q.id === 'extincteur') ? `Vise par la fenêtre. Seule la tour voit les flammes. Encore ${3 - E.k}.` : 'Prends l’extincteur rouge, à ta gauche.'];
+  if (E.ep === 'porte') return ['La porte est ouverte !', 'Tire la poignée jaune, lâche pendant les rafales. La tour les voit venir.'];
+  if (E.ep === 'patrouille') return ['Une patrouille, à gauche', D.tEp < 3 ? 'Elle vient voir qui pilote.' : 'Décris son insigne à la tour, puis fais les gestes qu’elle te dit.'];
+  if (E.ep === 'guide') return ['Le manche est cassé !', `La tour pilote à ta place, à l’aveugle. Guide-la au-dessus des faisceaux. ${E.k + 1} sur 3.`];
   if (E.train === 1 && !E.panne) return ['Sors le train', 'Tourne la manivelle à ta droite. La tour voit les roues.'];
   return null;
 }
 /* --- huit nombres pour l'écran de la tour --- */
-function mesuresEpreuve() { if (E.ep === 'feu') return [D.vise[0], D.vise[1], D.jet, D.arrose, 0, 0, 0, 0]; if (E.ep === 'porte') return [D.porte, D.tire || 0, tient.some(q => q && q.id === 'porte') ? 1 : 0, 0, 0, 0, 0, 0]; if (E.ep === 'patrouille') { const [g, d] = mainsTete(); return [g.x, g.y, g.z, d.x, d.y, d.z, D.tenu, D.menace]; } return [0, 0, 0, 0, 0, 0, 0, 0]; }
+function mesuresEpreuve() { if (E.ep === 'feu') return [D.vise[0], D.vise[1], D.jet, ...D.f, 0, 0]; if (E.ep === 'porte') return [D.porte, D.tire || 0, tient.some(q => q && q.id === 'porte') ? 1 : 0, 0, 0, 0, 0, 0]; if (E.ep === 'patrouille') { const [g, d] = mainsTete(); return [g.x, g.y, g.z, d.x, d.y, d.z, D.tenu, D.menace]; } return [0, 0, 0, 0, 0, 0, 0, 0]; }
 
 /* --- image --- */
 const qRepos = B.Quaternion.Identity();
 function imageEpreuves(dt, t) {
   porte.rotation.y = (E.ep === 'porte' && jeu() ? D.porte : 0) * 0.48 + (E.ep === 'porte' ? Math.sin(t * 31) * 0.012 * D.porte : 0); manivelle.rotation.x = angleM;
   const i = tient.findIndex(q => q && q.id === 'extincteur'); if (i >= 0) { ext.position.copyFrom(corps.mains[i]); ext.rotationQuaternion.copyFrom(corps.mq[i]); } else { ext.position.copyFrom(EXT); ext.rotationQuaternion.copyFrom(qRepos); } const j = i >= 0 && jeu(); jet.setEnabled(j); if (j) { jet.scaling.set(0.9 + Math.sin(t * 43) * 0.12, 0.9 + Math.sin(t * 37) * 0.12, 0.96 + Math.sin(t * 29) * 0.05); jet.rotation.z = t * 5; }
-  const f = jeu() && E.ep === 'feu'; for (const q of fumees) { q.setEnabled(f); if (!f) continue; const reste = E.feux.slice(E.k).filter(([x]) => Math.sign(x) === q.s).length; q.u = (q.u + dt * 0.55) % 1; const u = q.u, e = (0.7 + u * 1.5) * (reste ? 1 : 0.35); q.scaling.set(e, e, 1); q.position.set(q.s * (1.7 + q.k * 2.3), 0.5 + u * 1.1 + q.k * 0.2, 1.1 - u * 2.2); q.rotation.set(0, Math.atan2(q.position.x, q.position.z), q.k * 6 + u); }
+  const f = jeu() && E.ep === 'feu'; for (const q of fumees) { q.setEnabled(f); if (!f) continue; const reste = E.feux.filter(([x], j) => Math.sign(x) === q.s && D.f[j] > 0).length; q.u = (q.u + dt * 0.55) % 1; const u = q.u, e = (0.7 + u * 1.5) * (reste ? 1 : 0.35); q.scaling.set(e, e, 1); q.position.set(q.s * (1.7 + q.k * 2.3), 0.5 + u * 1.1 + q.k * 0.2, 1.1 - u * 2.2); q.rotation.set(0, Math.atan2(q.position.x, q.position.z), q.k * 6 + u); }
+  // faisceaux des projecteurs, et manche cassé qui reste dans la main
+  const gd = jeu() && E.ep === 'guide'; faisceaux.forEach((n, i) => { const b = gd && i >= E.k && E.balises[i]; n.setEnabled(!!b); if (b) { n.position.set(b[0], hauteur(b[0], b[1]), b[1]); n.scaling.x = n.scaling.z = i === E.k ? 1 + 0.12 * Math.sin(t * 4) : 0.55; } });
+  if (gd) { manche.rotationQuaternion = corps.mq[1]; const p = corps.mains[1].y < -1 ? V(0.24, 0.62, 0.34) : corps.mains[1]; V(0, -0.42, 0).rotateByQuaternionToRef(corps.mq[1], manche.position).addInPlace(p); } else if (manche.rotationQuaternion) { manche.rotationQuaternion = null; manche.position.set(MANCHE.x, 0.3, MANCHE.z); }
 }
