@@ -23,13 +23,13 @@ const VOYANTS = Array.from({ length: 12 }, (_, i) => ({ gouttes: i % 3 + 1, ecla
 
 /* gestes demandés par la patrouille : main gauche puis main droite, autour de la tête (x à droite, y en haut, z devant) */
 const GESTES = [
-  { n: 'Les deux bras en l’air', g: [-0.34, 0.3, 0.12], d: [0.34, 0.3, 0.12], ok: (g, d) => g.y > 0.13 && d.y > 0.13 && g.x < -0.17 && d.x > 0.17 },
-  { n: 'Les bras en croix', g: [-0.58, -0.14, 0.12], d: [0.58, -0.14, 0.12], ok: (g, d) => g.x < -0.4 && d.x > 0.4 && Math.abs(g.y + 0.15) < 0.27 && Math.abs(d.y + 0.15) < 0.27 },
-  { n: 'Le bras gauche en l’air', g: [-0.26, 0.3, 0.12], d: [0.24, -0.46, 0.2], ok: (g, d) => g.y > 0.13 && d.y < -0.2 },
-  { n: 'Le bras droit en l’air', g: [-0.24, -0.46, 0.2], d: [0.26, 0.3, 0.12], ok: (g, d) => d.y > 0.13 && g.y < -0.2 },
-  { n: 'Les mains sur la tête', g: [-0.08, 0.15, 0], d: [0.08, 0.15, 0], ok: (g, d) => [g, d].every(m => Math.abs(m.x) < 0.17 && m.y > 0.02 && m.y < 0.3) },
-  { n: 'Les mains en jumelles', g: [-0.06, -0.02, 0.1], d: [0.06, -0.02, 0.1], ok: (g, d) => [g, d].every(m => Math.hypot(m.x, m.y + 0.02, m.z - 0.1) < 0.18) },
-  { n: 'Les bras croisés sur la poitrine', g: [0.13, -0.3, 0.16], d: [-0.13, -0.3, 0.16], ok: (g, d) => g.x > 0.01 && d.x < -0.01 && [g, d].every(m => m.y < -0.12 && m.y > -0.62) }
+  { n: 'Les deux bras en l’air', g: [-0.34, 0.3, 0.12], d: [0.34, 0.3, 0.12], ok: (g, d) => g.y > 0.12 && d.y > 0.12 && (g.x < -0.2 && d.x > 0.2 || g.y > 0.36 && d.y > 0.36) },
+  { n: 'Les bras en croix', g: [-0.58, -0.14, 0.12], d: [0.58, -0.14, 0.12], ok: (g, d) => g.x < -0.36 && d.x > 0.36 && Math.abs(g.y + 0.17) < 0.29 && Math.abs(d.y + 0.17) < 0.29 },
+  { n: 'Le bras gauche en l’air', g: [-0.26, 0.3, 0.12], d: [0.24, -0.46, 0.2], ok: (g, d) => g.y > 0.12 && d.y < -0.17 },
+  { n: 'Le bras droit en l’air', g: [-0.24, -0.46, 0.2], d: [0.26, 0.3, 0.12], ok: (g, d) => d.y > 0.12 && g.y < -0.17 },
+  { n: 'Les mains sur la tête', g: [-0.08, 0.15, 0], d: [0.08, 0.15, 0], ok: (g, d) => [g, d].every(m => Math.abs(m.x) < 0.24 && m.y > 0.05 && m.y < 0.34 && m.z < 0.24) },
+  { n: 'Les mains en jumelles', g: [-0.06, -0.02, 0.1], d: [0.06, -0.02, 0.1], ok: (g, d) => [g, d].every(m => Math.abs(m.x) < 0.22 && Math.abs(m.y + 0.05) < 0.14 && m.z > 0 && m.z < 0.34) },
+  { n: 'Les bras croisés sur la poitrine', g: [0.13, -0.3, 0.16], d: [-0.13, -0.3, 0.16], ok: (g, d) => g.x - d.x > 0.03 && [g, d].every(m => m.y < -0.12 && m.y > -0.66) }
 ];
 
 const INS8 = [0, 1, 2, 3, 4, 5, 6, 7], auHasard = (L, s) => L[(s || 0) % L.length];
@@ -59,7 +59,7 @@ const HISTOIRES = [
 /* ce que chaque niveau ajoute : épreuves, orages, brouillards givrants, longueur du code, épreuves doublées d'une panne */
 const NIVEAUX = [[2, 2, 1, 3, 0], [3, 3, 1, 3, 0], [3, 3, 1, 4, 1], [4, 3, 2, 4, 1], [4, 4, 1, 5, 2], [5, 4, 2, 5, 2]], parNiveau = (L, n) => L[Math.min(n, L.length) - 1], niveauDe = n => parNiveau(NIVEAUX, n), essence = n => Math.max(262, 312 - 8 * Math.max(0, n - 2));
 /* postes de radio sur le cadran, signes de leur indicatif, gestes du moteur, largeur du verrou du train, tolérance des faisceaux */
-const DUR = { postes: [3, 3, 4, 4, 5, 5], signes: [3, 3, 4, 4, 4, 5], moteur: [3, 3, 4, 4, 4, 4], train: [0.07, 0.06, 0.05, 0.05, 0.04, 0.04], faisceau: [125, 110, 100, 92, 85, 80], porte: [0.32, 0.28, 0.25, 0.23, 0.21, 0.2] }, dur = k => parNiveau(DUR[k], E.niveau);
+const DUR = { postes: [3, 3, 4, 4, 5, 5], signes: [3, 3, 4, 4, 4, 5], moteur: [3, 3, 4, 4, 4, 4], train: [0.07, 0.06, 0.05, 0.05, 0.04, 0.04], roule: [1.2, 0.8, 0.5, 0.5, 0.5, 0.5], chauffe: [0.1, 0.24, 0.28, 0.33, 0.36, 0.38], travers: [0, 0, 0.024, 0.03, 0.036, 0.04], faisceau: [125, 110, 100, 92, 85, 80], porte: [0.32, 0.28, 0.25, 0.23, 0.21, 0.2] }, dur = k => parNiveau(DUR[k], E.niveau);
 /* le cadran de la radio : plusieurs postes, un seul est la tour. Le dernier ne fait que de la musique */
 function tirerPostes(niveau) { const n = parNiveau(DUR.postes, niveau), l = parNiveau(DUR.signes, niveau), vus = new Set(), P = Array.from({ length: n }, (_, i) => { let c; do c = Array.from({ length: l }, () => Math.random() < 0.5 ? 0 : 1); while (vus.has(c.join()) || new Set(c).size < 2); vus.add(c.join()); return { f: 0.09 + (i + 0.5) / n * 0.82 + tire(-0.02, 0.02), c }; }); const m = melange(P); m[n - 1].c = null; return { postes: P, poste: P.indexOf(m[0]), freq: m[0].f }; }
 /* manche lâché, l'avion suit la vallée tout seul au premier vol, de moins en moins ensuite. Et chaque coup abîme un peu plus */

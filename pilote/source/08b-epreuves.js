@@ -14,7 +14,7 @@ function epreuves(dt) {
   if (E.ep) { D.tEp += dt; if (E.ep === 'feu') feu(dt); else if (E.ep === 'porte') claquer(dt); else if (E.ep === 'guide') radioguider(); else saluer(dt); }
   if (!E.train && (P.z > R.L - 3400 && E.ep !== 'guide' || P.z > R.L - 2900 || P.z > R.L - 4500 && !E.ep && !E.panne)) { E.train = 1; D.train = D.tTrain = 0; son.alerte(); dire(); } if (E.train === 1) verrouiller(dt);
 }
-function commencer(t) { if (t === 'guide') { E.balises = poserBalises(); E.pris = 0; D.tx = D.ty = 0; D.tCmd = -9; P.sx = P.sy = 0; tient.forEach((q, k) => { if (q && q.id === 'manche') tient[k] = null; }); son.tole(); son.alerte(); } E.ep = t; E.nEp++; E.k = 0; D.tEp = D.arrose = D.tenu = D.menace = 0; D.porte = 1; if (t === 'feu') { D.f = melange([0.45, 0.6, 0.78]); D.res = 1; D.vide = 0; son.bruit(0.8, 0.7, 500); son.alerte(); crier('POUET !'); } if (t === 'porte') { son.tole(); son.cris(); crier('VLAM !', V(-0.45, 1.15, 0.4)); D.secousse = 1; } if (t === 'patrouille') { son.bruit(2.2, 0.8, 900); son.alerte(); } secouer(0.8, 300); dire(); }
+function commencer(t) { if (t === 'guide') { E.balises = poserBalises(); E.pris = 0; D.tx = D.ty = 0; D.tCmd = -9; P.sx = P.sy = 0; tient.forEach((q, k) => { if (q && q.id === 'manche') tient[k] = null; }); son.tole(); son.alerte(); } E.ep = t; E.nEp++; E.k = 0; D.halte = D.tEp = D.arrose = D.tenu = D.menace = 0; D.porte = 1; if (t === 'feu') { D.f = melange([0.45, 0.6, 0.78]); D.res = 1; D.vide = 0; son.bruit(0.8, 0.7, 500); son.alerte(); crier('POUET !'); } if (t === 'porte') { son.tole(); son.cris(); crier('VLAM !', V(-0.45, 1.15, 0.4)); D.secousse = 1; } if (t === 'patrouille') { son.bruit(2.2, 0.8, 900); son.alerte(); } secouer(0.8, 300); dire(); }
 function reussir(mot, p) { E.ep = ''; E.k = 0; son.accroche(); crier(mot, p); secouer(0.6, 200); dire(); }
 
 /* --- feu : trois foyers qui grossissent, cachés par la fumée. La tour choisit lequel éteindre d'abord --- */
@@ -37,13 +37,17 @@ function claquer(dt) {
   if (D.porte <= 0.02) { D.porte = 0; tient.forEach((q, k) => { if (q && q.id === 'porte') tient[k] = null; }); son.clonc(); reussir('CLAC !', V(-0.45, 1.15, 0.4)); }
 }
 /* --- patrouille : la tour a le code, le pilote mime --- */
-const mainsTete = () => corps.mains.map(m => m.subtract(corps.tete));
+/* les gestes se lisent par rapport au buste, pas à l'avion : le passager est souvent tourné vers la patrouille.
+   On ne connaît pas l'angle du buste, donc on essaie ceux qui sont possibles : entre l'avion et le regard, et celui que donnent deux bras écartés */
+let anglesB = [0], angleB = 0; const tourneB = (m, a) => { const x = m.x - corps.tete.x, z = m.z - corps.tete.z, c = Math.cos(a), s = Math.sin(a); return V(x * c - z * s, m.y - corps.tete.y, x * s + z * c); };
+function lireBuste() { const f = torF.copyFrom(torZ); f.rotateByQuaternionToRef(corps.q, f); const r = Math.hypot(f.x, f.z) > 0.25 ? clamp(Math.atan2(f.x, f.z), -1.9, 1.9) : 0, [g, d] = corps.mains, L = [0.5, 0.75, 0.25, 1, 0].map(k => r * k), dx = d.x - g.x, dz = d.z - g.z; if (Math.hypot(dx, dz) > 0.35) { const a = Math.atan2(-dz, dx); if (Math.abs(a - r / 2) < 1.1) L.unshift(a); } anglesB = L; }
+const torF = V(0, 0, 0), geste = (i, large) => { const q = GESTES[i], [g, d] = corps.mains; for (const a of large ? anglesB : [angleB]) if (q.ok(tourneB(g, a), tourneB(d, a))) { if (large) angleB = a; return true; } return false; }, mainsTete = () => corps.mains.map(m => tourneB(m, angleB));
 function saluer(dt) {
-  if (D.tEp < 3) return; const [g, d] = mainsTete(), libre = !tient[0] && !tient[1], bon = libre && GESTES[E.gestes[E.k]].ok(g, d); D.tenu = bon ? D.tenu + dt / 0.9 : Math.max(0, D.tenu - dt * 1.5); if (bon) secouer(0.3, 50); else D.menace += dt;
-  // un autre geste du carnet tenu trop longtemps : le code repart de zéro
-  const av = E.k ? E.gestes[E.k - 1] : -1, faux = libre && !bon && D.tEp > 6 ? GESTES.findIndex((q, i) => i !== av && i !== E.gestes[E.k] && q.ok(g, d)) : -1; D.faux = faux >= 0 ? D.faux + dt : 0; if (D.faux > 1.7) { D.faux = 0; if (E.k || E.niveau > 1) { E.k = 0; D.menace += 4; son.rate(); secouer(0.6, 250); crier('RATÉ'); dire(); } }
-  if (D.tenu >= 1) { D.tenu = D.menace = 0; D.salue = 1; son.bip(E.k % 4); if (++E.k === E.gestes.length) return reussir('ROGER !', V(-0.4, 1.25, 0.5)); crier('BIEN VU !', V(-0.4, 1.25, 0.5)); dire(); }
-  if (D.menace > 30) { D.menace = 10; for (let k = 0; k < 7; k++) son.bruit(0.07, 0.8, 1400, k * 0.08); crier('RATATATA', V(-0.4, 1.25, 0.5)); secouer(1, 500); D.secousse = 1; abimer(0.08, 'relief'); }
+  if (D.tEp < 3) return; if (!D.halte) { D.halte = 1; son.dit('halte', 0, true); } lireBuste(); const libre = !tient[0] && !tient[1], bon = libre && geste(E.gestes[E.k], true); if (!bon) angleB += (anglesB[0] - angleB) * Math.min(1, dt * 5); D.tenu = bon ? D.tenu + dt / 0.7 : Math.max(0, D.tenu - dt * 0.8); if (bon) secouer(0.3, 50); else D.menace += dt;
+  // un autre geste du carnet tenu trop longtemps : la patrouille s'impatiente, mais ce qui est réussi reste réussi
+  const av = E.k ? E.gestes[E.k - 1] : -1, faux = libre && !bon && D.tEp > 9 ? GESTES.findIndex((q, i) => i !== av && i !== E.gestes[E.k] && geste(i)) : -1; D.faux = faux >= 0 || D.faux < 0 ? D.faux + dt : 0; if (D.faux > 2.4) { D.faux = -1.5; D.menace += 5; son.rate(); son.dit('negatif', 0.2); secouer(0.6, 250); crier('RATÉ'); }
+  if (D.tenu >= 1) { D.tenu = D.menace = 0; D.salue = 1; son.bip(E.k % 4); if (++E.k === E.gestes.length) { son.dit('passez', 0.5, true); return reussir('ROGER !', V(-0.4, 1.25, 0.5)); } son.dit('suivant', 0.2, true); crier('BIEN VU !', V(-0.4, 1.25, 0.5)); dire(); }
+  if (D.menace > 40) { D.menace = 10; for (let k = 0; k < 7; k++) son.bruit(0.07, 0.8, 1400, k * 0.08); crier('RATATATA', V(-0.4, 1.25, 0.5)); secouer(1, 500); D.secousse = 1; abimer(0.08, 'relief'); }
 }
 /* --- train : quatre tours, dans un sens que seule la tour connaît, et s'arrêter au bon moment --- */
 let angleM = 0; const TOURS = 4, poigneeMan = () => MAN.add(V(-0.045, Math.cos(angleM) * RMAN, Math.sin(angleM) * RMAN));
@@ -59,7 +63,7 @@ prise({ id: 'manivelle', tenue: 'barre', r: 0.11, p: poigneeMan, prendre: i => {
 function phraseEpreuve() {
   if (E.ep === 'feu') return ['L’aile brûle !', tient.some(q => q && q.id === 'extincteur') ? `Vise par la fenêtre ouverte. Seule la tour voit les flammes. Encore ${3 - E.k}.` : 'Prends l’extincteur rouge, à ta gauche.'];
   if (E.ep === 'porte') return ['La porte est ouverte !', 'Tire la poignée jaune, lâche pendant les rafales. La tour les voit venir.'];
-  if (E.ep === 'patrouille') return ['Une patrouille, à gauche', D.tEp < 3 ? 'Elle vient voir qui pilote.' : 'Décris son insigne à la tour, puis fais les gestes qu’elle te dit.'];
+  if (E.ep === 'patrouille') return ['Une patrouille, à gauche', D.tEp < 3 ? 'Elle vient voir qui pilote.' : D.tenu > 0.05 ? 'Oui, tiens la pose…' : `${E.k ? `${E.k} sur ${E.gestes.length}. ` : 'Décris son insigne à la tour. '}Lâche tout et fais ses gestes en grand.`];
   if (E.ep === 'guide') return ['Le manche est cassé !', `La tour pilote à ta place, à l’aveugle. Guide-la au-dessus des faisceaux. ${E.k + 1} sur 3.`];
   if (E.train === 1 && !E.panne) return ['Sors le train', 'Tourne la manivelle à ta droite. La tour voit les roues, et le sens peut changer.'];
   return null;
