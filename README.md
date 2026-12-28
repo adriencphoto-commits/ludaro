@@ -17,6 +17,10 @@ Pour ajouter un jeu, copie une ligne `<a>` dans `index.html`, dépose son image 
 
 Un nouveau type demande aussi un bouton dans `#types`.
 
+## Installer Ludaro
+
+`manifest.webmanifest` et `icones/` permettent d'installer Ludaro sur l'écran d'accueil. Sa portée est toute l'adresse `adriencphoto-commits.github.io` : les jeux des autres dépôts s'ouvrent dans la même appli. Un jeu ne doit donc pas avoir son propre manifeste. Pas de mode hors connexion.
+
 ## Interface commune
 
 `commun/interface.css` est l'original de l'interface des menus, partagée par tous les jeux (modèle : le Babyfoot). `commun/polices.css` contient Abril Fatface et Jost. Les Fléchettes, Le Casse, Le pilote a disparu et La Courte Échelle les intègrent à la construction. Après un changement, recopier `interface.css` dans `echecs`, `shuffleboard`, `palet`, `joute` et `flipper`, puis reconstruire chaque jeu.
