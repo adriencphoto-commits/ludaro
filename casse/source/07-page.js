@@ -7,7 +7,7 @@ const majour = async () => { try { const q = await fetch('version.json?' + Date.
 majour(); document.addEventListener('visibilitychange', () => { if (!document.hidden && !role) majour(); });
 const erreur = t => { $('erreur').textContent = t || ''; };
 let veille = null; const eveil = async () => { try { veille = await navigator.wakeLock.request('screen'); } catch (e) { } };
-$('b-casque').onclick = async () => { son.init(); role = 'hote'; $('p-role').hidden = true; $('p-hote').hidden = false; net.create(); let ok = false; try { ok = !!navigator.xr && await navigator.xr.isSessionSupported('immersive-vr'); } catch (e) { } $('b-vr').hidden = !ok; $('b-ecran').hidden = false; inviter.maj(); };
+$('b-casque').onclick = async () => { son.init(); role = 'hote'; $('p-role').hidden = true; $('p-hote').hidden = false; net.create(); let ok = false; try { ok = !!navigator.xr && !(/Android|iPhone/.test(navigator.userAgent) && /Mobile/.test(navigator.userAgent) && !/Oculus|Quest|Pico/i.test(navigator.userAgent)) && await navigator.xr.isSessionSupported('immersive-vr'); } catch (e) { } $('b-vr').hidden = !ok; $('b-ecran').hidden = false; inviter.maj(); };
 const versTel = () => { $('p-role').hidden = true; $('p-client').hidden = false; }; $('b-tel').onclick = () => { son.init(); role = 'client'; versTel(); $('saisie').focus(); };
 const rejoindre = () => { const c = $('saisie').value.replace(/\D/g, ''); if (c.length !== 6) return erreur('Il faut six chiffres.'); role = 'client'; son.init(); erreur('Connexion…'); eveil(); net.join(c); };
 $('b-join').onclick = rejoindre; $('saisie').onkeydown = e => { if (e.key === 'Enter') rejoindre(); };
