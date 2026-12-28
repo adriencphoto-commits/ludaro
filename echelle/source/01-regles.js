@@ -3,11 +3,11 @@
    État e : t = nains par case ; glace, corde, roc, ronce = cases ; piege = [{k, j}] trappes secrètes ; ech, pont, gal = chantiers équipés ;
    garde = nains sous lanterne ; m = mains ; p = pioche ; d = défausse ; j = joueur ; de = résultat (0 = pas lancé) ; joue = carte jouée ; reste = nains à bouger ; mu = nains déjà bougés. */
 const NB = 3, MAIN = 5, DEPART = 3;
-// [nom, type, suite vers la mine]. Types : camp, sente, mousse, marais, palier, roche, mine. L'ordre compte : la première case qui mène à une autre sert de chemin de repli.
+// [nom, type, suite vers la mine]. Types : camp, sente, tronc, marais, palier, roche, mine. L'ordre compte : la première case qui mène à une autre sert de chemin de repli.
 const PLAN = [
   ['camp', 'camp', 's1 m1'], ['s1', 'sente', 's2'], ['s2', 'sente', 's3 m2'], ['s3', 'sente', 's4 m4'], ['s4', 'sente', 's5'], ['s5', 'sente', 's6'], ['s6', 'sente', 's7'], ['s7', 'sente', 'n7'],
   ['m1', 'sente', 'm2'], ['m2', 'sente', 'm3'], ['m3', 'sente', 't1 m4'], ['m4', 'sente', 'm5'], ['m5', 'sente', 's7'],
-  ['t1', 'mousse', 't2'], ['t2', 'mousse', 'n3'],
+  ['t1', 'tronc', 't2'], ['t2', 'tronc', 'n3'],
   ['n7', 'sente', 'n6 e1'], ['n6', 'palier', 'n5 e1'], ['n5', 'sente', 'n4'], ['n4', 'sente', 'g'], ['n3', 'sente', 'g n2 n4'], ['n2', 'sente', 'n1 w1'], ['n1', 'sente', 'w0'],
   ['g', 'palier', 'h1 g1'], ['w0', 'sente', 'w2'], ['w1', 'sente', 'w2'], ['w2', 'sente', 'f'], ['h1', 'marais', 'h2'], ['h2', 'marais', 'f'], ['g1', 'sente', 'g2'], ['g2', 'sente', 'g3'], ['g3', 'sente', 'a1'],
   ['e1', 'marais', 'e2'], ['e2', 'marais', 'e3'], ['e3', 'sente', 'v'], ['f', 'palier', 'a1'],
@@ -46,7 +46,7 @@ function piocher(e) { e.pioche = null; if (e.m[e.j].length >= MAIN) return e; if
 const copier = e => ({ ...e, t: e.t.map(x => x.slice()), corde: e.corde.slice(), roc: e.roc.slice(), ronce: e.ronce.slice(), piege: e.piege.slice(), ech: e.ech.slice(), gal: e.gal.slice(), garde: e.garde.slice(), m: [e.m[0].slice(), e.m[1].slice()], mu: e.mu.slice() });
 const caseDe = (e, id) => { for (let k = 0; k < TOT; k++) if (e.t[k].includes(id)) return k; };
 const chez = (e, k, j) => { let n = 0; for (const i of e.t[k]) if (clanDe(i) === j) n++; return n; };
-const glisse = (e, k) => k < NC && (CASES[k].type === 'mousse' || (e.glace.includes(k) && !e.corde.includes(k)));
+const glisse = (e, k) => k < NC && e.glace.includes(k) && !e.corde.includes(k);
 const freine = (e, k) => k < NC && (CASES[k].type === 'marais' || e.ronce.includes(k));
 const arrivees = (e, j) => chez(e, MINE, j), gagnant = e => arrivees(e, e.j) === NB ? e.j : arrivees(e, autre(e.j)) === NB ? autre(e.j) : -1;
 const voisins = (e, k) => { const L = VOIS[k].filter(v => v < NC || e.ech.includes(v - NC)); for (const s of e.gal) { const [a, b] = GAL[s]; if (a === k) L.push(b); else if (b === k) L.push(a); } return L; };
@@ -59,7 +59,7 @@ function trajets(e, id, n = e.de) {
   for (const q in D) { const k = +q; if (k === k0 || (k < NC && e.roc.includes(k))) continue; const A = estSur(k) ? [] : e.t[k].filter(i => clanDe(i) !== j); if (A.length < 2 && !(A.length && (A[0] === e.fier || e.garde.includes(A[0])))) R.push({ type: 'bouge', id, c: D[q], a: k, pas: D[q].hisse ? 0 : C[k], pousse: A.length ? A[0] : -1, hisse: !!D[q].hisse, glisse: glisse(e, k) }); }
   return R;
 }
-const posable = (e, k) => !estSur(k) && !['mousse', 'marais'].includes(CASES[k].type) && !e.roc.includes(k) && !e.ronce.includes(k) && !e.t[k].length;
+const posable = (e, k) => !estSur(k) && !CASES[k].type !== 'marais' && !e.roc.includes(k) && !e.ronce.includes(k) && !e.t[k].length;
 const touchable = (e, i) => { const k = caseDe(e, i); return !estSur(k) && !e.garde.includes(i); };
 function actions(e, kinds) { // ce qu'on peut faire des cartes en main
   const L = [], vu = {}, j = e.j; if (e.joue) return L; const tous = [0, 1, 2, 3, 4, 5], bouge = e.mu.length > 0;
