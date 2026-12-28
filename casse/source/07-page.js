@@ -3,18 +3,21 @@
    PAGE : accueil, pupitre du pirate, entrée en VR, boucle
    ============================================================ */
 /* page gardée en mémoire par le navigateur : on prend la dernière version avant de commencer */
-const majour = async () => { try { const q = await fetch('version.json?' + Date.now(), { cache: 'no-store' }), v = +(await q.json()).v; if (!role && v > VERSION && !location.search.includes('v=' + v)) location.replace('?v=' + v); } catch (e) { } };
+const majour = async () => { try { const q = await fetch('version.json?' + Date.now(), { cache: 'no-store' }), v = +(await q.json()).v; if (!role && v > VERSION && !location.search.includes('v=' + v)) location.replace('?v=' + v + location.hash); } catch (e) { } };
 majour(); document.addEventListener('visibilitychange', () => { if (!document.hidden && !role) majour(); });
 const erreur = t => { $('erreur').textContent = t || ''; };
 let veille = null; const eveil = async () => { try { veille = await navigator.wakeLock.request('screen'); } catch (e) { } };
-$('b-casque').onclick = async () => { son.init(); role = 'hote'; $('p-role').hidden = true; $('p-hote').hidden = false; net.create(); let ok = false; try { ok = !!navigator.xr && await navigator.xr.isSessionSupported('immersive-vr'); } catch (e) { } $('b-vr').hidden = !ok; $('b-ecran').hidden = false; $('b-ecran').className = ok ? '' : 'fort'; };
-$('b-tel').onclick = () => { son.init(); role = 'client'; $('p-role').hidden = true; $('p-client').hidden = false; $('saisie').focus(); };
-const rejoindre = () => { const c = $('saisie').value.replace(/\D/g, ''); if (c.length !== 6) return erreur('Il faut six chiffres.'); son.init(); erreur('Connexion…'); eveil(); net.join(c); };
+$('b-casque').onclick = async () => { son.init(); role = 'hote'; $('p-role').hidden = true; $('p-hote').hidden = false; net.create(); let ok = false; try { ok = !!navigator.xr && await navigator.xr.isSessionSupported('immersive-vr'); } catch (e) { } $('b-vr').hidden = !ok; $('b-ecran').hidden = false; inviter.maj(); };
+const versTel = () => { $('p-role').hidden = true; $('p-client').hidden = false; }; $('b-tel').onclick = () => { son.init(); role = 'client'; versTel(); $('saisie').focus(); };
+const rejoindre = () => { const c = $('saisie').value.replace(/\D/g, ''); if (c.length !== 6) return erreur('Il faut six chiffres.'); role = 'client'; son.init(); erreur('Connexion…'); eveil(); net.join(c); };
 $('b-join').onclick = rejoindre; $('saisie').onkeydown = e => { if (e.key === 'Enter') rejoindre(); };
 /* certains Wi-Fi ne relaient pas l'adresse locale masquée par le navigateur. Avec le micro autorisé, il donne la vraie. */
 let flux = null; const couperMicro = () => { if (flux) flux.getTracks().forEach(p => p.stop()); flux = null; };
 $('b-secours').onclick = async () => { const code = $('saisie').value; couperMicro(); try { flux = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { $('detail').textContent = 'Micro refusé. Autorise-le dans les réglages du navigateur, puis réessaie.'; return; } $('saisie').value = code; rejoindre(); };
+/*@INVITER@*/
+const inviter = Inviter({ titre: 'Le Casse du Capybara', texte: c => `Le Casse du Capybara : je m’infiltre, tu me guides avec ton téléphone. Code ${c}`, arriver: () => { versTel(); $('aide-code').textContent = 'Ton complice t’invite. Touche Rejoindre.'; } });
 net.change = () => {
+  if (role === 'hote') inviter.maj();
   const rate = net.status === 'erreur' && !net.on; if (net.on || rate) couperMicro(); $('p-secours').hidden = !(role === 'client' && rate && net.raison === 'direct' && !/Firefox/.test(navigator.userAgent)); $('detail').textContent = rate ? 'Détail : ' + net.raison + (net.detail ? ' · ' + net.detail : '') : '';
   if (net.err) erreur(net.err); else if (net.status === 'connecte') erreur('');
   if (role === 'hote') { $('code').textContent = net.code || '······'; $('etat-hote').textContent = net.on ? 'Ton complice est connecté.' : net.status === 'attente' ? 'En attente du téléphone…' : net.status === 'parti' ? 'Ton complice est parti. Recharge la page.' : 'Connexion…'; }

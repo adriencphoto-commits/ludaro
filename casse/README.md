@@ -12,3 +12,4 @@ Au casque : stick gauche pour marcher, stick droit pour tourner, gâchette ou po
 - Les réglages (garde, soupçon, durée, courant) sont au début de `source/03-regles.js`.
 - `sons/` : voix du garde, ajoutée à la page par `construire.py`.
 - `source/02-net.js` est la brique réseau commune, reprise de la Joute.
+- Le bouton « Envoyer une invitation » et l'arrivée par lien (`#code`) sont dans `commun/inviter.js`, insérés par `construire.py`.

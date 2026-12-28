@@ -3,6 +3,8 @@ import json, pathlib, time
 ici = pathlib.Path(__file__).parent
 page = ''.join(f.read_text(encoding='utf-8') for f in sorted((ici / 'source').iterdir()))
 page = page.replace('/*@INTERFACE@*/', ''.join((ici.parent / 'commun' / f).read_text(encoding='utf-8') for f in ('polices.css', 'interface.css')))
+assert page.count('/*@INVITER@*/') == 1
+page = page.replace('/*@INVITER@*/', (ici.parent / 'commun' / 'inviter.js').read_text(encoding='utf-8'))
 v = time.strftime('%Y%m%d%H%M', time.gmtime())
 assert page.count("'@V@'") == 1
 page = page.replace("'@V@'", "'" + v + "'")

@@ -13,3 +13,4 @@ Style : affiche de voyage des années 30. Nuages en volume (grappes de boules), 
 - Sons enregistrés (facultatifs) : déposer un fichier du même nom dans `sons/` (voir la liste dans `source/04-son.js`), puis reconstruire. Ceux qui manquent restent synthétisés.
 - `source/02-net.js` est la brique réseau commune, reprise du Casse. En plus, un relais MQTT public (EMQX, HiveMQ) prend la suite quand la liaison directe échoue, par exemple avec Firefox. Il n'y passe que l'état du jeu, sous un jeton tiré au hasard. `source/05-encre.js` est la brique de dessin, reprise du Casse et adoucie.
 - Les épreuves du vol sont dans `source/08b-epreuves.js`, leurs écrans côté tour dans `source/09-page.js`.
+- Le bouton « Envoyer une invitation » et l'arrivée par lien (`#code`) sont dans `commun/inviter.js`, insérés par `construire.py`.

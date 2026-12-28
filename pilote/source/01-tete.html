@@ -48,9 +48,10 @@ body #menu .petit{color:var(--ui-doux);font-size:15px}body #accueil{display:bloc
 <main id="menu"><div id="p-role"><header class="tete"><h1>Le pilote a disparu</h1><p>Comment veux-tu jouer ?</p></header>
 <section class="modes"><button id="b-casque" type="button"><b>J’ai le casque</b><span>je pilote, en VR</span></button><button id="b-tel" type="button"><b>J’ai le téléphone</b><span>je guide depuis la tour</span></button><p id="note">Cinq minutes d’essence pour poser l’avion. Joue assis au casque, dans la même pièce.</p></section><section class="pied2"><button class="lien" id="b-album" type="button"></button><a class="lien" href="credits.html">Crédits</a></section></div>
 <div id="p-hote" hidden><header class="tete"><button class="arriere" type="button" aria-label="Retour" onclick="location.reload()">←</button><h1>Le passager</h1></header>
-<section><div id="ticket"><p>Code à taper sur le téléphone</p><span id="code">······</span></div><p id="etat-hote">Connexion…</p>
+<section><div id="ticket"><p>Code de la partie</p><span id="code">······</span></div><p id="etat-hote">Connexion…</p>
+<button id="b-inviter" class="fort" type="button" hidden>Envoyer une invitation</button><input id="lien" class="lien-partie" readonly hidden aria-label="Lien de la partie, à copier">
 <button id="b-vr" class="fort" hidden>Entrer en VR</button><button id="b-ecran" hidden>Jouer sur cet écran</button><p id="note2" style="color:var(--ui-doux);font-size:16px">Assieds-toi et regarde droit devant toi avant d’entrer.</p></section></div>
-<div id="p-client" hidden><header class="tete"><button class="arriere" type="button" aria-label="Retour" onclick="location.reload()">←</button><h1>La tour</h1><p>Tape le code affiché dans le casque.</p></header>
+<div id="p-client" hidden><header class="tete"><button class="arriere" type="button" aria-label="Retour" onclick="history.replaceState(0,'',location.pathname);location.reload()">←</button><h1>La tour</h1><p id="aide-code">Tape le code affiché dans le casque.</p></header>
 <section><input id="saisie" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000" aria-label="Code à six chiffres"><button id="b-join" class="fort">Rejoindre</button></section></div>
 <p id="erreur" role="status"></p>
 <section id="p-secours" hidden><button id="b-secours" class="fort">Réessayer avec le micro</button><p class="petit">Autoriser le micro permet aux deux appareils de se trouver sur le Wi-Fi. Rien n’est écouté ni enregistré, il s’éteint dès la connexion.</p></section>

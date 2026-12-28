@@ -3,19 +3,22 @@
    PAGE : accueil, écran de la tour, entrée en VR, boucle
    ============================================================ */
 /* page gardée en mémoire par le navigateur : on prend la dernière version avant de commencer */
-const majour = async () => { try { const q = await fetch('version.json?' + Date.now(), { cache: 'no-store' }), v = +(await q.json()).v; if (!role && v > VERSION && !location.search.includes('v=' + v)) location.replace('?v=' + v); } catch (e) { } };
+const majour = async () => { try { const q = await fetch('version.json?' + Date.now(), { cache: 'no-store' }), v = +(await q.json()).v; if (!role && v > VERSION && !location.search.includes('v=' + v)) location.replace('?v=' + v + location.hash); } catch (e) { } };
 majour(); document.addEventListener('visibilitychange', () => { if (!document.hidden && !role) majour(); });
 $('b-album').textContent = `Affiches ${album.n} sur ${LIEUX.length * HEURES.length}`; $('b-album').onclick = () => { $('album').hidden = false; const G = $('cartes'); G.innerHTML = ''; LIEUX.forEach((L, l) => HEURES.forEach((H, i) => { const c = document.createElement('canvas'), n = album.L[l + '-' + i]; c.width = 300; c.height = 402; c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${L.court}, ${H.n}${n ? '' : ', à gagner'}`); peindreAffiche(c.getContext('2d'), 300, 402, l, i, '', n || 0); if (!n) c.className = 'manque'; G.append(c); })); }; $('f-album').onclick = () => { $('album').hidden = true; };
 const erreur = t => { $('erreur').textContent = t || ''; };
 let veille = null; const eveil = async () => { try { veille = await navigator.wakeLock.request('screen'); } catch (e) { } };
-$('b-casque').onclick = async () => { son.init(); setTimeout(creerGants, 60); son.charger(); role = 'hote'; $('p-role').hidden = true; $('p-hote').hidden = false; net.create(); let ok = false; try { ok = !!navigator.xr && await navigator.xr.isSessionSupported('immersive-vr'); } catch (e) { } $('b-vr').hidden = !ok; $('b-ecran').hidden = false; $('b-ecran').className = ok ? '' : 'fort'; };
-$('b-tel').onclick = () => { son.radio = true; son.init(); son.charger(); role = 'client'; $('p-role').hidden = true; $('p-client').hidden = false; $('saisie').focus(); };
-const rejoindre = () => { const c = $('saisie').value.replace(/\D/g, ''); if (c.length !== 6) return erreur('Il faut six chiffres.'); son.init(); erreur('Connexion…'); eveil(); net.join(c); };
+$('b-casque').onclick = async () => { son.init(); setTimeout(creerGants, 60); son.charger(); role = 'hote'; $('p-role').hidden = true; $('p-hote').hidden = false; net.create(); let ok = false; try { ok = !!navigator.xr && await navigator.xr.isSessionSupported('immersive-vr'); } catch (e) { } $('b-vr').hidden = !ok; $('b-ecran').hidden = false; inviter.maj(); };
+const versTel = () => { $('p-role').hidden = true; $('p-client').hidden = false; }; $('b-tel').onclick = () => { son.radio = true; son.init(); son.charger(); role = 'client'; versTel(); $('saisie').focus(); };
+const rejoindre = () => { const c = $('saisie').value.replace(/\D/g, ''); if (c.length !== 6) return erreur('Il faut six chiffres.'); role = 'client'; son.radio = true; son.init(); son.charger(); erreur('Connexion…'); eveil(); net.join(c); };
 $('b-join').onclick = rejoindre; $('saisie').onkeydown = e => { if (e.key === 'Enter') rejoindre(); };
 /* certains Wi-Fi ne relaient pas l'adresse locale masquée par le navigateur. Avec le micro autorisé, il donne la vraie. */
 let flux = null; const couperMicro = () => { if (flux) flux.getTracks().forEach(p => p.stop()); flux = null; };
 $('b-secours').onclick = async () => { const code = $('saisie').value; couperMicro(); try { flux = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { $('detail').textContent = 'Micro refusé. Autorise-le dans les réglages du navigateur, puis réessaie.'; return; } $('saisie').value = code; rejoindre(); };
+/*@INVITER@*/
+const inviter = Inviter({ titre: 'Le pilote a disparu', texte: c => `Le pilote a disparu : je suis dans l’avion, prends la tour de contrôle avec ton téléphone. Code ${c}`, arriver: () => { versTel(); $('aide-code').textContent = 'Un passager t’appelle. Touche Rejoindre.'; } });
 net.change = () => {
+  if (role === 'hote') inviter.maj();
   const rate = net.status === 'erreur' && !net.on; if (net.on || rate) couperMicro(); $('p-secours').hidden = !(role === 'client' && rate && net.raison === 'direct' && !/Firefox/.test(navigator.userAgent)); $('detail').textContent = rate ? 'Détail : ' + net.raison + (net.detail ? ' · ' + net.detail : '') : '';
   if (role === 'client' && net.status === 'recherche' && net.r) erreur('Liaison directe impossible, on passe par le relais…');
   if (net.err) erreur(net.err); else if (net.status === 'connecte') erreur('');
