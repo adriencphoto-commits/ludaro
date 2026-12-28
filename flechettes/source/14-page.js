@@ -33,7 +33,7 @@ function update(now) {
   if (snd.ctx) { const c = scene.activeCamera; snd.listener(c.globalPosition, c.getForwardRay(1).direction, V3.UpReadOnly); }
 }
 function hud() {
-  hudSale = false; const n = essai() ? 1 : M.n; $('joueurs').className = n > 2 ? 'quatre' : ''; $('joueurs').innerHTML = Array.from({ length: n }, (_, e) => `<div class="eq${M.tour === e && n > 1 && enCours() ? ' tour' : ''}" style="--c:${EQUIPES[e].c};--t:${EQUIPES[e].t}"><span></span><b>${essai() ? moyenne(0) : M.s[e]}</b></div>`).join(''); [...$('joueurs').children].forEach((q, e) => { q.firstChild.textContent = essai() ? 'Moyenne' : nomDe(e); });
+  hudSale = false; const n = essai() ? 1 : M.n; $('joueurs').className = n > 2 ? 'quatre' : ''; $('joueurs').innerHTML = Array.from({ length: n }, (_, e) => `<div class="eq${M.tour === e && n > 1 && enCours() ? ' tour' : ''}" style="--c:${EQUIPES[e].c};--t:${EQUIPES[e].t}"><span></span><b>${essai() ? moyenne(0) : M.s[e]}</b></div>`).join(''); [...$('joueurs').children].forEach((q, e) => { q.firstChild.textContent = essai() ? 'Moy.' : nomDe(e); });
   $('volee').hidden = P.phase === 'idle'; $('volee').innerHTML = [0, 1, 2].map(i => M.vol[i] ? `<i class="la">${court(M.vol[i])}</i>` : '<i></i>').join('') + (M.vol.length > 1 ? `<b>${M.vol.reduce((a, z) => a + z.v, 0)}</b>` : ''); if (P.phase === 'idle' && ami()) { $('conseil').hidden = false; $('conseil').textContent = pret ? 'La partie commence…' : `En attente de ${amiNom()}, qui doit appuyer sur Jouer`; }
 }
 scene.onBeforeRenderObservable.add(() => update(performance.now()));

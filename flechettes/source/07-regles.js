@@ -60,4 +60,10 @@ function corriger(p, v, vise, aide) {
   const a = arrivee(p, v), k = AIDES[aide]; if (!k || !a || !vise) return v; const ex = a.x - vise[0], ey = a.y - vise[1], e = Math.hypot(ex, ey); if (e > 1.6 || e < 1e-5) return v;
   const f = Math.min(1, k.max * Math.tanh(e / k.r) / e); return tirVers(p, vise[0] + ex * f, vise[1] + ey * f, Math.max(-v[2], 4.6));
 }
-if (typeof module !== 'undefined') module.exports = { ORDRE, zone, lieuDe, court, long, manche, compterFlechette, suivant, chemin, conseil, FORCE, gauss, arrivee, tirVers, corriger, FACE };
+/* le lancer du bras, avec aide : même direction, mais une course tendue, et plus vive si le bras l'est.
+   Lancer droit sur la case ou un peu au-dessus, c'est aussi juste : seul ce qui dépasse compte comme une erreur. */
+function bras(p, v, vise, aide) {
+  if (!aide || !vise || v[2] > -0.5) return v; const elan = Math.min(9.5, Math.hypot(v[2], 4.8)), k = elan / -v[2], a = arrivee(p, v.map(q => q * k)); if (!a) return v; const chute = G / 2 * a.t * a.t * (aide === 2 ? 1 : 0.5), bas = a.y - vise[1], haut = bas + chute;
+  const ey = (bas > 0 ? bas : haut < 0 ? haut : 0) + 0.15 * (bas + chute / 2); return corriger(p, tirVers(p, a.x, vise[1] + ey, elan), vise, aide);
+}
+if (typeof module !== 'undefined') module.exports = { ORDRE, zone, lieuDe, court, long, manche, compterFlechette, suivant, chemin, conseil, FORCE, gauss, arrivee, tirVers, corriger, bras, FACE };
