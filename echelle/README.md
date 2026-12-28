@@ -1,0 +1,9 @@
+# La Courte Échelle
+
+Jeu de plateau sur écran. Deux clans de trois nains traversent la forêt et grimpent à la mine. Le premier qui y met ses trois nains gagne. Contre un bot ou à deux sur le même écran. Pas de mode casque pour l'instant.
+
+- Modifier `source/`, puis `python3 construire.py`.
+- `01-regles.js` : cases (`PLAN`), chantiers, 16 cartes (`CARTES`), déplacements, bots.
+- `04-plateau.js` : relief, décor, pièces, figurines. `05b-humour.js` : répliques. `06-jeu.js` : déroulé et caméra.
+- `03-nains.js` est cuit. Pour changer un nain : `outils/nains.sculpture.js`, puis `node outils/cuire.js 0.95`.
+- `03b-cartes.js` contient les illustrations, photographiées sur le plateau.

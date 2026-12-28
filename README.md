@@ -4,13 +4,13 @@ Page d'accueil des jeux AR et VR de Ludaro, à ouvrir dans le navigateur du Ques
 
 **Ouvrir : https://adriencphoto-commits.github.io/ludaro/**
 
-Chaque jeu a son propre dépôt : `babyfoot` (avec l'air hockey), `echecs` (avec les dames, le quatre à la suite et la chicane), `shuffleboard`, `palet` (avec les quilles finlandaises), `flipper` et `joute` (le Triathlon médiéval). Les Fléchettes, Le Casse du Capybara et Le pilote a disparu sont ici, dans `flechettes/`, `casse/` et `pilote/`.
+Chaque jeu a son propre dépôt : `babyfoot` (avec l'air hockey), `echecs` (avec les dames, le quatre à la suite et la chicane), `shuffleboard`, `palet` (avec les quilles finlandaises), `flipper` et `joute` (le Triathlon médiéval). Les Fléchettes, Le Casse du Capybara, Le pilote a disparu et La Courte Échelle sont ici, dans `flechettes/`, `casse/`, `pilote/` et `echelle/`.
 
 Pour ajouter un jeu, copie une ligne `<a>` dans `index.html`, dépose son image dans `img/` (960 x 720, format webp) et remplis ses étiquettes. Les filtres, le tri et les étiquettes affichées en découlent.
 
 | Attribut | Valeurs |
 |---|---|
-| `data-casque` | `ar`, `vr`, ou les deux séparés par une espace |
+| `data-casque` | `ar`, `vr`, ou les deux séparés par une espace, vide pour un jeu à l'écran seulement |
 | `data-joueurs` | `solo`, `ligne` (à deux en ligne), `ecran` (à deux sur le même écran), `piece` (à deux dans la même pièce, casque et téléphone, sans bouton de filtre) |
 | `data-type` | une seule valeur : `arcade`, `plateau`, `lancer`, `combat` |
 | `data-date` | première mise en ligne, par exemple `2026-12-26T22:36` |
@@ -19,4 +19,4 @@ Un nouveau type demande aussi un bouton dans `#types`.
 
 ## Interface commune
 
-`commun/interface.css` est l'original de l'interface des menus, partagée par tous les jeux (modèle : le Babyfoot). `commun/polices.css` contient Abril Fatface et Jost. Les Fléchettes, Le Casse et Le pilote a disparu les intègrent à la construction. Après un changement, recopier `interface.css` dans `echecs`, `shuffleboard`, `palet`, `joute` et `flipper`, puis reconstruire chaque jeu.
+`commun/interface.css` est l'original de l'interface des menus, partagée par tous les jeux (modèle : le Babyfoot). `commun/polices.css` contient Abril Fatface et Jost. Les Fléchettes, Le Casse, Le pilote a disparu et La Courte Échelle les intègrent à la construction. Après un changement, recopier `interface.css` dans `echecs`, `shuffleboard`, `palet`, `joute` et `flipper`, puis reconstruire chaque jeu.

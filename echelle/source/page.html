@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>La Courte Échelle</title>
+<meta name="claude:search" content="Jeu de société en 3D et en français. Deux clans de trois nains traversent une grande forêt puis grimpent une montagne enneigée en relief jusqu'à la mine. À chaque tour, on pioche une carte, on lance le dé et on avance un nain. Seize cartes pour poser échelles et ponts, tendre des pièges ou déclencher une avalanche. Contre un bot ou à deux sur le même écran, avec des figurines de guerriers nains peintes, des haches, des barbes tressées et beaucoup de mauvaise foi.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+/*@POLICES@*/
+/*@INTERFACE@*/
+:root{color-scheme:dark;--ui-fond:#2c1d13;--ui-fond2:#432d1d;--ui-texte:#f8ecd2;--ui-doux:#d3bd9a;--ui-filet:rgba(248,236,210,.30);--ui-accent:#ffcf5a;--ui-voile:rgba(255,207,90,.14);--ui-fort:#ffcf5a;--ui-surfort:#2a1709;--c0:#cf3d2e;--c1:#3a78c2}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0;background:#120c08;color:var(--ui-texte);font:400 17px/1.35 var(--ui-police);overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+[hidden]{display:none!important}button{font:inherit;color:inherit;cursor:pointer}
+#vue{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;outline:0}
+#attente{position:fixed;inset:0;z-index:50;display:grid;place-content:center;text-align:center;background:#120c08;font:400 34px/1.1 var(--ui-titre)}#attente small{font:400 17px/1.4 var(--ui-police);color:var(--ui-doux);margin-top:10px}
+body #menu #regles li{margin:9px 0}body #menu #regles i{color:var(--ui-doux)}body #menu #regles h3{font:400 24px/1.1 var(--ui-titre);margin:20px 0 6px}body #menu #regles ul{margin:0;padding-left:20px}
+</style></head><body>
+<canvas id="vue" aria-label="Plateau de jeu en relief"></canvas>
+<div id="attente">La Courte Échelle<small>On peigne les barbes…</small></div>
+<style>
+#jeu{position:fixed;inset:0;pointer-events:none;z-index:2}
+#hautB{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:10px;right:10px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
+.clan{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:4px 12px;border-radius:8px;background:var(--k);font-weight:600;border:2px solid transparent;opacity:.78;box-shadow:0 3px 12px #0007}.clan.trait{opacity:1;border-color:var(--ui-accent)}.clan span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.clan u{display:flex;gap:4px;text-decoration:none;flex:none}.clan i{width:12px;height:16px;background:#0005;clip-path:polygon(50% 0,100% 78%,100% 100%,0 100%,0 78%)}.clan i.ok{background:var(--ui-accent)}
+#bPause,#entier{pointer-events:auto;min-height:44px;border-radius:8px;border:1px solid var(--ui-filet);background:var(--ui-fond);padding:0 14px}
+#entier{position:absolute;right:10px;top:calc(64px + env(safe-area-inset-top,0px));font-size:15px}
+#dit{position:absolute;left:50%;top:calc(66px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);background:#f8ecd2;color:#2a1709;font:400 20px/1.15 var(--ui-titre);padding:9px 16px;border-radius:8px;box-shadow:0 4px 16px #0008}#dit:empty{display:none}
+#basB{position:absolute;left:0;right:0;bottom:0;padding:26px 6px calc(8px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,#120c08cc 34%)}
+#aide{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;max-width:620px;margin:0 auto 18px;padding:0 8px;position:relative;z-index:3;line-height:1.2;text-align:center;text-shadow:0 1px 4px #000}#conseil{min-height:2.4em;display:grid;place-items:center}
+#boutons{display:flex;gap:8px;justify-content:center;min-height:46px}#boutons button{pointer-events:auto;border-radius:8px;font-weight:600;min-height:46px;padding:0 16px;border:1px solid var(--ui-filet);background:var(--ui-fond);text-shadow:none}#deJ{width:46px;height:46px;flex:none;filter:drop-shadow(0 3px 4px #0008)}#deJ svg{width:100%;height:100%;display:block}#deJ b{display:grid;place-items:center;height:100%;border-radius:9px;background:#f6e9cd;color:#2a1709;font:400 30px/1 var(--ui-titre);text-shadow:none}#chiffres{display:flex;gap:5px}#boutons #chiffres button{padding:0;width:44px}
+#boutons #lancer,#boutons #jouer{background:var(--ui-fort);color:var(--ui-surfort);border:0;padding:0 30px}#boutons .actif{border-color:var(--ui-accent);background:var(--ui-fond2)}
+#main{display:flex;justify-content:center;gap:0;height:calc(calc(min(88vw,520px)/var(--n,5))*1.42 + 8px);transition:transform .3s,filter .3s}#main.attente{transform:translateY(38%);filter:brightness(.55)}
+#main button{pointer-events:auto;border:0;background:none;padding:0;width:calc(min(88vw,520px)/var(--n,5));margin:0 1px;transform:translateY(var(--y)) rotate(var(--r));transform-origin:50% 120%;transition:transform .18s}#main .vide .carte{filter:saturate(.25) brightness(.62)}
+#main .neuve{animation:neuve .5s ease-out}@keyframes neuve{from{transform:translateY(-120px) rotate(20deg) scale(.7);opacity:0}}#main .prise{transform:translateY(-12px) scale(1.05);z-index:2}#main .part{transform:translateY(-60vh) scale(.6);opacity:0;transition:transform .35s ease-in,opacity .35s}#main button:focus-visible .carte{outline:3px solid var(--ui-accent)}
+.carte{--g:#4f7434;container-type:inline-size;position:relative;display:flex;flex-direction:column;width:100%;aspect-ratio:1/1.42;background:#f6e9cd;color:#2a1709;border-radius:7cqw;border:0;padding:4.5%;box-shadow:0 3px 10px #0009,inset 0 0 0 1px #0002;border-radius:8px;text-align:center}.carte.aide{--g:#b27a1a}.carte.coup{--g:#a8321f}
+.carte img{width:100%;aspect-ratio:1/.92;object-fit:cover;border-radius:4px;display:block;box-shadow:0 0 0 1.5px var(--g)}.carte b{font:400 13.4cqw/1.02 var(--ui-titre);flex:1;display:grid;place-items:center}.carte em{display:none;font-style:normal;font-size:7.6cqw;line-height:1.16;padding-bottom:4cqw}
+.carte i{position:absolute;left:0;top:0;width:33cqw;height:33cqw;border-radius:8px 0 50% 0;background:var(--g);color:#fff6df;font:400 24cqw/30cqw var(--ui-titre);font-style:normal}
+#montre{position:absolute;left:50%;top:44%;width:min(56vw,240px);transform:translate(-50%,-50%);animation:sort .32s ease-out}#montre em{display:block;padding-bottom:2cqw}#montre q{display:block}.carte q{display:none;quotes:'« ' ' »';font-style:italic;font-size:7.2cqw;line-height:1.16;color:#7a4a22;padding-bottom:4cqw}#montre b{font-size:11.5cqw}@keyframes sort{from{transform:translate(-50%,-130%) rotate(-14deg) scale(.4);opacity:0}}
+#passe{position:fixed;inset:0;z-index:5;pointer-events:auto;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:24px;background:color-mix(in srgb,var(--k) 88%,#000)}#passe[data-j="0"]{--k:var(--c0)}#passe[data-j="1"]{--k:var(--c1)}#passe b{font:400 40px/1.05 var(--ui-titre)}#passe button{background:#f8ecd2;color:#2a1709;border:0;border-radius:8px;font-weight:600;min-height:54px;padding:0 28px}
+@media(orientation:landscape){#basB{left:auto;top:62px;width:min(340px,38vw);display:flex;flex-direction:column;justify-content:center;gap:10px;padding:0 14px 10px 0;background:none}#aide{flex-direction:column;text-align:center;margin:0;background:var(--ui-fond);border:1px solid var(--ui-filet);border-radius:8px;padding:10px 12px;width:100%}#boutons{flex-wrap:wrap}#boutons button{flex:1}#main{height:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));justify-content:center;gap:8px}#main button{width:100%;margin:0;transform:none}#main.attente{transform:none}#main .prise{transform:none}#main .prise .carte{outline:4px solid var(--ui-accent)}#entier{right:auto;left:10px}#hautB{max-width:640px}#dit{left:calc(50% - min(155px,19vw))}#montre{left:calc(50% - min(155px,19vw))}}
+@media(orientation:landscape) and (max-height:520px){#basB{top:0;gap:6px;padding-bottom:4px;width:min(330px,42vw)}#main{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#main em{display:none}#main b{font-size:13.4cqw}#hautB{max-width:52vw}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<div id="jeu" hidden><div id="hautB"><div class="clan" id="s0" style="--k:var(--c0)"></div><button id="bPause">Menu</button><div class="clan" id="s1" style="--k:var(--c1)"></div></div>
+<button id="entier" hidden>Vue entière</button><div id="dit" aria-live="polite"></div><div id="montre" hidden></div>
+<div id="basB"><div id="aide"><span id="conseil"></span><div id="boutons"><span id="deJ" hidden></span><button id="lancer" hidden>Lancer le dé</button><span id="chiffres" hidden><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button></span><button id="jouer" hidden>Jouer</button><button id="finir" hidden>Finir le tour</button></div></div><div id="main"></div></div>
+<div id="passe" hidden><b id="passeT"></b><span>Passe le téléphone. Et on ne regarde pas les cartes, on vous voit.</span><button id="passeOk">Voir mes cartes</button></div></div>
+<a id="biblio" href="https://adriencphoto-commits.github.io/ludaro/" hidden>← Tous les jeux</a>
+<div id="menu" hidden>
+<div id="accueil"><div id="tete"><h1 style="grid-column:1/-1">La Courte Échelle</h1><p>Trois nains, une montagne, et l'autre clan qui veut dîner le premier.</p></div>
+<section class="modes"><button id="reprendre" class="premier" hidden><b>Reprendre</b><span>La partie en cours</span></button><button data-m="0"><b>Contre Marcel</b><span>Facile, surtout après sa troisième chope</span></button><button data-m="1"><b>Contre Mado</b><span>Coriace, avec une barbe et un plan</span></button><button data-m="2"><b>Contre Nino</b><span>Rusé, il compte tes cartes et tes bières</span></button><button data-m="d"><b>À deux, même écran</b><span>On se passe le téléphone, sans tricher</span></button></section>
+<div id="pied"><button class="lien" id="maj" hidden>Nouvelle version, recharger</button><button class="lien versRegles" data-de="accueil">Règles du jeu</button><button class="lien son"></button><a class="lien" id="cred" href="credits.html" hidden>Crédits</a></div></div>
+<div id="pauseE" hidden><div class="tete"><h2 style="grid-column:1/-1">Pause</h2></div><section><button class="fort" id="continuer">Reprendre</button><button class="versRegles" data-de="pauseE">Règles du jeu</button><button class="son"></button><button id="quitter">Quitter la partie</button></section></div>
+<div id="fin" hidden><div class="tete"><h2 id="finT" style="grid-column:1/-1"></h2><p id="finP"></p></div><section><button class="fort" id="rejouer">Rejouer</button><button id="finM">Retour à l'accueil</button></section></div>
+<div id="regles" hidden><div class="tete"><h2 style="grid-column:1/-1">Règles du jeu</h2></div><section><ul>
+<li><b>But :</b> faire entrer tes trois nains dans la mine avant l'autre clan.</li>
+<li><b>À ton tour,</b> tu pioches une carte, tu lances le dé et tu avances un nain, de ce nombre de pas au plus.</li>
+<li><b>Une carte par tour,</b> si tu veux, avant ou après le dé. Tu en gardes cinq au maximum.</li>
+<li><b>Ce que tu construis sert à tout le monde.</b> Fanion jaune pour les échelles, bleu pour les ponts.</li>
+<li><b>Glace et mousse :</b> on peut les traverser, mais si on s'y arrête, on glisse jusqu'au dernier abri.</li>
+<li><b>Marais et ronces :</b> le nain qui y entre s'arrête net.</li>
+<li><b>Bousculer :</b> arrive sur un nain adverse seul, et il recule d'une case. Deux nains ensemble ne se bousculent pas.</li>
+<li><b>La courte échelle :</b> deux de tes nains au pied d'un fanion jaune ? L'un hisse l'autre en haut, quel que soit le dé.</li>
+<li><b>Les abris,</b> ce sont les grandes dalles. Personne ne peut t'y toucher.</li></ul><h3>Les 16 cartes</h3><ul id="listeC"></ul><button class="fort" id="regOk">Compris</button></section></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/babylonjs@9.38.1/babylon.js" integrity="sha384-XfXiVN6DZt3wb36Y5cmq7/BNklkkZPfLx6z/nsqk3MHwiB/bPdnEs6Yagwa9aaEq" crossorigin="anonymous"></script>
+<script>
+const VERSION = +'@V@';
+/*@SRC@*/
+if (window.BABYLON) { const go = () => setTimeout(demarrer, 30); (document.fonts?.load ? Promise.race([document.fonts.load('40px "Abril Fatface"'), attendre(1500)]) : Promise.resolve()).then(go, go); } else $('attente').innerHTML = 'Le moteur 3D n\'a pas pu se charger.<small>Vérifie ta connexion, puis recharge la page.</small>';
+</script></body></html>
