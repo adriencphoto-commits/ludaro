@@ -9,3 +9,4 @@ Jeu de plateau, sur écran ou en AR sur Quest. Deux clans de trois nains travers
 - `03b-cartes.js` contient les illustrations, photographiées sur le plateau.
 - `outils/trace.py` dessine le parcours : `python3 trace.py ecrire` met à jour les cases dans `01-regles.js` et donne `LIEUX` dans `lieux.txt`, à coller dans `04-plateau.js`.
 - `03c-roche.js` : image de la roche, peinte par `python3 outils/roche.py` (numpy, scipy, Pillow, node). À relancer si `hauteur`, le sentier ou `sol` changent, avant `construire.py`.
+- `03b-cartes.js` : les 24 emblèmes dorés et les trois cuirs, dessinés par `python3 outils/cartes.py`.

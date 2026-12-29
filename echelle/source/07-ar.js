@@ -14,9 +14,10 @@ function ModeAR(J) {
 
   /* ---------- cartes ---------- */
   const images = {}, textures = {};
-  function carteTex(c) { if (textures[c]) return textures[c]; const t = textures[c] = new B.DynamicTexture('carte-' + c, { width: 360, height: 511 }, scene, true), g = t.getContext(), [nom, effet, , genre] = CARTES[c], bord = { pas: '#4f7434', aide: '#b27a1a', coup: '#a8321f' }[genre]; t.hasAlpha = true; t.anisotropicFilteringLevel = 8;
-    const peindre = () => { g.clearRect(0, 0, 360, 511); rr(g, 2, 2, 356, 507, 24); g.fillStyle = '#f6e9cd'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#8b6a40'; g.stroke(); g.save(); rr(g, 16, 16, 328, 262, 14); g.clip(); g.fillStyle = '#c9b083'; g.fillRect(16, 16, 328, 262); if (images[c] && images[c].complete) g.drawImage(images[c], 0, 8, 360, 278); g.restore(); rr(g, 16, 16, 328, 262, 14); g.lineWidth = 7; g.strokeStyle = bord; g.stroke(); ecrire(g, nom, 180, 316, 45, '#2a1709', 'center', TITRE, 400, 326); const L = couper(g, effet, 28, 318), h = L.length > 4 ? 29 : 33; L.forEach((l, i) => ecrire(g, l, 180, 366 + i * h, L.length > 4 ? 26 : 28, '#4a2f18', 'center', FONT, 500, 326)); t.update(); };
-    if (!images[c]) { const i = images[c] = new Image(); i.onload = peindre; i.src = ART[c]; } peindre(); return t; }
+  const image = (cle, src, f) => { let i = images[cle]; if (!i) { i = images[cle] = new Image(); i.src = src; } if (!i.complete) i.addEventListener('load', f, { once: true }); return i; };
+  function carteTex(c) { if (textures[c]) return textures[c]; const t = textures[c] = new B.DynamicTexture('carte-' + c, { width: 480, height: 681 }, scene, true), g = t.getContext(), [nom, effet, , genre] = CARTES[c]; t.hasAlpha = true; t.anisotropicFilteringLevel = 8;
+    const peindre = () => { const cuir = image('cuir-' + genre, CUIR[genre], peindre), art = image(c, ART[c], peindre); g.clearRect(0, 0, 480, 681); g.save(); rr(g, 1, 1, 478, 679, 28); g.clip(); g.fillStyle = '#2a1a10'; g.fillRect(0, 0, 480, 681); if (cuir.complete) g.drawImage(cuir, 0, 0, 480, 681); if (art.complete) g.drawImage(art, 24, 20, 432, 397); g.restore(); ecrire(g, nom, 240, 448, 58, '#f6d98c', 'center', TITRE, 400, 410); const L = couper(g, effet, 36, 400), n = L.length > 3; L.forEach((l, i) => ecrire(g, l, 240, 506 + i * (n ? 37 : 42), n ? 32 : 36, '#f8ecd2', 'center', FONT, 500, 408)); t.update(); };
+    peindre(); return t; }
   const main = [...Array(5)].map((_, i) => { const m = B.MeshBuilder.CreatePlane('carte-ar' + i, { width: 0.078, height: 0.1107 }, scene), q = lum('carte-ar' + i, '#000000'); q.backFaceCulling = false; m.material = q; m.parent = hud; m.isPickable = false; m.isVisible = false; m.alphaIndex = 700; return { m, q, k: '', chaud: false, h: 0 }; });
 
   /* ---------- mains ---------- */
