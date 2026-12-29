@@ -67,7 +67,9 @@ body #menu .identite .c button{width:44px;min-height:44px;padding:0;border-radiu
 #vue{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;outline:0}
 #attente{position:fixed;inset:0;z-index:50;display:grid;place-content:center;text-align:center;background:#120c08;font:400 34px/1.1 var(--ui-titre)}#attente small{font:400 17px/1.4 var(--ui-police);color:var(--ui-doux);margin-top:10px}
 body #menu #regles li{margin:9px 0}body #menu #regles i{color:var(--ui-doux)}body #menu #regles h3{font:400 24px/1.1 var(--ui-titre);margin:20px 0 6px}body #menu #regles ul,body #menu #regles ol{margin:0;padding-left:20px}body #menu #regles p{margin:6px 0}body #menu #regles .cases{list-style:none;padding:0}body #menu #regles .cases li{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center}
-</style></head><body>
+</style><script data-goatcounter="https://ludaro.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</head><body>
 <canvas id="vue" aria-label="Plateau de jeu en relief"></canvas>
 <div id="attente">La Courte Échelle<small>On peigne les barbes…</small></div>
 <style>
@@ -142,7 +144,7 @@ body #menu #regles li{margin:9px 0}body #menu #regles i{color:var(--ui-doux)}bod
 </script>
 <script src="https://cdn.jsdelivr.net/npm/babylonjs@9.38.1/babylon.js" integrity="sha384-XfXiVN6DZt3wb36Y5cmq7/BNklkkZPfLx6z/nsqk3MHwiB/bPdnEs6Yagwa9aaEq" crossorigin="anonymous"></script>
 <script>
-const VERSION = +'202612291427';
+const VERSION = +'202612292245';
 /* RÈGLES de La Courte Échelle. Aucune dépendance à l'affichage.
    Un tour : on pioche une carte, on lance le dé, on avance un nain d'exactement ce nombre, toujours vers la mine. Une carte jouable, avant ou après le dé.
    Une seule punition partout : retour au dernier abri (glace, bousculade, trappe, boule de neige, avalanche).

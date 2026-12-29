@@ -94,6 +94,8 @@ p{margin:0}[hidden]{display:none!important}button{cursor:pointer}
 /* le lien d'abord, le code en petit ; au casque, le code reste grand */
 body:not(.casque) #menu :is(#ticket,#moncode){background:none;color:var(--ui-doux);padding:0;display:flex;align-items:baseline;justify-content:center;gap:10px}body:not(.casque) #menu :is(#ticket,#moncode) p{opacity:1;font-size:16px}body:not(.casque) #menu #lecode{font-size:26px;letter-spacing:.1em;text-indent:0;margin:0;color:var(--ui-texte)}
 </style>
+<script data-goatcounter="https://ludaro.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
 </head>
 <body data-etat="accueil">
 <canvas id="vue" aria-label="Cible de fléchettes dans un bistrot, en 3D"></canvas>
@@ -256,7 +258,7 @@ class Voice {
   quit() { this.cut(); if (this.stream) for (const t of this.stream.getTracks()) t.stop(); this.stream = null; this.mic = false; this.err = ''; }
 }
 
-const VERSION = +'202612291427' || 1;
+const VERSION = +'202612292245' || 1;
 /* à augmenter seulement quand les messages échangés changent : deux versions de même PROTO jouent ensemble */
 const PROTO = 3;
 /* le jeu en ligne de deux à quatre : ludaro/commun/salon.js, inséré par construire.py */
