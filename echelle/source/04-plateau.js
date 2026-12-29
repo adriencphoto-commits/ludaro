@@ -22,13 +22,17 @@ const ANCRES = (() => { const L = []; for (const [A, B] of SEGS) for (let t = 0;
   // crêtes, flancs et pied de la montagne
   L.push([-0.150, 0.432, 0.405, 3], [-0.232, 0.412, 0.350, 1.8], [-0.070, 0.428, 0.440, 2.6], [0.020, 0.424, 0.448, 2.6], [0.105, 0.426, 0.425, 2], [0.180, 0.420, 0.400, 2], [0.258, 0.410, 0.330, 1.8], [0.276, 0.330, 0.262, 1.2], [0.278, 0.210, 0.150, 1.2], [-0.264, 0.310, 0.215, 1.6], [-0.264, 0.190, 0.105, 1.4], [-0.254, 0.076, 0.012, 2], [-0.090, 0.018, 0.016, 1.2], [0.040, 0.016, 0.018, 1.2], [0.120, 0.024, 0.020, 1.2], [0.190, 0.030, 0.024, 1.2]); return L; })();
 const PLATS = CASES.filter(c => c.type !== 'tronc').map(c => [c.i, c.type === 'camp' ? 0.052 : c.type === 'mine' ? 0.027 : c.sur ? 0.0265 : 0.0212]);
+// Rochers à facettes : chaque bloc est un plan incliné, les arêtes sont franches.
+const alea = (i, j, k) => { let h = Math.imul(i + 137, 374761393) ^ Math.imul(j + 911, 668265263) ^ Math.imul(k + 17, 1274126177); h = Math.imul(h ^ (h >>> 13), 1103515245); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+function facettes(x, y, k) { const X = Math.floor(x), Y = Math.floor(y); let w = 0, v = 0; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const a = X + i, b = Y + j, dx = x - a - 0.15 - 0.7 * alea(a, b, k), dy = y - b - 0.15 - 0.7 * alea(a, b, k + 1), q = Math.exp(-13 * (Math.abs(dx) * 0.6 + Math.abs(dy) * 0.5 + Math.hypot(dx, dy) * 0.5)); w += q; v += q * (alea(a, b, k + 2) - 0.5 + dx * (alea(a, b, k + 3) - 0.5) * 1.3 + dy * (alea(a, b, k + 4) - 0.5) * 1.3); } return v / w; }
+const PAROIS = SITES.filter((_, n) => estEch(n)).map(([a, b]) => [POS[a], POS[b]]), distParoi = (x, z) => { let m = 9; for (const [A, B] of PAROIS) m = Math.min(m, versSeg(x, z, A, B)[0]); return m; };
 function hauteur(x, z) {
   const foret = 0.010 + fbm(x * 14, z * 14) * 0.010 - 0.005 * lisse(0.055, 0.025, distMarais(x, z)), dr = distRiv(x, z); let h = foret;
   if (z > 0.004) {
     let s = 0, w = 0, dp = 9, hp = 0; for (const a of ANCRES) { const d = (x - a[0]) ** 2 + (z - a[1]) ** 2, q = a[3] / (d * d + 2e-8); s += a[2] * q; w += q; } let m = s / w;
     for (const [A, B] of SEGS) { const [d, y] = versSeg(x, z, A, B); if (d < dp) { dp = d; hp = y; } }
-    const libre = lisse(0.016, 0.042, dp), strate = 0.026, q = m / strate + (fbm(x * 13, z * 13) - 0.5) * 1.8, e = Math.floor(q), f = q - e; // strates de roche
-    m += (((e + lisse(0.12, 0.88, f)) * strate - (q * strate)) * 0.62 + (fbm(x * 26, z * 26) - 0.5) * 0.034 * lisse(0.03, 0.12, m)) * libre;
+    const libre = lisse(0.015, 0.034, dp), gx = x + (fbm(x * 20, z * 20) - 0.5) * 0.02, gy = m * 0.8 + z * 0.35, haut = lisse(0.03, 0.10, m) * (0.25 + 0.75 * lisse(0.012, 0.032, distParoi(x, z)));
+    m += (facettes(gx * 17, gy * 21, 3) * 0.026 + facettes(gx * 41, gy * 48, 9) * 0.008 + (fbm(x * 9, z * 9) - 0.5) * 0.016) * libre * haut + lisse(0.36, 0.42, z) * facettes(x * 26, 0.5, 21) * 0.055;
     m = hp + (m - hp) * lisse(0.014, 0.028, dp); const c = Math.min(x + BORD.x, BORD.x - x, BORD.z1 - z); m = foret + (m - foret) * lisse(-0.004, 0.030, c + (fbm(x * 40, z * 40) - 0.5) * 0.016);
     h = foret + (Math.max(m, foret * 0.7) - foret) * lisse(0.008, 0.046, z);
   }
@@ -42,23 +46,22 @@ const PENTES = SITES.map(([a, b], n) => { const ec = estEch(n); const A = POS[a]
   p.en = t => [p.x0 + ux * p.l * t, p.y0 + (p.y1 - p.y0) * t + p.haut * Math.min(1, t * 5, (1 - t) * 5) + (ec ? 0 : -0.003 * Math.sin(t * Math.PI)), p.z0 + uz * p.l * t]; return p; });
 PENTES.forEach(p => { const m = p.en(0.45); POS.push([m[0], m[2], m[1]]); });
 const distSite = (x, z) => { let m = 9; for (const p of PENTES) m = Math.min(m, versSeg(x, z, [p.x0, p.z0, 0], [p.x0 + p.ux * p.l, p.z0 + p.uz * p.l, 0])[0]); return m; };
-function creerTerrain(scene) {
-  const nx = 176, nz = 284, pos = [], nor = [], col = [], uv = [], ind = [], H = new Float32Array((nx + 1) * (nz + 1)), X = i => -BORD.x + 2 * BORD.x * i / nx, Z = j => BORD.z0 + (BORD.z1 - BORD.z0) * j / nz, at = (i, j) => H[clamp(j, 0, nz) * (nx + 1) + clamp(i, 0, nx)];
-  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) H[j * (nx + 1) + i] = hauteur(X(i), Z(j));
-  { const S = H.slice(); for (let j = 1; j < nz; j++) for (let i = 1; i < nx; i++) { if (Z(j) < 0.012) continue; const k = j * (nx + 1) + i; H[k] = S[k] * 0.4 + (S[k - 1] + S[k + 1] + S[k - nx - 1] + S[k + nx + 1]) * 0.15; } } // adoucit les dents de scie
-  const px = 2 * BORD.x / nx, mel = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t), P = ['#3a5526', '#587531', '#54492c', '#9a7a4c', '#565049', '#8d877b', '#dfe7ec', '#8f6f45', '#4a3a28'].map(lin);
+const mel = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t), TEINTES = ['#3a5526', '#587531', '#8f6f45', '#4a3a28', '#dfe7ec'].map(lin);
+// sol sans la roche : herbe, sentier (et sa part), vase des rives
+function sol(x, z, h) { const P = TEINTES, n = fbm(x * 30, z * 30), n2 = bruitFixe(x * 120, z * 120), v = Math.max(lisse(0.032, 0.016, distRiv(x, z)), lisse(0.036, 0.018, distMarais(x, z) + (n2 - 0.5) * 0.012)) * 0.85;
+  return { herbe: mel(P[0], P[1], clamp(n * 1.5 - 0.25 + (n2 - 0.5) * 0.4, 0, 1)), sentier: h > 0.19 ? mel(P[2], P[4], 0.25) : P[2], part: lisse(0.0140, 0.0085, distSentier(x, z) + (n2 - 0.5) * 0.005) * 0.85, vase: P[3], v }; }
+/* La forêt est peinte point par point. La montagne porte une image de roche calculée pour elle par outils/roche.py (ROCHE, ROCHE_N). */
+const ZM = 0.004;
+function creerMorceau(scene, nom, nx, nz, z0, z1, mont) {
+  const pos = [], nor = [], col = [], uv = [], ind = [], W = nx + 3, H = new Float32Array(W * (nz + 3)), X = i => -BORD.x + 2 * BORD.x * i / nx, Z = j => z0 + (z1 - z0) * j / nz, px = 2 * BORD.x / nx, pz = (z1 - z0) / nz, at = (i, j) => H[(j + 1) * W + i + 1];
+  for (let j = -1; j <= nz + 1; j++) for (let i = -1; i <= nx + 1; i++) H[(j + 1) * W + i + 1] = hauteur(clamp(X(i), -BORD.x, BORD.x), Math.min(Z(j), BORD.z1));
+  if (mont) { const S = H.slice(); for (let j = 1; j < nz + 2; j++) for (let i = 1; i < W - 1; i++) { const k = j * W + i; H[k] = S[k] * 0.5 + (S[k - 1] + S[k + 1] + S[k - W] + S[k + W]) * 0.125; } } // casse les dents de scie
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
-    const x = X(i), z = Z(j), h = at(i, j), gx = (at(i + 1, j) - at(i - 1, j)) / (2 * px), gz = (at(i, j + 1) - at(i, j - 1)) / (2 * px), l = Math.hypot(gx, 1, gz), pente = 1 - 1 / l, n = fbm(x * 30, z * 30), n2 = bruitFixe(x * 120, z * 120);
-    const creux = (at(i + 3, j) + at(i - 3, j) + at(i, j + 3) + at(i, j - 3)) / 4 - h, fin = (at(i + 1, j) + at(i - 1, j) + at(i, j + 1) + at(i, j - 1)) / 4 - h, dr = distRiv(x, z), ds = distSentier(x, z);
-    let c = mel(P[0], P[1], clamp(n * 1.5 - 0.25 + (n2 - 0.5) * 0.4, 0, 1)); const mont = lisse(0.034, 0.060, h + (n - 0.5) * 0.03) * lisse(0.010, 0.048, z); // herbe, puis roche
-    const roche = mel(P[4], P[5], clamp(0.35 + (n - 0.5) * 1.6 + 0.25 * Math.sin(h * 420 + n * 9), 0, 1)); c = mel(c, roche, Math.max(mont * lisse(0.02, 0.16, pente + mont * 0.12), lisse(0.12, 0.3, pente)));
-    c = mel(c, P[6], lisse(0.175, 0.285, h + (n - 0.5) * 0.09) * lisse(0.42, 0.18, pente)); // neige sur les replats
-    c = mel(c, h > 0.19 ? mel(P[7], P[6], 0.25) : P[7], lisse(0.0140, 0.0085, ds + (n2 - 0.5) * 0.005) * 0.85); c = mel(c, P[8], Math.max(lisse(0.032, 0.016, dr), lisse(0.036, 0.018, distMarais(x, z) + (n2 - 0.5) * 0.012)) * 0.85);
-    // peinture de figurine : lavis sombre dans les creux, brossage clair sur les arêtes
-    const k = clamp(1 - creux * 62 - Math.max(0, fin) * 170, 0.30, 1.0) * (1 + clamp(-creux * 60 - fin * 160, 0, 0.55)); pos.push(x, h, z); nor.push(-gx / l, 1 / l, -gz / l); col.push(c[0] * k, c[1] * k, c[2] * k, 1); uv.push(x * 9, z * 9 + h * 6);
-  }
+    const x = X(i), z = Z(j), h = at(i, j), gx = (at(i + 1, j) - at(i - 1, j)) / (2 * px), gz = (at(i, j + 1) - at(i, j - 1)) / (2 * pz), l = Math.hypot(gx, 1, gz); pos.push(x, h, z); nor.push(-gx / l, 1 / l, -gz / l);
+    if (mont) { col.push(1, 1, 1, 1); uv.push((x + BORD.x) / (2 * BORD.x), (z - z0) / (z1 - z0)); continue; }
+    const s = sol(x, z, h), c = mel(mel(s.herbe, s.sentier, s.part), s.vase, s.v), k = clamp(1 + ((at(i, j) * 4 - at(i + 1, j) - at(i - 1, j) - at(i, j + 1) - at(i, j - 1)) / 4) * 230, 0.45, 1.4); col.push(c[0] * k, c[1] * k, c[2] * k, 1); uv.push(x * 9, z * 9 + h * 6); }
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + nx + 1; ind.push(a, b, a + 1, a + 1, b, b + 1); }
-  return maille(scene, 'terrain', pos, ind, nor, uv, col);
+  return maille(scene, nom, pos, ind, nor, uv, col);
 }
 function creerPlateau(scene, pret) {
   const B = BABYLON, V = (x, y, z) => new B.Vector3(x, y, z), racine = new B.TransformNode('plateau', scene), ombre = [], recoit = [];
@@ -67,7 +70,8 @@ function creerPlateau(scene, pret) {
   const mPeint = pbr('peint', '#ffffff', 0.78); mPeint.bumpTexture = grain; mPeint.bumpTexture.level = 0.55;
   const mFer = pbr('fer', '#ffffff', 0.34, 0.80), mNain = pbr('nain', '#ffffff', 0.62), mObjet = pbr('objet', '#ffffff', 0.72);
   const pose = (m, mat, o = 1) => { m.material = mat; m.parent = racine; m.receiveShadows = true; if (o) ombre.push(m); m.isPickable = false; return m; };
-  const terrain = pose(creerTerrain(scene), mPeint); terrain.doNotSyncBoundingInfo = true;
+  const terrain = pose(creerMorceau(scene, 'terrain', 176, 148, BORD.z0, ZM, 0), mPeint), mRoche = pbr('roche', '#ffffff', 0.86, 0, new B.Texture(ROCHE, scene)); mRoche.bumpTexture = new B.Texture(ROCHE_N, scene); for (const t of [mRoche.albedoTexture, mRoche.bumpTexture]) { t.wrapU = t.wrapV = 0; t.anisotropicFilteringLevel = 8; }
+  const montagne = pose(creerMorceau(scene, 'montagne', 208, 190, ZM, BORD.z1, 1), mRoche); terrain.doNotSyncBoundingInfo = montagne.doNotSyncBoundingInfo = true;
 
   /* petit décor, tout réuni en un seul maillage peint */
   const L = [], mm = 0.001, ajoute = (m, x, y, z, s = 1, ry = 0, rx = 0, rz = 0) => { m.rotation.set(rx, ry, rz); m.scaling.setAll(s); m.position.set(x, y, z); m.bakeCurrentTransformIntoVertices(); L.push(m); return m; };
@@ -181,7 +185,7 @@ function creerPlateau(scene, pret) {
   makeEnv(scene); scene.environmentIntensity = 0.95; const soleil = new B.DirectionalLight('soleil', V(0.55, -1, 0.42).normalize(), scene); soleil.position = V(-0.5, 0.95, -0.4); soleil.diffuse = new B.Color3(1, 0.90, 0.74); soleil.intensity = 3.6; soleil.autoUpdateExtends = false; soleil.shadowMinZ = 0.2; soleil.shadowMaxZ = 2; soleil.orthoLeft = -0.66; soleil.orthoRight = 0.66; soleil.orthoTop = 0.66; soleil.orthoBottom = -0.66;
   const sg = new B.ShadowGenerator(2048, soleil); sg.usePercentageCloserFiltering = true; sg.filteringQuality = B.ShadowGenerator.QUALITY_MEDIUM; sg.bias = 0.0016; sg.normalBias = 0.0012; sg.setDarkness(0.12); ombre.forEach(m => sg.addShadowCaster(m, false)); const carte = sg.getShadowMap(); carte.refreshRate = 0; const ombres = oui => { carte.refreshRate = oui ? 1 : 0; };
   let t = 0; scene.onBeforeRenderObservable.add(() => { t += Math.min(0.05, scene.getEngine().getDeltaTime() / 1000); mEau.bumpTexture.vOffset = -t * 0.10; texC.vOffset = t * 0.55; const f = 1 + 0.12 * Math.sin(t * 11) + 0.08 * Math.sin(t * 17.3); flamme.scaling.set(1.05 - f * 0.05, f, 1.05 - f * 0.05); flamme.rotation.y = t * 2; feuH.scaling.setAll(0.92 + f * 0.1); lampeH.scaling.setAll(0.97 + 0.04 * Math.sin(t * 2.2)); mRep.alpha = mRouge.alpha = 0.86 + 0.14 * Math.sin(t * 5); fleches.forEach((f, i) => { if (f.isVisible) { f.position.copyFrom(nains[i].position); f.position.y += 0.067 + 0.005 * Math.sin(t * 5); f.rotation.y = t * 2; } }); });
-  const FIXES = [terrain, decor, table], figer = oui => FIXES.forEach(m => oui ? m.freezeWorldMatrix() : m.unfreezeWorldMatrix()); figer(true); terrain.alwaysSelectAsActiveMesh = decor.alwaysSelectAsActiveMesh = true;
+  const FIXES = [terrain, montagne, decor, table], figer = oui => FIXES.forEach(m => oui ? m.freezeWorldMatrix() : m.unfreezeWorldMatrix()); figer(true); terrain.alwaysSelectAsActiveMesh = montagne.alwaysSelectAsActiveMesh = decor.alwaysSelectAsActiveMesh = true;
 
   /* places : côte à côte sur les endroits sûrs, un passager sur les épaules ailleurs */
   const RANG = [[-0.019, -0.010], [0.019, -0.008], [0, 0.018], [-0.030, 0.022], [0.031, 0.022], [0.003, -0.030]];
