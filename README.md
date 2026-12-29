@@ -24,3 +24,7 @@ Un nouveau type demande aussi un bouton dans `#types`.
 ## Interface commune
 
 `commun/interface.css` est l'original de l'interface des menus, partagée par tous les jeux (modèle : le Babyfoot). `commun/polices.css` contient Abril Fatface et Jost. Les Fléchettes, Le Casse, Le pilote a disparu et La Courte Échelle les intègrent à la construction. Après un changement, recopier `interface.css` dans `echecs`, `shuffleboard`, `palet`, `joute` et `flipper`, puis reconstruire chaque jeu.
+
+## Espagnol
+
+Les sources restent en français. `langue.json` donne l'espagnol de chaque texte et `commun/langue.py` fabrique la page bilingue (mode d'emploi en tête du fichier). Les jeux passent par leur `construire.py`. Pour l'accueil : `python3 commun/langue.py index.html langue.json` après chaque changement.

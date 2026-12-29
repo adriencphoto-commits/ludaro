@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head>
+<head><script>/* langue, la même pour tous les jeux de Ludaro */ var EN_ESPAGNOL = (() => { try { return localStorage.getItem('ludaro-langue') === 'es'; } catch { return false; } })(); if (EN_ESPAGNOL) document.documentElement.lang = 'es';</script>
 <meta charset="utf-8"><meta name="robots" content="noindex">
 <title>Ludaro, les jeux</title>
 <meta name="description" content="Les jeux de Ludaro en réalité augmentée et virtuelle, à lancer depuis le navigateur du casque.">
@@ -94,12 +94,38 @@ dialog{inset:auto 0 0;width:100%;border-width:1px 0 0;border-radius:22px 22px 0 
 <fieldset data-groupe="tri"><legend>Date de publication ou nom</legend><div class="choix"><button type="button" value="recent">Récents</button><button type="button" value="ancien">Anciens</button><button type="button" value="nom">De A à Z</button></div></fieldset>
 <button type="button" id="voir"></button>
 </dialog>
+<style>#langue{position:fixed;z-index:30;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));display:inline-flex;align-items:center;gap:2px;box-sizing:border-box;min-height:44px;padding:4px;border:1.5px solid;border-radius:10px;font:600 15px/1 Jost,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}#langue span{display:grid;place-items:center;min-width:36px;height:33px;border-radius:7px}#langue:focus-visible{outline:3px solid currentColor;outline-offset:2px}#langue[hidden],body.xr #langue{display:none}header>#langue{position:static;border:1px solid var(--bord);border-radius:24px;background:none;color:inherit;min-height:48px;padding:4px 5px}header>#langue span{border-radius:20px;height:38px}header>#langue .oui{background:var(--texte);color:var(--fond)}@media(max-width:700px){header>#langue{min-height:44px;height:44px;padding:3px}header>#langue .oui{display:none}}</style>
+<script id="deux-langues">/* bouton français / espagnol, et textes de la page */
+{
+  const T = {"Tous": "Todos", "Plateau": "Mesa", "Lancer": "Lanzar", "Combat": "Combate", "Filtrer et trier": "Filtrar", "La Courte Échelle": "¡Aúpa, enanos!", "Six nains, une mine, zéro scrupule": "Seis enanos, una mina, cero escrúpulos", "Fléchettes": "Dardos", "301 ou 501, sur ton vrai mur": "301 o 501, en tu pared de verdad", "Le pilote a disparu": "El piloto ha desaparecido", "L’un pilote, l’autre voit": "Uno pilota, el otro ve", "Le Casse du Capybara": "El golpe del capibara", "L’un agit, l’autre sait": "Uno actúa, el otro sabe", "Babyfoot": "Futbolín", "Contre un bot, à deux ou en tournoi": "Contra un bot, a dos o en torneo", "Contre un bot ou à deux en ligne": "Contra un bot o a dos en línea", "Échecs": "Ajedrez", "Pièces classiques ou animaux": "Piezas clásicas o animales", "Dames": "Damas", "Cent cases, règles françaises": "Cien casillas, reglas francesas", "Quatre à la suite": "Cuatro en línea", "Aligne tes jetons le premier": "Alinea tus fichas antes que nadie", "Chicane": "Chicana", "Traverse, ou barre la route": "Cruza, o corta el paso", "Seul, à deux ou pour ton record": "Solo, a dos o por tu récord", "Palet breton": "Palet bretón", "Quatre habitués à battre": "Cuatro habituales que vencer", "Quilles": "Bolos", "Finlandaises, 50 points pile": "Finlandeses, 50 puntos exactos", "Flipper": "Pinball", "Dix tables des Leblond Bros": "Diez mesas de los Leblond Bros", "Triathlon médiéval": "Triatlón medieval", "Trébuchet, épée et joute": "Trabuquete, espada y justa", "Choisis un jeu, puis « Jouer en AR » ou « Entrer en VR ».": "Elige un juego y luego «Jugar en RA» o «Entrar en RV».", "Comment jouer": "Cómo jugar", "Seul": "Solo", "En ligne": "En línea", "Même écran": "Misma pantalla", "Dans le casque": "En el visor", "AR": "RA", "VR": "RV", "Date de publication ou nom": "Fecha de publicación o nombre", "Récents": "Recientes", "Anciens": "Antiguos", "De A à Z": "De la A a la Z", "Type de jeu": "Tipo de juego", "Filtres actifs, toucher pour retirer": "Filtros activos, toca para quitar", "Ludaro, les jeux": "Ludaro, los juegos"}, net = s => s.replace(/\s+/g, ' ').trim();
+  const mettre = r => {
+    const w = document.createTreeWalker(r, 5);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (n.nodeType === 3) { if (/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) continue; const t = T[net(n.data)]; if (t !== undefined) n.data = n.data.match(/^\s*/)[0] + t + n.data.match(/\s*$/)[0]; }
+      else { for (const a of ['aria-label', 'title', 'placeholder', 'alt']) { const t = n.hasAttribute(a) && T[net(n.getAttribute(a))]; if (t) n.setAttribute(a, t); } if (n.content && n.nodeName === 'TEMPLATE') mettre(n.content); }
+    }
+  };
+  if (EN_ESPAGNOL) { mettre(document.body); if (T[document.title]) document.title = T[document.title]; }
+  const b = document.createElement('button'), lien = document.getElementById('biblio'), entree = document.getElementById('accueil');
+  b.id = 'langue'; b.type = 'button'; b.innerHTML = '<span>FR</span><span>ES</span>'; b.setAttribute('aria-label', EN_ESPAGNOL ? 'Pasar al francés' : 'Passer en espagnol');
+  b.onclick = () => { try { localStorage.setItem('ludaro-langue', EN_ESPAGNOL ? 'fr' : 'es'); } catch { } location.reload(); };
+  // à côté de « Tous les jeux », avec ses couleurs, et seulement à l'accueil : changer de langue recharge la page
+  const placer = () => {
+    const r = lien.getBoundingClientRect(), s = getComputedStyle(lien), choisi = b.children[+EN_ESPAGNOL];
+    b.hidden = !r.width || document.body.dataset.etat === 'menu' || !!(entree && entree.hidden); if (b.hidden) return;
+    b.style.right = r.left > innerWidth / 2 ? innerWidth - r.left + 8 + 'px' : '';
+    b.style.background = s.backgroundColor; b.style.color = s.color; b.style.borderColor = s.borderTopColor; choisi.style.background = s.color; choisi.style.color = s.backgroundColor;
+  };
+  if (!lien) { document.querySelector('header').append(b); b.children[+EN_ESPAGNOL].className = 'oui'; } else document.body.append(b);
+  if (lien) { placer(); new ResizeObserver(placer).observe(lien); addEventListener('resize', placer); const o = new MutationObserver(placer); o.observe(document.body, { attributes: true, attributeFilter: ['data-etat'] }); if (entree) o.observe(entree, { attributes: true, attributeFilter: ['hidden'] }); }
+}
+</script>
 <script>
 // Étiquettes, filtres et tri : tout vient des attributs data-* de chaque carte.
 (() => {
   const $ = q => document.querySelector(q), main = $('main'), cartes = [...main.children], fenetre = $('dialog'), actifs = $('#actifs');
   const boutons = [...document.querySelectorAll('[data-groupe] button')], groupe = b => b.closest('[data-groupe]').dataset.groupe;
-  const FILTRES = ['type', 'joueurs', 'casque'], etat = { type: '', joueurs: '', casque: '', tri: 'recent' }, nom = { piece: 'À deux, casque et téléphone' };
+  const FILTRES = ['type', 'joueurs', 'casque'], etat = { type: '', joueurs: '', casque: '', tri: 'recent' }, nom = { piece: (EN_ESPAGNOL?"A dos, visor y teléfono":'À deux, casque et téléphone') };
   for (const b of boutons) if (b.value) nom[b.value] = b.textContent;
   // le choix reste quand on revient d'un jeu
   try { const s = JSON.parse(sessionStorage.getItem('ludaro-filtres')); for (const g in etat) if (s && boutons.some(b => groupe(b) === g && b.value === s[g])) etat[g] = s[g]; } catch {}
@@ -116,13 +142,13 @@ dialog{inset:auto 0 0;width:100%;border-width:1px 0 0;border-radius:22px 22px 0 
     const { casque, joueurs, type, date } = c.dataset, d = new Date(date), jour = { day: 'numeric', month: 'short' };
     if (d.getFullYear() !== new Date().getFullYear()) jour.year = 'numeric';
     const bas = c.querySelector('div'); bas.className = 'bas';
-    bas.insertAdjacentHTML('beforebegin', `<div class="haut"><span>${nom[type]} · ${d.toLocaleDateString('fr-FR', jour)}</span>${casque.split(' ').filter(Boolean).map(m => `<b class="${m}">${nom[m]}</b>`).join('')}</div>`);
+    bas.insertAdjacentHTML('beforebegin', `<div class="haut"><span>${nom[type]} · ${d.toLocaleDateString((EN_ESPAGNOL?'es-ES':'fr-FR'), jour)}</span>${casque.split(' ').filter(Boolean).map(m => `<b class="${m}">${nom[m]}</b>`).join('')}</div>`);
     bas.insertAdjacentHTML('beforeend', `<ul>${joueurs.split(' ').map(j => `<li>${svg(j)}${nom[j]}</li>`).join('')}</ul>`);
   }
 
   const garde = (c, q) => FILTRES.every(g => !q[g] || c.dataset[g].split(' ').includes(q[g]));
   const titre = c => c.querySelector('h2').textContent, parDate = (a, b) => a.dataset.date.localeCompare(b.dataset.date);
-  const ordre = { recent: (a, b) => parDate(b, a), ancien: parDate, nom: (a, b) => titre(a).localeCompare(titre(b), 'fr') };
+  const ordre = { recent: (a, b) => parDate(b, a), ancien: parDate, nom: (a, b) => titre(a).localeCompare(titre(b), (EN_ESPAGNOL?'es':'fr')) };
   function afficher() {
     main.append(...cartes.sort(ordre[etat.tri]));
     let n = 0; for (const c of cartes) n += !(c.hidden = !garde(c, etat));
@@ -131,8 +157,8 @@ dialog{inset:auto 0 0;width:100%;border-width:1px 0 0;border-radius:22px 22px 0 
       b.disabled = !mis && g !== 'tri' && !cartes.some(c => garde(c, { ...etat, [g]: b.value })); // aucun jeu à montrer
     }
     const mis = ['joueurs', 'casque'].filter(g => etat[g]);
-    actifs.hidden = !mis.length; actifs.innerHTML = mis.map(g => `<button type="button" value="${g}" aria-label="Retirer le filtre ${nom[etat[g]]}">${nom[etat[g]]}${svg('croix')}</button>`).join('');
-    $('#voir').textContent = n > 1 ? `Voir les ${n} jeux` : 'Voir le jeu';
+    actifs.hidden = !mis.length; actifs.innerHTML = mis.map(g => (EN_ESPAGNOL?`<button type="button" value="${g}" aria-label="Quitar el filtro ${nom[etat[g]]}">${nom[etat[g]]}${svg('croix')}</button>`:`<button type="button" value="${g}" aria-label="Retirer le filtre ${nom[etat[g]]}">${nom[etat[g]]}${svg('croix')}</button>`)).join('');
+    $('#voir').textContent = n > 1 ? (EN_ESPAGNOL?`Ver los ${n} juegos`:`Voir les ${n} jeux`) : (EN_ESPAGNOL?"Ver el juego":'Voir le jeu');
     try { sessionStorage.setItem('ludaro-filtres', JSON.stringify(etat)); } catch {}
   }
   for (const b of boutons) b.onclick = () => { etat[groupe(b)] = b.value; afficher(); };
@@ -146,7 +172,7 @@ dialog{inset:auto 0 0;width:100%;border-width:1px 0 0;border-radius:22px 22px 0 
 (async () => {
   const ok = m => navigator.xr && !(/Android|iPhone/.test(navigator.userAgent) && /Mobile/.test(navigator.userAgent) && !/Oculus|Quest|Pico/i.test(navigator.userAgent)) ? navigator.xr.isSessionSupported(m).catch(() => false) : false;
   if (!await ok('immersive-ar') && !await ok('immersive-vr'))
-    document.getElementById('aide').textContent = 'Ici, les jeux s’ouvrent en version écran. Pour l’AR et la VR, ouvre cette page dans ton casque.';
+    document.getElementById('aide').textContent = (EN_ESPAGNOL?"Aquí, los juegos se abren en versión pantalla. Para la RA y la RV, abre esta página en tu visor.":'Ici, les jeux s’ouvrent en version écran. Pour l’AR et la VR, ouvre cette page dans ton casque.');
 })();
 </script>
 </body>
