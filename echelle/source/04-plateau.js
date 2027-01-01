@@ -153,9 +153,19 @@ function creerPlateau(scene, pret) {
   const table = pose(B.MeshBuilder.CreateGround('table', { width: 5, height: 5 }, scene), pbr('table', '#ffffff', 0.42, 0, tTable), 0); table.position.y = -0.030;
   /* figurines */
   const lire = (b, Ty) => { const x = Uint8Array.from(atob(b), q => q.charCodeAt(0)); return new Ty(x.buffer); };
-  const nains = [0, 1, 2, 3, 4, 5].map(id => { const q = NAINS_CUITS[id % 3], clan = id < 3 ? 0 : 1, m = new B.Mesh('nain' + id, scene), d = new B.VertexData(), C = lire(q.c[clan], Uint8Array), col = new Float32Array(q.n * 4); for (let i = 0; i < q.n; i++) { for (let k = 0; k < 3; k++) col[i * 4 + k] = (C[i * 3 + k] / 255) ** 2; col[i * 4 + 3] = 1; }
+  const nains = Array.from({ length: 4 * NB }, (_, i) => i).map(id => { const q = NAINS_CUITS[id % 3], clan = clanDe(id), m = new B.Mesh('nain' + id, scene), d = new B.VertexData(), C = lire(q.c[clan % 2], Uint8Array);
+    // Recolorer seulement les parties peintes aux couleurs du clan.
+    if (clan >= 2) {
+      const ref = lire(q.c[1 - clan % 2], Uint8Array);
+      for (let i = 0; i < C.length; i += 3) {
+        const [r, g, b] = C.subarray(i, i + 3);
+        if (Math.abs(ref[i] - r) + Math.abs(ref[i + 2] - b) > 24)
+          C.set(clan === 2 ? [g, r, b] : [b, Math.round(b * .76), r], i);
+      }
+    }
+    const col = new Float32Array(q.n * 4); for (let i = 0; i < q.n; i++) { for (let k = 0; k < 3; k++) col[i * 4 + k] = (C[i * 3 + k] / 255) ** 2; col[i * 4 + 3] = 1; }
     d.positions = Float32Array.from(lire(q.p, Int16Array), x => x / 5e5 * TAILLE); d.normals = Float32Array.from(lire(q.o, Int8Array), x => x / 127); d.indices = Array.from(lire(q.i, Uint16Array)); d.colors = col; const K = lire(q.c[2], Uint8Array), fer = [], reste = []; for (let i = 0; i < d.indices.length; i += 3) { const a = d.indices[i], b = d.indices[i + 1], c = d.indices[i + 2]; (K[a * 3] + K[b * 3] + K[c * 3] > 380 ? fer : reste).push(a, b, c); } d.indices = reste; d.applyToMesh(m); const f = new B.Mesh('fer' + id, scene); d.indices = fer; d.applyToMesh(f); f.material = mFer; f.parent = m; f.receiveShadows = true; f.isPickable = false; ombre.push(f); m.position.y = 0.0032; m.material = mNain; m.receiveShadows = true;
-    const n = new B.TransformNode('N' + id, scene), socle = tourner(scene, 'so', [[[0, 0], [13.4, 0]], [[13.4, 0], [13.7, 0.8], [13.4, 3.2], [12.6, 4.0], [10.6, 4.1]], [[10.6, 4.11, '#4b3a26'], [0, 4.2, '#54432c']]], { tour: 28, droit: true }); if (!clan) colore(socle, (x, y) => y < 0.00410 ? lin('#f03a2c') : [1, 1, 1]); else colore(socle, (x, y) => y < 0.00410 ? lin('#2f86f0') : [1, 1, 1]);
+    const n = new B.TransformNode('N' + id, scene), socle = tourner(scene, 'so', [[[0, 0], [13.4, 0]], [[13.4, 0], [13.7, 0.8], [13.4, 3.2], [12.6, 4.0], [10.6, 4.1]], [[10.6, 4.11, '#4b3a26'], [0, 4.2, '#54432c']]], { tour: 28, droit: true }); if (!clan) colore(socle, (x, y) => y < 0.00410 ? lin('#f03a2c') : [1, 1, 1]); else colore(socle, (x, y) => y < 0.00410 ? lin(['', '#2f86f0', '#37ba62', '#ffbc23'][clan]) : [1, 1, 1]);
     socle.material = mNain; socle.parent = m.parent = n; n.parent = racine; socle.receiveShadows = true; m.isPickable = socle.isPickable = false; ombre.push(m, socle); n.metadata = { socle, m }; return n; });
 
   /* dé, tenu devant la caméra pendant le lancer */
@@ -190,7 +200,12 @@ function creerPlateau(scene, pret) {
   /* places : côte à côte sur les endroits sûrs, un passager sur les épaules ailleurs */
   const RANG = [[-0.019, -0.010], [0.019, -0.008], [0, 0.018], [-0.030, 0.022], [0.031, 0.022], [0.003, -0.030]];
   const CAMP = [[-0.028, -0.026], [0.004, -0.040], [0.034, -0.020], [-0.040, 0.012], [0.036, 0.018], [-0.004, 0.034]];
-  function lieu(k, r, n) { const p = POS[k]; if (k === 0) return V(p[0] + CAMP[r][0], hauteur(p[0] + CAMP[r][0], p[1] + CAMP[r][1]) + 0.0006, p[1] + CAMP[r][1]); if (k === MINE) return V(p[0], HC[k], p[1] + 0.004); if (estSur(k)) { const e = n > 1 ? RANG[r] : [0, 0], s = 0.60; return V(p[0] + e[0] * s, HC[k], p[1] + e[1] * s); } return V(p[0], HC[k] + r * 0.0270, p[1] + r * 0.0066 - (k >= NC && estEch(k - NC) ? 0.006 : 0)); }
-  function placer(e, vue = -1) { e.t.forEach((T, k) => T.forEach((id, r) => { const n = nains[id]; n.setEnabled(k !== MINE); n.scaling.setAll(1); n.position.copyFrom(lieu(k, r, T.length)); n.rotation.set(0, ((id * 37) % 7 - 3) * 0.06, 0); n.metadata.socle.isVisible = estSur(k) || r === 0; if (e.dodo && e.dodo.includes(id)) { n.rotation.set(-1.45, 0.5, 0); n.position.y += 0.014; n.position.z -= 0.012; } })); for (let i = 0; i < 6; i++) halos[i].forEach(h => h.setEnabled(!!e.garde && e.garde.includes(i))); if (e.glace) pieces(e, vue); }
+  function lieu(k, r, n) { const p = POS[k];
+    if (estSur(k) && k !== MINE && n > 6) {
+      const x = p[0] + (r % 4 - 1.5) * .029, z = p[1] + (Math.floor(r / 4) - 1) * .032;
+      return V(x, k ? HC[k] : hauteur(x, z) + .0006, z);
+    }
+    if (k === 0) return V(p[0] + CAMP[r][0], hauteur(p[0] + CAMP[r][0], p[1] + CAMP[r][1]) + 0.0006, p[1] + CAMP[r][1]); if (k === MINE) return V(p[0], HC[k], p[1] + 0.004); if (estSur(k)) { const e = n > 1 ? RANG[r] : [0, 0], s = 0.60; return V(p[0] + e[0] * s, HC[k], p[1] + e[1] * s); } return V(p[0], HC[k] + r * 0.0270, p[1] + r * 0.0066 - (k >= NC && estEch(k - NC) ? 0.006 : 0)); }
+  function placer(e, vue = -1) { nains.forEach((n, i) => { if (i >= e.m.length * NB) n.setEnabled(false); }); e.t.forEach((T, k) => T.forEach((id, r) => { const n = nains[id]; n.setEnabled(k !== MINE); n.scaling.setAll(1); n.position.copyFrom(lieu(k, r, T.length)); n.rotation.set(0, ((id * 37) % 7 - 3) * 0.06, 0); n.metadata.socle.isVisible = estSur(k) || r === 0; if (e.dodo && e.dodo.includes(id)) { n.rotation.set(-1.45, 0.5, 0); n.position.y += 0.014; n.position.z -= 0.012; } })); for (let i = 0; i < halos.length; i++) halos[i].forEach(h => h.setEnabled(!!e.garde && e.garde.includes(i))); if (e.glace) pieces(e, vue); }
   return { figer, table, pastilles, compter, fleches, sg, racine, nains, lieu, placer, pieces, pieceEn, HC, anneau, mRep, mRouge, pts, de, versMoi, boules, GROTTES, ombres, carte, soleil, scene, mNain, lampeH };
 }

@@ -17,6 +17,15 @@
 #vue{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;outline:0}
 #attente{position:fixed;inset:0;z-index:50;display:grid;place-content:center;text-align:center;background:#120c08;font:400 34px/1.1 var(--ui-titre)}#attente small{font:400 17px/1.4 var(--ui-police);color:var(--ui-doux);margin-top:10px}
 body #menu #regles li{margin:9px 0}body #menu #regles i{color:var(--ui-doux)}body #menu #regles h3{font:400 24px/1.1 var(--ui-titre);margin:20px 0 6px}body #menu #regles ul,body #menu #regles ol{margin:0;padding-left:20px}body #menu #regles p{margin:6px 0}body #menu #regles .cases{list-style:none;padding:0}body #menu #regles .cases li{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center}
+#salon input{width:100%;font:inherit;padding:12px;border-radius:8px;color:#271c14;background:#fff2da}
+#salon #saisie{text-align:center;letter-spacing:.3em;font-size:24px}
+#salon section,#connexion,#demandes>div{display:grid;gap:10px;grid-template-columns:1fr}
+#salon #statut{font-size:21px;color:var(--ui-accent)}
+#hautB.multi{grid-template-columns:repeat(var(--nb),minmax(0,1fr)) auto;gap:4px}
+.multi #bPause{order:1}
+.multi .clan{flex-direction:column;gap:2px;justify-content:center;padding:2px;font-size:14px}
+.multi .clan i{width:8px;height:10px}
+.multi .clan span{max-width:100%}
 </style><script data-goatcounter="https://ludaro.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 </head><body>
@@ -48,16 +57,29 @@ body #menu #regles li{margin:9px 0}body #menu #regles i{color:var(--ui-doux)}bod
 @media(orientation:landscape) and (max-height:520px){#basB{top:0;gap:6px;padding-bottom:4px;width:min(330px,42vw)}#main{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#main em{display:none}#main b{font-size:15cqw}#hautB{max-width:52vw}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<div id="jeu" hidden><div id="hautB"><div class="clan" id="s0" style="--k:var(--c0)"></div><button id="bPause">Menu</button><div class="clan" id="s1" style="--k:var(--c1)"></div></div>
+<div id="jeu" hidden><div id="hautB"><div class="clan" id="s0" style="--k:var(--c0)"></div><button id="bPause">Menu</button><div class="clan" id="s1" style="--k:var(--c1)"></div><div class="clan" hidden id="s2" style="--k:#237344"></div><div class="clan" hidden id="s3" style="--k:#956100"></div></div>
 <button id="entier" hidden>Vue entière</button><div id="dit" aria-live="polite"></div><div id="montre" hidden></div>
 <div id="basB"><div id="aide"><span id="conseil"></span><div id="rangee"><span class="pile" id="pileP" role="img" aria-label="Pioche"></span><div id="boutons"><span id="deJ" hidden></span><button id="lancer" hidden>Lancer le dé</button><span id="chiffres" hidden><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button></span><button id="jouer" hidden>Jouer</button><button id="finir" hidden>Finir le tour</button></div><span class="pile" id="pileD" role="img"></span></div></div><div id="main"></div></div>
 <div id="passe" hidden><b id="passeT"></b><span>Passe le téléphone. Et on ne regarde pas les cartes, on vous voit.</span><button id="passeOk">Voir mes cartes</button></div></div>
 <div id="menu" hidden>
 <nav id="retours"><a id="biblio" href="https://adriencphoto-commits.github.io/ludaro/" hidden>← Tous les jeux</a></nav>
 <div id="accueil"><div id="tete"><h1 style="grid-column:1/-1">La Courte Échelle</h1><p>C'est l'histoire de trois nains qui vont à la mine en passant par la grande forêt. Et là, ils tombent sur trois autres nains.</p></div>
-<section class="modes"><button id="ar" class="premier" hidden><b>En AR</b><span id="mots">Sur ta vraie table</span></button><button id="reprendre" class="premier" hidden><b>Reprendre</b><span>La partie en cours</span></button><button data-m="0"><b>Contre Marcel</b><span>Facile, surtout après sa troisième chope</span></button><button data-m="1"><b>Contre Mado</b><span>Coriace, avec une barbe et un plan</span></button><button data-m="2"><b>Contre Nino</b><span>Rusé, il compte tes cartes et tes bières</span></button><button data-m="d"><b>À deux, même écran</b><span>On se passe le téléphone, sans tricher</span></button></section>
+<section class="modes"><button id="ar" class="premier" hidden><b>En AR</b><span id="mots">Sur ta vraie table</span></button><button id="reprendre" class="premier" hidden><b>Reprendre</b><span>La partie en cours</span></button><button id="ligne"><b>En ligne</b><span>2 à 4 joueurs, chacun pour soi</span></button><button data-m="0"><b>Contre Marcel</b><span>Facile, surtout après sa troisième chope</span></button><button data-m="1"><b>Contre Mado</b><span>Coriace, avec une barbe et un plan</span></button><button data-m="2"><b>Contre Nino</b><span>Rusé, il compte tes cartes et tes bières</span></button><button data-m="d"><b>À deux, même écran</b><span>On se passe le téléphone, sans tricher</span></button></section>
 <p id="erreur" role="alert"></p><div id="pied"><button class="lien" id="maj" hidden>Nouvelle version, recharger</button><button class="lien versRegles" data-de="accueil">Règles du jeu</button><button class="lien son"></button><a class="lien" id="cred" href="credits.html" hidden>Crédits</a></div></div>
-<div id="pauseE" hidden><div class="tete"><h2 style="grid-column:1/-1">Pause</h2></div><section><button class="fort" id="continuer">Reprendre</button><button id="arP" hidden>Continuer en AR</button><button class="versRegles" data-de="pauseE">Règles du jeu</button><button class="son"></button><button id="quitter">Quitter la partie</button></section></div>
+<div id="salon" hidden>
+<h2>En ligne</h2><p>Chacun pour soi. Le premier à faire entrer ses trois nains dans la mine gagne.</p>
+<p id="statut" role="status"></p><p id="places"></p>
+<section><div id="connexion">
+<button id="creer" class="fort">Créer une partie</button>
+<input id="saisie" inputmode="numeric" maxlength="6" placeholder="000000" aria-label="Code à six chiffres">
+<button id="joindre">Rejoindre avec le code</button></div>
+<div id="demandes"></div>
+<button id="invitation" hidden>Envoyer le lien</button><input id="lien" readonly hidden aria-label="Lien de la partie">
+<button id="depart" class="fort" hidden>Commencer</button>
+<button id="annuler">Retour</button></section>
+<p>Au casque, commence ici puis choisis « Continuer en AR » dans le menu de la partie.</p>
+</div>
+<div id="pauseE" hidden><div class="tete"><h2 style="grid-column:1/-1">Pause</h2></div><section><button class="fort" id="continuer">Reprendre</button><button id="micro" hidden>Activer le micro</button><button id="arP" hidden>Continuer en AR</button><button class="versRegles" data-de="pauseE">Règles du jeu</button><button class="son"></button><button id="quitter">Quitter la partie</button></section></div>
 <div id="fin" hidden><div class="tete"><h2 id="finT" style="grid-column:1/-1"></h2><p id="finP"></p></div><section><button class="fort" id="rejouer">Rejouer</button><button id="finM">Retour à l'accueil</button></section></div>
 <div id="regles" hidden><div class="tete"><h2 style="grid-column:1/-1">Règles du jeu</h2></div><section>
 <p><b>But :</b> faire entrer tes trois nains dans la mine avant l'autre clan.</p>
@@ -74,6 +96,7 @@ addEventListener('DOMContentLoaded', () => {
   const langue = document.getElementById('langue');
   if (langue) document.getElementById('retours').append(langue);
 });
+/*@RESEAU@*/
 /*@SRC@*/
 if (window.BABYLON) { const go = () => setTimeout(demarrer, 30); (document.fonts?.load ? Promise.race([document.fonts.load('40px "Abril Fatface"'), attendre(1500)]) : Promise.resolve()).then(go, go); } else $('attente').innerHTML = 'Le moteur 3D n\'a pas pu se charger.<small>Vérifie ta connexion, puis recharge la page.</small>';
 </script></body></html>
