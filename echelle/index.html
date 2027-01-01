@@ -61,6 +61,10 @@ body button:is(#pause,#b-pause,#stop){width:46px;height:46px;min-height:46px;pad
 /* pastilles de couleur du joueur */
 body #menu .identite .c button{width:44px;min-height:44px;padding:0;border-radius:50%;border:3px solid transparent}body #menu .identite .c button[aria-pressed=true]{outline:3px solid currentColor;outline-offset:2px}body #menu .identite input{font-size:18px}
 
+#retours{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+#retours:has(#biblio[hidden]){display:none}
+#menu #biblio,#menu #langue{position:static}
+#menu #langue{padding:4px;min-height:44px;border-radius:10px;font:600 15px/1 var(--ui-police)}
 :root{color-scheme:dark;--ui-fond:#2c1d13;--ui-fond2:#432d1d;--ui-texte:#f8ecd2;--ui-doux:#d3bd9a;--ui-filet:rgba(248,236,210,.30);--ui-accent:#ffcf5a;--ui-voile:rgba(255,207,90,.14);--ui-fort:#ffcf5a;--ui-surfort:#2a1709;--c0:#cf3d2e;--c1:#3a78c2}
 *{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0;background:#120c08;color:var(--ui-texte);font:400 17px/1.35 var(--ui-police);overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 [hidden]{display:none!important}button{font:inherit;color:inherit;cursor:pointer}
@@ -102,8 +106,8 @@ body #menu #regles li{margin:9px 0}body #menu #regles i{color:var(--ui-doux)}bod
 <button id="entier" hidden>Vue entière</button><div id="dit" aria-live="polite"></div><div id="montre" hidden></div>
 <div id="basB"><div id="aide"><span id="conseil"></span><div id="rangee"><span class="pile" id="pileP" role="img" aria-label="Pioche"></span><div id="boutons"><span id="deJ" hidden></span><button id="lancer" hidden>Lancer le dé</button><span id="chiffres" hidden><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button></span><button id="jouer" hidden>Jouer</button><button id="finir" hidden>Finir le tour</button></div><span class="pile" id="pileD" role="img"></span></div></div><div id="main"></div></div>
 <div id="passe" hidden><b id="passeT"></b><span>Passe le téléphone. Et on ne regarde pas les cartes, on vous voit.</span><button id="passeOk">Voir mes cartes</button></div></div>
-<a id="biblio" href="https://adriencphoto-commits.github.io/ludaro/" hidden>← Tous les jeux</a>
 <div id="menu" hidden>
+<nav id="retours"><a id="biblio" href="https://adriencphoto-commits.github.io/ludaro/" hidden>← Tous les jeux</a></nav>
 <div id="accueil"><div id="tete"><h1 style="grid-column:1/-1">La Courte Échelle</h1><p>C'est l'histoire de trois nains qui vont à la mine en passant par la grande forêt. Et là, ils tombent sur trois autres nains.</p></div>
 <section class="modes"><button id="ar" class="premier" hidden><b>En AR</b><span id="mots">Sur ta vraie table</span></button><button id="reprendre" class="premier" hidden><b>Reprendre</b><span>La partie en cours</span></button><button data-m="0"><b>Contre Marcel</b><span>Facile, surtout après sa troisième chope</span></button><button data-m="1"><b>Contre Mado</b><span>Coriace, avec une barbe et un plan</span></button><button data-m="2"><b>Contre Nino</b><span>Rusé, il compte tes cartes et tes bières</span></button><button data-m="d"><b>À deux, même écran</b><span>On se passe le téléphone, sans tricher</span></button></section>
 <p id="erreur" role="alert"></p><div id="pied"><button class="lien" id="maj" hidden>Nouvelle version, recharger</button><button class="lien versRegles" data-de="accueil">Règles du jeu</button><button class="lien son"></button><a class="lien" id="cred" href="credits.html" hidden>Crédits</a></div></div>
@@ -144,7 +148,12 @@ body #menu #regles li{margin:9px 0}body #menu #regles i{color:var(--ui-doux)}bod
 </script>
 <script src="https://cdn.jsdelivr.net/npm/babylonjs@9.38.1/babylon.js" integrity="sha384-XfXiVN6DZt3wb36Y5cmq7/BNklkkZPfLx6z/nsqk3MHwiB/bPdnEs6Yagwa9aaEq" crossorigin="anonymous"></script>
 <script>
-const VERSION = +'202612292245';
+const VERSION = +'202701012138';
+// Le sélecteur de langue commun est créé en fin de page.
+addEventListener('DOMContentLoaded', () => {
+  const langue = document.getElementById('langue');
+  if (langue) document.getElementById('retours').append(langue);
+});
 /* RÈGLES de La Courte Échelle. Aucune dépendance à l'affichage.
    Un tour : on pioche une carte, on lance le dé, on avance un nain d'exactement ce nombre, toujours vers la mine. Une carte jouable, avant ou après le dé.
    Une seule punition partout : retour au dernier abri (glace, bousculade, trappe, boule de neige, avalanche).
