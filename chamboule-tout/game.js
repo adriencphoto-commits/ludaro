@@ -2432,7 +2432,7 @@ async function entrerAR(depuisAccueil) {
   ecran.erreur('');
   Retours.reveiller();
   try {
-    await xr.baseExperience.enterXRAsync('immersive-ar', 'local-floor');
+    await xr.baseExperience.enterXRAsync('immersive-ar', 'local-floor', undefined, { optionalFeatures: ['anchors'] });
     if (depuisAccueil) choisirNiveau(etat.niveau);
   } catch (e) { ecran.erreur((LANGUE==="en"?"AR could not start.":LANGUE==="es"?"La RA no ha podido iniciarse.":LANGUE==="eo"?"AR ne povis startiĝi.":'L’AR n’a pas pu démarrer.')); console.warn(e); }
 }
@@ -2448,55 +2448,18 @@ async function initXR() {
   casque = LudaroCasque({
     scene, xr, ui: uiXR, enXR: () => etat.enXR,
     infos: () => titreCourant() + (LANGUE==="en"?". Score ":LANGUE==="es"?". Puntuación ":LANGUE==="eo"?". Poentaro ":'. Score ') + fmtScore(etat.score) + '.',
-    regles: (LANGUE==="en"?"Knock down all the cans with as few balls as possible. Grab the ball on the stand with the trigger and throw it with a real arm swing. A golden can gives you a ball, a pink one explodes, a jar shatters. Leave everything red alone. The stick turns the scene.":LANGUE==="es"?"Derriba todas las latas con el menor número de bolas. Coge la bola del pedestal con el gatillo y lánzala con un gesto real del brazo. Una lata dorada te da una bola, una rosa explota, un tarro se rompe. Todo lo rojo se respeta. El stick gira la escena.":LANGUE==="eo"?"Faligu ĉiujn skatolojn per kiel eble plej malmultaj pilkoj. Prenu la pilkon sur la soklo per la ellasilo kaj ĵetu ĝin per vera braka gesto. Ora skatolo donas pilkon, rozkolora eksplodas, bokalo rompiĝas. Ĉio ruĝa restu netuŝita. La stango turnas la scenon.":'Fais tomber toutes les canettes avec le moins de balles possible. Attrape la balle sur le socle avec la gâchette et lance-la d’un vrai geste du bras. Une canette dorée rapporte une balle, une rose explose, un bocal se brise. Tout ce qui est rouge se garde. Le stick tourne la scène.'),
+    regles: (LANGUE==="en"?"Knock down all the cans with as few balls as possible. Grab the ball on the stand with the trigger and throw it with a real arm swing. A golden can gives you a ball, a pink one explodes, a jar shatters. Leave everything red alone.":LANGUE==="es"?"Derriba todas las latas con el menor número de bolas. Coge la bola del pedestal con el gatillo y lánzala con un gesto real del brazo. Una lata dorada te da una bola, una rosa explota, un tarro se rompe. Todo lo rojo se respeta.":LANGUE==="eo"?"Faligu ĉiujn skatolojn per kiel eble plej malmultaj pilkoj. Prenu la pilkon sur la soklo per la ellasilo kaj ĵetu ĝin per vera braka gesto. Ora skatolo donas pilkon, rozkolora eksplodas, bokalo rompiĝas. Ĉio ruĝa restu netuŝita.":'Fais tomber toutes les canettes avec le moins de balles possible. Attrape la balle sur le socle avec la gâchette et lance-la d’un vrai geste du bras. Une canette dorée rapporte une balle, une rose explose, un bocal se brise. Tout ce qui est rouge se garde.'),
     niveaux: () => { majMenuXR(); uiXR.ouvrirMenu(); },
     recommencer, son: () => etat.sonActif, basculerSon,
+    place: {
+      cle: 'chamboule', pivot: { x: 0, z: -2.4 }, face: 0, recul: 2.4, plan: () => STAND_H,
+      emprise: { l: STAND_L + 0.4, p: STAND_P + 0.6 }, panneau: { x: 1.05, y: 1.35, z: 0.8, yaw: -0.5, echelle: 1.15 },
+      nom: (LANGUE==="en"?"Place the stall":LANGUE==="es"?"Coloca la caseta":LANGUE==="eo"?"Loku la budon":'Place le stand'), menu: (LANGUE==="en"?"Move the stall":LANGUE==="es"?"Mover la caseta":LANGUE==="eo"?"Movi la budon":'Déplacer le stand'), attrape: (LANGUE==="en"?"Aim at the stall, hold the trigger, it follows your hand.":LANGUE==="es"?"Apunta a la caseta, mantén el gatillo, sigue tu mano.":LANGUE==="eo"?"Celu la budon, tenu la ellasilon premita, ĝi sekvas vian manon.":'Vise le stand, garde la gâchette appuyée, il suit ta main.'),
+      note: (LANGUE==="en"?"Your footprints are drawn on the floor: that is where you throw from. Keep room to raise your arm.":LANGUE==="es"?"Tus pasos están dibujados en el suelo: desde ahí lanzas. Deja sitio para levantar el brazo.":LANGUE==="eo"?"Viaj piedsignoj estas desegnitaj sur la planko: de tie vi ĵetas. Lasu lokon por levi la brakon.":'Tes pas sont dessinés au sol : c’est de là que tu lances. Garde la place de lever le bras.'),
+      fin: () => { if (etat.phase === 'jeu' && !etat.ballesLancees) message(titreCourant(), cfgCourante().info || '', 3200); },
+    },
   });
   for (const m of casque.meshes) glow.addExcludedMesh(m);
-
-  /* Recentrage : la position initiale en XR dépend de la pose physique du
-     casque, le stand pouvait donc apparaître n'importe où (voire derrière).
-     On replace la caméra XR debout au poste de lancer, face au stand ;
-     Babylon ajuste l'espace de référence en conséquence. Le poste est fixe à
-     l'origine quel que soit le niveau : c'est le stand qui recule (stand.z =
-     -dist), et le socle à balles comme la barre y sont ancrés. Relancé
-     quelques frames après l'entrée en session et après un recentrage système
-     du casque. */
-  let recentrageFrames = 0;
-  const YAW_CIBLE = Math.PI;   // face au stand, regard vers -Z
-  function recentrerXR() {
-    const cam = xr.baseExperience.camera;
-    /* On ne réécrit pas l'orientation du casque : Babylon ne déplace pas la
-       caméra, il convertit l'écart entre la pose suivie et celle qu'on écrit
-       en décalage d'espace de référence. Imposer un lacet pur pendant que la
-       tête est penchée vers le stand embarque donc l'inverse de ce tangage
-       dans le décalage, et c'est tout le monde qui penche. On se contente
-       d'ajouter une rotation autour de la verticale du monde : l'écart reste
-       un lacet pur, l'horizon reste horizontal. */
-    const avant = BABYLON.Vector3.Zero();
-    BABYLON.Vector3.Forward().rotateByQuaternionToRef(cam.rotationQuaternion, avant);
-    const lacet = Math.atan2(avant.x, avant.z);
-    /* corr en premier dans le produit : c'est l'ordre qui applique le lacet
-       dans le repère du monde et non dans celui de la tête (même ordre que la
-       téléportation de Babylon). Inversé, il repencherait la scène. */
-    const corr = BABYLON.Quaternion.RotationAxis(BABYLON.Axis.Y, YAW_CIBLE - lacet);
-    cam.rotationQuaternion = corr.multiply(cam.rotationQuaternion);
-    cam.position = new BABYLON.Vector3(0, cam.position.y, 0);
-  }
-  let espaceEcoute = null;
-  function ecouterResetEspace() {
-    const rs = xr.baseExperience.sessionManager.referenceSpace;
-    if (!rs || rs === espaceEcoute || !rs.addEventListener) return;
-    espaceEcoute = rs;
-    try {
-      rs.addEventListener('reset', () => { recentrageFrames = 10; });
-    } catch (e) { /* rien */ }
-  }
-  xr.baseExperience.sessionManager.onXRFrameObservable.add(() => {
-    if (!etat.enXR) return;
-    ecouterResetEspace();
-    if (recentrageFrames > 0 && --recentrageFrames === 0) recentrerXR();
-  });
 
   xr.baseExperience.onStateChangedObservable.add(s => {
     if (s === BABYLON.WebXRState.IN_XR) {
@@ -2507,8 +2470,7 @@ async function initXR() {
       const session = xr.baseExperience.sessionManager.session;
       const blend = session && session.environmentBlendMode;
       etat.modeAR = blend === 'additive' || blend === 'alpha-blend';
-      espaceEcoute = null;
-      recentrageFrames = 10;
+      casque.entrer();   // place le stand dans la pièce (shared/ludaro-place.js)
       if (etat.modeAR) {
         for (const m of envMeshes) m.setEnabled(false);
         scene.fogMode = BABYLON.Scene.FOGMODE_NONE;
@@ -2523,7 +2485,7 @@ async function initXR() {
       uiXR.setEnabled(true);
       majMenuXR();
       majUIXR();
-      uiXR.setAide((LANGUE==="en"?"Grab the ball on the stand (trigger) and throw it with your arm. Stick: turn the scene.":LANGUE==="es"?"Coge la bola del pedestal (gatillo) y lánzala con el brazo. Stick: girar la escena.":LANGUE==="eo"?"Kaptu la pilkon sur la soklo (ellasilo) kaj ĵetu ĝin per braka gesto. Stango: turni la scenon.":'Attrape la balle sur le socle (gâchette) et lance-la d’un geste du bras. Stick : tourner la scène.'));
+      uiXR.setAide((LANGUE==="en"?"Grab the ball on the stand (trigger) and throw it with your arm.":LANGUE==="es"?"Coge la bola del pedestal (gatillo) y lánzala con el brazo.":LANGUE==="eo"?"Kaptu la pilkon sur la soklo (ellasilo) kaj ĵetu ĝin per braka gesto.":'Attrape la balle sur le socle (gâchette) et lance-la d’un geste du bras.'));
       document.getElementById('conseil').textContent = (LANGUE==="en"?"Grab the ball on the stand (trigger) and throw it with your arm!":LANGUE==="es"?"¡Coge la bola del pedestal (gatillo) y lánzala con el brazo!":LANGUE==="eo"?"Kaptu la pilkon sur la soklo (ellasilo) kaj ĵetu ĝin per braka gesto!":'Attrape la balle sur le socle (gâchette) et lance-la d’un geste du bras !');
     } else if (s === BABYLON.WebXRState.NOT_IN_XR) {
       etat.enXR = false;
@@ -2547,7 +2509,6 @@ async function initXR() {
   });
 
   xr.input.onControllerAddedObservable.add(ctrl => {
-    ctrl.stickX = 0;
     ctrl.onMotionControllerInitObservable.add(mc => {
       ctrl.mc = mc;
       for (const id of ['xr-standard-trigger', 'xr-standard-squeeze']) {
@@ -2559,11 +2520,6 @@ async function initXR() {
             else relacherBalle(ctrl);
           }
         });
-      }
-      // Stick (ou pavé tactile) : rotation de la scène autour du joueur
-      const stick = mc.getComponent('xr-standard-thumbstick') || mc.getComponent('xr-standard-touchpad');
-      if (stick) {
-        stick.onAxisValueChangedObservable.add(ax => { ctrl.stickX = ax.x; });
       }
     });
   });
@@ -2732,19 +2688,6 @@ scene.onBeforeRenderObservable.add(() => {
 
   majChrono();
   animerPoints(dt);
-
-  /* Rotation de la vue au stick en AR/VR : tourner la tête ne suffit pas
-     toujours (câble, fauteuil), le stick fait pivoter la scène autour
-     du joueur. Babylon répercute la rotation sur l'espace de référence. */
-  if (etat.enXR && xr) {
-    let sx = 0;
-    for (const c of xr.input.controllers) sx += c.stickX || 0;
-    sx = Math.max(-1, Math.min(1, sx));
-    if (Math.abs(sx) > 0.25) {
-      xr.baseExperience.camera.rotationQuaternion.multiplyInPlace(
-        BABYLON.Quaternion.FromEulerAngles(0, sx * 1.7 * dt, 0));
-    }
-  }
 
   if (mainQuiTient && balleXR) {
     const grip = mainQuiTient.grip || mainQuiTient.pointer;

@@ -37,7 +37,6 @@
   "Fête foraine · 60 secondes": "Feria · 60 segundos",
   "Reprendre la partie": "Seguir la partida",
   "Niveaux": "Niveles",
-  "Attrape la balle sur le socle (gâchette) et lance-la d’un geste du bras. Stick : tourner la scène.": "Coge la bola del pedestal (gatillo) y lánzala con el brazo. Stick: girar la escena.",
   "Attrape la balle sur le socle (gâchette) et lance-la d’un geste du bras !": "¡Coge la bola del pedestal (gatillo) y lánzala con el brazo!",
   "Chamboule-Tout": "Derriba latas",
   "Chargement…": "Cargando…",
@@ -190,7 +189,6 @@
   "Balaie plus droit": "Barre más recto",
   "Un peu trop fort": "Un poco demasiado fuerte",
   "Un peu trop doux": "Un poco demasiado suave",
-  "Fais tomber toutes les canettes avec le moins de balles possible. Attrape la balle sur le socle avec la gâchette et lance-la d’un vrai geste du bras. Une canette dorée rapporte une balle, une rose explose, un bocal se brise. Tout ce qui est rouge se garde. Le stick tourne la scène.": "Derriba todas las latas con el menor número de bolas. Coge la bola del pedestal con el gatillo y lánzala con un gesto real del brazo. Una lata dorada te da una bola, una rosa explota, un tarro se rompe. Todo lo rojo se respeta. El stick gira la escena.",
   "Vingt-quatre stands, trois allées": "Veinticuatro casetas, tres paseos",
   "Déplace la mire, puis balaie vers le haut. La force du geste donne la hauteur, sa direction le côté. Sur la jauge, le trait du milieu marque la bonne force.": "Mueve la mira y barre hacia arriba. La fuerza del gesto da la altura y su dirección, el lado. En el indicador, la raya del centro marca la fuerza justa.",
   "Canettes et bocaux": "Latas y tarros",
@@ -201,7 +199,13 @@
   "Médailles et peluches": "Medallas y peluches",
   "Une médaille d’or vaut trois tickets, l’argent deux, le bronze un. Le défi du jour en donne un de plus. Les tickets remplissent le stand de peluches, et les médailles ouvrent les allées.": "Una medalla de oro vale tres tickets, la de plata dos y la de bronce uno. El reto del día da uno más. Los tickets llenan la caseta de peluches y las medallas abren los paseos.",
   "Vise, lance, et fais tomber toutes les canettes.": "Apunta, lanza y derriba todas las latas.",
-  " médaille sur ": " medalla de "
+  " médaille sur ": " medalla de ",
+  "Fais tomber toutes les canettes avec le moins de balles possible. Attrape la balle sur le socle avec la gâchette et lance-la d’un vrai geste du bras. Une canette dorée rapporte une balle, une rose explose, un bocal se brise. Tout ce qui est rouge se garde.": "Derriba todas las latas con el menor número de bolas. Coge la bola del pedestal con el gatillo y lánzala con un gesto real del brazo. Una lata dorada te da una bola, una rosa explota, un tarro se rompe. Todo lo rojo se respeta.",
+  "Attrape la balle sur le socle (gâchette) et lance-la d’un geste du bras.": "Coge la bola del pedestal (gatillo) y lánzala con el brazo.",
+  "Place le stand": "Coloca la caseta",
+  "Déplacer le stand": "Mover la caseta",
+  "Vise le stand, garde la gâchette appuyée, il suit ta main.": "Apunta a la caseta, mantén el gatillo, sigue tu mano.",
+  "Tes pas sont dessinés au sol : c’est de là que tu lances. Garde la place de lever le bras.": "Tus pasos están dibujados en el suelo: desde ahí lanzas. Deja sitio para levantar el brazo."
  },
  "page": {
   "Lancer": "Lanzar"

@@ -150,7 +150,11 @@
   "La bille repart du début.": "La bola vuelve al principio.",
   "Remets le plateau à plat pour repartir.": "Pon el tablero plano para volver a empezar.",
   "Prends aussi l’autre poignée, elle clignote.": "Coge también la otra asa, está parpadeando.",
-  "Attrape les deux poignées avec le bouton de côté des manettes.": "Agarra las dos asas con el botón lateral de los mandos."
+  "Attrape les deux poignées avec le bouton de côté des manettes.": "Agarra las dos asas con el botón lateral de los mandos.",
+  "Place le plateau": "Coloca el tablero",
+  "Déplacer le plateau": "Mover el tablero",
+  "Vise le plateau, garde la gâchette appuyée, il suit ta main.": "Apunta al tablero, mantén el gatillo, sigue tu mano.",
+  "Tes pas sont dessinés au sol. Règle la hauteur pour voir tout le parcours en baissant les yeux.": "Tus pasos están dibujados en el suelo. Ajusta la altura para ver todo el recorrido bajando la vista."
  },
  "page": {}
 }

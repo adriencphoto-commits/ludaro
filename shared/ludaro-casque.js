@@ -105,6 +105,9 @@ function MenuCasque(o) {
      const casque = LudaroCasque({ scene, xr, ui: uiXR, enXR: () => bool,
        infos, regles: 'texte', niveaux: () => { }, recommencer, son, basculerSon });
      casque.image();   // à chaque image
+   `place` : options de LudaroPlace (shared/ludaro-place.js). Le jeu appelle
+   alors casque.entrer() à l'entrée en AR. Pendant le placement, `ouvert` est
+   vrai : le jeu est en pause.
    `rendu: true` : la caméra du casque passe par le rendu de la scène
    (Labyrinthe). Sans lui, les panneaux gardent leurs couleurs exactes.
    ============================================================ */
@@ -112,20 +115,24 @@ function LudaroCasque(o) {
   const C = window.LudaroTokens.color, F = window.LudaroTokens.font, xr = o.xr, V = () => new window.BABYLON.Vector3();
   const mains = ['left', 'right'].map(cote => ({ cote, ro: V(), rd: V(), ok: false, sq: false, tr: false, bDown: false, b5: false, mc: null })), ray = new window.BABYLON.Ray(V(), V(), 5);
   const sortir = () => xr.baseExperience.exitXRAsync().catch(() => { });
+  const place = o.place ? LudaroPlace({ scene: o.scene, xr, rendu: o.rendu, ...o.place }) : null;
   const menu = MenuCasque({
     scene: o.scene, rendu: o.rendu, mains: () => mains, tete: () => xr.baseExperience.camera, panneau: [], quitter: sortir, ou: () => { }, discret: () => true,
-    pulse: (h, force, ms) => { if (h.mc && h.mc.pulse) h.mc.pulse(force, ms); }, pret: o.enXR, enJeu: () => false, pause: () => { }, perte: () => '',
+    pulse: (h, force, ms) => { if (h.mc && h.mc.pulse) h.mc.pulse(force, ms); }, pret: () => o.enXR() && !(place && place.attend), enJeu: () => false, pause: () => { }, perte: () => '',
     theme: { fond: C.fond, fond2: C.fond2, texte: C.texte, doux: C.doux, filet: C.filet, fort: C.fort, surFort: C.surFort, rayon: C.accent, police: F.sans, affiche: F.titre, rond: 18 },
     menu: () => ({
-      titre: (LANGUE==="en"?"Pause":LANGUE==="es"?"Pausa":LANGUE==="eo"?"Paŭzo":'Pause'), infos: o.infos(), fort: { t: (LANGUE==="en"?"Resume":LANGUE==="es"?"Seguir":LANGUE==="eo"?"Daŭrigi":'Reprendre'), f: () => { } }, liste: [
+      titre: (LANGUE==="en"?"Pause":LANGUE==="es"?"Pausa":LANGUE==="eo"?"Paŭzo":'Pause'), infos: o.infos(), fort: { t: (LANGUE==="en"?"Resume":LANGUE==="es"?"Seguir":LANGUE==="eo"?"Daŭrigi":'Reprendre'), f: () => { } }, liste: place && place.actif ? [{ t: (LANGUE==="en"?"Bring it in front of me":LANGUE==="es"?"Volver a ponerlo delante de mí":LANGUE==="eo"?"Reporti antaŭ min":'Remettre devant moi'), f: place.remettre }] : [
         { t: (LANGUE==="en"?"Restart the level":LANGUE==="es"?"Repetir el nivel":LANGUE==="eo"?"Rekomenci la nivelon":'Recommencer le niveau'), f: o.recommencer }, { t: (LANGUE==="en"?"Choose a level":LANGUE==="es"?"Elegir un nivel":LANGUE==="eo"?"Elekti nivelon":'Choisir un niveau'), f: o.niveaux },
         { t: (LANGUE==="en"?"Game rules":LANGUE==="es"?"Reglas del juego":LANGUE==="eo"?"Reguloj de la ludo":'Règles du jeu'), sur: { t: (LANGUE==="en"?"Game rules":LANGUE==="es"?"Reglas del juego":LANGUE==="eo"?"Reguloj de la ludo":'Règles du jeu'), x: o.regles, oui: (LANGUE==="en"?"Got it":LANGUE==="es"?"Entendido":LANGUE==="eo"?"Komprenite":'Compris'), seul: true }, f: () => true },
-        { t: o.son() ? (LANGUE==="en"?"Mute":LANGUE==="es"?"Quitar el sonido":LANGUE==="eo"?"Silentigi":'Couper le son') : (LANGUE==="en"?"Sound on":LANGUE==="es"?"Poner el sonido":LANGUE==="eo"?"Reŝalti la sonon":'Remettre le son'), f: () => { o.basculerSon(); return true; } }]
+        { t: o.son() ? (LANGUE==="en"?"Mute":LANGUE==="es"?"Quitar el sonido":LANGUE==="eo"?"Silentigi":'Couper le son') : (LANGUE==="en"?"Sound on":LANGUE==="es"?"Poner el sonido":LANGUE==="eo"?"Reŝalti la sonon":'Remettre le son'), f: () => { o.basculerSon(); return true; } },
+        place && { t: o.place.menu, f: place.deplacer }]
     }),
   });
   let bloque = false;
   function image() {
     if (!o.enXR()) return;
+    if (place) place.image(o.scene.getEngine().getDeltaTime() / 1000, menu.ouvert);
+    const pose = !!place && place.actif;
     menu.avant();
     for (const h of mains) {
       const c = xr.input.controllers.find(q => q.inputSource && q.inputSource.handedness === h.cote); h.ok = !!(c && c.pointer); h.mc = c && c.motionController; h.bDown = false;
@@ -136,8 +143,8 @@ function LudaroCasque(o) {
     const serre = mains.some(h => h.tr || h.sq);
     menu.image();
     if (menu.ouvert && o.ui.menuEstOuvert()) o.ui.fermerMenu();
-    bloque = menu.ouvert || (bloque && serre); o.ui.bloquer(bloque);
-    if (xr.pointerSelection) xr.pointerSelection.displayLaserPointer = xr.pointerSelection.displaySelectionMesh = !menu.ouvert;
+    bloque = menu.ouvert || pose || (bloque && serre); o.ui.bloquer(bloque);
+    if (xr.pointerSelection) xr.pointerSelection.displayLaserPointer = xr.pointerSelection.displaySelectionMesh = !menu.ouvert && !pose;
   }
-  return { image, ouvrir: menu.ouvrir, ranger: () => { menu.ranger(); bloque = false; o.ui.bloquer(false); }, meshes: menu.meshes, sortir, get ouvert() { return menu.ouvert; }, get occupe() { return menu.ouvert || bloque; }, get zones() { return menu.zones; }, menu };
+  return { image, ouvrir: menu.ouvrir, entrer: () => place && place.entrer(), ranger: () => { menu.ranger(); if (place) place.ranger(); bloque = false; o.ui.bloquer(false); }, place, meshes: [...menu.meshes, ...(place ? place.meshes : [])], sortir, get ouvert() { return menu.ouvert || !!place && place.actif; }, get occupe() { return menu.ouvert || bloque || !!place && place.actif; }, get zones() { return menu.zones; }, menu };
 }

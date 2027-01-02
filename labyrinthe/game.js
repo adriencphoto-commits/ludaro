@@ -69,7 +69,7 @@ const createScene = () => {
      fixe (fitCamera la cadre), en AR c'est la caméra du casque qui prend le
      relais. On garde juste un plan proche serré pour le plateau tenu de près.
      Alpha = +PI/2 : la caméra se tient côté +Z, à la place du joueur en
-     casque (recentrerXR). Les deux modes voient ainsi le plateau dans le même
+     casque (shared/ludaro-place.js). Les deux modes voient ainsi le plateau dans le même
      sens, celui des schémas de niveau, le dosseret au fond. */
   const camera = new BABYLON.ArcRotateCamera("cam", Math.PI / 2, Math.PI / 3.2, 0.75,
     BOARD_BASE_POS.clone(), scene);
@@ -1379,7 +1379,7 @@ const createScene = () => {
       ecran.erreur("");
       Retours.reveiller();
       try {
-        await xr.baseExperience.enterXRAsync("immersive-ar", "local-floor");
+        await xr.baseExperience.enterXRAsync("immersive-ar", "local-floor", undefined, { optionalFeatures: ["anchors"] });
         if (depuisAccueil) startLevel(currentLevel);
       } catch (e) { ecran.erreur((LANGUE==="en"?"AR could not start.":LANGUE==="es"?"La RA no ha podido iniciarse.":LANGUE==="eo"?"AR ne povis startiĝi.":"L’AR n’a pas pu démarrer.")); console.warn(e); }
     };
@@ -1391,50 +1391,24 @@ const createScene = () => {
       niveaux: () => { majMenuXR(); uiXR.ouvrirMenu(); },
       recommencer: () => startLevel(currentLevel),
       son: () => Retours.sonActif, basculerSon,
+      place: {
+        cle: "labyrinthe", pivot: { x: 0, z: 0 }, face: 0, recul: BOARD_SIZE / 2 + 0.3, plan: () => boardRoot.position.y, marge: 0.5,
+        emprise: { l: BOARD_SIZE, p: BOARD_SIZE }, panneau: { y: () => boardRoot.position.y + 0.42, z: -0.35, echelle: 0.8 },
+        nom: (LANGUE==="en"?"Place the board":LANGUE==="es"?"Coloca el tablero":LANGUE==="eo"?"Loku la tabulon":"Place le plateau"), menu: (LANGUE==="en"?"Move the board":LANGUE==="es"?"Mover el tablero":LANGUE==="eo"?"Movi la tabulon":"Déplacer le plateau"), attrape: (LANGUE==="en"?"Aim at the board, hold the trigger, it follows your hand.":LANGUE==="es"?"Apunta al tablero, mantén el gatillo, sigue tu mano.":LANGUE==="eo"?"Celu la tabulon, tenu la ellasilon premita, ĝi sekvas vian manon.":"Vise le plateau, garde la gâchette appuyée, il suit ta main."),
+        note: (LANGUE==="en"?"Your footprints are drawn on the floor. Set the height so you can see the whole course by looking down.":LANGUE==="es"?"Tus pasos están dibujados en el suelo. Ajusta la altura para ver todo el recorrido bajando la vista.":LANGUE==="eo"?"Viaj piedsignoj estas desegnitaj sur la planko. Alĝustigu la alton por vidi la tutan vojon rigardante malsupren.":"Tes pas sont dessinés au sol. Règle la hauteur pour voir tout le parcours en baissant les yeux."),
+        // hauteur confortable sous les yeux, comme un vrai jeu d'adresse
+        devant: y => poserPlateau(Math.max(y - 0.35, 0.65)),
+        debut: () => { grabs.length = 0; casque.place.rejoindre(boardRoot.position.x, boardRoot.position.z, boardYaw); poserPlateau(boardRoot.position.y); },
+      },
     });
 
-    /* Recentrage : à l'entrée en session (et après un recentrage système du
-       casque), on replace le JOUEUR debout face au plateau, du bon côté, plutôt
-       que de laisser la pose physique du casque décider où il regarde. On ne
-       réécrit pas l'orientation du casque : Babylon convertit l'écart entre la
-       pose suivie et celle qu'on écrit en un décalage de l'espace de référence.
-       On n'ajoute qu'un lacet autour de la verticale du monde, l'horizon reste
-       horizontal. corr en premier dans le produit : le lacet s'applique dans le
-       repère du monde et non dans celui de la tête (même ordre que la
-       téléportation de Babylon, et que Dominos / chamboule-tout). */
-    let recentrageFrames = 0;
-    const YAW_CIBLE = Math.PI;   // face au plateau, regard vers -Z
-    const Z_JOUEUR = BOARD_SIZE / 2 + 0.3; // le joueur se tient à 0,3 m du bord du plateau
-    let espaceEcoute = null;
-    function recentrerXR() {
-      const cam = xr.baseExperience.camera;
-      const avant = BABYLON.Vector3.Zero();
-      BABYLON.Vector3.Forward().rotateByQuaternionToRef(cam.rotationQuaternion, avant);
-      const lacet = Math.atan2(avant.x, avant.z);
-      const corr = BABYLON.Quaternion.RotationAxis(BABYLON.Axis.Y, YAW_CIBLE - lacet);
-      cam.rotationQuaternion = corr.multiply(cam.rotationQuaternion);
-      cam.position = new BABYLON.Vector3(0, cam.position.y, Z_JOUEUR);
-      /* Le plateau reste au centre, face au joueur, à hauteur confortable sous
-         les yeux (on le regarde de haut comme un vrai jeu d'adresse). On repart
-         d'une pose neutre : un recentrage annule une inclinaison en cours. */
-      boardRoot.position.set(0, Math.max(cam.position.y - 0.35, 0.65), 0);
+    /* Le plateau au centre, à plat et de face : on repart d'une pose neutre */
+    function poserPlateau(y) {
+      boardRoot.position.set(0, y, 0);
       boardYaw = 0;
       tiltX = tiltZ = targetX = targetZ = 0;
       applyBoardRotation();
     }
-    function ecouterResetEspace() {
-      const rs = xr.baseExperience.sessionManager.referenceSpace;
-      if (!rs || rs === espaceEcoute || !rs.addEventListener) return;
-      espaceEcoute = rs;
-      try {
-        rs.addEventListener("reset", () => { recentrageFrames = 10; });
-      } catch (e) { /* rien */ }
-    }
-    xr.baseExperience.sessionManager.onXRFrameObservable.add(() => {
-      if (!inXR) return;
-      ecouterResetEspace();
-      if (recentrageFrames > 0 && --recentrageFrames === 0) recentrerXR();
-    });
 
     xr.baseExperience.onStateChangedObservable.add((s) => {
       if (s === BABYLON.WebXRState.IN_XR) {
@@ -1455,14 +1429,11 @@ const createScene = () => {
           : DEFAULT_CLEAR;
         uiXR.fermerMenu();
         uiXR.setEnabled(true);
-        /* Le plateau reprend sa pose de référence ; le joueur sera replacé face
-           à lui quelques frames plus tard, une fois la pose du casque stabilisée
-           (voir recentrerXR / recentrageFrames). */
+        // Le plateau reprend sa pose de référence
         boardRoot.position.copyFrom(BOARD_BASE_POS);
         boardYaw = 0;
         applyBoardRotation();
-        espaceEcoute = null;
-        recentrageFrames = 10;
+        casque.entrer();   // place le plateau dans la pièce (shared/ludaro-place.js)
         updateTimerVisibility();
         majMenuXR();
         ecran.fermer();
@@ -1488,6 +1459,7 @@ const createScene = () => {
         if (!squeeze) return;
         squeeze.onButtonStateChangedObservable.add((comp) => {
           const already = grabs.find(g => g.ctrl === ctrl);
+          if (comp.pressed && casque.ouvert) return;   // menu ou placement en cours
           if (comp.pressed && !already && grabs.length < 2 && ctrl.grip && ctrl.grip.rotationQuaternion) {
             // La saisie ne se fait qu'à l'une des deux poignées, pas n'importe où sur le plateau
             boardRoot.computeWorldMatrix(true);

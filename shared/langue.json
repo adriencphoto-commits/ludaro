@@ -28,7 +28,15 @@
   "Couper le son": "Quitar el sonido",
   "Remettre le son": "Poner el sonido",
   "Recommencer le niveau": "Repetir el nivel",
-  "Choisir un niveau": "Elegir un nivel"
+  "Choisir un niveau": "Elegir un nivel",
+  "Ta place": "Tu sitio",
+  "Attrape": "Agarra",
+  "Tourne": "Gira",
+  "Ajuste": "Ajusta",
+  "Serre des deux mains et pivote, ou pousse le stick droit de côté.": "Aprieta con las dos manos y gira, o empuja el stick derecho de lado.",
+  "Stick gauche pour glisser, stick droit haut et bas pour la hauteur.": "Stick izquierdo para deslizar, stick derecho arriba y abajo para la altura.",
+  "Remettre devant moi": "Volver a ponerlo delante de mí",
+  "C’est bon": "Ya está"
  },
  "page": {}
 }

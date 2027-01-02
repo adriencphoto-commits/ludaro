@@ -37,7 +37,6 @@
   "Fête foraine · 60 secondes": "Foiro · 60 sekundoj",
   "Reprendre la partie": "Daŭrigi la partion",
   "Niveaux": "Niveloj",
-  "Attrape la balle sur le socle (gâchette) et lance-la d’un geste du bras. Stick : tourner la scène.": "Kaptu la pilkon sur la soklo (ellasilo) kaj ĵetu ĝin per braka gesto. Stango: turni la scenon.",
   "Attrape la balle sur le socle (gâchette) et lance-la d’un geste du bras !": "Kaptu la pilkon sur la soklo (ellasilo) kaj ĵetu ĝin per braka gesto!",
   "Chamboule-Tout": "Faligu la skatolojn",
   "Chargement…": "Ŝargado…",
@@ -190,7 +189,6 @@
   "Balaie plus droit": "Glitu pli rekte",
   "Un peu trop fort": "Iom tro forte",
   "Un peu trop doux": "Iom tro milde",
-  "Fais tomber toutes les canettes avec le moins de balles possible. Attrape la balle sur le socle avec la gâchette et lance-la d’un vrai geste du bras. Une canette dorée rapporte une balle, une rose explose, un bocal se brise. Tout ce qui est rouge se garde. Le stick tourne la scène.": "Faligu ĉiujn skatolojn per kiel eble plej malmultaj pilkoj. Prenu la pilkon sur la soklo per la ellasilo kaj ĵetu ĝin per vera braka gesto. Ora skatolo donas pilkon, rozkolora eksplodas, bokalo rompiĝas. Ĉio ruĝa restu netuŝita. La stango turnas la scenon.",
   "Vingt-quatre stands, trois allées": "Dudek kvar budoj, tri aleoj",
   "Déplace la mire, puis balaie vers le haut. La force du geste donne la hauteur, sa direction le côté. Sur la jauge, le trait du milieu marque la bonne force.": "Movu la celilon, poste glitu supren. La forto de la gesto donas la alton, ĝia direkto la flankon. Sur la mezurilo, la meza streko montras la ĝustan forton.",
   "Canettes et bocaux": "Skatoloj kaj bokaloj",
@@ -201,7 +199,13 @@
   "Médailles et peluches": "Medaloj kaj pluaj bestoj",
   "Une médaille d’or vaut trois tickets, l’argent deux, le bronze un. Le défi du jour en donne un de plus. Les tickets remplissent le stand de peluches, et les médailles ouvrent les allées.": "Ora medalo valoras tri biletojn, arĝenta du, bronza unu. La defio de la tago donas unu plian. La biletoj plenigas la budon per pluaj bestoj, kaj la medaloj malfermas la aleojn.",
   "Vise, lance, et fais tomber toutes les canettes.": "Celu, ĵetu kaj faligu ĉiujn skatolojn.",
-  " médaille sur ": " medalo el "
+  " médaille sur ": " medalo el ",
+  "Fais tomber toutes les canettes avec le moins de balles possible. Attrape la balle sur le socle avec la gâchette et lance-la d’un vrai geste du bras. Une canette dorée rapporte une balle, une rose explose, un bocal se brise. Tout ce qui est rouge se garde.": "Faligu ĉiujn skatolojn per kiel eble plej malmultaj pilkoj. Prenu la pilkon sur la soklo per la ellasilo kaj ĵetu ĝin per vera braka gesto. Ora skatolo donas pilkon, rozkolora eksplodas, bokalo rompiĝas. Ĉio ruĝa restu netuŝita.",
+  "Attrape la balle sur le socle (gâchette) et lance-la d’un geste du bras.": "Kaptu la pilkon sur la soklo (ellasilo) kaj ĵetu ĝin per braka gesto.",
+  "Place le stand": "Loku la budon",
+  "Déplacer le stand": "Movi la budon",
+  "Vise le stand, garde la gâchette appuyée, il suit ta main.": "Celu la budon, tenu la ellasilon premita, ĝi sekvas vian manon.",
+  "Tes pas sont dessinés au sol : c’est de là que tu lances. Garde la place de lever le bras.": "Viaj piedsignoj estas desegnitaj sur la planko: de tie vi ĵetas. Lasu lokon por levi la brakon."
  },
  "page": {
   "Lancer": "Ĵeti"

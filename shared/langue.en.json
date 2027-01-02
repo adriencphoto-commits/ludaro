@@ -28,7 +28,15 @@
   "Couper le son": "Mute",
   "Remettre le son": "Sound on",
   "Recommencer le niveau": "Restart the level",
-  "Choisir un niveau": "Choose a level"
+  "Choisir un niveau": "Choose a level",
+  "Ta place": "Your spot",
+  "Attrape": "Grab",
+  "Tourne": "Turn",
+  "Ajuste": "Adjust",
+  "Serre des deux mains et pivote, ou pousse le stick droit de côté.": "Grip with both hands and pivot, or push the right stick sideways.",
+  "Stick gauche pour glisser, stick droit haut et bas pour la hauteur.": "Left stick to slide, right stick up and down for height.",
+  "Remettre devant moi": "Bring it in front of me",
+  "C’est bon": "Got it"
  },
  "page": {}
 }

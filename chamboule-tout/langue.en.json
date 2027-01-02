@@ -37,7 +37,6 @@
   "Fête foraine · 60 secondes": "Funfair · 60 seconds",
   "Reprendre la partie": "Resume game",
   "Niveaux": "Levels",
-  "Attrape la balle sur le socle (gâchette) et lance-la d’un geste du bras. Stick : tourner la scène.": "Grab the ball on the stand (trigger) and throw it with your arm. Stick: turn the scene.",
   "Attrape la balle sur le socle (gâchette) et lance-la d’un geste du bras !": "Grab the ball on the stand (trigger) and throw it with your arm!",
   "Chamboule-Tout": "Tin Can Knockdown",
   "Chargement…": "Loading…",
@@ -190,7 +189,6 @@
   "Balaie plus droit": "Swipe straighter",
   "Un peu trop fort": "A little too hard",
   "Un peu trop doux": "A little too soft",
-  "Fais tomber toutes les canettes avec le moins de balles possible. Attrape la balle sur le socle avec la gâchette et lance-la d’un vrai geste du bras. Une canette dorée rapporte une balle, une rose explose, un bocal se brise. Tout ce qui est rouge se garde. Le stick tourne la scène.": "Knock down all the cans with as few balls as possible. Grab the ball on the stand with the trigger and throw it with a real arm swing. A golden can gives you a ball, a pink one explodes, a jar shatters. Leave everything red alone. The stick turns the scene.",
   "Vingt-quatre stands, trois allées": "Twenty-four stalls, three alleys",
   "Déplace la mire, puis balaie vers le haut. La force du geste donne la hauteur, sa direction le côté. Sur la jauge, le trait du milieu marque la bonne force.": "Move the target ring, then swipe up. The strength of the swipe sets the height, its direction sets the side. On the gauge, the middle line marks the right strength.",
   "Canettes et bocaux": "Cans and jars",
@@ -201,7 +199,13 @@
   "Médailles et peluches": "Medals and plushes",
   "Une médaille d’or vaut trois tickets, l’argent deux, le bronze un. Le défi du jour en donne un de plus. Les tickets remplissent le stand de peluches, et les médailles ouvrent les allées.": "A gold medal is worth three tickets, silver two, bronze one. The daily challenge gives one more. Tickets fill the stall with plushes, and medals open the alleys.",
   "Vise, lance, et fais tomber toutes les canettes.": "Aim, throw, and knock down all the cans.",
-  " médaille sur ": " medals out of "
+  " médaille sur ": " medals out of ",
+  "Fais tomber toutes les canettes avec le moins de balles possible. Attrape la balle sur le socle avec la gâchette et lance-la d’un vrai geste du bras. Une canette dorée rapporte une balle, une rose explose, un bocal se brise. Tout ce qui est rouge se garde.": "Knock down all the cans with as few balls as possible. Grab the ball on the stand with the trigger and throw it with a real arm swing. A golden can gives you a ball, a pink one explodes, a jar shatters. Leave everything red alone.",
+  "Attrape la balle sur le socle (gâchette) et lance-la d’un geste du bras.": "Grab the ball on the stand (trigger) and throw it with your arm.",
+  "Place le stand": "Place the stall",
+  "Déplacer le stand": "Move the stall",
+  "Vise le stand, garde la gâchette appuyée, il suit ta main.": "Aim at the stall, hold the trigger, it follows your hand.",
+  "Tes pas sont dessinés au sol : c’est de là que tu lances. Garde la place de lever le bras.": "Your footprints are drawn on the floor: that is where you throw from. Keep room to raise your arm."
  },
  "page": {
   "Lancer": "Throwing"

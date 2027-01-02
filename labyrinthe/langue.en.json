@@ -150,7 +150,11 @@
   "La bille repart du début.": "The ball goes back to the start.",
   "Remets le plateau à plat pour repartir.": "Level the board to start again.",
   "Prends aussi l’autre poignée, elle clignote.": "Take the other handle too, it is blinking.",
-  "Attrape les deux poignées avec le bouton de côté des manettes.": "Grab both handles with the side button of the controllers."
+  "Attrape les deux poignées avec le bouton de côté des manettes.": "Grab both handles with the side button of the controllers.",
+  "Place le plateau": "Place the board",
+  "Déplacer le plateau": "Move the board",
+  "Vise le plateau, garde la gâchette appuyée, il suit ta main.": "Aim at the board, hold the trigger, it follows your hand.",
+  "Tes pas sont dessinés au sol. Règle la hauteur pour voir tout le parcours en baissant les yeux.": "Your footprints are drawn on the floor. Set the height so you can see the whole course by looking down."
  },
  "page": {}
 }
