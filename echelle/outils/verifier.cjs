@@ -151,6 +151,9 @@ function verifier() {
     assert(t>0 && t<1 && Math.abs(z*pont.ux-x*pont.uz)<.029);
     assert(pont.en(t)[1]-.0012 > POS[i][2]+.0032);
   }
+  // Les ponts à poser ne recouvrent aucune case en dehors du marais.
+  for (const q of PENTES.filter(q => !q.ec && !q.marais)) CASES.forEach(c => { if (SITES[q.n].includes(c.i)) return;
+    for (let t = .08; t <= .92; t += .01) { const m = q.en(t); assert(Math.hypot(POS[c.i][0] - m[0], POS[c.i][1] - m[2]) > .0305, c.nom + ' sous un pont'); } });
   console.log('Ordre du tour, piles, départs, cartes, passages et pont vérifiés.');
 }
 const BABYLON = { Color3: { FromHexString: () => ({ toLinearSpace: () => ({r:1,g:1,b:1}) }) } };

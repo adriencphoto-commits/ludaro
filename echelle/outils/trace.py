@@ -92,6 +92,7 @@ if len(sys.argv)>1:
   T=[[n for n in O if re.fullmatch(q+r'\d+',n)] for q in 'abqr']; T[0]=[n for n in T[0]]
   s=re.sub(r"const PEUT_GELER = '.*?'",lambda m:"const PEUT_GELER = '"+' '.join(sum([t[1:-1] for t in T],[]))+"'",s); s=re.sub(r"const TERRASSES = \[.*?\]\.map\(ids\);",lambda m:"const TERRASSES = ["+', '.join("'"+' '.join(t)+"'" for t in T)+"].map(ids);",s)
   s=re.sub(r"mont: i >= ID\.\w+","mont: /^([abqr]\\\\d|[vkp]$|mine)/.test(nom)",s)
+  C['w4'] = (-.162, *C['w4'][1:])  # écarté du pont m1 → w5
   open(d+'01-regles.js','w').write(s)
   f=lambda v:('%.4f'%v).rstrip('0').rstrip('.'); lieux = ('const LIEUX = { // x, z, hauteur de chaque case\n  '+', '.join(f"{n}: [{f(C[n][0])}, {f(C[n][1])}, {f(.0150 if TYPE[n]=='tronc' else C[n][2])}]" for n in O)+' };\n')
   fichier=d+'04-plateau.js'
