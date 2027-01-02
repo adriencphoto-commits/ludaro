@@ -99,7 +99,6 @@
   "Relie le domino vert au rouge avec les tiens, puis appuie sur Lancer. Prends un domino dans la réserve avec la gâchette, et relâche-le où tu veux. Il est vert si la place est bonne. Approche la main d’un domino posé pour le reprendre.": "Une la ficha verde con la roja usando las tuyas y pulsa Lanzar. Coge una ficha de la reserva con el gatillo y suéltala donde quieras. Está verde si el sitio es bueno. Acerca la mano a una ficha colocada para recuperarla.",
   "Lancer la chaîne": "Lanzar la cadena",
   "Tout retirer": "Quitar todo",
-<<<<<<< Updated upstream
   "Étoiles": "Estrellas",
   "Réussir": "Lograrlo",
   "Garder {0} dominos": "Guardar {0} fichas",
@@ -141,12 +140,6 @@
   "Plus tes dominos sont espacés, moins il en faut. Trop loin, la chaîne s’arrête.": "Cuanto más separadas, menos fichas necesitas. Demasiado lejos, la cadena se para.",
   "Arrivée, la chaîne doit le renverser, ou faire sonner la cloche": "Meta, la cadena debe derribarla o hacer sonar la campana",
   "Relie le domino vert au rouge avec les tiens, puis appuie sur Lancer. Prends un domino dans la réserve avec la gâchette, et relâche-le où tu veux. Il est vert si la place est bonne. Approche la main d’un domino posé pour le reprendre. Trois étoiles par niveau : réussir, garder des dominos, tout faire tomber.": "Une la ficha verde con la roja usando las tuyas y pulsa Lanzar. Coge una ficha de la reserva con el gatillo y suéltala donde quieras. Está verde si el sitio es bueno. Acerca la mano a una ficha colocada para recuperarla. Tres estrellas por nivel: lograrlo, guardar fichas y tirarlo todo."
-=======
-  "Place la table": "Coloca la mesa",
-  "Déplacer la table": "Mover la mesa",
-  "Vise la table, garde la gâchette appuyée, elle suit ta main.": "Apunta a la mesa, mantén el gatillo, sigue tu mano.",
-  "Tes pas sont dessinés au sol. Garde assez de place pour tourner autour de la table.": "Tus pasos están dibujados en el suelo. Deja sitio para dar la vuelta a la mesa."
->>>>>>> Stashed changes
  },
  "page": {}
 }

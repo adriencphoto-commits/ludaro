@@ -99,7 +99,6 @@
   "Relie le domino vert au rouge avec les tiens, puis appuie sur Lancer. Prends un domino dans la réserve avec la gâchette, et relâche-le où tu veux. Il est vert si la place est bonne. Approche la main d’un domino posé pour le reprendre.": "Ligu la verdan domenon al la ruĝa per la viaj, poste premu Lanĉi. Prenu domenon el la rezervo per la ellasilo kaj lasu ĝin kie vi volas. Ĝi estas verda se la loko taŭgas. Alproksimigu la manon al metita domeno por repreni ĝin.",
   "Lancer la chaîne": "Lanĉi la ĉenon",
   "Tout retirer": "Forpreni ĉion",
-<<<<<<< Updated upstream
   "Étoiles": "Steloj",
   "Réussir": "Sukcesi",
   "Garder {0} dominos": "Konservi {0} domenojn",
@@ -141,12 +140,6 @@
   "Plus tes dominos sont espacés, moins il en faut. Trop loin, la chaîne s’arrête.": "Ju pli da spaco inter la domenoj, des malpli vi bezonas. Tro malproksime, la ĉeno haltas.",
   "Arrivée, la chaîne doit le renverser, ou faire sonner la cloche": "Celo, la ĉeno devas renversi ĝin aŭ sonigi la sonorilon",
   "Relie le domino vert au rouge avec les tiens, puis appuie sur Lancer. Prends un domino dans la réserve avec la gâchette, et relâche-le où tu veux. Il est vert si la place est bonne. Approche la main d’un domino posé pour le reprendre. Trois étoiles par niveau : réussir, garder des dominos, tout faire tomber.": "Ligu la verdan domenon al la ruĝa per la viaj, poste premu Lanĉi. Prenu domenon el la rezervo per la ellasilo kaj lasu ĝin kie vi volas. Ĝi estas verda se la loko taŭgas. Alproksimigu la manon al metita domeno por repreni ĝin. Tri steloj por nivelo: sukcesi, konservi domenojn, faligi ĉion."
-=======
-  "Place la table": "Loku la tablon",
-  "Déplacer la table": "Movi la tablon",
-  "Vise la table, garde la gâchette appuyée, elle suit ta main.": "Celu la tablon, tenu la ellasilon premita, ĝi sekvas vian manon.",
-  "Tes pas sont dessinés au sol. Garde assez de place pour tourner autour de la table.": "Viaj piedsignoj estas desegnitaj sur la planko. Lasu sufiĉan lokon por ĉirkaŭiri la tablon."
->>>>>>> Stashed changes
  },
  "page": {}
 }

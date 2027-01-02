@@ -11,7 +11,8 @@
    - En casque, fantôme vert/rouge sous le domino tenu avant de le lâcher
    - Physique Havok 240 Hz, dominos posés en startAsleep à hauteur exacte
    - Pose refusée à cheval sur un bord de marche (le domino tombait seul)
-   - En XR : la table se place comme au Babyfoot (shared/ludaro-place.js), interface = barre partagée
+   - En XR : recentrage automatique de la scène face au joueur (entrée
+     en session et recentrage système), interface = barre partagée
      « action + HUD » (shared/ludaro-xrui.js) ; sur écran, interface DOM
    - Casque : AR seulement (le mode VR a été retiré le 2 janvier 2027)
    - Menus, pause et bandeau communs : shared/ludaro-ecran.js
@@ -1641,7 +1642,7 @@ async function entrerAR(depuisAccueil) {
   if (!xr) return;
   ecran.erreur('');
   try {
-    await xr.baseExperience.enterXRAsync('immersive-ar', 'local-floor', undefined, { optionalFeatures: ['anchors'] });
+    await xr.baseExperience.enterXRAsync('immersive-ar', 'local-floor');
     if (depuisAccueil) choisirNiveau(etat.niveau);
   } catch (e) { ecran.erreur((LANGUE==="en"?"AR could not start.":LANGUE==="es"?"La RA no ha podido iniciarse.":LANGUE==="eo"?"AR ne povis startiĝi.":'L’AR n’a pas pu démarrer.')); console.warn(e); }
 }
@@ -1661,12 +1662,47 @@ async function initXR() {
     niveaux: () => { majMenuXR(); uiXR.ouvrirMenu(); },
     recommencer: () => choisirNiveau(etat.niveau),
     son: () => etat.sonActif, basculerSon,
-    place: {
-      cle: 'dominos', pivot: { x: 0, z: TABLE_Z }, face: Math.PI, recul: TABLE_Z - Z_JOUEUR, plan: () => TABLE_H,
-      emprise: { l: TABLE_L, p: TABLE_P }, panneau: { y: TABLE_H + 0.66, z: 0.05 },
-      nom: (LANGUE==="en"?"Place the table":LANGUE==="es"?"Coloca la mesa":LANGUE==="eo"?"Loku la tablon":'Place la table'), menu: (LANGUE==="en"?"Move the table":LANGUE==="es"?"Mover la mesa":LANGUE==="eo"?"Movi la tablon":'Déplacer la table'), attrape: (LANGUE==="en"?"Aim at the table, hold the trigger, it follows your hand.":LANGUE==="es"?"Apunta a la mesa, mantén el gatillo, sigue tu mano.":LANGUE==="eo"?"Celu la tablon, tenu la ellasilon premita, ĝi sekvas vian manon.":'Vise la table, garde la gâchette appuyée, elle suit ta main.'),
-      note: (LANGUE==="en"?"Your footprints are drawn on the floor. Keep enough room to walk around the table.":LANGUE==="es"?"Tus pasos están dibujados en el suelo. Deja sitio para dar la vuelta a la mesa.":LANGUE==="eo"?"Viaj piedsignoj estas desegnitaj sur la planko. Lasu sufiĉan lokon por ĉirkaŭiri la tablon.":'Tes pas sont dessinés au sol. Garde assez de place pour tourner autour de la table.'),
-    },
+  });
+
+  /* Recentrage : la position initiale en XR dépend de la pose physique du
+     casque, la table pouvait donc apparaître n'importe où (voire derrière).
+     On replace la caméra XR debout devant la table, face à elle ; Babylon
+     ajuste l'espace de référence en conséquence. Relancé quelques frames
+     après l'entrée en session et après un recentrage système du casque. */
+  let recentrageFrames = 0;
+  const YAW_CIBLE = 0;   // face à la table depuis le côté -Z, regard vers +Z (comme le desktop)
+  function recentrerXR() {
+    const cam = xr.baseExperience.camera;
+    /* On ne réécrit pas l'orientation du casque : Babylon ne déplace pas la
+       caméra, il convertit l'écart entre la pose suivie et celle qu'on écrit
+       en décalage d'espace de référence. Imposer un lacet pur pendant que la
+       tête est penchée vers la table embarque donc l'inverse de ce tangage
+       dans le décalage, et c'est tout le monde qui penche. On se contente
+       d'ajouter une rotation autour de la verticale du monde : l'écart reste
+       un lacet pur, l'horizon reste horizontal. */
+    const avant = BABYLON.Vector3.Zero();
+    BABYLON.Vector3.Forward().rotateByQuaternionToRef(cam.rotationQuaternion, avant);
+    const lacet = Math.atan2(avant.x, avant.z);
+    /* corr en premier dans le produit : c'est l'ordre qui applique le lacet
+       dans le repère du monde et non dans celui de la tête (même ordre que la
+       téléportation de Babylon). Inversé, il repencherait la scène. */
+    const corr = BABYLON.Quaternion.RotationAxis(BABYLON.Axis.Y, YAW_CIBLE - lacet);
+    cam.rotationQuaternion = corr.multiply(cam.rotationQuaternion);
+    cam.position = new BABYLON.Vector3(0, cam.position.y, Z_JOUEUR);
+  }
+  let espaceEcoute = null;
+  function ecouterResetEspace() {
+    const rs = xr.baseExperience.sessionManager.referenceSpace;
+    if (!rs || rs === espaceEcoute || !rs.addEventListener) return;
+    espaceEcoute = rs;
+    try {
+      rs.addEventListener('reset', () => { recentrageFrames = 10; });
+    } catch (e) { /* rien */ }
+  }
+  xr.baseExperience.sessionManager.onXRFrameObservable.add(() => {
+    if (!etat.enXR) return;
+    ecouterResetEspace();
+    if (recentrageFrames > 0 && --recentrageFrames === 0) recentrerXR();
   });
 
   xr.baseExperience.onStateChangedObservable.add(s => {
@@ -1676,15 +1712,11 @@ async function initXR() {
       const session = xr.baseExperience.sessionManager.session;
       const blend = session && session.environmentBlendMode;
       etat.modeAR = blend === 'additive' || blend === 'alpha-blend';
-<<<<<<< Updated upstream
       espaceEcoute = null;
       recentrageFrames = 10;
       /* le rendu d'écran passe par une image finale que le casque n'a pas : les
          matières font alors elles-mêmes la conversion, sinon tout est sombre */
       scene.imageProcessingConfiguration.applyByPostProcess = false;
-=======
-      casque.entrer();   // place la table dans la pièce (shared/ludaro-place.js)
->>>>>>> Stashed changes
       if (etat.modeAR) {
         scene.clearColor = new BABYLON.Color4(0, 0, 0, 0);
         sol.setEnabled(false);
