@@ -6,13 +6,13 @@ const lire = nom => fs.readFileSync(path.join(__dirname, '../source', nom + '.js
 const code = ['01-regles', '02-briques', '05d-ligne'].map(lire).join('\n')
   + '\n' + lire('04-plateau').split('function creerPlateau')[0];
 function verifier() {
-  // Même ordre localement, chez le bot et sur l'hôte du salon.
+  // Les cartes de dé se jouent après le lancer, les autres avant.
   for (const n of [2,3,4]) {
     const e = nouvellePartie(0,n), de = { type:'de', v:4, des:[4] };
     e.m[0] = ['casque','neige'];
     assert(arbitrer(e,de)?.e.de);
     assert.equal(actions(jouerCoup(e,de).e).length,0);
-    for (const k of ['elan','deux','relance','double','pipe','charge']) {
+    for (const k of ['deux','pipe','charge']) {
       e.m[0] = [k,'casque'];
       assert(!arbitrer(e,de));
       assert.equal(jouerCoup(e,de).e.de,0);
@@ -22,20 +22,41 @@ function verifier() {
       const x = arbitrer(e,c).e;
       assert(!arbitrer(x,c));
       assert(!actions(x).length);
-      if (k === 'pipe') {
-        assert.equal(x.de,c.v); assert(!arbitrer(x,de)); continue;
-      }
-      assert.equal(x.de,0);
-      const y = jouerCoup(x,{...de,ok:true}).e;
-      assert.equal(y.de,k === 'elan' ? 6 : k === 'double' ? 8 : 4);
+      if (k === 'pipe') { assert.equal(x.de,c.v); assert(!arbitrer(x,de)); continue; }
+      const y = arbitrer(x,de).e;
       assert.equal(y.reste,k === 'deux' ? 2 : 1);
-      if (k === 'double') assert.equal(jouerCoup(x,{...de,ok:false}).e.reste,0);
+      assert(!actions(y).length);
+    }
+    for (const k of APRES_DE) {
+      e.m[0] = [k,'neige'];
+      const carte = { type:'carte', carte:k, n:0, a:-1, id:-1 };
+      assert(!actions(e).some(c => c.carte === k));
+      assert(!arbitrer(e,carte));
+      assert(peutLancer(e));
+      assert(arbitrer(e,de));
+      const y = jouerCoup(e,de).e;
+      const [c] = actions(y);
+      assert.equal(actions(y).length,1);
+      assert.equal(c.carte,k);
+      if (k === 'double') {
+        assert.equal(jouerCoup(y,{...c,ok:true}).e.de,8);
+        assert.equal(jouerCoup(y,{...c,ok:false}).e.reste,0);
+      }
+      const x = arbitrer(y,c).e;
+      assert(!arbitrer(x,c));
+      assert(!actions(x).length);
+      if (k === 'elan') assert.equal(x.de,6);
       if (k === 'relance') {
-        const z = arbitrer(y,de).e;
+        assert(arbitrer(x,de));
+        const z = jouerCoup(x,de).e;
+        assert.equal(z.de,4);
         assert(!arbitrer(z,de));
-        assert(!arbitrer(jouerCoup(y,trajets(y,0)[0]).e,de));
-        assert(!finTour(y).relance);
-      } else assert(!arbitrer(y,de));
+      } else assert(!arbitrer(x,de));
+      const bouge = jouerCoup(y,trajets(y,0)[0]).e;
+      assert(!actions(bouge).length);
+      assert(!arbitrer(bouge,c));
+      assert(!finTour(x).relance);
+      assert([undefined,k].includes(carteBotApres(y,2)?.carte));
     }
   }
   // Une carte vise la pile, contrairement au déplacement du dé.

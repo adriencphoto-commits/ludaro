@@ -1,5 +1,14 @@
 {
  "textes": {
+  "Se joue après le dé.": "Se juega después del dado.",
+  " Se joue après le dé.": " Se juega después del dado.",
+  " Lance d’abord le dé.": " Tira primero el dado.",
+  "Joue une carte, ou lance le dé d’abord.": "Juega una carta, o tira primero el dado.",
+  "Lance le dé. Ta carte se joue après.": "Tira el dado. Tu carta se juega después.",
+  " Tu peux jouer une carte.": " Puedes jugar una carta.",
+  ", après le dé": ", después del dado",
+  "Une carte par tour, avant le dé. Avec un petit dé, elle se joue après.": "Una carta por turno, antes del dado. Si lleva un dado, se juega después.",
+  "Élan, Relance et Quitte ou double, marquées d’un petit dé, se jouent après le lancer, avant de bouger. Avec l’une d’elles en main, tu peux lancer sans jouer de carte avant. Toujours une seule carte par tour.": "Impulso, Otra tirada y Doble o nada, marcadas con un dado, se juegan después de tirar, antes de moverte. Si tienes una en la mano, puedes tirar sin jugar antes ninguna carta. Siempre una sola carta por turno.",
   "Après ton lancer, tu peux relancer une fois avant de bouger.": "Después de tirar, puedes volver a tirar una vez antes de moverte.",
   "Aucune carte jouable. Lance le dé.": "No hay cartas disponibles. Tira el dado.",
   "Caméra sur mobile": "Cámara en el móvil",

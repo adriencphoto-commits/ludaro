@@ -5,7 +5,7 @@ const VERS = { [ID.camp]: 'au camp', [ID.cab]: 'à la cabane', [ID.g]: 'à la cl
 const calme = matchMedia('(prefers-reduced-motion:reduce)').matches, CLE = 'echelle-partie-6';
 const faceDe = n => { const P = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[n] || []; return `<svg viewBox="0 0 100 100" aria-label="${n}"><rect x="5" y="5" width="90" height="90" rx="18" fill="#f6e9cd"/>${P.map(p => `<circle cx="${26 + p % 3 * 24}" cy="${26 + (p / 3 | 0) * 24}" r="${n === 1 ? 13 : 8.5}" fill="${n === 1 ? '#b3261e' : '#2a1709'}"/>`).join('')}</svg>`; };
 const desHtml = e => (e.des ? e.des.map(faceDe).join('') : `<b>${e.de - (e.elan || 0)}</b>`) + (e.elan ? '<em>+2</em>' : '');
-const htmlCarte = k => `<span class="carte ${CARTES[k][3]}"><img src="${ART[k]}" alt="" draggable="false"><b>${CARTES[k][0]}</b><em>${CARTES[k][1]}</em><q>${CARTES[k][4]}</q></span>`;
+const htmlCarte = k => `<span class="carte ${CARTES[k][3]}"><img src="${ART[k]}" alt="" draggable="false"><b>${CARTES[k][0]}</b><em>${CARTES[k][1]}</em><q>${CARTES[k][4]}</q>${APRES_DE.includes(k) ? `<i class="apres">${faceDe(5)}</i>` : ''}</span>`;
 function demarrer() {
   const B = BABYLON, toile = $('vue'), moteur = new B.Engine(toile, true, { stencil: false, preserveDrawingBuffer: false }, false); moteur.setHardwareScalingLevel(1 / Math.min(window.devicePixelRatio || 1, 2));
   const scene = new B.Scene(moteur); scene.clearColor = B.Color4.FromHexString('#120c08ff'); scene.skipPointerMovePicking = true; scene.autoClear = true;
@@ -102,7 +102,7 @@ function demarrer() {
     if (coup && coup.c) { let q = 0; for (let i = 0; i + 1 < coup.c.length; i++) { const A = POS[coup.c[i]], Z = POS[coup.c[i + 1]]; for (const t of [0.3, 0.5, 0.7]) { const p = P.pts[q++]; if (!p) break; const x = A[0] + (Z[0] - A[0]) * t, z = A[1] + (Z[1] - A[1]) * t; p.position.set(x, Math.max(hauteur(x, z), Math.min(A[2], Z[2])) + 0.006, z); p.isVisible = true; } } } }
   const routeRepli = (k, r) => { const c = [k]; while (c[c.length - 1] !== r && AVANT[c[c.length - 1]] >= 0) c.push(AVANT[c[c.length - 1]]); return c; };
   let neuve = -1, pensee = '', apercu = false, montree = '';
-  function main() { const j = enLigne() ? ligne.moi() : estBot() ? 0 : G.e.j, inactif = occupe || estBot() || G.e.joue || G.e.de, M = inactif ? null : possibles(), C = G.e.m[j], m = (C.length - 1) / 2; $('main').innerHTML = C.map((k, i) => { const vide = !inactif && k !== 'casque' && !M.A.some(c => c.carte === k); return `<button data-i="${i}" data-k="${k}" style="--r:${(i - m) * 4}deg;--y:${(i - m) * (i - m) * 3}px" class="${choix && choix.n === i ? 'prise' : ''}${vide ? ' vide' : ''}${neuve === i && !inactif ? ' neuve' : ''}" aria-label="${CARTES[k][0]}. ${CARTES[k][1]}">${htmlCarte(k)}</button>`; }).join(''); $('main').classList.toggle('attente', inactif); $('main').style.setProperty('--n', Math.max(4, C.length)); }
+  function main() { const j = enLigne() ? ligne.moi() : estBot() ? 0 : G.e.j, M = occupe || estBot() || G.e.joue ? null : possibles(), inactif = !M || !!(G.e.de && !M.A.length), C = G.e.m[j], m = (C.length - 1) / 2; $('main').innerHTML = C.map((k, i) => { const vide = !inactif && k !== 'casque' && !M.A.some(c => c.carte === k); return `<button data-i="${i}" data-k="${k}" style="--r:${(i - m) * 4}deg;--y:${(i - m) * (i - m) * 3}px" class="${choix && choix.n === i ? 'prise' : ''}${vide ? ' vide' : ''}${neuve === i && !inactif ? ' neuve' : ''}" aria-label="${CARTES[k][0]}. ${CARTES[k][1]}${APRES_DE.includes(k) ? ' Se joue après le dé.' : ''}">${htmlCarte(k)}</button>`; }).join(''); $('main').classList.toggle('attente', inactif); $('main').style.setProperty('--n', Math.max(4, C.length)); }
   function phrase(c) {
     const noms = id => ciblesCarte(G.e, id, c.carte).map(i => NOMS[i]).join(', ');
     const groupe = c.type === 'carte' && c.id >= 0 && ciblesCarte(G.e, c.id, c.carte).length > 1;
@@ -118,15 +118,16 @@ function demarrer() {
     if (coup) { t.textContent = (bouts(coup) ? 'Passage ' + (1 + options().findIndex(o => o.a === coup.a)) + ' · ' : '') + phrase(coup); b.textContent = coup.type === 'bouge' ? (coup.hisse ? 'Hisser' : 'Avancer') : { neige: 'Lancer', pied: 'Démonter', passe: 'Échanger', avalanche: 'Déclencher', relance: 'Jouer', elan: 'Prendre l\'élan', deux: 'En avant', lanterne: 'Allumer', galerie: 'Ouvrir', sieste: 'Endormir', flair: 'Filer', vol: 'Voler', charge: 'Charger', cafe: 'Boire', menage: 'Tout jeter', double: 'Tenter' }[coup.carte] || 'Poser'; b.hidden = false; return; }
     if (choix) { if (choix.type === 'nain') { t.textContent = `Où va ${NOMS[choix.id]} ? Touche une case.${options().some(c => c.glisse || c.pousse >= 0) ? ' En rouge, ça glisse ou ça bouscule.' : ''}`; return; } const k = C[choix.n], O = options(); if (k === 'pipe' && O.length) { t.textContent = 'Quel chiffre veux-tu ?'; c6.hidden = false; return; }
       if (O.length && bouts(O[0])) { t.textContent = 'Même numéro, même passage. La flèche indique le sens.'; return; }
-      t.textContent = CARTES[k][1] + (enAttenteMoi() && O.length ? ' Touche d\'abord ton nain.' : O.length ? ' Touche un cercle.' : k === 'casque' ? '' : e.de || e.joue ? ' Attends ton prochain tour.' : ' Aucune cible disponible.'); return; }
+      t.textContent = CARTES[k][1] + (enAttenteMoi() && O.length ? ' Touche d\'abord ton nain.' : O.length ? ' Touche un cercle.' : k === 'casque' ? '' : APRES_DE.includes(k) && !e.de && !e.joue ? ' Lance d’abord le dé.' : e.de || e.joue ? ' Attends ton prochain tour.' : ' Aucune cible disponible.'); return; }
     if (!e.de) {
-      t.textContent = cartes ? 'Joue une carte avant de lancer le dé.' : e.joue ? 'Lance le dé.' : 'Aucune carte jouable. Lance le dé.';
+      t.textContent = gardeDe(e) ? (cartes ? 'Joue une carte, ou lance le dé d’abord.' : 'Lance le dé. Ta carte se joue après.') : cartes ? 'Joue une carte avant de lancer le dé.' : e.joue ? 'Lance le dé.' : 'Aucune carte jouable. Lance le dé.';
       return;
     }
     f.hidden = bouge && !e.mu.length;
     t.textContent = !l.hidden ? 'Relance une fois ou garde ton résultat.' :
       bouge ? (e.mu.length ? 'Encore un nain à avancer.' : `Avance un nain de ${e.de} case${e.de > 1 ? 's' : ''}${e.elan ? ` (${e.de - e.elan} + ${e.elan})` : ''}.`) :
       e.mu.length ? 'Déplacement terminé.' : e.perdu ? 'Raté ! Personne ne bouge ce tour-ci.' : 'Aucun nain ne peut avancer.';
+    if (cartes) t.textContent += ' Tu peux jouer une carte.';
   }
   function rafraichir() { scores(); main(); conseil(); reperes(); }
   // la caméra s'approche du nain choisi et de ses arrivées
@@ -137,7 +138,7 @@ function demarrer() {
       return voler({ ...v, r:v.r*z, T:centre, ox:v.ox*z, oy:v.oy*z }, 380);
     }
     const O = options().filter(c => c.a >= 0 && c.a < NC), I = choix.type === 'nain' ? [caseDe(G.e, choix.id)] : []; if (choix.type !== 'nain' || !O.length) return void recadrer(320); const K = [...I, ...O.map(c => c.a)].map(k => POS[k]), X = K.map(p => p[0]), Z = K.map(p => p[1]), mi = a => (Math.min(...a) + Math.max(...a)) / 2, dx = Math.max(...X) - Math.min(...X), dz = Math.max(...Z) - Math.min(...Z), v = vueEntiere(), z = clamp(Math.max((dx + 0.13) / 0.62, (dz + 0.20) / 0.80), 0.46, 1), k = clamp((1 - z) / 0.5, 0, 1), y = mi(K.map(p => p[2])); voler({ ...v, r: v.r * z, T: B.Vector3.Lerp(v.T, V(mi(X), y + 0.01, mi(Z)), k), ox: v.ox * z, oy: v.oy * z }, 380); }
-  function choisir(c) { if (!G || occupe || estBot() || (c?.type === 'carte' && (G.e.de || G.e.joue))) return; const meme = choix && c && choix.type === c.type && choix.id === c.id && choix.n === c.n && c.moi === undefined; choix = meme ? null : c; coup = null; neuve = -1; if (choix && choix.type === 'carte') { if (c.moi === undefined) Sons.carte(); else Sons.clic(); const k = G.e.m[G.e.j][choix.n]; if (enAttenteMoi()) { const I = new Set(options().map(o => o.moi)); if (I.size === 1) choix.moi = [...I][0]; } if (!enAttenteMoi() && k !== 'pipe') { const O = options(); if (O.length === 1) coup = O[0]; } } else { Sons.clic(); if (choix) { const O = options(); if (O.length === 1) coup = O[0]; } } rafraichir(); if (choix) approcher(); else if (!touche) recadrer(320); }
+  function choisir(c) { if (!G || occupe || estBot() || (c?.type === 'carte' && G.e.joue)) return; const meme = choix && c && choix.type === c.type && choix.id === c.id && choix.n === c.n && c.moi === undefined; choix = meme ? null : c; coup = null; neuve = -1; if (choix && choix.type === 'carte') { if (c.moi === undefined) Sons.carte(); else Sons.clic(); const k = G.e.m[G.e.j][choix.n]; if (enAttenteMoi()) { const I = new Set(options().map(o => o.moi)); if (I.size === 1) choix.moi = [...I][0]; } if (!enAttenteMoi() && k !== 'pipe') { const O = options(); if (O.length === 1) coup = O[0]; } } else { Sons.clic(); if (choix) { const O = options(); if (O.length === 1) coup = O[0]; } } rafraichir(); if (choix) approcher(); else if (!touche) recadrer(320); }
   /* toucher le plateau : le repère le plus proche du doigt */
   const ecran = v => { const w = moteur.getRenderWidth(), h = moteur.getRenderHeight(), p = B.Vector3.Project(v, B.Matrix.Identity(), scene.getTransformMatrix(), cam.viewport.toGlobal(w, h)); return [p.x * toile.clientWidth / w, p.y * toile.clientHeight / h]; };
   // Même volume de sélection au doigt, au rayon et en prise directe.
@@ -304,7 +305,9 @@ function demarrer() {
     const carte = carteBot(G.e,+G.mode);
     if (carte && !await montrerCoup(carte,s)) return;
     if (!G.e.de && !await montrerCoup({ type:'de', ...lanceDes() },s)) return;
-    if (peutLancer(G.e) && (G.e.de < 4 || !choisirBot(G.e,0).length))
+    const apres = carteBotApres(G.e,+G.mode);
+    if (apres && !await montrerCoup(apres,s)) return;
+    if (peutLancer(G.e))
       if (!await montrerCoup({ type:'de', ...lanceDes() },s)) return;
     while (G.e.reste) {
       const [c] = choisirBot(G.e,+G.mode);
@@ -343,7 +346,7 @@ function demarrer() {
   $('main').onclick = e => { const b = e.target.closest('button'); if (b) choisir({ type: 'carte', n: +b.dataset.i }); }; $('jouer').onclick = () => agir(coup); $('lancer').onclick = () => agir({ type: 'de', ...lanceDes() }); $('chiffres').onclick = e => { const b = e.target.closest('button'); if (b) agir(options().find(c => c.v === +b.dataset.v)); }; $('finir').onclick = () => { if (!occupe && !estBot()) { Sons.clic(); passer(); } }; $('entier').onclick = () => recadrer(450);
   document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { Sons.clic(); lancer(b.dataset.m); }); $('reprendre').onclick = () => { const g = lire(); if (g) lancer(g.mode, g); };
   $('passeOk').onclick = () => { $('passe').hidden = true; P.pieces(G.e, G.e.j); P.ombres(false); neuve = G.e.pioche && !G.e.joue && !G.e.de ? G.e.m[G.e.j].length - 1 : -1; rafraichir(); };
-  $('listeC').innerHTML = Object.entries(CARTES).map(([k,c]) => `<li><b>${c[0]}</b> ×${exemplaires(k)}. ${c[1]} <i>« ${c[4]} »</i></li>`).join('');
+  $('listeC').innerHTML = Object.entries(CARTES).map(([k,c]) => `<li><b>${c[0]}</b> ×${exemplaires(k)}${APRES_DE.includes(k) ? ', après le dé' : ''}. ${c[1]} <i>« ${c[4]} »</i></li>`).join('');
   let retour = 'accueil'; $('bPause').onclick = () => { retour = 'pauseE'; ecranMenu('pauseE'); }; $('continuer').onclick = () => { ecranMenu(null); }; $('quitter').onclick = () => { if (enLigne()) ligne.quitter(); serie++; anims.clear(); occupe = false; G = null; $('montre').hidden = $('passe').hidden = true; vitrine(); ecranMenu('accueil'); };
   document.querySelectorAll('.versRegles').forEach(b => b.onclick = () => { retour = b.dataset.de; ecranMenu('regles'); }); $('regOk').onclick = () => ecranMenu(retour); $('rejouer').onclick = () => lancer(G.mode); $('finM').onclick = $('quitter').onclick;
   const majSon = () => document.querySelectorAll('.son').forEach(b => { b.textContent = Sons.actif ? 'Couper le son' : 'Remettre le son'; }); document.querySelectorAll('.son').forEach(b => b.onclick = () => { Sons.bascule(); majSon(); }); majSon();

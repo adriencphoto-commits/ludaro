@@ -1,5 +1,5 @@
 /* RÈGLES de La Courte Échelle. Aucune dépendance à l'affichage.
-   Un tour : on pioche, on joue une carte si possible, on lance le dé, on avance un nain d'exactement ce nombre, toujours vers la mine.
+   Un tour : on pioche, on joue une carte si possible, on lance le dé (ou l'inverse pour les cartes APRES_DE, qui modifient le dé), on avance un nain d'exactement ce nombre, toujours vers la mine.
    Une seule punition partout : retour au dernier abri (glace, bousculade, trappe, boule de neige, avalanche).
    État e : t = nains par case ; glace, corde, roc, ronce = cases ; rocJ = qui a posé chaque rocher ; piege = [{k, j}] trappes secrètes ; ech, gal = raccourcis ouverts ;
    garde = nains sous lanterne ; m = mains ; p = pioches par clan ; d = défausse ; j = joueur ; de = résultat (0 = pas lancé) ; joue = carte jouée ; reste = nains à bouger ; mu = nains déjà bougés. */
@@ -43,6 +43,8 @@ const CARTES = {
   cafe: ['Café serré', 'Rejoue un tour complet après celui-ci.', 3, 'aide', 'Il n\'a pas cligné des yeux depuis mardi.'], casque: ['Casque solide', 'Garde-la en main. Elle annule toute seule ton prochain retour à l\'abri.', 4, 'aide', 'Même pas mal. Bon, un peu.'],
   menage: ['Grand ménage', 'Jette toute ta main et repioche autant de cartes.', 2, 'aide', 'Il y avait un fromage derrière.'], double: ['Quitte ou double', 'Une chance sur deux de doubler ton dé. Sinon, personne ne bouge.', 3, 'aide', 'Sa femme lui avait dit d\'arrêter.'],
 };
+const APRES_DE = ['elan', 'relance', 'double']; // se jouent après le lancer, avant de bouger
+const gardeDe = e => !e.joue && e.m[e.j].some(k => APRES_DE.includes(k));
 const clanDe = i => Math.floor(i / NB), autre = j => 1 - j, unDe = () => 1 + (Math.random() * 6 | 0), lanceDes = () => { const v = unDe(); return { v, des: [v] }; };
 const melanger = (a, h = Math.random) => { for (let i = a.length - 1; i > 0; i--) { const k = h() * (i + 1) | 0;[a[i], a[k]] = [a[k], a[i]]; } return a; };
 // Même composition pour tous, ordre indépendant. Les quantités de CARTES
@@ -105,10 +107,10 @@ function ciblesCarte(e, id, carte) {
   });
 }
 function actions(e, kinds) { // ce qu'on peut faire des cartes en main
-  const L = [], vu = {}, j = e.j; if (e.joue || e.de) return L; const tous = Array.from({ length: NB * e.m.length }, (_, i) => i), bouge = e.mu.length > 0;
+  const L = [], vu = {}, j = e.j; if (e.joue) return L; const tous = Array.from({ length: NB * e.m.length }, (_, i) => i), bouge = e.mu.length > 0;
   const stock = { echelle: e.ech.filter(estEch).length, pont: e.ech.filter(s => !estEch(s)).length,
       galerie: e.gal.length, corde: e.corde.length, rocher: e.roc.length, ronces: e.ronce.length };
-  e.m[j].forEach((carte, n) => { if (vu[carte] || (kinds && !kinds.includes(carte))) return; vu[carte] = 1;
+  e.m[j].forEach((carte, n) => { if (vu[carte] || (kinds && !kinds.includes(carte)) || APRES_DE.includes(carte) !== !!e.de) return; vu[carte] = 1;
     if (stock[carte] >= CARTES[carte][2]) return;
     const plus = (a, o) => L.push({ type: 'carte', carte, n, a, id: -1, ...o });
     if (carte === 'echelle' || carte === 'pont') SITES.forEach((_, s) => { if (estEch(s) === (carte === 'echelle') && !e.ech.includes(s)) plus(NC + s); });
@@ -143,23 +145,17 @@ function trajetValide(e, c) {
   return trajets(e, c.id).find(x => x.a === c.a);
 }
 function peutLancer(e) {
-  return e.de ? !!e.relance && !e.mu.length : e.joue || !actions(e).length;
+  return e.de ? !!e.relance && !e.mu.length : e.joue || gardeDe(e) || !actions(e).length;
 }
 function jouerCoup(e0, c) {
   const e = copier(e0), E = [], j = e.j;
   if (c.type === 'de') {
     if (!peutLancer(e)) return { e, E };
     if (e.de) e.relance = 0;
-    e.de = c.v + (e.elan || 0); e.des = c.des; E.push({ de: c.v, des: c.des });
-    if (e.double) {
-      const ok = c.ok ?? Math.random() < .5;
-      if (ok) e.de *= 2; else e.reste = 0;
-      e.double = 0; e.des = null; e.perdu = ok ? 0 : 1;
-      E.push({ double: ok, total: e.de });
-    }
+    e.de = c.v; e.des = c.des; E.push({ de: c.v, des: c.des });
     return { e, E };
   }
-  if (c.type === 'carte' && (e.de || e.joue)) return { e, E };
+  if (c.type === 'carte' && (e.joue || APRES_DE.includes(c.carte) !== !!e.de || (e.de && e.mu.length))) return { e, E };
   if (c.type === 'bouge') { c = trajetValide(e, c); if (!c) return { e, E }; e.reste--; e.mu.push(c.id); mettre(e, c.id, c.a); E.push({ id: c.id, c: c.c, raison: 'marche', hisse: c.hisse }); for (const k of e.charge ? c.c.slice(1) : c.pousse >= 0 ? [c.a] : []) if (!estSur(k)) for (const i of e.t[k].slice()) if (clanDe(i) !== j && !e.garde.includes(i)) tomber(e, i, E, 'pousse'); arriver(e, c.id, E); return { e, E }; }
   e.joue = 1; e.m[j].splice(c.n, 1); const k = c.a, sort = ['echelle', 'pont', 'corde', 'galerie', 'rocher', 'ronces', 'trappe'].includes(c.carte); if (!sort) e.d = [...e.d, c.carte]; // une pièce posée quitte la pioche tant qu'elle est sur le plateau
   switch (c.carte) {
@@ -175,17 +171,17 @@ function jouerCoup(e0, c) {
       for (const id of retour) mettre(e, id, a);
       E.push({ echange: [c.moi, c.id], aller, retour }); break; }
     case 'avalanche': E.push({ avalanche: c.s }); for (const q of TERRASSES[c.s]) if (!estSur(q)) for (const i of e.t[q].slice()) if (!e.garde.includes(i)) tomber(e, i, E, 'avalanche'); break;
-    case 'elan': e.elan = 2; break; case 'relance': e.relance = 1; break; case 'pipe': e.de = c.v; e.des = null; E.push({ choisi: c.v }); break;
+    case 'elan': e.elan = 2; e.de += 2; break; case 'relance': e.relance = 1; break; case 'pipe': e.de = c.v; e.des = null; E.push({ choisi: c.v }); break;
     case 'vol': { const victimes = e.m.map((_, i) => i).filter(i => i !== j && e.m[i].length), victime = victimes.length === 1 ? victimes[0] : victimes[Math.floor(Math.random() * victimes.length)], M = e.m[victime], q = Math.random() * M.length | 0, v = M[q]; M.splice(q, 1); e.m[j].push(v); E.push({ vol: v, victime }); break; }
     case 'sieste': for (const id of ciblesCarte(e, c.id, 'sieste')) { e.dodo.push(id); E.push({ dodo: id }); } break; case 'charge': e.charge = 1; break; case 'cafe': e.rejoue = 1; break;
     case 'flair': { const P = versAbri(e, c.id), a = P[P.length - 1]; for (const id of ciblesCarte(e, c.id, 'flair')) { mettre(e, id, a); E.push({ id, c: P, raison: 'marche', flair: 1 }); } break; }
     case 'menage': { const M = e.m[j]; e.d = [...e.d, ...M]; e.m[j] = []; M.forEach(() => tirer(e)); e.menage = 1; break; }
-    case 'double': e.double = 1; break;
+    case 'double': { const ok = c.ok ?? Math.random() < .5; if (ok) e.de *= 2; else e.reste = 0; e.des = null; e.perdu = ok ? 0 : 1; E.push({ double: ok, total: e.de }); break; }
     case 'deux': e.reste = 2; break; case 'lanterne': for (const id of ciblesCarte(e, c.id, 'lanterne')) { e.garde.push(id); E.push({ garde: id }); } break;
   }
   return { e, E };
 }
-function finTour(e0) { const e = copier(e0), encore = e.rejoue; e.dodo = e.dodo.filter(i => clanDe(i) !== e.j); if (!encore) { e.j = (e.j + 1) % e.m.length; e.garde = e.garde.filter(i => clanDe(i) !== e.j); for (const k of e.roc) if (e.rocJ[k] === e.j) e.d = [...e.d, 'rocher']; e.roc = e.roc.filter(k => e.rocJ[k] !== e.j); } e.relance = e.double = e.de = e.joue = e.elan = e.charge = e.rejoue = e.perdu = e.menage = 0; e.encore = encore ? 1 : 0; e.des = null; e.reste = 1; e.mu = []; return piocher(e); }
+function finTour(e0) { const e = copier(e0), encore = e.rejoue; e.dodo = e.dodo.filter(i => clanDe(i) !== e.j); if (!encore) { e.j = (e.j + 1) % e.m.length; e.garde = e.garde.filter(i => clanDe(i) !== e.j); for (const k of e.roc) if (e.rocJ[k] === e.j) e.d = [...e.d, 'rocher']; e.roc = e.roc.filter(k => e.rocJ[k] !== e.j); } e.relance = e.de = e.joue = e.elan = e.charge = e.rejoue = e.perdu = e.menage = 0; e.encore = encore ? 1 : 0; e.des = null; e.reste = 1; e.mu = []; return piocher(e); }
 
 /* ---------- bots ---------- */
 function reste(e) { const D = Array(NC).fill(-1); D[MINE] = 0; const f = k => { if (D[k] >= 0) return D[k]; let m = 99; for (const [v] of suivantes(e, k, false)) m = Math.min(m, f(v) + 1 + (e.roc.includes(v) ? 2 : freine(e, v) ? 1.6 : 0)); return D[k] = m; }; for (let k = 0; k < NC; k++) f(k); return D; }
@@ -200,9 +196,25 @@ function carteBot(e0, niveau) {
   const e = sansSecret(e0, e0.j), flou = [9,3.6,.05][niveau];
   let meilleur = -Infinity, choix;
   for (const c of actions(e)) {
-    const bonus = { elan:2, deux:3, pipe:c.v, relance:1, charge:1 }[c.carte] || 0;
+    const bonus = { deux:3, pipe:c.v, charge:1 }[c.carte] || 0;
     const v = note(jouerCoup(e,c).e,e.j) + bonus + Math.random()*flou;
     if (v > meilleur) { meilleur = v; choix = c; }
+  }
+  // Avec une carte de dé en main, ne pas gaspiller une carte avant le lancer.
+  return gardeDe(e) && meilleur <= note(e, e.j) ? undefined : choix;
+}
+// Après le lancer : Élan, Relance ou Quitte ou double, si le gain attendu en vaut la peine.
+function carteBotApres(e0, niveau) {
+  const e = sansSecret(e0, e0.j), j = e.j, flou = [9, 3.6, 0.05][niveau];
+  const mieux = x => { let m; for (let i = j * NB; i < (j + 1) * NB; i++) for (const c of trajets(x, i)) { const v = note(jouerCoup(x, c).e, j); if (m === undefined || v > m) m = v; } return m ?? note(x, j); };
+  const actuel = mieux(e); let meilleur = 1, choix;
+  for (const c of actions(e)) {
+    let v;
+    if (c.carte === 'elan') v = mieux({ ...e, de: e.de + 2 });
+    else if (c.carte === 'double') v = (mieux({ ...e, de: e.de * 2 }) + note({ ...e, reste: 0 }, j)) / 2;
+    else { v = 0; for (let d = 1; d <= 6; d++) v += mieux({ ...e, de: d }) / 6; }
+    const gain = v - actuel + (Math.random() - 0.5) * flou;
+    if (gain > meilleur) { meilleur = gain; choix = c; }
   }
   return choix;
 }
