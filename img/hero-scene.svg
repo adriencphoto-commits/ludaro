@@ -1,0 +1,703 @@
+<svg viewBox="0 60 600 560" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+	<defs>
+		<linearGradient id="lud-frame" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#2e3540"/>
+			<stop offset="1" stop-color="#171b22"/>
+		</linearGradient>
+		<linearGradient id="lud-back" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#0e1116"/>
+			<stop offset="1" stop-color="#0a0c10"/>
+		</linearGradient>
+		<linearGradient id="lud-shelf" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#3a424e"/>
+			<stop offset="1" stop-color="#1c2129"/>
+		</linearGradient>
+		<linearGradient id="lud-led" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#4ef0c0" stop-opacity=".1"/>
+			<stop offset="1" stop-color="#4ef0c0" stop-opacity="0"/>
+		</linearGradient>
+		<linearGradient id="lud-metal" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#333b47"/>
+			<stop offset="1" stop-color="#191e25"/>
+		</linearGradient>
+		<linearGradient id="lud-die-top" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#b7aaff"/>
+			<stop offset="1" stop-color="#9c8cfa"/>
+		</linearGradient>
+		<linearGradient id="lud-die-left" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#6455c9"/>
+			<stop offset="1" stop-color="#4d3fa0"/>
+		</linearGradient>
+		<linearGradient id="lud-die-right" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#8b7cf6"/>
+			<stop offset="1" stop-color="#7263e0"/>
+		</linearGradient>
+		<linearGradient id="lud-die-top-b" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#8ff2d6"/>
+			<stop offset="1" stop-color="#5bd9b4"/>
+		</linearGradient>
+		<linearGradient id="lud-die-left-b" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#1e7c66"/>
+			<stop offset="1" stop-color="#155a4a"/>
+		</linearGradient>
+		<linearGradient id="lud-die-right-b" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#3cb897"/>
+			<stop offset="1" stop-color="#2b9679"/>
+		</linearGradient>
+		<linearGradient id="lud-die-top-j" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#ffd28f"/>
+			<stop offset="1" stop-color="#ffb454"/>
+		</linearGradient>
+		<linearGradient id="lud-die-left-j" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#c17a26"/>
+			<stop offset="1" stop-color="#9c5f1a"/>
+		</linearGradient>
+		<linearGradient id="lud-die-right-j" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#f2a446"/>
+			<stop offset="1" stop-color="#e0902f"/>
+		</linearGradient>
+		<linearGradient id="lud-die-top-j2" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#a9f6df"/>
+			<stop offset="1" stop-color="#4ef0c0"/>
+		</linearGradient>
+		<linearGradient id="lud-die-left-j2" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#1f9e76"/>
+			<stop offset="1" stop-color="#177a5b"/>
+		</linearGradient>
+		<linearGradient id="lud-die-right-j2" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#3edcab"/>
+			<stop offset="1" stop-color="#2fbd92"/>
+		</linearGradient>
+		<linearGradient id="lud-die-top-j3" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#ffb9ac"/>
+			<stop offset="1" stop-color="#ff8a7a"/>
+		</linearGradient>
+		<linearGradient id="lud-die-left-j3" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#c05543"/>
+			<stop offset="1" stop-color="#9a4234"/>
+		</linearGradient>
+		<linearGradient id="lud-die-right-j3" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#f0796a"/>
+			<stop offset="1" stop-color="#d95f4e"/>
+		</linearGradient>
+		<linearGradient id="lud-side-l" x1="0" y1="0" x2="1" y2="0">
+			<stop offset="0" stop-color="#000" stop-opacity=".42"/>
+			<stop offset="1" stop-color="#000" stop-opacity="0"/>
+		</linearGradient>
+		<linearGradient id="lud-side-r" x1="0" y1="0" x2="1" y2="0">
+			<stop offset="0" stop-color="#000" stop-opacity="0"/>
+			<stop offset="1" stop-color="#000" stop-opacity=".42"/>
+		</linearGradient>
+		<linearGradient id="lud-ivory" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#eef1f4"/>
+			<stop offset="1" stop-color="#a7b0ba"/>
+		</linearGradient>
+		<radialGradient id="lud-shadow" cx=".5" cy=".5" r=".5">
+			<stop offset="0" stop-color="#000" stop-opacity=".55"/>
+			<stop offset="1" stop-color="#000" stop-opacity="0"/>
+		</radialGradient>
+		<filter id="lud-blur" x="-60%" y="-60%" width="220%" height="220%">
+			<feGaussianBlur stdDeviation="12"/>
+		</filter>
+		<clipPath id="lud-flask-clip">
+			<path d="M-8,-64 h16 v18 l25,34 c4,6 0,12 -7,12 h-52 c-7,0 -11,-6 -7,-12 l25,-34 z"/>
+		</clipPath>
+	</defs>
+
+	<!-- Constellation de micro-détails -->
+	<g fill="#7d8694">
+		<circle class="lud-star"    cx="80"  cy="110" r="1.6"/>
+		<circle class="lud-star d2" cx="500" cy="80"  r="1.4"/>
+		<circle class="lud-star d3" cx="540" cy="250" r="1.6"/>
+		<circle class="lud-star d2" cx="60"  cy="380" r="1.4"/>
+		<circle class="lud-star"    cx="520" cy="530" r="1.5"/>
+		<circle class="lud-star d3" cx="110" cy="590" r="1.4"/>
+	</g>
+	<path class="lud-star d3" d="M520,150 l7,12 h-14 z" fill="none"
+	      stroke="#4ef0c0" stroke-width="1.5" opacity=".5"/>
+	<path class="lud-star" d="M69,240 v14 M62,247 h14" stroke="#8b7cf6"
+	      stroke-width="1.5" opacity=".5"/>
+	<path class="lud-star d2" transform="translate(115,158)"
+	      d="M0,-7 L2,-2 L7,0 L2,2 L0,7 L-2,2 L-7,0 L-2,-2 Z"
+	      fill="#4ef0c0" opacity=".45"/>
+	<path class="lud-star d3" d="M548,106 v12 M542,112 h12" stroke="#4ef0c0"
+	      stroke-width="1.5" opacity=".4"/>
+	<rect class="lud-star" x="-5" y="-5" width="10" height="10"
+	      transform="translate(538,338) rotate(18)" fill="none"
+	      stroke="#ffb454" stroke-width="1.5" opacity=".4"/>
+	<circle class="lud-star d3" cx="92" cy="448" r="5" fill="none"
+	        stroke="#8b7cf6" stroke-width="1.5" opacity=".4"/>
+	<g class="lud-star d2" fill="#7d8694" opacity=".5">
+		<rect x="522" y="470" width="3.5" height="3.5"/>
+		<rect x="527" y="475" width="3.5" height="3.5"/>
+		<rect x="532" y="480" width="3.5" height="3.5"/>
+	</g>
+	<path class="lud-star" transform="translate(78,528) scale(.7)"
+	      d="M0,-7 L2,-2 L7,0 L2,2 L0,7 L-2,2 L-7,0 L-2,-2 Z"
+	      fill="#8b7cf6" opacity=".45"/>
+
+	<!-- Ombre au sol + lueur LED sous le meuble -->
+	<ellipse cx="300" cy="590" rx="180" ry="20" fill="url(#lud-shadow)"/>
+	<ellipse cx="300" cy="578" rx="130" ry="8" fill="#4ef0c0"
+	         opacity=".18" filter="url(#lud-blur)"/>
+
+	<!-- Le cabinet -->
+	<g fill="url(#lud-metal)" stroke="#0a0c10" stroke-width="1">
+		<rect x="172" y="574" width="24" height="16" rx="4"/>
+		<rect x="404" y="574" width="24" height="16" rx="4"/>
+	</g>
+	<rect x="150" y="112" width="300" height="466" rx="14" fill="url(#lud-frame)"/>
+	<rect x="150" y="112" width="300" height="466" rx="14" fill="none"
+	      stroke="#4ef0c0" stroke-width="1.5" opacity=".28"/>
+	<path d="M166,115.5 h268" stroke="#4d5665" stroke-width="1.5"
+	      stroke-linecap="round" opacity=".9"/>
+	<rect x="164" y="126" width="272" height="438" rx="6" fill="url(#lud-back)"/>
+
+	<!-- Flancs ombrés (profondeur des niches) -->
+	<rect x="164" y="126" width="30" height="438" fill="url(#lud-side-l)"/>
+	<rect x="406" y="126" width="30" height="438" fill="url(#lud-side-r)"/>
+
+	<!-- Bandeaux LED en haut de chaque niche -->
+	<rect x="164" y="126" width="272" height="26" fill="url(#lud-led)"/>
+	<rect x="164" y="254" width="272" height="26" fill="url(#lud-led)"/>
+	<rect x="164" y="410" width="272" height="26" fill="url(#lud-led)"/>
+	<g stroke="#4ef0c0" stroke-width="1.5" stroke-linecap="round" opacity=".4">
+		<path d="M172,127.5 h256"/>
+		<path d="M172,255.5 h256"/>
+		<path d="M172,411.5 h256"/>
+	</g>
+
+	<!-- LED de veille sur la plinthe -->
+	<circle class="lud-star d2" cx="300" cy="571" r="2" fill="#4ef0c0"/>
+
+	<!-- Capybara assis sur le meuble, orange sur la tête -->
+	<ellipse cx="398" cy="112.5" rx="28" ry="2.5" fill="#000" opacity=".35"/>
+	<g class="lud-capy" transform="translate(400,113) scale(.9)">
+		<g class="lud-capy-flip">
+		<g class="lud-capy-inner">
+		<!-- silhouette continue : museau carré → crâne → nuque → dos → arrière-train -->
+		<path d="M-18,0
+		         C-20.5,-6 -21,-14 -19.5,-20
+		         C-21,-23 -24,-23.5 -26,-24.5
+		         C-29,-26 -29.5,-30 -29.5,-33
+		         C-29.5,-38 -27.5,-41 -23.5,-42.5
+		         C-18,-44.5 -9.5,-44 -5.5,-41
+		         C-3,-39 -2,-35 -0.5,-31.5
+		         C3,-33 9,-32 14,-28
+		         C19,-24 23,-14 23,0 Z"
+		      fill="#b98d63"/>
+		<!-- ventre -->
+		<ellipse cx="1" cy="-11" rx="11" ry="7" fill="#cba276"/>
+		<!-- patte arrière : le pied dépasse sous l'arrière-train,
+		     orteils vers l'avant, posé au sol -->
+		<path d="M23,-6 H10
+		         C7.2,-6 5.2,-4.7 5.2,-2.9
+		         C5.2,-1.1 6.9,0 9.3,0
+		         H23 Z" fill="#a1774e"/>
+		<!-- patte avant qui épouse le poitrail -->
+		<path d="M-19.9,-16.5
+		         C-21.4,-13 -22,-8 -22,-3.6
+		         C-23.6,-3.5 -24.7,-2.5 -24.7,-1.3
+		         C-24.7,-.4 -23.8,0 -22.6,0
+		         H-15.2
+		         C-14.2,0 -13.8,-.6 -13.8,-1.6
+		         C-13.8,-6 -14.2,-10 -15.2,-13.4
+		         C-16.6,-15.4 -18.2,-16.4 -19.9,-16.5 Z" fill="#a1774e"/>
+		<!-- oreilles, petites et en arrière -->
+		<circle cx="-13"  cy="-43.5" r="2.7" fill="#b98d63"/>
+		<circle cx="-5.8" cy="-42.5" r="2.7" fill="#b98d63"/>
+		<circle cx="-13.5" cy="-43"  r="1.2" fill="#8a6644"/>
+		<circle cx="-6.3"  cy="-42"  r="1.2" fill="#8a6644"/>
+		<!-- œil · narine · bouche -->
+		<circle cx="-17" cy="-36" r="2" fill="#2a1f15"/>
+		<circle cx="-16.3" cy="-36.7" r=".7" fill="#f4ede4"/>
+		<circle cx="-27.5" cy="-37" r="1.1" fill="#2a1f15" opacity=".85"/>
+		<path d="M-29,-28.5 q2.5,2 5,.8" fill="none" stroke="#231a12"
+		      stroke-width="1.2" stroke-linecap="round"/>
+		<!-- fruit posé sur la tête : orange, ou pomme après une rafale de clics -->
+		<g class="lud-orange">
+			<g class="lud-fruit-orange">
+				<circle cx="-12.5" cy="-48" r="4.8" fill="#ff9838"/>
+				<circle cx="-14.1" cy="-49.6" r="1.4" fill="#ffffff" opacity=".5"/>
+				<path d="M-11.5,-52.2 q3.5,-2.5 6,-.8 q-2.8,2.2 -6,.8 z" fill="#2fae8c"/>
+			</g>
+			<g class="lud-fruit-apple">
+				<circle cx="-12.5" cy="-47.8" r="5" fill="#cf4a40"/>
+				<circle cx="-14.2" cy="-49.5" r="1.4" fill="#ffffff" opacity=".45"/>
+				<path d="M-12.7,-52.4 q.3,-1.8 1.6,-2.6" fill="none" stroke="#7a4a2b"
+				      stroke-width="1.1" stroke-linecap="round"/>
+				<path d="M-11.3,-53.6 q3,-1.8 5.2,-.4 q-2.4,1.9 -5.2,.4 z" fill="#2fae8c"/>
+			</g>
+		</g>
+		</g>
+		</g>
+	</g>
+
+	<!-- Niche 1 : boîtes de jeux debout · pile à plat · meeple -->
+	<g>
+		<!-- Boîtes de jeux : chaque boîte est un groupe déplaçable,
+		     l'ordre se mélange au clic (data-x / data-w lus en JS) -->
+		<g class="lud-boxes">
+			<g class="lud-book" data-x="180" data-w="44">
+				<g class="lud-book-inner">
+				<rect x="180" y="156" width="44" height="88" rx="3" fill="#6f5fd8"
+				      stroke="#0a0c10" stroke-width="1"/>
+				<rect x="180" y="170" width="44" height="14" fill="#0c1017" opacity=".85"/>
+				<rect x="192" y="198" width="20" height="20" rx="2" fill="#a596ff" opacity=".9"/>
+				</g>
+			</g>
+			<g class="lud-book" data-x="234" data-w="26">
+				<g class="lud-book-inner">
+				<rect x="234" y="162" width="26" height="82" rx="3" fill="#39414d"
+				      stroke="#0a0c10" stroke-width="1"/>
+				<rect x="239" y="172" width="16" height="26" rx="2" fill="#0c1017" opacity=".85"/>
+				<path d="M238,166 h18" stroke="#0a0c10" stroke-width="1.5" opacity=".5"/>
+				</g>
+			</g>
+			<g class="lud-book" data-x="270" data-w="40">
+				<g class="lud-book-inner">
+				<rect x="270" y="164" width="40" height="80" rx="3" fill="#c98d45"
+				      stroke="#0a0c10" stroke-width="1"/>
+				<rect x="270" y="176" width="40" height="12" fill="#0c1017" opacity=".85"/>
+				<circle cx="290" cy="212" r="9" fill="#ffb454" opacity=".9"/>
+				</g>
+			</g>
+			<g class="lud-book" data-x="320" data-w="26">
+				<g class="lud-book-inner">
+				<rect x="320" y="160" width="26" height="84" rx="3" fill="#2fae8c"
+				      stroke="#0a0c10" stroke-width="1"/>
+				<rect x="325" y="170" width="16" height="26" rx="2" fill="#0c1017" opacity=".85"/>
+				<path d="M324,164 h18" stroke="#0a0c10" stroke-width="1.5" opacity=".5"/>
+				</g>
+			</g>
+		</g>
+
+		<!-- Pile de boîtes à plat + meeple, au bout de l'étagère -->
+		<ellipse cx="388" cy="243" rx="36" ry="3" fill="#000" opacity=".3"/>
+		<g stroke="#0a0c10" stroke-width="1">
+			<rect x="354" y="230" width="68" height="14" rx="2" fill="#39414d"/>
+			<rect x="358" y="216" width="60" height="14" rx="2" fill="#cf4a40"/>
+		</g>
+		<rect x="364" y="234" width="22" height="6" rx="1" fill="#0c1017" opacity=".85"/>
+		<rect x="398" y="234" width="14" height="6" rx="1" fill="#0c1017" opacity=".6"/>
+		<rect x="368" y="220" width="26" height="6" rx="1" fill="#f2ded0" opacity=".9"/>
+		<g transform="translate(388,216)">
+			<g class="lud-meeple">
+				<path d="M-9.5,0 Q-11.5,0 -11,-2 L-8.5,-11
+				         Q-14,-12.5 -15,-16.5 Q-16,-21 -11,-21 L-6,-21
+				         Q-8,-25 -6,-28.5 Q-3.5,-31.5 0,-31.5
+				         Q3.5,-31.5 6,-28.5 Q8,-25 6,-21 L11,-21
+				         Q16,-21 15,-16.5 Q14,-12.5 8.5,-11 L11,-2
+				         Q11.5,0 9.5,0 L3.5,0 Q2,0 1.8,-1.5 L0,-8
+				         L-1.8,-1.5 Q-2,0 -3.5,0 Z"
+				      fill="#ffb454" stroke="#0a0c10" stroke-width="1" stroke-linejoin="round"/>
+				<ellipse cx="-2.4" cy="-27.8" rx="2.2" ry="1.3" fill="#ffffff" opacity=".4"
+				         transform="rotate(-24 -2.4 -27.8)"/>
+			</g>
+		</g>
+	</g>
+	<rect x="158" y="244" width="284" height="10" rx="3" fill="url(#lud-shelf)"/>
+	<path d="M161,245.5 h278" stroke="#566173" stroke-width="1" opacity=".7"/>
+
+	<!-- Niche 2 : guirlande de fanions · casque souriant · petits dés · jeu de cartes -->
+	<g transform="translate(0,26)">
+		<!-- Guirlande de fanions -->
+		<g class="lud-garland">
+			<path d="M180,266 Q300,296 420,266" fill="none" stroke="#7d8694"
+			      stroke-width="1.2" opacity=".6"/>
+			<path class="lud-flag" d="M209,273 l14,.7 -6.3,15.3 z" fill="#6f5fd8" opacity=".92"/>
+			<path class="lud-flag" d="M245,278 l14,.5 -6.6,15.5 z" fill="#4ef0c0" opacity=".92"/>
+			<path class="lud-flag" d="M293,281 l14,0 -7,16 z"      fill="#ffb454" opacity=".92"/>
+			<path class="lud-flag" d="M341,278.5 l14,-.5 -7.4,15.5 z" fill="#cf4a40" opacity=".92"/>
+			<path class="lud-flag" d="M377,273.7 l14,-.7 -7.7,15.3 z" fill="#8b7cf6" opacity=".92"/>
+		</g>
+		<g fill="#000" opacity=".3">
+			<ellipse cx="240" cy="373" rx="70" ry="3.5"/>
+			<ellipse cx="332" cy="373" rx="27" ry="3"/>
+			<ellipse cx="392" cy="373" rx="30" ry="3"/>
+		</g>
+		<g class="lud-headset">
+			<!-- Sangle : deux bandes plates qui filent derrière la visière -->
+			<path d="M196,343.5 H180 C174.5,343.5 171,346.5 171,351
+			         C171,355.5 174.5,358.5 180,358.5 H196 Z"
+			      fill="#2b323e" stroke="#4d5665" stroke-width="1"/>
+			<path d="M284,343.5 H300 C305.5,343.5 309,346.5 309,351
+			         C309,355.5 305.5,358.5 300,358.5 H284 Z"
+			      fill="#2b323e" stroke="#4d5665" stroke-width="1"/>
+			<path d="M194,351 H177 M286,351 H303" fill="none" stroke="#5a6577"
+			      stroke-width="1" stroke-dasharray="2.6 2.6" opacity=".75"/>
+			<rect x="194" y="328" width="92" height="46" rx="18" fill="url(#lud-metal)"/>
+			<rect x="200" y="334" width="80" height="34" rx="13" fill="#0c1017"/>
+			<rect x="194" y="328" width="92" height="46" rx="18" fill="none"
+			      stroke="#4ef0c0" stroke-width="1.2" opacity=".55"/>
+			<!-- Smiley affiché sur la visière -->
+			<g class="lud-face" fill="none" stroke="#4ef0c0"
+			   stroke-width="2.4" stroke-linecap="round" opacity=".9">
+				<path class="lud-eye" d="M229,343 v5.5"/>
+				<path class="lud-eye lud-eye-r" d="M251,343 v5.5"/>
+				<path d="M230,356 q10,7.5 20,0"/>
+			</g>
+		</g>
+		<!-- Petits dés éparpillés -->
+		<g transform="translate(331,350) scale(.42)">
+			<g class="lud-die" data-top="1" data-jack="2">
+				<g stroke="#0a0c10" stroke-opacity=".4" stroke-width="1" stroke-linejoin="round">
+					<path class="lud-face-top" d="M0,-24 L21,-12 L0,0 L-21,-12 Z" fill="url(#lud-die-top)"/>
+					<path class="lud-face-left" d="M-21,-12 L0,0 L0,24 L-21,12 Z"  fill="url(#lud-die-left)"/>
+					<path class="lud-face-right" d="M21,-12  L0,0 L0,24 L21,12 Z"   fill="url(#lud-die-right)"/>
+				</g>
+				<g class="lud-top-set" fill="#14121f">
+					<ellipse class="lud-top lud-top-1" cx="0" cy="-12" rx="3.6" ry="2.1"/>
+					<g class="lud-top lud-top-2">
+						<ellipse cx="-6.5" cy="-15.3" rx="3" ry="1.8"/>
+						<ellipse cx="6.5"  cy="-8.7"  rx="3" ry="1.8"/>
+					</g>
+					<g class="lud-top lud-top-3">
+						<ellipse cx="-6.5" cy="-15.3" rx="2.9" ry="1.75"/>
+						<ellipse cx="0"    cy="-12"   rx="2.9" ry="1.75"/>
+						<ellipse cx="6.5"  cy="-8.7"  rx="2.9" ry="1.75"/>
+					</g>
+					<g class="lud-top lud-top-4">
+						<ellipse cx="0"   cy="-18.6" rx="2.8" ry="1.7"/>
+						<ellipse cx="13"  cy="-12"   rx="2.8" ry="1.7"/>
+						<ellipse cx="0"   cy="-5.4"  rx="2.8" ry="1.7"/>
+						<ellipse cx="-13" cy="-12"   rx="2.8" ry="1.7"/>
+					</g>
+					<g class="lud-top lud-top-5">
+						<ellipse cx="0"   cy="-18.6" rx="2.7" ry="1.65"/>
+						<ellipse cx="13"  cy="-12"   rx="2.7" ry="1.65"/>
+						<ellipse cx="0"   cy="-5.4"  rx="2.7" ry="1.65"/>
+						<ellipse cx="-13" cy="-12"   rx="2.7" ry="1.65"/>
+						<ellipse cx="0"   cy="-12"   rx="2.7" ry="1.65"/>
+					</g>
+					<g class="lud-top lud-top-6">
+						<ellipse cx="-11.7" cy="-12.7" rx="2.5" ry="1.55"/>
+						<ellipse cx="-5.2"  cy="-9.4"  rx="2.5" ry="1.55"/>
+						<ellipse cx="1.3"   cy="-6.1"  rx="2.5" ry="1.55"/>
+						<ellipse cx="-1.3"  cy="-17.9" rx="2.5" ry="1.55"/>
+						<ellipse cx="5.2"   cy="-14.6" rx="2.5" ry="1.55"/>
+						<ellipse cx="11.7"  cy="-11.3" rx="2.5" ry="1.55"/>
+					</g>
+				</g>
+				<ellipse cx="-10.5" cy="6" rx="2.4" ry="3.2" fill="#14121f" transform="rotate(30 -10.5 6)"/>
+				<ellipse cx="10.5"  cy="6" rx="2.4" ry="3.2" fill="#14121f" transform="rotate(-30 10.5 6)"/>
+			</g>
+		</g>
+		<g transform="translate(318,359.5) scale(.6)">
+			<g class="lud-die" data-top="2" data-jack="1">
+				<g stroke="#0a0c10" stroke-opacity=".4" stroke-width="1" stroke-linejoin="round">
+					<path class="lud-face-top" d="M0,-24 L21,-12 L0,0 L-21,-12 Z" fill="url(#lud-die-top)"/>
+					<path class="lud-face-left" d="M-21,-12 L0,0 L0,24 L-21,12 Z"  fill="url(#lud-die-left)"/>
+					<path class="lud-face-right" d="M21,-12  L0,0 L0,24 L21,12 Z"   fill="url(#lud-die-right)"/>
+				</g>
+				<path d="M-21,-12 L0,0 L21,-12" fill="none" stroke="#d6cffd"
+				      stroke-width="1.2" opacity=".5"/>
+				<g class="lud-top-set" fill="#14121f">
+					<ellipse class="lud-top lud-top-1" cx="0" cy="-12" rx="3.6" ry="2.1"/>
+					<g class="lud-top lud-top-2">
+						<ellipse cx="-6.5" cy="-15.3" rx="3" ry="1.8"/>
+						<ellipse cx="6.5"  cy="-8.7"  rx="3" ry="1.8"/>
+					</g>
+					<g class="lud-top lud-top-3">
+						<ellipse cx="-6.5" cy="-15.3" rx="2.9" ry="1.75"/>
+						<ellipse cx="0"    cy="-12"   rx="2.9" ry="1.75"/>
+						<ellipse cx="6.5"  cy="-8.7"  rx="2.9" ry="1.75"/>
+					</g>
+					<g class="lud-top lud-top-4">
+						<ellipse cx="0"   cy="-18.6" rx="2.8" ry="1.7"/>
+						<ellipse cx="13"  cy="-12"   rx="2.8" ry="1.7"/>
+						<ellipse cx="0"   cy="-5.4"  rx="2.8" ry="1.7"/>
+						<ellipse cx="-13" cy="-12"   rx="2.8" ry="1.7"/>
+					</g>
+					<g class="lud-top lud-top-5">
+						<ellipse cx="0"   cy="-18.6" rx="2.7" ry="1.65"/>
+						<ellipse cx="13"  cy="-12"   rx="2.7" ry="1.65"/>
+						<ellipse cx="0"   cy="-5.4"  rx="2.7" ry="1.65"/>
+						<ellipse cx="-13" cy="-12"   rx="2.7" ry="1.65"/>
+						<ellipse cx="0"   cy="-12"   rx="2.7" ry="1.65"/>
+					</g>
+					<g class="lud-top lud-top-6">
+						<ellipse cx="-11.7" cy="-12.7" rx="2.5" ry="1.55"/>
+						<ellipse cx="-5.2"  cy="-9.4"  rx="2.5" ry="1.55"/>
+						<ellipse cx="1.3"   cy="-6.1"  rx="2.5" ry="1.55"/>
+						<ellipse cx="-1.3"  cy="-17.9" rx="2.5" ry="1.55"/>
+						<ellipse cx="5.2"   cy="-14.6" rx="2.5" ry="1.55"/>
+						<ellipse cx="11.7"  cy="-11.3" rx="2.5" ry="1.55"/>
+					</g>
+				</g>
+				<g fill="#14121f">
+					<ellipse cx="-6.5"  cy="3.6" rx="2" ry="2.7" transform="rotate(30 -6.5 3.6)"/>
+					<ellipse cx="-14.5" cy="8.4" rx="2" ry="2.7" transform="rotate(30 -14.5 8.4)"/>
+					<ellipse cx="5.9"  cy="3.3" rx="2" ry="2.7" transform="rotate(-30 5.9 3.3)"/>
+					<ellipse cx="10.5" cy="6"   rx="2" ry="2.7" transform="rotate(-30 10.5 6)"/>
+					<ellipse cx="15.1" cy="8.7" rx="2" ry="2.7" transform="rotate(-30 15.1 8.7)"/>
+				</g>
+			</g>
+		</g>
+		<g transform="translate(346,362) scale(.5)">
+			<g class="lud-die" data-top="1" data-jack="3">
+				<g stroke="#0a0c10" stroke-opacity=".4" stroke-width="1" stroke-linejoin="round">
+					<path class="lud-face-top" d="M0,-24 L21,-12 L0,0 L-21,-12 Z" fill="url(#lud-die-top-b)"/>
+					<path class="lud-face-left" d="M-21,-12 L0,0 L0,24 L-21,12 Z"  fill="url(#lud-die-left-b)"/>
+					<path class="lud-face-right" d="M21,-12  L0,0 L0,24 L21,12 Z"   fill="url(#lud-die-right-b)"/>
+				</g>
+				<path d="M-21,-12 L0,0 L21,-12" fill="none" stroke="#c8f7e8"
+				      stroke-width="1.2" opacity=".5"/>
+				<g class="lud-top-set" fill="#0e2a22">
+					<ellipse class="lud-top lud-top-1" cx="0" cy="-12" rx="3.6" ry="2.1"/>
+					<g class="lud-top lud-top-2">
+						<ellipse cx="-6.5" cy="-15.3" rx="3" ry="1.8"/>
+						<ellipse cx="6.5"  cy="-8.7"  rx="3" ry="1.8"/>
+					</g>
+					<g class="lud-top lud-top-3">
+						<ellipse cx="-6.5" cy="-15.3" rx="2.9" ry="1.75"/>
+						<ellipse cx="0"    cy="-12"   rx="2.9" ry="1.75"/>
+						<ellipse cx="6.5"  cy="-8.7"  rx="2.9" ry="1.75"/>
+					</g>
+					<g class="lud-top lud-top-4">
+						<ellipse cx="0"   cy="-18.6" rx="2.8" ry="1.7"/>
+						<ellipse cx="13"  cy="-12"   rx="2.8" ry="1.7"/>
+						<ellipse cx="0"   cy="-5.4"  rx="2.8" ry="1.7"/>
+						<ellipse cx="-13" cy="-12"   rx="2.8" ry="1.7"/>
+					</g>
+					<g class="lud-top lud-top-5">
+						<ellipse cx="0"   cy="-18.6" rx="2.7" ry="1.65"/>
+						<ellipse cx="13"  cy="-12"   rx="2.7" ry="1.65"/>
+						<ellipse cx="0"   cy="-5.4"  rx="2.7" ry="1.65"/>
+						<ellipse cx="-13" cy="-12"   rx="2.7" ry="1.65"/>
+						<ellipse cx="0"   cy="-12"   rx="2.7" ry="1.65"/>
+					</g>
+					<g class="lud-top lud-top-6">
+						<ellipse cx="-11.7" cy="-12.7" rx="2.5" ry="1.55"/>
+						<ellipse cx="-5.2"  cy="-9.4"  rx="2.5" ry="1.55"/>
+						<ellipse cx="1.3"   cy="-6.1"  rx="2.5" ry="1.55"/>
+						<ellipse cx="-1.3"  cy="-17.9" rx="2.5" ry="1.55"/>
+						<ellipse cx="5.2"   cy="-14.6" rx="2.5" ry="1.55"/>
+						<ellipse cx="11.7"  cy="-11.3" rx="2.5" ry="1.55"/>
+					</g>
+				</g>
+				<g fill="#0e2a22">
+					<ellipse cx="-10.5" cy="6" rx="2.4" ry="3.2" transform="rotate(30 -10.5 6)"/>
+					<ellipse cx="6.5"  cy="3.6" rx="2" ry="2.7" transform="rotate(-30 6.5 3.6)"/>
+					<ellipse cx="14.5" cy="8.4" rx="2" ry="2.7" transform="rotate(-30 14.5 8.4)"/>
+				</g>
+			</g>
+		</g>
+		<!-- Jeu de cartes : paquet + carte appuyée (le symbole change au clic) -->
+		<g class="lud-cards" data-suit="d" transform="translate(394,374)">
+			<g transform="translate(-19,-1) rotate(-14)">
+				<rect x="-9" y="-27" width="18" height="27" rx="2" fill="url(#lud-ivory)"
+				      stroke="#0a0c10" stroke-width=".75"/>
+				<g class="lud-suit" transform="translate(0,-13)">
+					<g class="lud-suit-d">
+						<path d="M0,-5 L4,0 L0,5 L-4,0 Z" fill="#cf4a40"/>
+					</g>
+					<g class="lud-suit-c">
+						<circle cx="0" cy="-2.6" r="2.3" fill="#2b313b"/>
+						<circle cx="-2.5" cy="1" r="2.3" fill="#2b313b"/>
+						<circle cx="2.5" cy="1" r="2.3" fill="#2b313b"/>
+						<path d="M-1.4,5.2 q1.4,-2.8 1.4,-4.6 q0,1.8 1.4,4.6 z" fill="#2b313b"/>
+					</g>
+					<g class="lud-suit-h">
+						<path d="M0,4.6 C-4.8,1.2 -4.6,-3.4 -2,-3.4 C-.8,-3.4 0,-2.5 0,-1.6
+						         C0,-2.5 .8,-3.4 2,-3.4 C4.6,-3.4 4.8,1.2 0,4.6 Z" fill="#cf4a40"/>
+					</g>
+					<g class="lud-suit-s">
+						<path d="M0,-4.8 C-4.8,-1.4 -4.6,2.8 -2,2.8 C-1,2.8 -.3,2.4 0,1.8
+						         C.3,2.4 1,2.8 2,2.8 C4.6,2.8 4.8,-1.4 0,-4.8 Z" fill="#2b313b"/>
+						<path d="M-1.4,5 q1.4,-2.6 1.4,-4.2 q0,1.6 1.4,4.2 z" fill="#2b313b"/>
+					</g>
+					<!-- Joker : bonnet de bouffon, n'apparaît qu'après une rafale de clics -->
+					<g class="lud-suit-j">
+						<path d="M-3.8,2.2 C-5,-.2 -5.6,-2.2 -5.8,-4.2
+						         C-4,-3.3 -2.5,-1.9 -1.6,-.3
+						         C-1.2,-2.3 -.7,-4.1 0,-5.7
+						         C.7,-4.1 1.2,-2.3 1.6,-.3
+						         C2.5,-1.9 4,-3.3 5.8,-4.2
+						         C5.6,-2.2 5,-.2 3.8,2.2 Z" fill="#8b7cf6"/>
+						<circle cx="-5.9" cy="-4.6" r="1.05" fill="#ffb454"/>
+						<circle cx="0"    cy="-6.1" r="1.05" fill="#4ef0c0"/>
+						<circle cx="5.9"  cy="-4.6" r="1.05" fill="#ffb454"/>
+						<rect x="-4.4" y="1.9" width="8.8" height="2.5" rx="1.25" fill="#cf4a40"/>
+					</g>
+				</g>
+			</g>
+			<rect x="-12" y="-14" width="34" height="14" rx="2" fill="url(#lud-ivory)"
+			      stroke="#0a0c10" stroke-width=".75"/>
+			<path d="M-12,-10.5 h34 M-12,-7 h34 M-12,-3.5 h34" stroke="#a7b0ba"
+			      stroke-width=".6" opacity=".8"/>
+			<rect x="-12" y="-20" width="34" height="7" rx="2" fill="#6f5fd8"
+			      stroke="#0a0c10" stroke-width=".75"/>
+			<path d="M-9,-16.5 h28" stroke="#a596ff" stroke-width="1.2"
+			      stroke-dasharray="2 2.5" opacity=".9"/>
+		</g>
+	</g>
+	<rect x="158" y="400" width="284" height="10" rx="3" fill="url(#lud-shelf)"/>
+	<path d="M161,401.5 h278" stroke="#566173" stroke-width="1" opacity=".7"/>
+
+	<!-- Niche 3 : fiole · tubes à essai · sablier · pion -->
+	<g>
+		<g fill="#000" opacity=".3">
+			<ellipse cx="305" cy="559" rx="30" ry="3"/>
+			<ellipse cx="362" cy="559" rx="18" ry="2.6"/>
+			<ellipse cx="408" cy="557.5" rx="15" ry="2.4"/>
+		</g>
+		<g class="lud-flask" transform="translate(222,556)">
+			<g class="lud-flask-inner">
+				<path d="M-8,-64 h16 v18 l25,34 c4,6 0,12 -7,12 h-52 c-7,0 -11,-6 -7,-12 l25,-34 z"
+				      fill="#141a22" stroke="#3d4552" stroke-width="1.5"/>
+				<g class="lud-flask-liquid" clip-path="url(#lud-flask-clip)">
+					<rect x="-40" y="-26" width="80" height="26" fill="#2fae8c" opacity=".85"/>
+					<rect x="-40" y="-26" width="80" height="4" fill="#4ef0c0" opacity=".9"/>
+					<circle class="lud-bub-a" cx="-7" cy="-8"  r="2.4" fill="#4ef0c0"/>
+					<circle class="lud-bub-b" cx="4"  cy="-6"  r="1.8" fill="#4ef0c0"/>
+					<circle class="lud-bub-c" cx="-1" cy="-10" r="1.4" fill="#4ef0c0"/>
+				</g>
+				<rect x="-11" y="-67" width="22" height="5" rx="2.5" fill="#3d4552"/>
+				<ellipse class="lud-glow" cx="0" cy="4" rx="30" ry="4" fill="#4ef0c0"
+				         opacity=".15" filter="url(#lud-blur)"/>
+			</g>
+		</g>
+		<!-- Portoir de tubes à essai -->
+		<g class="lud-tubes" transform="translate(305,560)">
+			<g class="lud-tubes-inner">
+			<rect x="-27" y="-33" width="4" height="33" rx="1.5" fill="#2a313c"/>
+			<rect x="23"  y="-33" width="4" height="33" rx="1.5" fill="#2a313c"/>
+			<rect x="-27" y="-4" width="54" height="4" rx="2" fill="#3d4552"/>
+			<g stroke="#3d4552" stroke-width="1.2" fill="#141a22">
+				<path d="M-19,-50 h10 v41 a5,5 0 0 1 -10,0 z"/>
+				<path d="M-5,-46  h10 v37 a5,5 0 0 1 -10,0 z"/>
+				<path d="M9,-52   h10 v43 a5,5 0 0 1 -10,0 z"/>
+			</g>
+			<g class="lud-liq lud-liq-1">
+				<path d="M-17.5,-24 h7 v15 a3.5,3.5 0 0 1 -7,0 z" fill="#2fae8c" opacity=".85"/>
+				<rect x="-17.5" y="-24" width="7" height="1.8" fill="#4ef0c0" opacity=".9"/>
+			</g>
+			<g class="lud-liq lud-liq-2">
+				<path d="M-3.5,-18 h7 v9 a3.5,3.5 0 0 1 -7,0 z" fill="#8b7cf6" opacity=".85"/>
+				<rect x="-3.5" y="-18" width="7" height="1.8" fill="#b7aaff" opacity=".9"/>
+			</g>
+			<g class="lud-liq lud-liq-3">
+				<path d="M10.5,-30 h7 v21 a3.5,3.5 0 0 1 -7,0 z" fill="#ffb454" opacity=".85"/>
+				<rect x="10.5" y="-30" width="7" height="1.8" fill="#ffd28f" opacity=".9"/>
+			</g>
+			<rect x="-27" y="-36" width="54" height="5" rx="2.5" fill="#3d4552"/>
+			</g>
+		</g>
+		<!-- Sablier (cliquez pour le retourner) -->
+		<g transform="translate(362,560)">
+			<g class="lud-hourglass">
+				<rect x="-13" y="-46" width="26" height="5" rx="2.5" fill="#caa170"
+				      stroke="#0a0c10" stroke-width=".75"/>
+				<rect x="-13" y="-5"  width="26" height="5" rx="2.5" fill="#caa170"
+				      stroke="#0a0c10" stroke-width=".75"/>
+				<rect x="-12.5" y="-41" width="2.2" height="36" fill="#b28756"/>
+				<rect x="10.3"  y="-41" width="2.2" height="36" fill="#b28756"/>
+				<path d="M-9,-41 h18 c0,8 -5,12 -7.8,18 c2.8,6 7.8,10 7.8,18 h-18
+				         c0,-8 5,-12 7.8,-18 c-2.8,-6 -7.8,-10 -7.8,-18 z"
+				      fill="#141a22" stroke="#3d4552" stroke-width="1.2"/>
+				<g class="lud-sand-norm">
+					<path d="M-5.2,-31 c1.6,4 3.4,5.6 5.2,7 c1.8,-1.4 3.6,-3 5.2,-7 z"
+					      fill="#4ef0c0" opacity=".9"/>
+					<path d="M-7.2,-6.5 q7.2,-9 14.4,0 z" fill="#4ef0c0" opacity=".9"/>
+					<path class="lud-sand" d="M0,-23.5 v12" stroke="#4ef0c0" stroke-width="1.3"
+					      stroke-dasharray="2 2.4" stroke-linecap="round" opacity=".9"/>
+				</g>
+				<!-- état retourné : le sable s'est déversé dans l'autre ampoule,
+				     et le filet coule du col vers le nouveau bas (fondu croisé) -->
+				<g class="lud-sand-flip">
+					<path d="M-5.2,-15 c1.6,-4 3.4,-5.6 5.2,-7 c1.8,1.4 3.6,3 5.2,7 z"
+					      fill="#4ef0c0" opacity=".9"/>
+					<path d="M-7.2,-39.5 q7.2,9 14.4,0 z" fill="#4ef0c0" opacity=".9"/>
+					<path class="lud-sand" d="M0,-23 v-12" stroke="#4ef0c0" stroke-width="1.3"
+					      stroke-dasharray="2 2.4" stroke-linecap="round" opacity=".9"/>
+				</g>
+			</g>
+		</g>
+		<g class="lud-pawn" data-piece="pawn" transform="translate(408,558)"
+		   stroke="#0a0c10" stroke-opacity=".3" stroke-width=".75">
+			<g class="lud-piece lud-piece-pawn">
+				<rect x="-14" y="-6"  width="28" height="6"   rx="3"    fill="url(#lud-ivory)"/>
+				<rect x="-11" y="-11" width="22" height="5"   rx="2.5"  fill="url(#lud-ivory)"/>
+				<path d="M-7,-11 C-5,-20 -4,-27 -4,-33 L4,-33 C4,-27 5,-20 7,-11 Z"
+				      fill="url(#lud-ivory)"/>
+				<rect x="-8.5" y="-38" width="17" height="5.5" rx="2.75" fill="url(#lud-ivory)"/>
+				<circle cy="-47" r="9.5" fill="url(#lud-ivory)"/>
+				<ellipse cx="-3" cy="-50" rx="2.6" ry="1.6" fill="#ffffff" opacity=".55"
+				         transform="rotate(-25 -3 -50)"/>
+			</g>
+			<g class="lud-piece lud-piece-rook">
+				<rect x="-14" y="-6"  width="28" height="6"   rx="3"   fill="url(#lud-ivory)"/>
+				<rect x="-11" y="-11" width="22" height="5"   rx="2.5" fill="url(#lud-ivory)"/>
+				<path d="M-7,-11 C-6,-19 -5.5,-26 -5.5,-32 L5.5,-32 C5.5,-26 6,-19 7,-11 Z"
+				      fill="url(#lud-ivory)"/>
+				<rect x="-8.5" y="-36.5" width="17" height="5" rx="2.5" fill="url(#lud-ivory)"/>
+				<path d="M-9,-36.5 L-9,-48 h4.4 v3.8 h2.4 v-3.8 h4.4 v3.8 h2.4 v-3.8 h4.4
+				         L9,-36.5 z" fill="url(#lud-ivory)"/>
+				<ellipse cx="-3.5" cy="-44" rx="2.4" ry="1.5" fill="#ffffff" opacity=".5"
+				         transform="rotate(-20 -3.5 -44)"/>
+			</g>
+			<g class="lud-piece lud-piece-knight">
+				<rect x="-14" y="-6"  width="28" height="6" rx="3"   fill="url(#lud-ivory)"/>
+				<rect x="-11" y="-11" width="22" height="5" rx="2.5" fill="url(#lud-ivory)"/>
+				<!-- tête de cheval : poitrail, museau, oreilles, encolure -->
+				<path d="M-7,-11
+				         C-7,-16 -6.5,-21 -4,-26
+				         C-6,-27.5 -9.5,-29 -11,-32
+				         C-11.8,-33.8 -11.5,-36 -10.5,-37.5
+				         C-9,-39.5 -7,-40.5 -5,-41
+				         L-4,-44.5
+				         C-3.5,-45.8 -2,-45.8 -1.8,-44.3
+				         L-.5,-42.5
+				         C3,-40 6,-35 6.5,-29
+				         C6.8,-24 7,-18 7,-11 Z"
+				      fill="url(#lud-ivory)"/>
+				<path d="M-1.5,-42 C2,-38.5 4.5,-34 4.8,-28" fill="none"
+				      stroke="#a7b0ba" stroke-width="1.1" opacity=".65"/>
+				<circle cx="-6.2" cy="-36.8" r="1.1" fill="#3a424e" opacity=".8"/>
+				<circle cx="-10.2" cy="-35.6" r=".7" fill="#3a424e" opacity=".6"/>
+				<path d="M-11.3,-33.4 l2.2,-.8" fill="none" stroke="#3a424e"
+				      stroke-width=".9" opacity=".55" stroke-linecap="round"/>
+			</g>
+			<g class="lud-piece lud-piece-bishop">
+				<rect x="-14" y="-6"  width="28" height="6" rx="3"   fill="url(#lud-ivory)"/>
+				<rect x="-11" y="-11" width="22" height="5" rx="2.5" fill="url(#lud-ivory)"/>
+				<path d="M-6,-11 C-5,-19 -4.5,-24 -4.5,-28 L4.5,-28 C4.5,-24 5,-19 6,-11 Z"
+				      fill="url(#lud-ivory)"/>
+				<rect x="-7" y="-31.5" width="14" height="4" rx="2" fill="url(#lud-ivory)"/>
+				<path d="M0,-49 C4.5,-45 7,-40 7,-36 C7,-32.5 4,-31 0,-31
+				         C-4,-31 -7,-32.5 -7,-36 C-7,-40 -4.5,-45 0,-49 Z"
+				      fill="url(#lud-ivory)"/>
+				<path d="M-1,-45.5 l4.5,5" fill="none" stroke="#4a525e"
+				      stroke-width="1.2" opacity=".55"/>
+				<circle cy="-50.5" r="2.2" fill="url(#lud-ivory)"/>
+			</g>
+			<g class="lud-piece lud-piece-queen">
+				<rect x="-14" y="-6"  width="28" height="6" rx="3"   fill="url(#lud-ivory)"/>
+				<rect x="-11" y="-11" width="22" height="5" rx="2.5" fill="url(#lud-ivory)"/>
+				<path d="M-7,-11 C-5.5,-22 -5,-29 -5,-34 L5,-34 C5,-29 5.5,-22 7,-11 Z"
+				      fill="url(#lud-ivory)"/>
+				<rect x="-8" y="-37.5" width="16" height="4" rx="2" fill="url(#lud-ivory)"/>
+				<path d="M-8,-38 L-8,-46 L-4.5,-42 L0,-48 L4.5,-42 L8,-46 L8,-38 Z"
+				      fill="url(#lud-ivory)"/>
+				<ellipse cx="-3" cy="-42" rx="2" ry="1.3" fill="#ffffff" opacity=".5"
+				         transform="rotate(-20 -3 -42)"/>
+			</g>
+			<!-- Roi : n'apparaît qu'après une rafale de clics -->
+			<g class="lud-piece lud-piece-king">
+				<rect x="-14" y="-6"  width="28" height="6" rx="3"   fill="url(#lud-ivory)"/>
+				<rect x="-11" y="-11" width="22" height="5" rx="2.5" fill="url(#lud-ivory)"/>
+				<path d="M-7,-11 C-5.5,-22 -5,-29 -5,-34 L5,-34 C5,-29 5.5,-22 7,-11 Z"
+				      fill="url(#lud-ivory)"/>
+				<rect x="-8" y="-37.5" width="16" height="4" rx="2" fill="url(#lud-ivory)"/>
+				<path d="M-7,-38 C-7,-43.5 -4,-46.5 0,-46.5 C4,-46.5 7,-43.5 7,-38 Z"
+				      fill="url(#lud-ivory)"/>
+				<rect x="-1.3" y="-55" width="2.6" height="9" rx=".8" fill="url(#lud-ivory)"/>
+				<rect x="-4.2" y="-52.6" width="8.4" height="2.6" rx=".8" fill="url(#lud-ivory)"/>
+				<ellipse cx="-2.8" cy="-43" rx="2.2" ry="1.4" fill="#ffffff" opacity=".5"
+				         transform="rotate(-20 -2.8 -43)"/>
+			</g>
+		</g>
+	</g>
+
+</svg>

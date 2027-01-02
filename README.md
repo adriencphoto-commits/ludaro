@@ -11,11 +11,13 @@ Pour ajouter un jeu, copie une ligne `<a>` dans `index.html`, dépose son image 
 | Attribut | Valeurs |
 |---|---|
 | `data-casque` | `ar`, `vr`, ou les deux séparés par une espace, vide pour un jeu à l'écran seulement |
-| `data-joueurs` | `solo`, `ligne` (à deux en ligne), `ecran` (à deux sur le même écran), `piece` (à deux dans la même pièce, casque et téléphone, sans bouton de filtre) |
-| `data-type` | une seule valeur : `arcade`, `plateau`, `lancer`, `combat` |
+| `data-joueurs` | `solo`, `ligne` (à deux en ligne), `ecran` (à deux sur le même écran), `piece` (à deux dans la même pièce, casque et téléphone) |
+| `data-type` | une seule valeur : `plateau`, `adresse`, `coop` |
 | `data-date` | première mise en ligne, par exemple `2026-12-26T22:36` |
 
 Un nouveau type demande aussi un bouton dans `#types`.
+
+La page reprend le style et les textes de l'accueil du thème WordPress Ludaro (polices dans `polices/`, illustration `img/hero-scene.svg`), pour pouvoir la reporter plus tard. Le nombre de jeux du haut de page est écrit en dur : le changer aussi dans `langue.json`.
 
 ## Installer Ludaro
 
