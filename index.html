@@ -13,7 +13,7 @@
 @font-face{font-family:'Inter';font-weight:400 700;font-display:swap;src:url(polices/inter-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
 @font-face{font-family:'Geist Mono';font-weight:400 700;font-display:swap;src:url(polices/geist-mono-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212}
 @font-face{font-family:'Geist Mono';font-weight:400 700;font-display:swap;src:url(polices/geist-mono-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
-:root{color-scheme:dark;--fond:#0a0a0f;--carte:#101018;--haut:#1c1c28;--filet:#262633;--bord:#34343f;--titre:#f4f4fa;--texte:#f4f4fa;--corps:#c7c7d6;--doux:#9d9db3;--vert:#4ade80;--ambre:#ffb74d;--encre:#07140b;--mono:"Geist Mono",ui-monospace,monospace}
+:root{color-scheme:dark;--ease-soft:cubic-bezier(.22,1,.36,1);--fond:#0a0a0f;--carte:#101018;--haut:#1c1c28;--filet:#262633;--bord:#34343f;--titre:#f4f4fa;--texte:#f4f4fa;--corps:#c7c7d6;--doux:#9d9db3;--vert:#4ade80;--ambre:#ffb74d;--encre:#07140b;--mono:"Geist Mono",ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--fond);color:var(--corps);font:17px/1.55 Inter,system-ui,sans-serif}
@@ -38,7 +38,7 @@ h1 i{display:inline-block;width:.13em;height:.13em;margin-left:.05em;border-radi
 .casque{margin:12px 0 0;max-width:540px}.casque strong{color:var(--vert);font-weight:600}
 .action{display:inline-flex;align-items:center;gap:8px;min-height:52px;margin-top:24px;padding:0 26px;border-radius:999px;background:var(--vert);color:var(--encre);font-weight:600;text-decoration:none}
 .note{margin:20px 0 0;max-width:520px;font-size:14px;color:var(--doux)}
-.scene{display:block;width:100%;max-width:540px;height:auto;justify-self:center}
+.scene{justify-self:center}
 section{scroll-margin-top:16px}
 .bloc{padding-block:40px;border-top:1px solid var(--filet)}
 h2{font-size:clamp(28px,3.5vw,44px);line-height:1.15}
@@ -51,8 +51,7 @@ h2{font-size:clamp(28px,3.5vw,44px);line-height:1.15}
 button:disabled{opacity:.35;cursor:default}
 #ouvrir{display:flex;align-items:center;gap:10px;height:48px;padding:0 18px;border-radius:24px;border:1px solid var(--bord);margin-left:auto}
 #ouvrir:hover{border-color:var(--vert)}
-svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.logo svg{fill:initial;stroke:none}
+button svg,li svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #compte{margin:0 0 14px;font:600 13px/1 var(--mono);color:var(--doux)}
 #actifs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 #actifs button{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 16px;border-radius:22px;background:var(--vert);color:var(--encre)}
@@ -108,6 +107,852 @@ header{margin-top:10px;padding:5px 5px 5px 14px;gap:0}.logo{margin-right:4px;gap
 .chiffres{grid-template-columns:1fr 1fr;width:100%}.chiffres div:nth-child(3){border-left:0}.chiffres div:nth-child(n+3){border-top:1px solid var(--filet)}
 dialog{inset:auto 0 0;transform:none;width:100%;max-width:100%;border-width:1px 0 0;border-radius:22px 22px 0 0;padding:22px 16px calc(18px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#grille a{transition:none}#grille a:hover{transform:none}}
+/* scène animée du haut de page, reprise du thème WordPress */
+.ludaro-scene {
+  --lud-scene-max: 560px;
+  width: 100%;
+  max-width: var(--lud-scene-max);
+  margin-inline: auto;
+}
+.ludaro-scene svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible; /* le capybara peut sortir du cadre quand il bondit */
+}
+
+@keyframes lud-twinkle { 0%,100% { opacity: .15; } 50% { opacity: .75; } }
+@keyframes lud-face    { 0%,100% { opacity: .55; } 50% { opacity: 1;   } }
+@keyframes lud-sand    { to { stroke-dashoffset: -8.8; } }
+@keyframes lud-bubble  {
+  0%   { transform: translateY(0);     opacity: 0; }
+  18%  { opacity: .9; }
+  85%  { opacity: .5; }
+  100% { transform: translateY(-34px); opacity: 0; }
+}
+
+.ludaro-scene .lud-star    { animation: lud-twinkle 4s ease-in-out infinite; }
+.ludaro-scene .lud-face    { animation: lud-face 3.4s ease-in-out infinite; }
+.ludaro-scene .lud-sand    { animation: lud-sand 1.6s linear infinite; }
+.ludaro-scene .lud-star.d2 { animation-delay: -1.3s; }
+.ludaro-scene .lud-star.d3 { animation-delay: -2.6s; }
+.ludaro-scene .lud-bub-a { animation: lud-bubble 3.2s linear infinite; }
+.ludaro-scene .lud-bub-b { animation: lud-bubble 4.1s linear infinite; animation-delay: -1.6s; }
+.ludaro-scene .lud-bub-c { animation: lud-bubble 3.7s linear infinite; animation-delay: -2.8s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ludaro-scene * { animation: none !important; }
+  .ludaro-scene .lud-bub-a,
+  .ludaro-scene .lud-bub-b,
+  .ludaro-scene .lud-bub-c,
+  .ludaro-scene .lud-splash,
+  .ludaro-scene .lud-bub-red,
+  .ludaro-scene .lud-burst-ring,
+  .ludaro-scene .l404-spark-once { opacity: 0; }
+}
+
+/* ── La scène du hero réagit au survol et au clic ────────────── */
+
+/* Casque : le smiley s'illumine, et fait un clin d'œil au clic */
+.ludaro-scene .lud-face { transition: filter .4s var(--ease-soft); }
+.ludaro-scene .lud-headset:hover .lud-face {
+  filter: drop-shadow(0 0 5px rgba(78, 240, 192, .8));
+}
+.ludaro-scene .lud-eye { transform-box: fill-box; transform-origin: center; }
+.ludaro-scene .lud-headset.is-winking .lud-eye-r {
+  animation: lud-wink .6s var(--ease-soft);
+}
+/* Rafale de clics : c'est l'autre œil qui cligne, pour un instant */
+.ludaro-scene .lud-headset.is-winking-l .lud-eye:not(.lud-eye-r) {
+  animation: lud-wink .6s var(--ease-soft);
+}
+@keyframes lud-wink {
+  0%, 100% { transform: scaleY(1); }
+  40%, 60% { transform: scaleY(.12); }
+}
+
+/* Dés : frémissent au survol */
+.ludaro-scene .lud-die { transform-box: fill-box; transform-origin: center; }
+.ludaro-scene .lud-die:hover { animation: lud-wiggle .45s var(--ease-soft); }
+@keyframes lud-wiggle {
+  0%, 100% { transform: rotate(0); }
+  30%      { transform: rotate(-8deg); }
+  70%      { transform: rotate(6deg); }
+}
+
+/* Meeple : penche la tête */
+.ludaro-scene .lud-meeple {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: transform .35s var(--ease-soft);
+}
+.ludaro-scene .lud-meeple:hover { transform: rotate(-9deg); }
+
+/* Capybara : l'orange frétille au survol, et il bondit au clic */
+.ludaro-scene .lud-orange { transform-box: fill-box; transform-origin: center; }
+.ludaro-scene .lud-capy:hover .lud-orange { animation: lud-wiggle .5s var(--ease-soft); }
+
+/* Rafale de clics : l'orange devient une pomme quelques secondes */
+.ludaro-scene .lud-fruit-apple { display: none; }
+.ludaro-scene .lud-capy.is-apple .lud-fruit-apple { display: inline; }
+.ludaro-scene .lud-capy.is-apple .lud-fruit-orange { display: none; }
+
+/* Rafale de clics sur le sablier : le capybara se retourne lui aussi,
+   la tête en bas, quelques secondes (même ressort que le sablier) */
+.ludaro-scene .lud-capy-flip {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform .7s cubic-bezier(.34, 1.4, .64, 1);
+}
+.ludaro-scene .lud-capy.is-upside .lud-capy-flip { transform: rotate(180deg); }
+
+.ludaro-scene .lud-capy-inner { transform-box: fill-box; transform-origin: 50% 100%; }
+.ludaro-scene .lud-capy.is-happy .lud-capy-inner {
+  animation: lud-boing .75s var(--ease-soft);
+}
+.ludaro-scene .lud-capy.is-happy .lud-orange {
+  animation: lud-orange-pop .75s var(--ease-soft);
+}
+@keyframes lud-boing {
+  0%   { transform: none; }
+  20%  { transform: scale(1.07, .8); }
+  45%  { transform: translateY(-11px) scale(.95, 1.1); }
+  65%  { transform: translateY(0) scale(1.05, .88); }
+  85%  { transform: scale(.99, 1.03); }
+  100% { transform: none; }
+}
+@keyframes lud-orange-pop {
+  0%   { transform: none; }
+  38%  { transform: translateY(-15px) rotate(-16deg); }
+  72%  { transform: translateY(0) rotate(7deg); }
+  100% { transform: none; }
+}
+
+/* Fanions : ondulent en vague (au survol, ou au clic via .is-wave) */
+.ludaro-scene .lud-flag { transform-box: fill-box; transform-origin: 50% 0; }
+.ludaro-scene .lud-garland:hover .lud-flag,
+.ludaro-scene .lud-garland.is-wave .lud-flag { animation: lud-sway .9s var(--ease-soft); }
+.ludaro-scene .lud-garland:hover .lud-flag:nth-child(3),
+.ludaro-scene .lud-garland.is-wave .lud-flag:nth-child(3) { animation-delay: .07s; }
+.ludaro-scene .lud-garland:hover .lud-flag:nth-child(4),
+.ludaro-scene .lud-garland.is-wave .lud-flag:nth-child(4) { animation-delay: .14s; }
+.ludaro-scene .lud-garland:hover .lud-flag:nth-child(5),
+.ludaro-scene .lud-garland.is-wave .lud-flag:nth-child(5) { animation-delay: .21s; }
+.ludaro-scene .lud-garland:hover .lud-flag:nth-child(6),
+.ludaro-scene .lud-garland.is-wave .lud-flag:nth-child(6) { animation-delay: .28s; }
+@keyframes lud-sway {
+  0%, 100% { transform: rotate(0); }
+  35%      { transform: rotate(8deg); }
+  75%      { transform: rotate(-5deg); }
+}
+
+/* Fiole : la lueur s'intensifie */
+.ludaro-scene .lud-glow { transition: opacity .4s var(--ease-soft); }
+.ludaro-scene .lud-flask:hover .lud-glow { opacity: .4; }
+
+/* Sablier : se retourne au clic */
+.ludaro-scene .lud-hourglass {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform .7s cubic-bezier(.34, 1.4, .64, 1);
+}
+.ludaro-scene .lud-hourglass.is-flipped { transform: rotate(180deg); }
+
+/* Les tas et le filet de sable "tombent" au retournement : fondu
+   croisé entre l'état normal et l'état retourné, à mi-rotation.
+   Chaque état a son propre filet, orienté pour couler vers le bas. */
+.ludaro-scene .lud-sand-norm,
+.ludaro-scene .lud-sand-flip {
+  transition: opacity .25s var(--ease-soft) .3s;
+}
+.ludaro-scene .lud-sand-flip { opacity: 0; }
+.ludaro-scene .lud-hourglass.is-flipped .lud-sand-norm { opacity: 0; }
+.ludaro-scene .lud-hourglass.is-flipped .lud-sand-flip { opacity: 1; }
+
+/* ── Animations au clic, objet par objet ─────────────────────── */
+
+/* Dés : roulade avec petit saut, et la face du dessus change (data-top) */
+.ludaro-scene .lud-die.is-roll { animation: lud-roll .65s var(--ease-soft); }
+@keyframes lud-roll {
+  0%   { transform: rotate(0); }
+  45%  { transform: translateY(-7px) rotate(200deg); }
+  100% { transform: rotate(360deg); }
+}
+.ludaro-scene .lud-top { display: none; }
+.ludaro-scene .lud-die[data-top="1"] .lud-top-1,
+.ludaro-scene .lud-die[data-top="2"] .lud-top-2,
+.ludaro-scene .lud-die[data-top="3"] .lud-top-3,
+.ludaro-scene .lud-die[data-top="4"] .lud-top-4,
+.ludaro-scene .lud-die[data-top="5"] .lud-top-5,
+.ludaro-scene .lud-die[data-top="6"] .lud-top-6 { display: inline; }
+
+/* Rafale de clics : jackpot ! Les trois dés roulent, affichent tous
+   le 6, et chaque dé s'illumine entièrement dans sa couleur (doré,
+   menthe, corail via data-jack) — points sombres, bien lisibles */
+.ludaro-scene .lud-die[data-jack="1"].is-jackpot .lud-face-top   { fill: url(#lud-die-top-j); }
+.ludaro-scene .lud-die[data-jack="1"].is-jackpot .lud-face-left  { fill: url(#lud-die-left-j); }
+.ludaro-scene .lud-die[data-jack="1"].is-jackpot .lud-face-right { fill: url(#lud-die-right-j); }
+.ludaro-scene .lud-die[data-jack="2"].is-jackpot .lud-face-top   { fill: url(#lud-die-top-j2); }
+.ludaro-scene .lud-die[data-jack="2"].is-jackpot .lud-face-left  { fill: url(#lud-die-left-j2); }
+.ludaro-scene .lud-die[data-jack="2"].is-jackpot .lud-face-right { fill: url(#lud-die-right-j2); }
+.ludaro-scene .lud-die[data-jack="3"].is-jackpot .lud-face-top   { fill: url(#lud-die-top-j3); }
+.ludaro-scene .lud-die[data-jack="3"].is-jackpot .lud-face-left  { fill: url(#lud-die-left-j3); }
+.ludaro-scene .lud-die[data-jack="3"].is-jackpot .lud-face-right { fill: url(#lud-die-right-j3); }
+.ludaro-scene .lud-die[data-jack="1"].is-jackpot {
+  filter: drop-shadow(0 0 4px rgba(255, 180, 84, .55));
+}
+.ludaro-scene .lud-die[data-jack="2"].is-jackpot {
+  filter: drop-shadow(0 0 4px rgba(78, 240, 192, .5));
+}
+.ludaro-scene .lud-die[data-jack="3"].is-jackpot {
+  filter: drop-shadow(0 0 4px rgba(255, 138, 122, .55));
+}
+
+/* Boîtes de jeux : glissent vers leur nouvelle place au mélange */
+.ludaro-scene .lud-book { transition: transform .5s var(--ease-soft); }
+
+/* Rafale de clics : les boîtes font la ola, chacune saute à son tour
+   (le décalage est posé en JS selon leur position visuelle du moment,
+   sur le groupe interne pour ne pas écraser le transform du mélange) */
+.ludaro-scene .lud-book-inner {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.ludaro-scene .lud-boxes.is-ola .lud-book-inner {
+  animation: lud-ola .65s var(--ease-soft) both;
+}
+@keyframes lud-ola {
+  0%, 100% { transform: none; }
+  35%      { transform: translateY(-11px) rotate(-4deg); }
+  70%      { transform: translateY(0) rotate(2.5deg); }
+}
+
+/* Meeple : petit saut enthousiaste */
+.ludaro-scene .lud-meeple.is-hop { animation: lud-hop .6s var(--ease-soft); }
+@keyframes lud-hop {
+  0%, 100% { transform: none; }
+  30%      { transform: translateY(-9px) rotate(-14deg); }
+  65%      { transform: translateY(0) rotate(6deg); }
+}
+
+/* Rafale de clics : le meeple fait un salto arrière complet */
+.ludaro-scene .lud-meeple.is-salto {
+  transform-origin: 50% 50%;
+  animation: lud-salto .9s var(--ease-soft);
+}
+@keyframes lud-salto {
+  0%   { transform: none; }
+  25%  { transform: translateY(-13px) rotate(-100deg); }
+  50%  { transform: translateY(-17px) rotate(-190deg); }
+  75%  { transform: translateY(-9px) rotate(-285deg); }
+  100% { transform: translateY(0) rotate(-360deg); }
+}
+
+/* Tubes à essai : les liquides permutent leurs couleurs (sans bouger) */
+.ludaro-scene .lud-liq path,
+.ludaro-scene .lud-liq rect { transition: fill .5s var(--ease-soft); }
+.ludaro-scene .lud-tubes[data-mix="1"] .lud-liq-1 path { fill: #8b7cf6; }
+.ludaro-scene .lud-tubes[data-mix="1"] .lud-liq-1 rect { fill: #b7aaff; }
+.ludaro-scene .lud-tubes[data-mix="1"] .lud-liq-2 path { fill: #ffb454; }
+.ludaro-scene .lud-tubes[data-mix="1"] .lud-liq-2 rect { fill: #ffd28f; }
+.ludaro-scene .lud-tubes[data-mix="1"] .lud-liq-3 path { fill: #2fae8c; }
+.ludaro-scene .lud-tubes[data-mix="1"] .lud-liq-3 rect { fill: #4ef0c0; }
+.ludaro-scene .lud-tubes[data-mix="2"] .lud-liq-1 path { fill: #ffb454; }
+.ludaro-scene .lud-tubes[data-mix="2"] .lud-liq-1 rect { fill: #ffd28f; }
+.ludaro-scene .lud-tubes[data-mix="2"] .lud-liq-2 path { fill: #2fae8c; }
+.ludaro-scene .lud-tubes[data-mix="2"] .lud-liq-2 rect { fill: #4ef0c0; }
+.ludaro-scene .lud-tubes[data-mix="2"] .lud-liq-3 path { fill: #8b7cf6; }
+.ludaro-scene .lud-tubes[data-mix="2"] .lud-liq-3 rect { fill: #b7aaff; }
+
+/* Surchauffe après une rafale de clics : tous les liquides virent au
+   rouge et bouillonnent un instant (bulles créées en JS) */
+.ludaro-scene .lud-tubes.is-overheat .lud-liq path { fill: #cf4a40; }
+.ludaro-scene .lud-tubes.is-overheat .lud-liq rect { fill: #ff8a7a; }
+.ludaro-scene .lud-bub-red { animation: lud-bub-red .85s ease-out forwards; }
+@keyframes lud-bub-red {
+  0%   { transform: translateY(0);     opacity: 0; }
+  20%  { opacity: .95; }
+  100% { transform: translateY(-26px); opacity: 0; }
+}
+
+/* Pièce d'échecs : cycle pion → tour → cavalier → fou → dame au clic */
+.ludaro-scene .lud-piece {
+  display: none;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.ludaro-scene .lud-pawn[data-piece="pawn"]   .lud-piece-pawn,
+.ludaro-scene .lud-pawn[data-piece="rook"]   .lud-piece-rook,
+.ludaro-scene .lud-pawn[data-piece="knight"] .lud-piece-knight,
+.ludaro-scene .lud-pawn[data-piece="bishop"] .lud-piece-bishop,
+.ludaro-scene .lud-pawn[data-piece="queen"]  .lud-piece-queen,
+.ludaro-scene .lud-pawn[data-piece="king"]   .lud-piece-king { display: inline; }
+.ludaro-scene .lud-pawn.is-swap .lud-piece { animation: lud-suit-pop .35s var(--ease-soft); }
+
+/* Cartes : le symbole visible dépend de data-suit, avec un pop au changement */
+.ludaro-scene .lud-suit > g { display: none; }
+.ludaro-scene .lud-cards[data-suit="d"] .lud-suit-d,
+.ludaro-scene .lud-cards[data-suit="c"] .lud-suit-c,
+.ludaro-scene .lud-cards[data-suit="h"] .lud-suit-h,
+.ludaro-scene .lud-cards[data-suit="s"] .lud-suit-s,
+.ludaro-scene .lud-cards[data-suit="j"] .lud-suit-j { display: inline; }
+.ludaro-scene .lud-suit { transform-box: fill-box; transform-origin: center; }
+.ludaro-scene .lud-cards.is-swap .lud-suit { animation: lud-suit-pop .35s var(--ease-soft); }
+@keyframes lud-suit-pop {
+  0%   { transform: scale(.3); }
+  70%  { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+/* Fiole : bulle unique créée en JS au clic */
+.ludaro-scene .lud-bub-once { animation: lud-bub-once 1.5s ease-out forwards; }
+@keyframes lud-bub-once {
+  0%   { transform: translateY(0);     opacity: 0; }
+  15%  { opacity: .95; }
+  100% { transform: translateY(-38px); opacity: 0; }
+}
+
+/* Fiole : la réaction déborde après une rafale de clics —
+   secousse du flacon, onde de choc et gerbe de gouttelettes (JS) */
+.ludaro-scene .lud-flask-inner { transform-box: fill-box; transform-origin: 50% 100%; }
+.ludaro-scene .lud-flask.is-burst .lud-flask-inner {
+  animation: lud-flask-burst .6s var(--ease-soft);
+}
+.ludaro-scene .lud-flask.is-burst .lud-glow { opacity: .6; }
+@keyframes lud-flask-burst {
+  0%   { transform: none; }
+  15%  { transform: scale(1.14, .84); }
+  35%  { transform: translateY(-4px) scale(.92, 1.12); }
+  55%  { transform: rotate(3deg) scale(1.06, .94); }
+  75%  { transform: rotate(-2deg); }
+  100% { transform: none; }
+}
+.ludaro-scene .lud-burst-ring { animation: lud-burst-ring .6s ease-out forwards; }
+@keyframes lud-burst-ring {
+  0%   { r: 3;  opacity: .9; }
+  100% { r: 36; opacity: 0; }
+}
+.ludaro-scene .lud-splash {
+  animation: lud-splash .8s cubic-bezier(.15, .6, .4, 1) forwards;
+}
+@keyframes lud-splash {
+  0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(.3); opacity: 0; }
+}
+
+/* ── Autres micro-interactions (sans déplacement vertical) ───── */
+
+/* Les stats s'allument au passage */
+.studio-stat__value { transition: text-shadow var(--dur-base) var(--ease-soft); }
+.studio-stat:hover .studio-stat__value {
+  text-shadow: 0 0 22px color-mix(in oklab, currentColor 60%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-card:hover { transform: none !important; }
+  .xp-card:hover .xp-card__media img { transform: none !important; }
+  .ludaro-scene .lud-meeple,
+  .ludaro-scene .lud-hourglass { transition: none !important; }
+  .ludaro-scene .lud-meeple:hover { transform: none !important; }
+}
+
+@media (max-width: 880px) {
+  .home-hero__grid { grid-template-columns: 1fr; }
+  .ludaro-scene {
+    max-width: 420px;
+    margin-inline: auto;
+    margin-top: var(--s-8);
+  }
+}
+
+/* Cibles des ancres du hero (#jeux, #journal, #newsletter) */
+#jeux, #journal, #newsletter { scroll-margin-top: 32px; }
+
+/* ── Section headers (eyebrow + link row) ────────────────────── */
+
+.section-header { margin-bottom: var(--s-7) !important; }
+
+/* Numérotation éditoriale au-dessus des titres de section */
+.section-eyebrow { margin: 0 0 12px !important; }
+
+.section-title {
+  font-family: var(--font-display) !important;
+  font-size: clamp(26px, 3.4vw, 42px) !important;
+  line-height: 1.1 !important;
+  letter-spacing: -0.015em !important;
+  font-weight: 500 !important;
+  color: var(--fg-1) !important;
+  margin: 0 !important;
+}
+
+/* Mini texte de présentation sous un titre de section */
+.section-sub {
+  font-size: 16px !important;
+  line-height: 1.6 !important;
+  color: var(--fg-3) !important;
+  max-width: 520px;
+  margin: 10px 0 0 !important;
+}
+
+.section-date {
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  color: var(--fg-3) !important;
+  margin: 0 !important;
+}
+
+/* Aligné sur le style des boutons outline du hero (Lire le journal) */
+.section-link { margin: 0 !important; }
+.section-link a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: var(--r-pill);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--fg-1);
+  background: var(--bg-5);
+  border: 1px solid var(--hairline-strong);
+  text-decoration: none;
+  transition:
+    background var(--dur-fast) var(--ease-soft),
+    border-color var(--dur-fast) var(--ease-soft);
+}
+.section-link a:hover {
+  background: var(--bg-4);
+  color: var(--fg-1);
+  border-color: var(--border-soft);
+}
+
+/* Reprise de l'appel en pied de section, sous la grille. L'écart est plus
+   large que celui qui sépare deux cartes : le bouton doit se lire comme la
+   sortie de la section, pas comme une dernière ligne de la liste. */
+.section-cta { margin-top: var(--s-8) !important; }
+
+/* ── Newsletter ──────────────────────────────────────────────── */
+
+.home-newsletter__box {
+  position: relative;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-md);
+  background:
+    radial-gradient(ellipse 70% 90% at 50% 0%,
+      color-mix(in oklab, var(--accent) 6%, transparent), transparent 75%),
+    var(--bg-2);
+  padding: clamp(32px, 5vw, 56px);
+  overflow: hidden;
+}
+
+/* Liseré lumineux sur le chant supérieur de la box */
+.home-newsletter__box::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(420px, 70%);
+  height: 1px;
+  background: linear-gradient(90deg,
+    transparent,
+    color-mix(in oklab, var(--accent) 70%, transparent),
+    transparent);
+}
+
+.home-newsletter__heading {
+  font-family: var(--font-display) !important;
+  font-size: clamp(24px, 3vw, 34px) !important;
+  line-height: 1.25 !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em !important;
+  color: var(--fg-1) !important;
+  max-width: 560px;
+  margin: var(--s-4) auto var(--s-3) !important;
+}
+
+.home-newsletter__sub {
+  font-size: 17px !important;
+  color: var(--fg-3) !important;
+  max-width: 480px;
+  margin: 0 auto var(--s-6) !important;
+}
+
+/* 640 et non 520 : la mention légale fait deux paragraphes en mono 12px, et sur
+   une mesure courte elle se tassait en un pavé gris. Tout le formulaire s'élargit
+   ensemble, pour que le champ, les cases et la mention gardent le même bord. */
+.lnl-form { max-width: 640px; margin-inline: auto; }
+
+/* Honeypot : hors écran, jamais display:none (les bots les détectent) */
+.lnl-hp {
+  position: absolute !important;
+  left: -9999px !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+}
+
+/* La ligne de saisie ne suit pas les 640px du formulaire : une adresse e-mail
+   tient dans bien moins, et un champ trop long donne un bouton perdu au loin.
+   Centrée, comme le titre et l'accroche au-dessus, alors que les cases et la
+   mention restent alignées à gauche parce qu'elles se lisent en lignes. */
+.lnl-row {
+  display: flex;
+  gap: 10px;
+  max-width: 520px;
+  margin-inline: auto;
+}
+.lnl-email {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 18px;
+  font-size: 16px;
+  font-family: var(--font-sans);
+  color: var(--fg-1);
+  background: var(--bg-1);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-pill);
+  transition: border-color var(--dur-fast) var(--ease-soft);
+}
+.lnl-email:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.lnl-submit { flex-shrink: 0; cursor: pointer; }
+
+.lnl-consent {
+  display: flex;
+  flex-direction: row;
+  align-items: center; /* case centrée verticalement sur le bloc de texte */
+  gap: 10px;
+  margin: var(--s-5) 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--fg-2);
+  text-align: left;
+  cursor: pointer;
+}
+/* Neutralise le style global des inputs (padding/fond) qui déforme la case */
+.lnl-consent input[type="checkbox"] {
+  appearance: auto;
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  padding: 0;
+  margin: 0;
+  flex: none;
+  background: none;
+  box-shadow: none;
+  accent-color: var(--accent);
+}
+.lnl-consent span { flex: 1; min-width: 0; }
+.lnl-consent a { text-decoration: underline; }
+/* Seconde case, facultative : rapprochée de la première. Même couleur de texte
+   que la première, c'est la mention « Obligatoire » qui distingue les deux, pas
+   un contraste plus faible qui pénaliserait la lecture. */
+.lnl-consent--optional {
+  margin-top: var(--s-3);
+  align-items: flex-start;
+}
+.lnl-consent--optional input[type="checkbox"] { margin-top: 3px; }
+
+/* Une incise dans la phrase, pas une étiquette : même police et même corps que
+   le libellé, simplement en retrait. Le vert appelait l'oeil sur une contrainte
+   alors qu'il est réservé à ce qu'on propose. */
+.lnl-required {
+  color: var(--fg-3);
+  white-space: nowrap;
+}
+
+.lnl-note {
+  font-family: var(--font-mono) !important;
+  font-size: 12px !important;
+  line-height: 1.7 !important;
+  color: var(--fg-4) !important;
+  margin: var(--s-4) 0 0 !important;
+  text-align: left;
+}
+/* Second paragraphe (droits RGPD) : collé au premier, c'est le même bloc d'information */
+.lnl-note + .lnl-note { margin-top: var(--s-3) !important; }
+.lnl-note a {
+  color: var(--fg-3);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.lnl-note a:hover { color: var(--accent); }
+
+.lnl-msg {
+  padding: 10px 16px;
+  margin-bottom: var(--s-4) !important;
+  font-size: 15px !important;
+  border-radius: var(--r-sm);
+  text-align: left;
+}
+.lnl-msg--ok {
+  color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 10%, transparent);
+  border: 1px solid color-mix(in oklab, var(--accent) 30%, transparent);
+}
+.lnl-msg--err {
+  color: #ff8a80;
+  background: rgba(255, 138, 128, .08);
+  border: 1px solid rgba(255, 138, 128, .3);
+}
+
+@media (max-width: 560px) {
+  .lnl-row { flex-direction: column; }
+  .lnl-submit { width: 100%; }
+}
+
+/* ── À propos — présentation centrée + fiche technique ───────── */
+
+.home-studio { text-align: center; }
+
+.home-studio__heading {
+  font-family: var(--font-display) !important;
+  font-size: clamp(28px, 3.5vw, 44px) !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.015em !important;
+  font-weight: 500 !important;
+  color: var(--fg-1) !important;
+  max-width: 22ch;
+  margin: var(--s-4) auto 0 !important;
+}
+
+.home-studio__text {
+  font-size: 18px !important;
+  line-height: 1.65 !important;
+  color: var(--fg-2) !important;
+  max-width: 640px;
+  margin: var(--s-5) auto 0 !important;
+}
+
+/* Bande de stats façon fiche technique */
+.home-studio__stats {
+  display: flex;
+  justify-content: center;
+  width: fit-content;
+  margin: var(--s-8) auto 0;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: color-mix(in oklab, var(--bg-2) 60%, transparent);
+}
+
+.studio-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 22px clamp(20px, 3vw, 44px);
+}
+.studio-stat + .studio-stat { border-left: 1px solid var(--hairline); }
+
+.studio-stat__value {
+  font-family: var(--font-mono);
+  font-size: clamp(22px, 2.6vw, 30px);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--accent);
+}
+.studio-stat:nth-child(even) .studio-stat__value { color: var(--accent-2); }
+
+/* Symbole seul (∞) : plus grand, sans casser l'alignement de la rangée */
+.studio-stat__value--symbol {
+  font-size: clamp(38px, 4.6vw, 52px);
+  line-height: clamp(22px, 2.6vw, 30px);
+}
+
+.studio-stat__label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: var(--tr-wider);
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+
+.home-studio .wp-block-buttons { margin-top: var(--s-7) !important; }
+
+@media (max-width: 640px) {
+  .home-studio__stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  .studio-stat + .studio-stat { border-left: 0; }
+  .studio-stat:nth-child(even) { border-left: 1px solid var(--hairline); }
+  .studio-stat:nth-child(n+3) { border-top: 1px solid var(--hairline); }
+}
+
+/* ── Footer grid (wireframe layout) ─────────────────────────── */
+
+.footer__grid {
+  flex-wrap: wrap !important;
+  gap: 48px !important;
+  align-items: flex-start !important;
+  padding-bottom: var(--s-9) !important;
+}
+.footer__lead {
+  font-family: var(--font-display) !important;
+  font-weight: 500 !important;
+  font-size: 28px !important;
+  line-height: 1.2 !important;
+  color: var(--fg-1) !important;
+  flex: 2 1 200px;
+  max-width: 300px;
+  margin: 0 !important;
+}
+.footer__col { flex: 1 1 140px; min-width: 140px; }
+.footer__col-label {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.12em !important;
+  color: var(--fg-3) !important;
+  margin: 0 0 var(--s-4) !important;
+}
+.footer__links {
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
+}
+.footer__links li { margin-bottom: var(--s-2) !important; }
+.footer__links a { display: block; color: var(--fg-2); font-size: 14px; padding: 3px 0; }
+.footer__links a:hover { color: var(--fg-1); }
+.footer-col-nav .wp-block-navigation__container { flex-direction: column; gap: 4px; }
+.footer-col-nav .wp-block-navigation-item__content {
+  font-size: 14px !important;
+  color: var(--fg-2) !important;
+  padding: 4px 0 !important;
+  border-radius: 0 !important;
+  display: block;
+}
+.footer-col-nav .wp-block-navigation-item__content:hover { color: var(--fg-1) !important; background: none !important; }
+
+@media (max-width: 640px) {
+  .footer__grid { gap: 32px !important; }
+  .footer__lead { max-width: 100%; }
+}
+
+/* ── Page « À propos » ──────────────────────────────────────── */
+/* Repères en cartes (distinct de la bande .home-studio__stats
+   de la home : ici chaque chiffre a sa propre carte, pas une
+   bande continue) et emplacements réservés aux photos à venir. */
+
+.about-facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s-4);
+  margin: var(--s-9) 0;
+}
+.about-fact {
+  background: var(--bg-2);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  padding: var(--s-6) var(--s-5);
+  transition: border-color var(--dur-fast) var(--ease-soft);
+}
+.about-fact:hover { border-color: var(--hairline-strong); }
+.about-fact__value {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--accent);
+  margin-bottom: var(--s-3);
+}
+.about-fact:nth-child(3n+2) .about-fact__value { color: var(--accent-2); }
+.about-fact:nth-child(3n) .about-fact__value { color: var(--fg-1); }
+.about-fact__label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: var(--tr-wider);
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+
+@media (max-width: 780px) {
+  .about-facts { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 480px) {
+  .about-facts { grid-template-columns: 1fr; }
+}
+
+/* Emplacement réservé à une photo pas encore ajoutée : bordure
+   pointillée + repère discret, à remplacer par une image une fois
+   le média disponible (ne s'affiche que si le bloc image est vide). */
+.photo-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  aspect-ratio: 16 / 9;
+  border: 1px dashed var(--hairline-strong);
+  border-radius: var(--r-lg);
+  background: color-mix(in oklab, var(--bg-2) 60%, transparent);
+  color: var(--fg-4);
+  margin: var(--s-9) 0;
+}
+.photo-slot__label {
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  letter-spacing: var(--tr-wider);
+  text-transform: uppercase;
+}
+
+/* Citation mise en avant : guillemet décoratif + typographie display,
+   centrée, sans le style par défaut (bordure verte) du bloc citation. */
+.about-quote {
+  max-width: 620px;
+  margin: var(--s-10) auto;
+  padding: 0 var(--s-6);
+  text-align: center;
+}
+.about-quote__mark {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 72px;
+  line-height: 1;
+  font-weight: 600;
+  color: var(--accent);
+  opacity: .55;
+  margin-bottom: var(--s-2);
+}
+.about-quote p {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.6vw, 27px);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--fg-1);
+}
+
+/* Liste de valeurs : puce remplacée par un repère mono coloré. */
+.about-values {
+  list-style: none;
+  margin: var(--s-6) 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-3);
+}
+.about-values li {
+  position: relative;
+  margin: 0;
+  padding-left: var(--s-6);
+}
+.about-values li::before {
+  content: '›';
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--accent);
+}
+@media(prefers-reduced-motion:no-preference){.accueil>div:first-child>*{animation:lud-rise .7s var(--ease-soft) backwards}
+.accueil>div:first-child>:nth-child(2){animation-delay:.13s}.accueil>div:first-child>:nth-child(3){animation-delay:.21s}.accueil>div:first-child>:nth-child(4){animation-delay:.29s}.accueil>div:first-child>:nth-child(5){animation-delay:.37s}.accueil>div:first-child>:nth-child(6){animation-delay:.45s}
+.accueil .scene{animation:lud-fade-in 1.1s var(--ease-soft) .3s backwards}}
+@keyframes lud-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes lud-fade-in{from{opacity:0}to{opacity:1}}
+@media(max-width:800px){.ludaro-scene{--lud-scene-max:360px}}
 </style>
 <script data-goatcounter="https://ludaro.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
@@ -125,7 +970,699 @@ dialog{inset:auto 0 0;transform:none;width:100%;max-width:100%;border-width:1px 
 <a class="action" href="#jeux">Voir les jeux ↓</a>
 <p class="note">Je développe Ludaro en solo, sur mon temps libre, au fil de mes idées et de mes envies.</p>
 </div>
-<img class="scene" src="img/hero-scene.svg" width="600" height="560" alt="Cabinet de ludothèque avec un capybara, des boîtes de jeux, un casque VR et des dés">
+<div class="ludaro-scene scene" role="img" aria-label="Cabinet de ludothèque avec un capybara, des boîtes de jeux, un casque VR et des dés">
+<svg viewBox="0 60 600 560" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+	<defs>
+		<linearGradient id="lud-frame" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#2e3540"/>
+			<stop offset="1" stop-color="#171b22"/>
+		</linearGradient>
+		<linearGradient id="lud-back" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#0e1116"/>
+			<stop offset="1" stop-color="#0a0c10"/>
+		</linearGradient>
+		<linearGradient id="lud-shelf" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#3a424e"/>
+			<stop offset="1" stop-color="#1c2129"/>
+		</linearGradient>
+		<linearGradient id="lud-led" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#4ef0c0" stop-opacity=".1"/>
+			<stop offset="1" stop-color="#4ef0c0" stop-opacity="0"/>
+		</linearGradient>
+		<linearGradient id="lud-metal" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#333b47"/>
+			<stop offset="1" stop-color="#191e25"/>
+		</linearGradient>
+		<linearGradient id="lud-die-top" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#b7aaff"/>
+			<stop offset="1" stop-color="#9c8cfa"/>
+		</linearGradient>
+		<linearGradient id="lud-die-left" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#6455c9"/>
+			<stop offset="1" stop-color="#4d3fa0"/>
+		</linearGradient>
+		<linearGradient id="lud-die-right" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#8b7cf6"/>
+			<stop offset="1" stop-color="#7263e0"/>
+		</linearGradient>
+		<linearGradient id="lud-die-top-b" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#8ff2d6"/>
+			<stop offset="1" stop-color="#5bd9b4"/>
+		</linearGradient>
+		<linearGradient id="lud-die-left-b" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#1e7c66"/>
+			<stop offset="1" stop-color="#155a4a"/>
+		</linearGradient>
+		<linearGradient id="lud-die-right-b" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#3cb897"/>
+			<stop offset="1" stop-color="#2b9679"/>
+		</linearGradient>
+		<linearGradient id="lud-die-top-j" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#ffd28f"/>
+			<stop offset="1" stop-color="#ffb454"/>
+		</linearGradient>
+		<linearGradient id="lud-die-left-j" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#c17a26"/>
+			<stop offset="1" stop-color="#9c5f1a"/>
+		</linearGradient>
+		<linearGradient id="lud-die-right-j" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#f2a446"/>
+			<stop offset="1" stop-color="#e0902f"/>
+		</linearGradient>
+		<linearGradient id="lud-die-top-j2" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#a9f6df"/>
+			<stop offset="1" stop-color="#4ef0c0"/>
+		</linearGradient>
+		<linearGradient id="lud-die-left-j2" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#1f9e76"/>
+			<stop offset="1" stop-color="#177a5b"/>
+		</linearGradient>
+		<linearGradient id="lud-die-right-j2" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#3edcab"/>
+			<stop offset="1" stop-color="#2fbd92"/>
+		</linearGradient>
+		<linearGradient id="lud-die-top-j3" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#ffb9ac"/>
+			<stop offset="1" stop-color="#ff8a7a"/>
+		</linearGradient>
+		<linearGradient id="lud-die-left-j3" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#c05543"/>
+			<stop offset="1" stop-color="#9a4234"/>
+		</linearGradient>
+		<linearGradient id="lud-die-right-j3" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#f0796a"/>
+			<stop offset="1" stop-color="#d95f4e"/>
+		</linearGradient>
+		<linearGradient id="lud-side-l" x1="0" y1="0" x2="1" y2="0">
+			<stop offset="0" stop-color="#000" stop-opacity=".42"/>
+			<stop offset="1" stop-color="#000" stop-opacity="0"/>
+		</linearGradient>
+		<linearGradient id="lud-side-r" x1="0" y1="0" x2="1" y2="0">
+			<stop offset="0" stop-color="#000" stop-opacity="0"/>
+			<stop offset="1" stop-color="#000" stop-opacity=".42"/>
+		</linearGradient>
+		<linearGradient id="lud-ivory" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#eef1f4"/>
+			<stop offset="1" stop-color="#a7b0ba"/>
+		</linearGradient>
+		<radialGradient id="lud-shadow" cx=".5" cy=".5" r=".5">
+			<stop offset="0" stop-color="#000" stop-opacity=".55"/>
+			<stop offset="1" stop-color="#000" stop-opacity="0"/>
+		</radialGradient>
+		<filter id="lud-blur" x="-60%" y="-60%" width="220%" height="220%">
+			<feGaussianBlur stdDeviation="12"/>
+		</filter>
+		<clipPath id="lud-flask-clip">
+			<path d="M-8,-64 h16 v18 l25,34 c4,6 0,12 -7,12 h-52 c-7,0 -11,-6 -7,-12 l25,-34 z"/>
+		</clipPath>
+	</defs>
+	<!-- Constellation de micro-détails -->
+	<g fill="#7d8694">
+		<circle class="lud-star"    cx="80"  cy="110" r="1.6"/>
+		<circle class="lud-star d2" cx="500" cy="80"  r="1.4"/>
+		<circle class="lud-star d3" cx="540" cy="250" r="1.6"/>
+		<circle class="lud-star d2" cx="60"  cy="380" r="1.4"/>
+		<circle class="lud-star"    cx="520" cy="530" r="1.5"/>
+		<circle class="lud-star d3" cx="110" cy="590" r="1.4"/>
+	</g>
+	<path class="lud-star d3" d="M520,150 l7,12 h-14 z" fill="none"
+	      stroke="#4ef0c0" stroke-width="1.5" opacity=".5"/>
+	<path class="lud-star" d="M69,240 v14 M62,247 h14" stroke="#8b7cf6"
+	      stroke-width="1.5" opacity=".5"/>
+	<path class="lud-star d2" transform="translate(115,158)"
+	      d="M0,-7 L2,-2 L7,0 L2,2 L0,7 L-2,2 L-7,0 L-2,-2 Z"
+	      fill="#4ef0c0" opacity=".45"/>
+	<path class="lud-star d3" d="M548,106 v12 M542,112 h12" stroke="#4ef0c0"
+	      stroke-width="1.5" opacity=".4"/>
+	<rect class="lud-star" x="-5" y="-5" width="10" height="10"
+	      transform="translate(538,338) rotate(18)" fill="none"
+	      stroke="#ffb454" stroke-width="1.5" opacity=".4"/>
+	<circle class="lud-star d3" cx="92" cy="448" r="5" fill="none"
+	        stroke="#8b7cf6" stroke-width="1.5" opacity=".4"/>
+	<g class="lud-star d2" fill="#7d8694" opacity=".5">
+		<rect x="522" y="470" width="3.5" height="3.5"/>
+		<rect x="527" y="475" width="3.5" height="3.5"/>
+		<rect x="532" y="480" width="3.5" height="3.5"/>
+	</g>
+	<path class="lud-star" transform="translate(78,528) scale(.7)"
+	      d="M0,-7 L2,-2 L7,0 L2,2 L0,7 L-2,2 L-7,0 L-2,-2 Z"
+	      fill="#8b7cf6" opacity=".45"/>
+	<!-- Ombre au sol + lueur LED sous le meuble -->
+	<ellipse cx="300" cy="590" rx="180" ry="20" fill="url(#lud-shadow)"/>
+	<ellipse cx="300" cy="578" rx="130" ry="8" fill="#4ef0c0"
+	         opacity=".18" filter="url(#lud-blur)"/>
+	<!-- Le cabinet -->
+	<g fill="url(#lud-metal)" stroke="#0a0c10" stroke-width="1">
+		<rect x="172" y="574" width="24" height="16" rx="4"/>
+		<rect x="404" y="574" width="24" height="16" rx="4"/>
+	</g>
+	<rect x="150" y="112" width="300" height="466" rx="14" fill="url(#lud-frame)"/>
+	<rect x="150" y="112" width="300" height="466" rx="14" fill="none"
+	      stroke="#4ef0c0" stroke-width="1.5" opacity=".28"/>
+	<path d="M166,115.5 h268" stroke="#4d5665" stroke-width="1.5"
+	      stroke-linecap="round" opacity=".9"/>
+	<rect x="164" y="126" width="272" height="438" rx="6" fill="url(#lud-back)"/>
+	<!-- Flancs ombrés (profondeur des niches) -->
+	<rect x="164" y="126" width="30" height="438" fill="url(#lud-side-l)"/>
+	<rect x="406" y="126" width="30" height="438" fill="url(#lud-side-r)"/>
+	<!-- Bandeaux LED en haut de chaque niche -->
+	<rect x="164" y="126" width="272" height="26" fill="url(#lud-led)"/>
+	<rect x="164" y="254" width="272" height="26" fill="url(#lud-led)"/>
+	<rect x="164" y="410" width="272" height="26" fill="url(#lud-led)"/>
+	<g stroke="#4ef0c0" stroke-width="1.5" stroke-linecap="round" opacity=".4">
+		<path d="M172,127.5 h256"/>
+		<path d="M172,255.5 h256"/>
+		<path d="M172,411.5 h256"/>
+	</g>
+	<!-- LED de veille sur la plinthe -->
+	<circle class="lud-star d2" cx="300" cy="571" r="2" fill="#4ef0c0"/>
+	<!-- Capybara assis sur le meuble, orange sur la tête -->
+	<ellipse cx="398" cy="112.5" rx="28" ry="2.5" fill="#000" opacity=".35"/>
+	<g class="lud-capy" transform="translate(400,113) scale(.9)">
+		<g class="lud-capy-flip">
+		<g class="lud-capy-inner">
+		<!-- silhouette continue : museau carré → crâne → nuque → dos → arrière-train -->
+		<path d="M-18,0
+		         C-20.5,-6 -21,-14 -19.5,-20
+		         C-21,-23 -24,-23.5 -26,-24.5
+		         C-29,-26 -29.5,-30 -29.5,-33
+		         C-29.5,-38 -27.5,-41 -23.5,-42.5
+		         C-18,-44.5 -9.5,-44 -5.5,-41
+		         C-3,-39 -2,-35 -0.5,-31.5
+		         C3,-33 9,-32 14,-28
+		         C19,-24 23,-14 23,0 Z"
+		      fill="#b98d63"/>
+		<!-- ventre -->
+		<ellipse cx="1" cy="-11" rx="11" ry="7" fill="#cba276"/>
+		<!-- patte arrière : le pied dépasse sous l'arrière-train,
+		     orteils vers l'avant, posé au sol -->
+		<path d="M23,-6 H10
+		         C7.2,-6 5.2,-4.7 5.2,-2.9
+		         C5.2,-1.1 6.9,0 9.3,0
+		         H23 Z" fill="#a1774e"/>
+		<!-- patte avant qui épouse le poitrail -->
+		<path d="M-19.9,-16.5
+		         C-21.4,-13 -22,-8 -22,-3.6
+		         C-23.6,-3.5 -24.7,-2.5 -24.7,-1.3
+		         C-24.7,-.4 -23.8,0 -22.6,0
+		         H-15.2
+		         C-14.2,0 -13.8,-.6 -13.8,-1.6
+		         C-13.8,-6 -14.2,-10 -15.2,-13.4
+		         C-16.6,-15.4 -18.2,-16.4 -19.9,-16.5 Z" fill="#a1774e"/>
+		<!-- oreilles, petites et en arrière -->
+		<circle cx="-13"  cy="-43.5" r="2.7" fill="#b98d63"/>
+		<circle cx="-5.8" cy="-42.5" r="2.7" fill="#b98d63"/>
+		<circle cx="-13.5" cy="-43"  r="1.2" fill="#8a6644"/>
+		<circle cx="-6.3"  cy="-42"  r="1.2" fill="#8a6644"/>
+		<!-- œil · narine · bouche -->
+		<circle cx="-17" cy="-36" r="2" fill="#2a1f15"/>
+		<circle cx="-16.3" cy="-36.7" r=".7" fill="#f4ede4"/>
+		<circle cx="-27.5" cy="-37" r="1.1" fill="#2a1f15" opacity=".85"/>
+		<path d="M-29,-28.5 q2.5,2 5,.8" fill="none" stroke="#231a12"
+		      stroke-width="1.2" stroke-linecap="round"/>
+		<!-- fruit posé sur la tête : orange, ou pomme après une rafale de clics -->
+		<g class="lud-orange">
+			<g class="lud-fruit-orange">
+				<circle cx="-12.5" cy="-48" r="4.8" fill="#ff9838"/>
+				<circle cx="-14.1" cy="-49.6" r="1.4" fill="#ffffff" opacity=".5"/>
+				<path d="M-11.5,-52.2 q3.5,-2.5 6,-.8 q-2.8,2.2 -6,.8 z" fill="#2fae8c"/>
+			</g>
+			<g class="lud-fruit-apple">
+				<circle cx="-12.5" cy="-47.8" r="5" fill="#cf4a40"/>
+				<circle cx="-14.2" cy="-49.5" r="1.4" fill="#ffffff" opacity=".45"/>
+				<path d="M-12.7,-52.4 q.3,-1.8 1.6,-2.6" fill="none" stroke="#7a4a2b"
+				      stroke-width="1.1" stroke-linecap="round"/>
+				<path d="M-11.3,-53.6 q3,-1.8 5.2,-.4 q-2.4,1.9 -5.2,.4 z" fill="#2fae8c"/>
+			</g>
+		</g>
+		</g>
+		</g>
+	</g>
+	<!-- Niche 1 : boîtes de jeux debout · pile à plat · meeple -->
+	<g>
+		<!-- Boîtes de jeux : chaque boîte est un groupe déplaçable,
+		     l'ordre se mélange au clic (data-x / data-w lus en JS) -->
+		<g class="lud-boxes">
+			<g class="lud-book" data-x="180" data-w="44">
+				<g class="lud-book-inner">
+				<rect x="180" y="156" width="44" height="88" rx="3" fill="#6f5fd8"
+				      stroke="#0a0c10" stroke-width="1"/>
+				<rect x="180" y="170" width="44" height="14" fill="#0c1017" opacity=".85"/>
+				<rect x="192" y="198" width="20" height="20" rx="2" fill="#a596ff" opacity=".9"/>
+				</g>
+			</g>
+			<g class="lud-book" data-x="234" data-w="26">
+				<g class="lud-book-inner">
+				<rect x="234" y="162" width="26" height="82" rx="3" fill="#39414d"
+				      stroke="#0a0c10" stroke-width="1"/>
+				<rect x="239" y="172" width="16" height="26" rx="2" fill="#0c1017" opacity=".85"/>
+				<path d="M238,166 h18" stroke="#0a0c10" stroke-width="1.5" opacity=".5"/>
+				</g>
+			</g>
+			<g class="lud-book" data-x="270" data-w="40">
+				<g class="lud-book-inner">
+				<rect x="270" y="164" width="40" height="80" rx="3" fill="#c98d45"
+				      stroke="#0a0c10" stroke-width="1"/>
+				<rect x="270" y="176" width="40" height="12" fill="#0c1017" opacity=".85"/>
+				<circle cx="290" cy="212" r="9" fill="#ffb454" opacity=".9"/>
+				</g>
+			</g>
+			<g class="lud-book" data-x="320" data-w="26">
+				<g class="lud-book-inner">
+				<rect x="320" y="160" width="26" height="84" rx="3" fill="#2fae8c"
+				      stroke="#0a0c10" stroke-width="1"/>
+				<rect x="325" y="170" width="16" height="26" rx="2" fill="#0c1017" opacity=".85"/>
+				<path d="M324,164 h18" stroke="#0a0c10" stroke-width="1.5" opacity=".5"/>
+				</g>
+			</g>
+		</g>
+		<!-- Pile de boîtes à plat + meeple, au bout de l'étagère -->
+		<ellipse cx="388" cy="243" rx="36" ry="3" fill="#000" opacity=".3"/>
+		<g stroke="#0a0c10" stroke-width="1">
+			<rect x="354" y="230" width="68" height="14" rx="2" fill="#39414d"/>
+			<rect x="358" y="216" width="60" height="14" rx="2" fill="#cf4a40"/>
+		</g>
+		<rect x="364" y="234" width="22" height="6" rx="1" fill="#0c1017" opacity=".85"/>
+		<rect x="398" y="234" width="14" height="6" rx="1" fill="#0c1017" opacity=".6"/>
+		<rect x="368" y="220" width="26" height="6" rx="1" fill="#f2ded0" opacity=".9"/>
+		<g transform="translate(388,216)">
+			<g class="lud-meeple">
+				<path d="M-9.5,0 Q-11.5,0 -11,-2 L-8.5,-11
+				         Q-14,-12.5 -15,-16.5 Q-16,-21 -11,-21 L-6,-21
+				         Q-8,-25 -6,-28.5 Q-3.5,-31.5 0,-31.5
+				         Q3.5,-31.5 6,-28.5 Q8,-25 6,-21 L11,-21
+				         Q16,-21 15,-16.5 Q14,-12.5 8.5,-11 L11,-2
+				         Q11.5,0 9.5,0 L3.5,0 Q2,0 1.8,-1.5 L0,-8
+				         L-1.8,-1.5 Q-2,0 -3.5,0 Z"
+				      fill="#ffb454" stroke="#0a0c10" stroke-width="1" stroke-linejoin="round"/>
+				<ellipse cx="-2.4" cy="-27.8" rx="2.2" ry="1.3" fill="#ffffff" opacity=".4"
+				         transform="rotate(-24 -2.4 -27.8)"/>
+			</g>
+		</g>
+	</g>
+	<rect x="158" y="244" width="284" height="10" rx="3" fill="url(#lud-shelf)"/>
+	<path d="M161,245.5 h278" stroke="#566173" stroke-width="1" opacity=".7"/>
+	<!-- Niche 2 : guirlande de fanions · casque souriant · petits dés · jeu de cartes -->
+	<g transform="translate(0,26)">
+		<!-- Guirlande de fanions -->
+		<g class="lud-garland">
+			<path d="M180,266 Q300,296 420,266" fill="none" stroke="#7d8694"
+			      stroke-width="1.2" opacity=".6"/>
+			<path class="lud-flag" d="M209,273 l14,.7 -6.3,15.3 z" fill="#6f5fd8" opacity=".92"/>
+			<path class="lud-flag" d="M245,278 l14,.5 -6.6,15.5 z" fill="#4ef0c0" opacity=".92"/>
+			<path class="lud-flag" d="M293,281 l14,0 -7,16 z"      fill="#ffb454" opacity=".92"/>
+			<path class="lud-flag" d="M341,278.5 l14,-.5 -7.4,15.5 z" fill="#cf4a40" opacity=".92"/>
+			<path class="lud-flag" d="M377,273.7 l14,-.7 -7.7,15.3 z" fill="#8b7cf6" opacity=".92"/>
+		</g>
+		<g fill="#000" opacity=".3">
+			<ellipse cx="240" cy="373" rx="70" ry="3.5"/>
+			<ellipse cx="332" cy="373" rx="27" ry="3"/>
+			<ellipse cx="392" cy="373" rx="30" ry="3"/>
+		</g>
+		<g class="lud-headset">
+			<!-- Sangle : deux bandes plates qui filent derrière la visière -->
+			<path d="M196,343.5 H180 C174.5,343.5 171,346.5 171,351
+			         C171,355.5 174.5,358.5 180,358.5 H196 Z"
+			      fill="#2b323e" stroke="#4d5665" stroke-width="1"/>
+			<path d="M284,343.5 H300 C305.5,343.5 309,346.5 309,351
+			         C309,355.5 305.5,358.5 300,358.5 H284 Z"
+			      fill="#2b323e" stroke="#4d5665" stroke-width="1"/>
+			<path d="M194,351 H177 M286,351 H303" fill="none" stroke="#5a6577"
+			      stroke-width="1" stroke-dasharray="2.6 2.6" opacity=".75"/>
+			<rect x="194" y="328" width="92" height="46" rx="18" fill="url(#lud-metal)"/>
+			<rect x="200" y="334" width="80" height="34" rx="13" fill="#0c1017"/>
+			<rect x="194" y="328" width="92" height="46" rx="18" fill="none"
+			      stroke="#4ef0c0" stroke-width="1.2" opacity=".55"/>
+			<!-- Smiley affiché sur la visière -->
+			<g class="lud-face" fill="none" stroke="#4ef0c0"
+			   stroke-width="2.4" stroke-linecap="round" opacity=".9">
+				<path class="lud-eye" d="M229,343 v5.5"/>
+				<path class="lud-eye lud-eye-r" d="M251,343 v5.5"/>
+				<path d="M230,356 q10,7.5 20,0"/>
+			</g>
+		</g>
+		<!-- Petits dés éparpillés -->
+		<g transform="translate(331,350) scale(.42)">
+			<g class="lud-die" data-top="1" data-jack="2">
+				<g stroke="#0a0c10" stroke-opacity=".4" stroke-width="1" stroke-linejoin="round">
+					<path class="lud-face-top" d="M0,-24 L21,-12 L0,0 L-21,-12 Z" fill="url(#lud-die-top)"/>
+					<path class="lud-face-left" d="M-21,-12 L0,0 L0,24 L-21,12 Z"  fill="url(#lud-die-left)"/>
+					<path class="lud-face-right" d="M21,-12  L0,0 L0,24 L21,12 Z"   fill="url(#lud-die-right)"/>
+				</g>
+				<g class="lud-top-set" fill="#14121f">
+					<ellipse class="lud-top lud-top-1" cx="0" cy="-12" rx="3.6" ry="2.1"/>
+					<g class="lud-top lud-top-2">
+						<ellipse cx="-6.5" cy="-15.3" rx="3" ry="1.8"/>
+						<ellipse cx="6.5"  cy="-8.7"  rx="3" ry="1.8"/>
+					</g>
+					<g class="lud-top lud-top-3">
+						<ellipse cx="-6.5" cy="-15.3" rx="2.9" ry="1.75"/>
+						<ellipse cx="0"    cy="-12"   rx="2.9" ry="1.75"/>
+						<ellipse cx="6.5"  cy="-8.7"  rx="2.9" ry="1.75"/>
+					</g>
+					<g class="lud-top lud-top-4">
+						<ellipse cx="0"   cy="-18.6" rx="2.8" ry="1.7"/>
+						<ellipse cx="13"  cy="-12"   rx="2.8" ry="1.7"/>
+						<ellipse cx="0"   cy="-5.4"  rx="2.8" ry="1.7"/>
+						<ellipse cx="-13" cy="-12"   rx="2.8" ry="1.7"/>
+					</g>
+					<g class="lud-top lud-top-5">
+						<ellipse cx="0"   cy="-18.6" rx="2.7" ry="1.65"/>
+						<ellipse cx="13"  cy="-12"   rx="2.7" ry="1.65"/>
+						<ellipse cx="0"   cy="-5.4"  rx="2.7" ry="1.65"/>
+						<ellipse cx="-13" cy="-12"   rx="2.7" ry="1.65"/>
+						<ellipse cx="0"   cy="-12"   rx="2.7" ry="1.65"/>
+					</g>
+					<g class="lud-top lud-top-6">
+						<ellipse cx="-11.7" cy="-12.7" rx="2.5" ry="1.55"/>
+						<ellipse cx="-5.2"  cy="-9.4"  rx="2.5" ry="1.55"/>
+						<ellipse cx="1.3"   cy="-6.1"  rx="2.5" ry="1.55"/>
+						<ellipse cx="-1.3"  cy="-17.9" rx="2.5" ry="1.55"/>
+						<ellipse cx="5.2"   cy="-14.6" rx="2.5" ry="1.55"/>
+						<ellipse cx="11.7"  cy="-11.3" rx="2.5" ry="1.55"/>
+					</g>
+				</g>
+				<ellipse cx="-10.5" cy="6" rx="2.4" ry="3.2" fill="#14121f" transform="rotate(30 -10.5 6)"/>
+				<ellipse cx="10.5"  cy="6" rx="2.4" ry="3.2" fill="#14121f" transform="rotate(-30 10.5 6)"/>
+			</g>
+		</g>
+		<g transform="translate(318,359.5) scale(.6)">
+			<g class="lud-die" data-top="2" data-jack="1">
+				<g stroke="#0a0c10" stroke-opacity=".4" stroke-width="1" stroke-linejoin="round">
+					<path class="lud-face-top" d="M0,-24 L21,-12 L0,0 L-21,-12 Z" fill="url(#lud-die-top)"/>
+					<path class="lud-face-left" d="M-21,-12 L0,0 L0,24 L-21,12 Z"  fill="url(#lud-die-left)"/>
+					<path class="lud-face-right" d="M21,-12  L0,0 L0,24 L21,12 Z"   fill="url(#lud-die-right)"/>
+				</g>
+				<path d="M-21,-12 L0,0 L21,-12" fill="none" stroke="#d6cffd"
+				      stroke-width="1.2" opacity=".5"/>
+				<g class="lud-top-set" fill="#14121f">
+					<ellipse class="lud-top lud-top-1" cx="0" cy="-12" rx="3.6" ry="2.1"/>
+					<g class="lud-top lud-top-2">
+						<ellipse cx="-6.5" cy="-15.3" rx="3" ry="1.8"/>
+						<ellipse cx="6.5"  cy="-8.7"  rx="3" ry="1.8"/>
+					</g>
+					<g class="lud-top lud-top-3">
+						<ellipse cx="-6.5" cy="-15.3" rx="2.9" ry="1.75"/>
+						<ellipse cx="0"    cy="-12"   rx="2.9" ry="1.75"/>
+						<ellipse cx="6.5"  cy="-8.7"  rx="2.9" ry="1.75"/>
+					</g>
+					<g class="lud-top lud-top-4">
+						<ellipse cx="0"   cy="-18.6" rx="2.8" ry="1.7"/>
+						<ellipse cx="13"  cy="-12"   rx="2.8" ry="1.7"/>
+						<ellipse cx="0"   cy="-5.4"  rx="2.8" ry="1.7"/>
+						<ellipse cx="-13" cy="-12"   rx="2.8" ry="1.7"/>
+					</g>
+					<g class="lud-top lud-top-5">
+						<ellipse cx="0"   cy="-18.6" rx="2.7" ry="1.65"/>
+						<ellipse cx="13"  cy="-12"   rx="2.7" ry="1.65"/>
+						<ellipse cx="0"   cy="-5.4"  rx="2.7" ry="1.65"/>
+						<ellipse cx="-13" cy="-12"   rx="2.7" ry="1.65"/>
+						<ellipse cx="0"   cy="-12"   rx="2.7" ry="1.65"/>
+					</g>
+					<g class="lud-top lud-top-6">
+						<ellipse cx="-11.7" cy="-12.7" rx="2.5" ry="1.55"/>
+						<ellipse cx="-5.2"  cy="-9.4"  rx="2.5" ry="1.55"/>
+						<ellipse cx="1.3"   cy="-6.1"  rx="2.5" ry="1.55"/>
+						<ellipse cx="-1.3"  cy="-17.9" rx="2.5" ry="1.55"/>
+						<ellipse cx="5.2"   cy="-14.6" rx="2.5" ry="1.55"/>
+						<ellipse cx="11.7"  cy="-11.3" rx="2.5" ry="1.55"/>
+					</g>
+				</g>
+				<g fill="#14121f">
+					<ellipse cx="-6.5"  cy="3.6" rx="2" ry="2.7" transform="rotate(30 -6.5 3.6)"/>
+					<ellipse cx="-14.5" cy="8.4" rx="2" ry="2.7" transform="rotate(30 -14.5 8.4)"/>
+					<ellipse cx="5.9"  cy="3.3" rx="2" ry="2.7" transform="rotate(-30 5.9 3.3)"/>
+					<ellipse cx="10.5" cy="6"   rx="2" ry="2.7" transform="rotate(-30 10.5 6)"/>
+					<ellipse cx="15.1" cy="8.7" rx="2" ry="2.7" transform="rotate(-30 15.1 8.7)"/>
+				</g>
+			</g>
+		</g>
+		<g transform="translate(346,362) scale(.5)">
+			<g class="lud-die" data-top="1" data-jack="3">
+				<g stroke="#0a0c10" stroke-opacity=".4" stroke-width="1" stroke-linejoin="round">
+					<path class="lud-face-top" d="M0,-24 L21,-12 L0,0 L-21,-12 Z" fill="url(#lud-die-top-b)"/>
+					<path class="lud-face-left" d="M-21,-12 L0,0 L0,24 L-21,12 Z"  fill="url(#lud-die-left-b)"/>
+					<path class="lud-face-right" d="M21,-12  L0,0 L0,24 L21,12 Z"   fill="url(#lud-die-right-b)"/>
+				</g>
+				<path d="M-21,-12 L0,0 L21,-12" fill="none" stroke="#c8f7e8"
+				      stroke-width="1.2" opacity=".5"/>
+				<g class="lud-top-set" fill="#0e2a22">
+					<ellipse class="lud-top lud-top-1" cx="0" cy="-12" rx="3.6" ry="2.1"/>
+					<g class="lud-top lud-top-2">
+						<ellipse cx="-6.5" cy="-15.3" rx="3" ry="1.8"/>
+						<ellipse cx="6.5"  cy="-8.7"  rx="3" ry="1.8"/>
+					</g>
+					<g class="lud-top lud-top-3">
+						<ellipse cx="-6.5" cy="-15.3" rx="2.9" ry="1.75"/>
+						<ellipse cx="0"    cy="-12"   rx="2.9" ry="1.75"/>
+						<ellipse cx="6.5"  cy="-8.7"  rx="2.9" ry="1.75"/>
+					</g>
+					<g class="lud-top lud-top-4">
+						<ellipse cx="0"   cy="-18.6" rx="2.8" ry="1.7"/>
+						<ellipse cx="13"  cy="-12"   rx="2.8" ry="1.7"/>
+						<ellipse cx="0"   cy="-5.4"  rx="2.8" ry="1.7"/>
+						<ellipse cx="-13" cy="-12"   rx="2.8" ry="1.7"/>
+					</g>
+					<g class="lud-top lud-top-5">
+						<ellipse cx="0"   cy="-18.6" rx="2.7" ry="1.65"/>
+						<ellipse cx="13"  cy="-12"   rx="2.7" ry="1.65"/>
+						<ellipse cx="0"   cy="-5.4"  rx="2.7" ry="1.65"/>
+						<ellipse cx="-13" cy="-12"   rx="2.7" ry="1.65"/>
+						<ellipse cx="0"   cy="-12"   rx="2.7" ry="1.65"/>
+					</g>
+					<g class="lud-top lud-top-6">
+						<ellipse cx="-11.7" cy="-12.7" rx="2.5" ry="1.55"/>
+						<ellipse cx="-5.2"  cy="-9.4"  rx="2.5" ry="1.55"/>
+						<ellipse cx="1.3"   cy="-6.1"  rx="2.5" ry="1.55"/>
+						<ellipse cx="-1.3"  cy="-17.9" rx="2.5" ry="1.55"/>
+						<ellipse cx="5.2"   cy="-14.6" rx="2.5" ry="1.55"/>
+						<ellipse cx="11.7"  cy="-11.3" rx="2.5" ry="1.55"/>
+					</g>
+				</g>
+				<g fill="#0e2a22">
+					<ellipse cx="-10.5" cy="6" rx="2.4" ry="3.2" transform="rotate(30 -10.5 6)"/>
+					<ellipse cx="6.5"  cy="3.6" rx="2" ry="2.7" transform="rotate(-30 6.5 3.6)"/>
+					<ellipse cx="14.5" cy="8.4" rx="2" ry="2.7" transform="rotate(-30 14.5 8.4)"/>
+				</g>
+			</g>
+		</g>
+		<!-- Jeu de cartes : paquet + carte appuyée (le symbole change au clic) -->
+		<g class="lud-cards" data-suit="d" transform="translate(394,374)">
+			<g transform="translate(-19,-1) rotate(-14)">
+				<rect x="-9" y="-27" width="18" height="27" rx="2" fill="url(#lud-ivory)"
+				      stroke="#0a0c10" stroke-width=".75"/>
+				<g class="lud-suit" transform="translate(0,-13)">
+					<g class="lud-suit-d">
+						<path d="M0,-5 L4,0 L0,5 L-4,0 Z" fill="#cf4a40"/>
+					</g>
+					<g class="lud-suit-c">
+						<circle cx="0" cy="-2.6" r="2.3" fill="#2b313b"/>
+						<circle cx="-2.5" cy="1" r="2.3" fill="#2b313b"/>
+						<circle cx="2.5" cy="1" r="2.3" fill="#2b313b"/>
+						<path d="M-1.4,5.2 q1.4,-2.8 1.4,-4.6 q0,1.8 1.4,4.6 z" fill="#2b313b"/>
+					</g>
+					<g class="lud-suit-h">
+						<path d="M0,4.6 C-4.8,1.2 -4.6,-3.4 -2,-3.4 C-.8,-3.4 0,-2.5 0,-1.6
+						         C0,-2.5 .8,-3.4 2,-3.4 C4.6,-3.4 4.8,1.2 0,4.6 Z" fill="#cf4a40"/>
+					</g>
+					<g class="lud-suit-s">
+						<path d="M0,-4.8 C-4.8,-1.4 -4.6,2.8 -2,2.8 C-1,2.8 -.3,2.4 0,1.8
+						         C.3,2.4 1,2.8 2,2.8 C4.6,2.8 4.8,-1.4 0,-4.8 Z" fill="#2b313b"/>
+						<path d="M-1.4,5 q1.4,-2.6 1.4,-4.2 q0,1.6 1.4,4.2 z" fill="#2b313b"/>
+					</g>
+					<!-- Joker : bonnet de bouffon, n'apparaît qu'après une rafale de clics -->
+					<g class="lud-suit-j">
+						<path d="M-3.8,2.2 C-5,-.2 -5.6,-2.2 -5.8,-4.2
+						         C-4,-3.3 -2.5,-1.9 -1.6,-.3
+						         C-1.2,-2.3 -.7,-4.1 0,-5.7
+						         C.7,-4.1 1.2,-2.3 1.6,-.3
+						         C2.5,-1.9 4,-3.3 5.8,-4.2
+						         C5.6,-2.2 5,-.2 3.8,2.2 Z" fill="#8b7cf6"/>
+						<circle cx="-5.9" cy="-4.6" r="1.05" fill="#ffb454"/>
+						<circle cx="0"    cy="-6.1" r="1.05" fill="#4ef0c0"/>
+						<circle cx="5.9"  cy="-4.6" r="1.05" fill="#ffb454"/>
+						<rect x="-4.4" y="1.9" width="8.8" height="2.5" rx="1.25" fill="#cf4a40"/>
+					</g>
+				</g>
+			</g>
+			<rect x="-12" y="-14" width="34" height="14" rx="2" fill="url(#lud-ivory)"
+			      stroke="#0a0c10" stroke-width=".75"/>
+			<path d="M-12,-10.5 h34 M-12,-7 h34 M-12,-3.5 h34" stroke="#a7b0ba"
+			      stroke-width=".6" opacity=".8"/>
+			<rect x="-12" y="-20" width="34" height="7" rx="2" fill="#6f5fd8"
+			      stroke="#0a0c10" stroke-width=".75"/>
+			<path d="M-9,-16.5 h28" stroke="#a596ff" stroke-width="1.2"
+			      stroke-dasharray="2 2.5" opacity=".9"/>
+		</g>
+	</g>
+	<rect x="158" y="400" width="284" height="10" rx="3" fill="url(#lud-shelf)"/>
+	<path d="M161,401.5 h278" stroke="#566173" stroke-width="1" opacity=".7"/>
+	<!-- Niche 3 : fiole · tubes à essai · sablier · pion -->
+	<g>
+		<g fill="#000" opacity=".3">
+			<ellipse cx="305" cy="559" rx="30" ry="3"/>
+			<ellipse cx="362" cy="559" rx="18" ry="2.6"/>
+			<ellipse cx="408" cy="557.5" rx="15" ry="2.4"/>
+		</g>
+		<g class="lud-flask" transform="translate(222,556)">
+			<g class="lud-flask-inner">
+				<path d="M-8,-64 h16 v18 l25,34 c4,6 0,12 -7,12 h-52 c-7,0 -11,-6 -7,-12 l25,-34 z"
+				      fill="#141a22" stroke="#3d4552" stroke-width="1.5"/>
+				<g class="lud-flask-liquid" clip-path="url(#lud-flask-clip)">
+					<rect x="-40" y="-26" width="80" height="26" fill="#2fae8c" opacity=".85"/>
+					<rect x="-40" y="-26" width="80" height="4" fill="#4ef0c0" opacity=".9"/>
+					<circle class="lud-bub-a" cx="-7" cy="-8"  r="2.4" fill="#4ef0c0"/>
+					<circle class="lud-bub-b" cx="4"  cy="-6"  r="1.8" fill="#4ef0c0"/>
+					<circle class="lud-bub-c" cx="-1" cy="-10" r="1.4" fill="#4ef0c0"/>
+				</g>
+				<rect x="-11" y="-67" width="22" height="5" rx="2.5" fill="#3d4552"/>
+				<ellipse class="lud-glow" cx="0" cy="4" rx="30" ry="4" fill="#4ef0c0"
+				         opacity=".15" filter="url(#lud-blur)"/>
+			</g>
+		</g>
+		<!-- Portoir de tubes à essai -->
+		<g class="lud-tubes" transform="translate(305,560)">
+			<g class="lud-tubes-inner">
+			<rect x="-27" y="-33" width="4" height="33" rx="1.5" fill="#2a313c"/>
+			<rect x="23"  y="-33" width="4" height="33" rx="1.5" fill="#2a313c"/>
+			<rect x="-27" y="-4" width="54" height="4" rx="2" fill="#3d4552"/>
+			<g stroke="#3d4552" stroke-width="1.2" fill="#141a22">
+				<path d="M-19,-50 h10 v41 a5,5 0 0 1 -10,0 z"/>
+				<path d="M-5,-46  h10 v37 a5,5 0 0 1 -10,0 z"/>
+				<path d="M9,-52   h10 v43 a5,5 0 0 1 -10,0 z"/>
+			</g>
+			<g class="lud-liq lud-liq-1">
+				<path d="M-17.5,-24 h7 v15 a3.5,3.5 0 0 1 -7,0 z" fill="#2fae8c" opacity=".85"/>
+				<rect x="-17.5" y="-24" width="7" height="1.8" fill="#4ef0c0" opacity=".9"/>
+			</g>
+			<g class="lud-liq lud-liq-2">
+				<path d="M-3.5,-18 h7 v9 a3.5,3.5 0 0 1 -7,0 z" fill="#8b7cf6" opacity=".85"/>
+				<rect x="-3.5" y="-18" width="7" height="1.8" fill="#b7aaff" opacity=".9"/>
+			</g>
+			<g class="lud-liq lud-liq-3">
+				<path d="M10.5,-30 h7 v21 a3.5,3.5 0 0 1 -7,0 z" fill="#ffb454" opacity=".85"/>
+				<rect x="10.5" y="-30" width="7" height="1.8" fill="#ffd28f" opacity=".9"/>
+			</g>
+			<rect x="-27" y="-36" width="54" height="5" rx="2.5" fill="#3d4552"/>
+			</g>
+		</g>
+		<!-- Sablier (cliquez pour le retourner) -->
+		<g transform="translate(362,560)">
+			<g class="lud-hourglass">
+				<rect x="-13" y="-46" width="26" height="5" rx="2.5" fill="#caa170"
+				      stroke="#0a0c10" stroke-width=".75"/>
+				<rect x="-13" y="-5"  width="26" height="5" rx="2.5" fill="#caa170"
+				      stroke="#0a0c10" stroke-width=".75"/>
+				<rect x="-12.5" y="-41" width="2.2" height="36" fill="#b28756"/>
+				<rect x="10.3"  y="-41" width="2.2" height="36" fill="#b28756"/>
+				<path d="M-9,-41 h18 c0,8 -5,12 -7.8,18 c2.8,6 7.8,10 7.8,18 h-18
+				         c0,-8 5,-12 7.8,-18 c-2.8,-6 -7.8,-10 -7.8,-18 z"
+				      fill="#141a22" stroke="#3d4552" stroke-width="1.2"/>
+				<g class="lud-sand-norm">
+					<path d="M-5.2,-31 c1.6,4 3.4,5.6 5.2,7 c1.8,-1.4 3.6,-3 5.2,-7 z"
+					      fill="#4ef0c0" opacity=".9"/>
+					<path d="M-7.2,-6.5 q7.2,-9 14.4,0 z" fill="#4ef0c0" opacity=".9"/>
+					<path class="lud-sand" d="M0,-23.5 v12" stroke="#4ef0c0" stroke-width="1.3"
+					      stroke-dasharray="2 2.4" stroke-linecap="round" opacity=".9"/>
+				</g>
+				<!-- état retourné : le sable s'est déversé dans l'autre ampoule,
+				     et le filet coule du col vers le nouveau bas (fondu croisé) -->
+				<g class="lud-sand-flip">
+					<path d="M-5.2,-15 c1.6,-4 3.4,-5.6 5.2,-7 c1.8,1.4 3.6,3 5.2,7 z"
+					      fill="#4ef0c0" opacity=".9"/>
+					<path d="M-7.2,-39.5 q7.2,9 14.4,0 z" fill="#4ef0c0" opacity=".9"/>
+					<path class="lud-sand" d="M0,-23 v-12" stroke="#4ef0c0" stroke-width="1.3"
+					      stroke-dasharray="2 2.4" stroke-linecap="round" opacity=".9"/>
+				</g>
+			</g>
+		</g>
+		<g class="lud-pawn" data-piece="pawn" transform="translate(408,558)"
+		   stroke="#0a0c10" stroke-opacity=".3" stroke-width=".75">
+			<g class="lud-piece lud-piece-pawn">
+				<rect x="-14" y="-6"  width="28" height="6"   rx="3"    fill="url(#lud-ivory)"/>
+				<rect x="-11" y="-11" width="22" height="5"   rx="2.5"  fill="url(#lud-ivory)"/>
+				<path d="M-7,-11 C-5,-20 -4,-27 -4,-33 L4,-33 C4,-27 5,-20 7,-11 Z"
+				      fill="url(#lud-ivory)"/>
+				<rect x="-8.5" y="-38" width="17" height="5.5" rx="2.75" fill="url(#lud-ivory)"/>
+				<circle cy="-47" r="9.5" fill="url(#lud-ivory)"/>
+				<ellipse cx="-3" cy="-50" rx="2.6" ry="1.6" fill="#ffffff" opacity=".55"
+				         transform="rotate(-25 -3 -50)"/>
+			</g>
+			<g class="lud-piece lud-piece-rook">
+				<rect x="-14" y="-6"  width="28" height="6"   rx="3"   fill="url(#lud-ivory)"/>
+				<rect x="-11" y="-11" width="22" height="5"   rx="2.5" fill="url(#lud-ivory)"/>
+				<path d="M-7,-11 C-6,-19 -5.5,-26 -5.5,-32 L5.5,-32 C5.5,-26 6,-19 7,-11 Z"
+				      fill="url(#lud-ivory)"/>
+				<rect x="-8.5" y="-36.5" width="17" height="5" rx="2.5" fill="url(#lud-ivory)"/>
+				<path d="M-9,-36.5 L-9,-48 h4.4 v3.8 h2.4 v-3.8 h4.4 v3.8 h2.4 v-3.8 h4.4
+				         L9,-36.5 z" fill="url(#lud-ivory)"/>
+				<ellipse cx="-3.5" cy="-44" rx="2.4" ry="1.5" fill="#ffffff" opacity=".5"
+				         transform="rotate(-20 -3.5 -44)"/>
+			</g>
+			<g class="lud-piece lud-piece-knight">
+				<rect x="-14" y="-6"  width="28" height="6" rx="3"   fill="url(#lud-ivory)"/>
+				<rect x="-11" y="-11" width="22" height="5" rx="2.5" fill="url(#lud-ivory)"/>
+				<!-- tête de cheval : poitrail, museau, oreilles, encolure -->
+				<path d="M-7,-11
+				         C-7,-16 -6.5,-21 -4,-26
+				         C-6,-27.5 -9.5,-29 -11,-32
+				         C-11.8,-33.8 -11.5,-36 -10.5,-37.5
+				         C-9,-39.5 -7,-40.5 -5,-41
+				         L-4,-44.5
+				         C-3.5,-45.8 -2,-45.8 -1.8,-44.3
+				         L-.5,-42.5
+				         C3,-40 6,-35 6.5,-29
+				         C6.8,-24 7,-18 7,-11 Z"
+				      fill="url(#lud-ivory)"/>
+				<path d="M-1.5,-42 C2,-38.5 4.5,-34 4.8,-28" fill="none"
+				      stroke="#a7b0ba" stroke-width="1.1" opacity=".65"/>
+				<circle cx="-6.2" cy="-36.8" r="1.1" fill="#3a424e" opacity=".8"/>
+				<circle cx="-10.2" cy="-35.6" r=".7" fill="#3a424e" opacity=".6"/>
+				<path d="M-11.3,-33.4 l2.2,-.8" fill="none" stroke="#3a424e"
+				      stroke-width=".9" opacity=".55" stroke-linecap="round"/>
+			</g>
+			<g class="lud-piece lud-piece-bishop">
+				<rect x="-14" y="-6"  width="28" height="6" rx="3"   fill="url(#lud-ivory)"/>
+				<rect x="-11" y="-11" width="22" height="5" rx="2.5" fill="url(#lud-ivory)"/>
+				<path d="M-6,-11 C-5,-19 -4.5,-24 -4.5,-28 L4.5,-28 C4.5,-24 5,-19 6,-11 Z"
+				      fill="url(#lud-ivory)"/>
+				<rect x="-7" y="-31.5" width="14" height="4" rx="2" fill="url(#lud-ivory)"/>
+				<path d="M0,-49 C4.5,-45 7,-40 7,-36 C7,-32.5 4,-31 0,-31
+				         C-4,-31 -7,-32.5 -7,-36 C-7,-40 -4.5,-45 0,-49 Z"
+				      fill="url(#lud-ivory)"/>
+				<path d="M-1,-45.5 l4.5,5" fill="none" stroke="#4a525e"
+				      stroke-width="1.2" opacity=".55"/>
+				<circle cy="-50.5" r="2.2" fill="url(#lud-ivory)"/>
+			</g>
+			<g class="lud-piece lud-piece-queen">
+				<rect x="-14" y="-6"  width="28" height="6" rx="3"   fill="url(#lud-ivory)"/>
+				<rect x="-11" y="-11" width="22" height="5" rx="2.5" fill="url(#lud-ivory)"/>
+				<path d="M-7,-11 C-5.5,-22 -5,-29 -5,-34 L5,-34 C5,-29 5.5,-22 7,-11 Z"
+				      fill="url(#lud-ivory)"/>
+				<rect x="-8" y="-37.5" width="16" height="4" rx="2" fill="url(#lud-ivory)"/>
+				<path d="M-8,-38 L-8,-46 L-4.5,-42 L0,-48 L4.5,-42 L8,-46 L8,-38 Z"
+				      fill="url(#lud-ivory)"/>
+				<ellipse cx="-3" cy="-42" rx="2" ry="1.3" fill="#ffffff" opacity=".5"
+				         transform="rotate(-20 -3 -42)"/>
+			</g>
+			<!-- Roi : n'apparaît qu'après une rafale de clics -->
+			<g class="lud-piece lud-piece-king">
+				<rect x="-14" y="-6"  width="28" height="6" rx="3"   fill="url(#lud-ivory)"/>
+				<rect x="-11" y="-11" width="22" height="5" rx="2.5" fill="url(#lud-ivory)"/>
+				<path d="M-7,-11 C-5.5,-22 -5,-29 -5,-34 L5,-34 C5,-29 5.5,-22 7,-11 Z"
+				      fill="url(#lud-ivory)"/>
+				<rect x="-8" y="-37.5" width="16" height="4" rx="2" fill="url(#lud-ivory)"/>
+				<path d="M-7,-38 C-7,-43.5 -4,-46.5 0,-46.5 C4,-46.5 7,-43.5 7,-38 Z"
+				      fill="url(#lud-ivory)"/>
+				<rect x="-1.3" y="-55" width="2.6" height="9" rx=".8" fill="url(#lud-ivory)"/>
+				<rect x="-4.2" y="-52.6" width="8.4" height="2.6" rx=".8" fill="url(#lud-ivory)"/>
+				<ellipse cx="-2.8" cy="-43" rx="2.2" ry="1.4" fill="#ffffff" opacity=".5"
+				         transform="rotate(-20 -2.8 -43)"/>
+			</g>
+		</g>
+	</g>
+</svg>
+</div>
 </div>
 <section id="jeux" class="large bloc">
 <p class="sur">01 · Ludothèque</p>
@@ -263,6 +1800,328 @@ dialog{inset:auto 0 0;transform:none;width:100%;max-width:100%;border-width:1px 
   const ok = m => navigator.xr && !(/Android|iPhone/.test(navigator.userAgent) && /Mobile/.test(navigator.userAgent) && !/Oculus|Quest|Pico/i.test(navigator.userAgent)) ? navigator.xr.isSessionSupported(m).catch(() => false) : false;
   if (!await ok('immersive-ar') && !await ok('immersive-vr'))
     document.getElementById('aide').textContent = (EN_ESPAGNOL?"Aquí, los juegos se abren en versión pantalla. Para la RA y la RV, abre esta página en tu visor.":'Ici, les jeux s’ouvrent en version écran. Pour l’AR et la VR, ouvre cette page dans ton casque.');
+})();
+</script>
+<script>
+// Scène du haut de page : clics et rafales, reprise du thème WordPress.
+(() => {
+  const ludaroScene = document.querySelector('.ludaro-scene');
+
+  if (ludaroScene) {
+    // Rejoue une animation CSS pilotée par une classe
+    const pulse = (el, cls, ms) => {
+      el.classList.remove(cls);
+      void el.getBoundingClientRect(); // reflow pour relancer l'animation
+      el.classList.add(cls);
+      setTimeout(() => el.classList.remove(cls), ms);
+    };
+    const bind = (sel, handler) => {
+      ludaroScene.querySelectorAll(sel).forEach((el) => {
+        el.addEventListener('click', () => handler(el));
+      });
+    };
+
+    // Sablier : se retourne au clic — une rafale retourne aussi le capybara
+    let sablierClics = 0;
+    let sablierDecay = null;
+    bind('.lud-hourglass', (el) => {
+      el.classList.toggle('is-flipped');
+      sablierClics += 1;
+      clearTimeout(sablierDecay);
+      sablierDecay = setTimeout(() => { sablierClics = 0; }, 800);
+      const capy = ludaroScene.querySelector('.lud-capy');
+      if (sablierClics >= 6 && capy && !capy.classList.contains('is-upside')) {
+        sablierClics = 0;
+        capy.classList.add('is-upside');
+        setTimeout(() => capy.classList.remove('is-upside'), 4000);
+      }
+    });
+
+    // Capybara : bond au clic — une rafale change l'orange en pomme
+    let capyClics = 0;
+    let capyDecay = null;
+    bind('.lud-capy', (el) => {
+      pulse(el, 'is-happy', 800);
+      capyClics += 1;
+      clearTimeout(capyDecay);
+      capyDecay = setTimeout(() => { capyClics = 0; }, 800);
+      if (capyClics >= 6 && !el.classList.contains('is-apple')) {
+        capyClics = 0;
+        el.classList.add('is-apple');
+        setTimeout(() => el.classList.remove('is-apple'), 4000);
+      }
+    });
+    // Meeple : petit saut au clic — une rafale déclenche un salto arrière
+    let meepleClics = 0;
+    let meepleDecay = null;
+    bind('.lud-meeple', (el) => {
+      meepleClics += 1;
+      clearTimeout(meepleDecay);
+      meepleDecay = setTimeout(() => { meepleClics = 0; }, 800);
+      if (meepleClics >= 6) {
+        meepleClics = 0;
+        pulse(el, 'is-salto', 900);
+      } else {
+        pulse(el, 'is-hop', 650);
+      }
+    });
+
+    bind('.lud-garland',   (el) => pulse(el, 'is-wave', 1300));        // vague
+
+    // Dés : roulade + face aléatoire (changée à mi-roulade) — et une
+    // rafale de clics (sur n'importe lequel) fait jackpot : les trois
+    // dés roulent, affichent tous le 6, et les points scintillent
+    let desClics = 0;
+    let desDecay = null;
+    let desJackpot = false;
+    bind('.lud-die', (el) => {
+      pulse(el, 'is-roll', 700);
+      if (desJackpot) return; // pendant le jackpot, les dés retombent sur 6
+
+      setTimeout(() => {
+        el.setAttribute('data-top', 1 + Math.floor(Math.random() * 6));
+      }, 280);
+
+      desClics += 1;
+      clearTimeout(desDecay);
+      desDecay = setTimeout(() => { desClics = 0; }, 800);
+      if (desClics < 6) return;
+
+      desClics = 0;
+      desJackpot = true;
+      const des = ludaroScene.querySelectorAll('.lud-die');
+      des.forEach((d) => {
+        pulse(d, 'is-roll', 700);
+        d.classList.add('is-jackpot');
+      });
+      setTimeout(() => {
+        des.forEach((d) => d.setAttribute('data-top', 6));
+      }, 320);
+      setTimeout(() => {
+        des.forEach((d) => {
+          d.classList.remove('is-jackpot');
+          pulse(d, 'is-roll', 700);
+          setTimeout(() => {
+            d.setAttribute('data-top', 1 + Math.floor(Math.random() * 6));
+          }, 280);
+        });
+        desJackpot = false;
+      }, 4000);
+    });
+
+    // Boîtes de jeux : l'ordre se mélange, chaque boîte glisse à sa place
+    // Une rafale de clics déclenche une ola, de gauche à droite
+    let boitesClics = 0;
+    let boitesDecay = null;
+    let boitesOla = false;
+    bind('.lud-boxes', (el) => {
+      const livres = Array.from(el.querySelectorAll('.lud-book'));
+      const ordre = livres.slice();
+      for (let i = ordre.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [ordre[i], ordre[j]] = [ordre[j], ordre[i]];
+      }
+      let x = 180;
+      ordre.forEach((livre) => {
+        livre.style.transform = 'translateX(' + (x - parseFloat(livre.dataset.x)) + 'px)';
+        x += parseFloat(livre.dataset.w) + 10;
+      });
+
+      if (boitesOla) return;
+      boitesClics += 1;
+      clearTimeout(boitesDecay);
+      boitesDecay = setTimeout(() => { boitesClics = 0; }, 800);
+      if (boitesClics < 6) return;
+
+      boitesClics = 0;
+      boitesOla = true;
+      // La vague suit l'ordre visuel du moment (celui du dernier mélange)
+      ordre.forEach((livre, i) => {
+        const inner = livre.querySelector('.lud-book-inner');
+        if (inner) inner.style.animationDelay = (i * 0.09) + 's';
+      });
+      el.classList.add('is-ola');
+      setTimeout(() => {
+        el.classList.remove('is-ola');
+        el.querySelectorAll('.lud-book-inner').forEach((inner) => {
+          inner.style.animationDelay = '';
+        });
+        boitesOla = false;
+      }, 1100);
+    });
+
+    // Casque : clin d'œil au clic — après une rafale, c'est l'autre œil
+    let casqueClics = 0;
+    let casqueDecay = null;
+    bind('.lud-headset', (el) => {
+      casqueClics += 1;
+      clearTimeout(casqueDecay);
+      casqueDecay = setTimeout(() => { casqueClics = 0; }, 800);
+      if (casqueClics >= 6) {
+        casqueClics = 0;
+        pulse(el, 'is-winking-l', 650);
+      } else {
+        pulse(el, 'is-winking', 650);
+      }
+    });
+
+    // Tubes à essai : les liquides permutent leurs couleurs — et une
+    // rafale de clics fait surchauffer le mélange : tout vire au rouge
+    // et bouillonne un instant
+    let tubesClics = 0;
+    let tubesDecay = null;
+    let tubesChauds = false;
+    bind('.lud-tubes', (el) => {
+      if (tubesChauds) return;
+      const mix = (parseInt(el.getAttribute('data-mix') || '0', 10) + 1) % 3;
+      el.setAttribute('data-mix', mix);
+
+      tubesClics += 1;
+      clearTimeout(tubesDecay);
+      tubesDecay = setTimeout(() => { tubesClics = 0; }, 800);
+      if (tubesClics < 7) return;
+
+      tubesClics = 0;
+      tubesChauds = true;
+      el.classList.add('is-overheat');
+
+      const inner = el.querySelector('.lud-tubes-inner') || el;
+      const centres = [-14, 0, 14]; // centres des trois tubes
+      for (let i = 0; i < 12; i++) {
+        setTimeout(() => {
+          const bulle = document.createElementNS(SVG_NS, 'circle');
+          bulle.setAttribute('cx', (centres[i % 3] + (Math.random() * 6 - 3)).toFixed(1));
+          bulle.setAttribute('cy', '-28');
+          bulle.setAttribute('r', (1 + Math.random() * 1.4).toFixed(1));
+          bulle.setAttribute('fill', '#ff8a7a');
+          bulle.setAttribute('class', 'lud-bub-red');
+          inner.appendChild(bulle);
+          setTimeout(() => bulle.remove(), 900);
+        }, i * 110);
+      }
+
+      setTimeout(() => {
+        el.classList.remove('is-overheat');
+        tubesChauds = false;
+      }, 2000);
+    });
+
+    // Pièce d'échecs : cycle pion → tour → cavalier → fou → dame
+    // Une rafale de clics couronne la pièce : le roi trône un instant
+    let pionClics = 0;
+    let pionDecay = null;
+    let pionRoi = false;
+    bind('.lud-pawn', (el) => {
+      if (pionRoi) return;
+      const pieces = ['pawn', 'rook', 'knight', 'bishop', 'queen'];
+      const actuelle = el.getAttribute('data-piece') || 'pawn';
+      const suivante = pieces[(pieces.indexOf(actuelle) + 1) % pieces.length];
+      el.setAttribute('data-piece', suivante);
+      pulse(el, 'is-swap', 400);
+
+      pionClics += 1;
+      clearTimeout(pionDecay);
+      pionDecay = setTimeout(() => { pionClics = 0; }, 800);
+      if (pionClics < 9) return;
+
+      pionClics = 0;
+      pionRoi = true;
+      el.setAttribute('data-piece', 'king');
+      setTimeout(() => {
+        el.setAttribute('data-piece', suivante);
+        pulse(el, 'is-swap', 400);
+        pionRoi = false;
+      }, 4000);
+    });
+
+    // Cartes : le symbole cycle carreau → trèfle → cœur → pique
+    // Une rafale de clics fait surgir le joker un instant
+    let cartesClics = 0;
+    let cartesDecay = null;
+    let cartesJoker = false;
+    bind('.lud-cards', (el) => {
+      if (cartesJoker) return;
+      const ordre = ['d', 'c', 'h', 's'];
+      const actuel = el.getAttribute('data-suit') || 'd';
+      const suivant = ordre[(ordre.indexOf(actuel) + 1) % ordre.length];
+      el.setAttribute('data-suit', suivant);
+      pulse(el, 'is-swap', 400);
+
+      cartesClics += 1;
+      clearTimeout(cartesDecay);
+      cartesDecay = setTimeout(() => { cartesClics = 0; }, 800);
+      if (cartesClics < 6) return;
+
+      cartesClics = 0;
+      cartesJoker = true;
+      el.setAttribute('data-suit', 'j');
+      setTimeout(() => {
+        el.setAttribute('data-suit', suivant);
+        pulse(el, 'is-swap', 400);
+        cartesJoker = false;
+      }, 4000);
+    });
+
+    // Fiole : une bulle s'échappe à chaque clic — et une rafale de clics
+    // fait déborder la réaction (mini explosion de gouttelettes)
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    let fioleClics = 0;
+    let fioleDecay = null;
+    let fioleCalme = false; // petit temps mort après l'explosion
+
+    bind('.lud-flask', (el) => {
+      const liquide = el.querySelector('.lud-flask-liquid');
+      if (!liquide) return;
+      const bulle = document.createElementNS(SVG_NS, 'circle');
+      bulle.setAttribute('cx', (Math.random() * 24 - 12).toFixed(1));
+      bulle.setAttribute('cy', '-6');
+      bulle.setAttribute('r', (1.6 + Math.random() * 1.6).toFixed(1));
+      bulle.setAttribute('fill', '#4ef0c0');
+      bulle.setAttribute('class', 'lud-bub-once');
+      liquide.appendChild(bulle);
+      setTimeout(() => bulle.remove(), 1600);
+
+      // Compteur de rafale : il retombe à zéro après une pause
+      if (fioleCalme) return;
+      fioleClics += 1;
+      clearTimeout(fioleDecay);
+      fioleDecay = setTimeout(() => { fioleClics = 0; }, 800);
+      if (fioleClics < 8) return;
+
+      // Explosion : secousse, onde, et gerbe de gouttelettes
+      fioleClics = 0;
+      fioleCalme = true;
+      setTimeout(() => { fioleCalme = false; }, 1200);
+      pulse(el, 'is-burst', 700);
+
+      const onde = document.createElementNS(SVG_NS, 'circle');
+      onde.setAttribute('cx', '0');
+      onde.setAttribute('cy', '-52');
+      onde.setAttribute('fill', 'none');
+      onde.setAttribute('stroke', '#4ef0c0');
+      onde.setAttribute('stroke-width', '1.5');
+      onde.setAttribute('class', 'lud-burst-ring');
+      el.appendChild(onde);
+      setTimeout(() => onde.remove(), 700);
+
+      for (let i = 0; i < 14; i++) {
+        const goutte = document.createElementNS(SVG_NS, 'circle');
+        const angle = (Math.PI * (i + Math.random())) / 14; // éventail vers le haut
+        const portee = 26 + Math.random() * 30;
+        goutte.setAttribute('cx', (Math.random() * 8 - 4).toFixed(1));
+        goutte.setAttribute('cy', '-56');
+        goutte.setAttribute('r', (1.2 + Math.random() * 1.8).toFixed(1));
+        goutte.setAttribute('fill', Math.random() < 0.3 ? '#2fae8c' : '#4ef0c0');
+        goutte.setAttribute('class', 'lud-splash');
+        goutte.style.setProperty('--dx', (Math.cos(angle) * portee).toFixed(1) + 'px');
+        goutte.style.setProperty('--dy', (-Math.sin(angle) * portee - 10).toFixed(1) + 'px');
+        el.appendChild(goutte);
+        setTimeout(() => goutte.remove(), 900);
+      }
+    });
+  }
+  // la scène glisse doucement au défilement
+  if (ludaroScene && !matchMedia('(prefers-reduced-motion: reduce)').matches) addEventListener('scroll', () => { ludaroScene.style.translate = '0 ' + Math.min(scrollY, 700) * 0.1 + 'px'; }, { passive: true });
 })();
 </script>
 </body>

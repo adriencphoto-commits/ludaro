@@ -17,7 +17,7 @@ Pour ajouter un jeu, copie une ligne `<a>` dans `index.html`, dépose son image 
 
 Un nouveau type demande aussi un bouton dans `#types`.
 
-La page reprend le style et les textes de l'accueil du thème WordPress Ludaro (polices dans `polices/`, illustration `img/hero-scene.svg`), pour pouvoir la reporter plus tard. Le nombre de jeux du haut de page est écrit en dur : le changer aussi dans `langue.json`.
+La page reprend le style et les textes de l'accueil du thème WordPress Ludaro (polices dans `polices/`, illustration animée et ses clics dans `index.html`), pour pouvoir la reporter plus tard. Le nombre de jeux du haut de page est écrit en dur : le changer aussi dans `langue.json`.
 
 ## Installer Ludaro
 
