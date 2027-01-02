@@ -183,7 +183,30 @@ function demarrer() {
   let geste = null;
   function mesurer() {
     const [a,b] = doigts.values();
-    return b ? { x:(a.x+b.x)/2, y:(a.y+b.y)/2, d:Math.hypot(a.x-b.x,a.y-b.y) } : a;
+    return b ? { x:(a.x+b.x)/2, y:(a.y+b.y)/2, d:Math.hypot(a.x-b.x,a.y-b.y), w:Math.atan2(b.y-a.y,b.x-a.x) } : { ...a };
+  }
+  // De près, un doigt déplace le terrain. Plateau entier à l'écran, il le fait tourner.
+  const dePres = () => cam.radius < vueEntiere().r * .9;
+  function viser(x,y) { cam.getViewMatrix(true); return scene.createPickingRay(x,y,B.Matrix.Identity(),cam); }
+  const montee = z => z > 0 && z < .42 ? .64 : 0; // pente moyenne de la montagne, suivie par la cible
+  // Hauteur du terrain touché, en avançant le long du regard.
+  function hauteurSous(p) {
+    const { origin:o, direction:d } = viser(p.x,p.y);
+    for (let t = .05; t < 4; t += .008) {
+      const x = o.x+d.x*t, y = o.y+d.y*t, z = o.z+d.z*t;
+      if (y < 0) break;
+      if (y < .6 && Math.abs(x) < BORD.x && z > BORD.z0 && z < BORD.z1 && y <= hauteur(x,z)) return y;
+    }
+    return 0;
+  }
+  // Applique la vue, puis garde sous les doigts le point du terrain qu'ils tenaient.
+  function tenir(c,avant,apres,h) {
+    const sol = r => { const y = Math.min(r.direction.y,-.25), t = (h-r.origin.y)/y; return [r.origin.x+r.direction.x*t, r.origin.z+r.direction.z*t, r.direction.x/y, r.direction.z/y]; };
+    const a = sol(viser(avant.x,avant.y)); poser(c); const b = sol(viser(apres.x,apres.y)), m = montee(c.T.z), z = c.T.z;
+    c.T.z = clamp(z + (a[1]-b[1])/Math.max(.35,1-m*b[3]), BORD.z0, BORD.z1);
+    const dy = m*(c.T.z-z); c.T.y += dy;
+    c.T.x = clamp(c.T.x + a[0]-b[0] + dy*b[2], -BORD.x, BORD.x);
+    poser(c);
   }
   function pointerMobile(e) {
     if (e.pointerType !== 'touch') return;
@@ -193,10 +216,10 @@ function demarrer() {
       e.stopImmediatePropagation();
       toile.setPointerCapture(id);
       doigts.set(id,p);
-      if (doigts.size === 1) geste = { ...p, t:e.timeStamp, tap:true };
+      if (geste) geste.h = null;
+      if (doigts.size === 1) geste = { ...p, t:e.timeStamp, tap:true, pres:dePres(), vrille:0 };
       else {
-        geste.tap = false;
-        geste.depart = mesurer(); geste.vue = lireCam();
+        geste.tap = false; geste.vrille = 0;
       }
       return;
     }
@@ -204,36 +227,34 @@ function demarrer() {
     e.stopImmediatePropagation();
     if (e.type !== 'pointermove') {
       doigts.delete(id);
-      if (doigts.size === 2) { geste.depart = mesurer(); geste.vue = lireCam(); }
+      geste.h = null;
+      if (doigts.size === 1) geste.pres = dePres();
       if (e.type === 'pointerup' && geste.tap && e.timeStamp-geste.t < 600 &&
           Math.hypot(p.x-geste.x,p.y-geste.y) < 14 && G && !enAR() && $('menu').hidden)
         toucherPlateau(p.x,p.y);
       if (!doigts.size) geste = null;
       return;
     }
-    const avant = doigts.size === 2 ? geste.depart : mesurer();
+    const avant = mesurer();
     doigts.set(id,p);
     if (doigts.size > 2 || !G || enAR() || !$('menu').hidden) return;
     if (geste.tap && Math.hypot(p.x-geste.x,p.y-geste.y) < 14) return;
     geste.tap = false; numeroVol++;
     touche = true; $('entier').hidden = false;
-    const apres = mesurer(), dx = apres.x-avant.x, dy = apres.y-avant.y;
-    // Référence commune aux deux doigts, même si leurs événements arrivent séparément.
-    const c = doigts.size === 2 ? { ...geste.vue, T:geste.vue.T.clone() } : lireCam();
-    if (doigts.size === 1) {
-      c.a -= dx * .006;
-      c.b = clamp(c.b - dy * .006, cam.lowerBetaLimit, cam.upperBetaLimit);
-    } else {
-      const u = 2*c.r*Math.tan(cam.fov/2)/toile.clientHeight;
-      const r = clamp(c.r*Math.max(12,avant.d)/Math.max(12,apres.d), cam.lowerRadiusLimit, cam.upperRadiusLimit);
-      const s = Math.sin(c.a), co = Math.cos(c.a), v = dy/Math.max(.45,Math.cos(c.b));
-      c.T.x = clamp(c.T.x + u*(dx*s-v*co), -BORD.x, BORD.x);
-      c.T.z = clamp(c.T.z - u*(dx*co+v*s), BORD.z0, BORD.z1);
-      // Suivre la pente sans sauter à chaque rocher.
-      c.T.y = .08 + clamp(c.T.z,0,.42)*.64;
-      c.ox *= r/c.r; c.oy *= r/c.r; c.r = r;
+    const apres = mesurer(), c = lireCam();
+    if (doigts.size === 1 && !geste.pres) {
+      c.a -= (apres.x-avant.x) * .006;
+      c.b = clamp(c.b - (apres.y-avant.y) * .006, cam.lowerBetaLimit, cam.upperBetaLimit);
+      return poser(c);
     }
-    poser(c);
+    if (doigts.size === 2) {
+      const r = clamp(c.r*Math.max(12,avant.d)/Math.max(12,apres.d), cam.lowerRadiusLimit, cam.upperRadiusLimit);
+      c.ox *= r/c.r; c.oy *= r/c.r; c.r = r;
+      // Une petite torsion pendant un pincement ne fait pas tourner la vue.
+      const w = Math.atan2(Math.sin(apres.w-avant.w),Math.cos(apres.w-avant.w));
+      if (Math.abs(geste.vrille) > .16) c.a += w; else geste.vrille += w;
+    }
+    tenir(c,avant,apres,geste.h ??= hauteurSous(avant));
   }
   for (const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])
     toile.addEventListener(type,pointerMobile,true);
