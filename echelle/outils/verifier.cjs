@@ -6,11 +6,43 @@ const lire = nom => fs.readFileSync(path.join(__dirname, '../source', nom + '.js
 const code = ['01-regles', '02-briques', '05d-ligne'].map(lire).join('\n')
   + '\n' + lire('04-plateau').split('function creerPlateau')[0];
 function verifier() {
+  // Même ordre localement, chez le bot et sur l'hôte du salon.
+  for (const n of [2,3,4]) {
+    const e = nouvellePartie(0,n), de = { type:'de', v:4, des:[4] };
+    e.m[0] = ['casque','neige'];
+    assert(arbitrer(e,de)?.e.de);
+    assert.equal(actions(jouerCoup(e,de).e).length,0);
+    for (const k of ['elan','deux','relance','double','pipe','charge']) {
+      e.m[0] = [k,'casque'];
+      assert(!arbitrer(e,de));
+      assert.equal(jouerCoup(e,de).e.de,0);
+      assert(!arbitrer(e,{type:'fin'}));
+      const [c] = actions(e);
+      if (n === 2) assert.equal(carteBot(e,1).carte,k);
+      const x = arbitrer(e,c).e;
+      assert(!arbitrer(x,c));
+      assert(!actions(x).length);
+      if (k === 'pipe') {
+        assert.equal(x.de,c.v); assert(!arbitrer(x,de)); continue;
+      }
+      assert.equal(x.de,0);
+      const y = jouerCoup(x,{...de,ok:true}).e;
+      assert.equal(y.de,k === 'elan' ? 6 : k === 'double' ? 8 : 4);
+      assert.equal(y.reste,k === 'deux' ? 2 : 1);
+      if (k === 'double') assert.equal(jouerCoup(x,{...de,ok:false}).e.reste,0);
+      if (k === 'relance') {
+        const z = arbitrer(y,de).e;
+        assert(!arbitrer(z,de));
+        assert(!arbitrer(jouerCoup(y,trajets(y,0)[0]).e,de));
+        assert(!finTour(y).relance);
+      } else assert(!arbitrer(y,de));
+    }
+  }
   // Une carte vise la pile, contrairement au déplacement du dé.
   const [a,,,b] = CASES.map((_,k) => k).filter(k => !estSur(k) && !enMontagne(k) && k > 0);
   for (const taille of [2,3]) {
     const e = nouvellePartie(0,4);
-    e.glace = []; e.de = 1;
+    e.glace = []; e.de = 0;
     e.m = [['neige','sieste','lanterne','passe','flair'],[],[],[]];
     const amis = [0,1,2].slice(0,taille), autres = [9,10,11].slice(0,taille);
     amis.forEach(i => mettre(e,i,a));
@@ -31,7 +63,7 @@ function verifier() {
     }
     assert.deepEqual(carte('lanterne',1).e.garde,amis);
     assert(amis.every(i => caseDe(carte('flair',0).e,i) === versAbri(e,0).at(-1)));
-    assert.deepEqual(jouerCoup(e,trajets(e,0)[0]).e.t[a],amis.slice(1));
+    assert.deepEqual(jouerCoup({...e,de:1},trajets(e,0,1)[0]).e.t[a],amis.slice(1));
     e.m[3] = ['casque'];
     assert.equal(carte('neige',9).e.t[b].length,1);
     e.garde = [10]; e.m[3] = [];
@@ -98,7 +130,7 @@ function verifier() {
     assert(t>0 && t<1 && Math.abs(z*pont.ux-x*pont.uz)<.029);
     assert(pont.en(t)[1]-.0012 > POS[i][2]+.0032);
   }
-  console.log('Départs, cartes, passages et pont vérifiés.');
+  console.log('Ordre du tour, piles, départs, cartes, passages et pont vérifiés.');
 }
 const BABYLON = { Color3: { FromHexString: () => ({ toLinearSpace: () => ({r:1,g:1,b:1}) }) } };
 class Net {}

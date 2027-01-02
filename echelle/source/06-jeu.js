@@ -1,4 +1,4 @@
-/* PARTIE : on pioche, on lance le dé, on avance un nain, et on peut jouer une carte. Choix sur le plateau, mouvements, caméra, menus. */
+/* PARTIE : on pioche, on joue une carte, on lance le dé puis on avance un nain. Choix sur le plateau, mouvements, caméra, menus. */
 const $ = i => document.getElementById(i), attendre = ms => new Promise(r => setTimeout(r, ms)), hasard = a => a[Math.random() * a.length | 0];
 const NOMS = ['Thorgnole', 'Brunehache', 'Grosbidon', 'Barbarouf', 'Enclumette', 'Chopine', 'Bûchefer', 'Mousse', 'Bock', 'Pépitor', 'Ambre', 'Brioche'], CLANS = ['Les Rouges-Trognes', 'Les Bleus-d\'Auvergne'], COURT = ['Rouges-Trognes', 'Bleus-d\'Auvergne'], BOTS = ['Marcel', 'Mado', 'Nino'];
 const VERS = { [ID.camp]: 'au camp', [ID.cab]: 'à la cabane', [ID.g]: 'à la clairière', [ID.f]: 'au pied de la montagne', [ID.v]: 'au premier col', [ID.k]: 'à la corniche', [ID.p]: 'au dernier refuge' }, UNE = { echelle: 'l\'échelle', pont: 'le pont', rocher: 'le rocher', ronces: 'les ronces', galerie: 'la galerie' };
@@ -24,7 +24,8 @@ function demarrer() {
   const poser = c => { cam.alpha = c.a; cam.beta = c.b; cam.radius = c.r; cam.setTarget(c.T.clone(), false, false, true); cam.targetScreenOffset.set(-c.ox, c.oy); };
   const lireCam = () => ({ a: cam.alpha, b: cam.beta, r: cam.radius, T: cam.target.clone(), ox: -cam.targetScreenOffset.x, oy: cam.targetScreenOffset.y });
   let AR = null; const enAR = () => !!AR && AR.on;
-  const voler = (c, ms) => { if (enAR()) return Promise.resolve(); const d = lireCam(), m = (a, b, u) => a + (b - a) * u; cam.inertialAlphaOffset = cam.inertialBetaOffset = cam.inertialRadiusOffset = 0; return anime(ms, u => { u = doux(u); poser({ a: m(d.a, c.a, u), b: m(d.b, c.b, u), r: m(d.r, c.r, u), T: B.Vector3.Lerp(d.T, c.T, u), ox: m(d.ox, c.ox, u), oy: m(d.oy, c.oy, u) }); }); };
+  let numeroVol = 0;
+  const voler = (c, ms) => { if (enAR()) return Promise.resolve(); const d = lireCam(), m = (a, b, u) => a + (b - a) * u; cam.inertialAlphaOffset = cam.inertialBetaOffset = cam.inertialRadiusOffset = 0; const vol = ++numeroVol; return anime(ms, u => { if (vol !== numeroVol) return; u = doux(u); poser({ a: m(d.a, c.a, u), b: m(d.b, c.b, u), r: m(d.r, c.r, u), T: B.Vector3.Lerp(d.T, c.T, u), ox: m(d.ox, c.ox, u), oy: m(d.oy, c.oy, u) }); }); };
   const recadrer = (ms = 0) => { if (enAR()) return Promise.resolve(); touche = false; $('entier').hidden = true; const c = vueEntiere(); return ms ? voler(c, ms) : (poser(c), Promise.resolve()); };
   /* ---------- état ---------- */
   let G = null, choix = null, coup = null, occupe = false, serie = 0; // choix : { type: 'nain', id } | { type: 'carte', n, moi }
@@ -101,7 +102,7 @@ function demarrer() {
     if (coup && coup.c) { let q = 0; for (let i = 0; i + 1 < coup.c.length; i++) { const A = POS[coup.c[i]], Z = POS[coup.c[i + 1]]; for (const t of [0.3, 0.5, 0.7]) { const p = P.pts[q++]; if (!p) break; const x = A[0] + (Z[0] - A[0]) * t, z = A[1] + (Z[1] - A[1]) * t; p.position.set(x, Math.max(hauteur(x, z), Math.min(A[2], Z[2])) + 0.006, z); p.isVisible = true; } } } }
   const routeRepli = (k, r) => { const c = [k]; while (c[c.length - 1] !== r && AVANT[c[c.length - 1]] >= 0) c.push(AVANT[c[c.length - 1]]); return c; };
   let neuve = -1, pensee = '', apercu = false, montree = '';
-  function main() { const j = enLigne() ? ligne.moi() : estBot() ? 0 : G.e.j, inactif = occupe || estBot(), M = inactif ? null : possibles(), C = G.e.m[j], m = (C.length - 1) / 2; $('main').innerHTML = C.map((k, i) => { const vide = !inactif && k !== 'casque' && !M.A.some(c => c.carte === k); return `<button data-i="${i}" data-k="${k}" style="--r:${(i - m) * 4}deg;--y:${(i - m) * (i - m) * 3}px" class="${choix && choix.n === i ? 'prise' : ''}${vide ? ' vide' : ''}${neuve === i && !inactif ? ' neuve' : ''}" aria-label="${CARTES[k][0]}. ${CARTES[k][1]}">${htmlCarte(k)}</button>`; }).join(''); $('main').classList.toggle('attente', inactif); $('main').style.setProperty('--n', Math.max(4, C.length)); }
+  function main() { const j = enLigne() ? ligne.moi() : estBot() ? 0 : G.e.j, inactif = occupe || estBot() || G.e.joue || G.e.de, M = inactif ? null : possibles(), C = G.e.m[j], m = (C.length - 1) / 2; $('main').innerHTML = C.map((k, i) => { const vide = !inactif && k !== 'casque' && !M.A.some(c => c.carte === k); return `<button data-i="${i}" data-k="${k}" style="--r:${(i - m) * 4}deg;--y:${(i - m) * (i - m) * 3}px" class="${choix && choix.n === i ? 'prise' : ''}${vide ? ' vide' : ''}${neuve === i && !inactif ? ' neuve' : ''}" aria-label="${CARTES[k][0]}. ${CARTES[k][1]}">${htmlCarte(k)}</button>`; }).join(''); $('main').classList.toggle('attente', inactif); $('main').style.setProperty('--n', Math.max(4, C.length)); }
   function phrase(c) {
     const noms = id => ciblesCarte(G.e, id, c.carte).map(i => NOMS[i]).join(', ');
     const groupe = c.type === 'carte' && c.id >= 0 && ciblesCarte(G.e, c.id, c.carte).length > 1;
@@ -111,13 +112,22 @@ function demarrer() {
       case 'avalanche': { const L = TERRASSES[c.s].filter(k => !estSur(k)).flatMap(k => G.e.t[k]).filter(i => !G.e.garde.includes(i)); return `L'avalanche emporte ${L.map(i => NOMS[i]).join(', ')}.`; } case 'sieste': return groupe ? `${N} dormiront au prochain tour.` : `${N} va ronfler pendant tout son prochain tour.`; case 'flair': return groupe ? `${N} filent ${VERS[c.b]}.` : `${N} file ${VERS[c.b]}.`; case 'lanterne': return `Personne ne pourra toucher ${N} jusqu'à ton prochain tour.`; default: return CARTES[c.carte][1]; }
     const fin = VERS[REPLI(c.a)], tun = c.c.some((k, q) => q && k < NC && c.c[q - 1] < NC && !CASES[c.c[q - 1]].suite.includes(k)), par = c.hisse ? 'Courte échelle ! ' : tun ? 'Par le tunnel ! ' : ''; if (c.a === MINE) return `${par}${N} entre dans la mine !`; if (c.glisse) return `${par}Ça glisse ! ${N} retournera ${fin}.`; if (c.pousse >= 0) return `${par}${N} bouscule ${NOMS[c.pousse]}, qui retourne ${fin}.`; if (freine(G.e, c.a) && c.pas < G.e.de) return `${par}${N} s'arrête net ${CASES[c.a].type === 'marais' ? 'dans le marais' : 'dans les ronces'}.`; return estSur(c.a) ? `${par}${N} se met à l'abri.` : `${par}${N} avance jusqu'ici.`; }
   function conseil() { const t = $('conseil'), b = $('jouer'), l = $('lancer'), f = $('finir'), c6 = $('chiffres'), d = $('deJ'); b.hidden = l.hidden = f.hidden = c6.hidden = true; const e = G.e; d.hidden = !e.de; if (e.de) d.innerHTML = desHtml(e); if (occupe) return; if (estBot()) { t.textContent = !enLigne() ? pensee : ligne.coupure() ? 'Reconnexion…' : ligne.attente() ? 'En attente…' : 'Au tour du clan ' + COULEURS[e.j]; return; }
+    l.textContent = e.de ? 'Relancer' : 'Lancer le dé';
+    l.hidden = !peutLancer(e) || !!(e.de && choix);
     const M = possibles(), bouge = miens().some(i => M.B[i].length), cartes = M.A.length > 0, C = e.m[e.j];
-    if (coup) { t.textContent = (bouts(coup) ? 'Passage ' + (1 + options().findIndex(o => o.a === coup.a)) + ' · ' : '') + phrase(coup); b.textContent = coup.type === 'bouge' ? (coup.hisse ? 'Hisser' : 'Avancer') : { neige: 'Lancer', pied: 'Démonter', passe: 'Échanger', avalanche: 'Déclencher', relance: 'Relancer', elan: 'Prendre l\'élan', deux: 'En avant', lanterne: 'Allumer', galerie: 'Ouvrir', sieste: 'Endormir', flair: 'Filer', vol: 'Voler', charge: 'Charger', cafe: 'Boire', menage: 'Tout jeter', double: 'Tenter' }[coup.carte] || 'Poser'; b.hidden = false; return; }
+    if (coup) { t.textContent = (bouts(coup) ? 'Passage ' + (1 + options().findIndex(o => o.a === coup.a)) + ' · ' : '') + phrase(coup); b.textContent = coup.type === 'bouge' ? (coup.hisse ? 'Hisser' : 'Avancer') : { neige: 'Lancer', pied: 'Démonter', passe: 'Échanger', avalanche: 'Déclencher', relance: 'Jouer', elan: 'Prendre l\'élan', deux: 'En avant', lanterne: 'Allumer', galerie: 'Ouvrir', sieste: 'Endormir', flair: 'Filer', vol: 'Voler', charge: 'Charger', cafe: 'Boire', menage: 'Tout jeter', double: 'Tenter' }[coup.carte] || 'Poser'; b.hidden = false; return; }
     if (choix) { if (choix.type === 'nain') { t.textContent = `Où va ${NOMS[choix.id]} ? Touche une case.${options().some(c => c.glisse || c.pousse >= 0) ? ' En rouge, ça glisse ou ça bouscule.' : ''}`; return; } const k = C[choix.n], O = options(); if (k === 'pipe' && O.length) { t.textContent = 'Quel chiffre veux-tu ?'; c6.hidden = false; return; }
       if (O.length && bouts(O[0])) { t.textContent = 'Même numéro, même passage. La flèche indique le sens.'; return; }
-      t.textContent = CARTES[k][1] + (enAttenteMoi() && O.length ? ' Touche d\'abord ton nain.' : O.length ? ' Touche un cercle.' : k === 'casque' ? '' : e.joue ? ' Tu as déjà joué une carte.' : (k === 'relance' || k === 'double') && !e.de ? ' À jouer après le dé.' : ['elan', 'deux', 'relance', 'pipe', 'double', 'charge'].includes(k) ? ' À jouer avant d\'avancer.' : ' Rien à faire avec, pour l\'instant.'); if (!O.length && !e.de) l.hidden = false; return; }
-    if (!e.de) { l.hidden = false; t.textContent = e.pioche && !e.joue ? `Tu as pioché ${CARTES[e.pioche][0]}. Lance le dé, ou joue une carte d'abord.` : 'Lance le dé.'; return; }
-    f.hidden = bouge && !e.mu.length; t.textContent = bouge ? `${e.mu.length ? 'Encore un nain à avancer' : `Avance un nain de ${e.de} case${e.de > 1 ? 's' : ''}${e.elan ? ` (${e.de - e.elan} + ${e.elan})` : ''}`}.${cartes ? ' Tu peux aussi jouer une carte.' : ''}` : e.mu.length ? 'Tu peux encore jouer une carte.' : e.perdu ? 'Raté ! Personne ne bouge ce tour-ci.' : 'Aucun nain ne peut avancer.'; }
+      t.textContent = CARTES[k][1] + (enAttenteMoi() && O.length ? ' Touche d\'abord ton nain.' : O.length ? ' Touche un cercle.' : k === 'casque' ? '' : e.de || e.joue ? ' Attends ton prochain tour.' : ' Aucune cible disponible.'); return; }
+    if (!e.de) {
+      t.textContent = cartes ? 'Joue une carte avant de lancer le dé.' : e.joue ? 'Lance le dé.' : 'Aucune carte jouable. Lance le dé.';
+      return;
+    }
+    f.hidden = bouge && !e.mu.length;
+    t.textContent = !l.hidden ? 'Relance une fois ou garde ton résultat.' :
+      bouge ? (e.mu.length ? 'Encore un nain à avancer.' : `Avance un nain de ${e.de} case${e.de > 1 ? 's' : ''}${e.elan ? ` (${e.de - e.elan} + ${e.elan})` : ''}.`) :
+      e.mu.length ? 'Déplacement terminé.' : e.perdu ? 'Raté ! Personne ne bouge ce tour-ci.' : 'Aucun nain ne peut avancer.';
+  }
   function rafraichir() { scores(); main(); conseil(); reperes(); }
   // la caméra s'approche du nain choisi et de ses arrivées
   function approcher() { if (touche || !choix) return; const passages = options().flatMap(c => bouts(c) || []);
@@ -127,7 +137,7 @@ function demarrer() {
       return voler({ ...v, r:v.r*z, T:centre, ox:v.ox*z, oy:v.oy*z }, 380);
     }
     const O = options().filter(c => c.a >= 0 && c.a < NC), I = choix.type === 'nain' ? [caseDe(G.e, choix.id)] : []; if (choix.type !== 'nain' || !O.length) return void recadrer(320); const K = [...I, ...O.map(c => c.a)].map(k => POS[k]), X = K.map(p => p[0]), Z = K.map(p => p[1]), mi = a => (Math.min(...a) + Math.max(...a)) / 2, dx = Math.max(...X) - Math.min(...X), dz = Math.max(...Z) - Math.min(...Z), v = vueEntiere(), z = clamp(Math.max((dx + 0.13) / 0.62, (dz + 0.20) / 0.80), 0.46, 1), k = clamp((1 - z) / 0.5, 0, 1), y = mi(K.map(p => p[2])); voler({ ...v, r: v.r * z, T: B.Vector3.Lerp(v.T, V(mi(X), y + 0.01, mi(Z)), k), ox: v.ox * z, oy: v.oy * z }, 380); }
-  function choisir(c) { if (!G || occupe || estBot()) return; const meme = choix && c && choix.type === c.type && choix.id === c.id && choix.n === c.n && c.moi === undefined; choix = meme ? null : c; coup = null; neuve = -1; if (choix && choix.type === 'carte') { if (c.moi === undefined) Sons.carte(); else Sons.clic(); const k = G.e.m[G.e.j][choix.n]; if (enAttenteMoi()) { const I = new Set(options().map(o => o.moi)); if (I.size === 1) choix.moi = [...I][0]; } if (!enAttenteMoi() && k !== 'pipe') { const O = options(); if (O.length === 1) coup = O[0]; } } else { Sons.clic(); if (choix) { const O = options(); if (O.length === 1) coup = O[0]; } } rafraichir(); if (choix) approcher(); else if (!touche) recadrer(320); }
+  function choisir(c) { if (!G || occupe || estBot() || (c?.type === 'carte' && (G.e.de || G.e.joue))) return; const meme = choix && c && choix.type === c.type && choix.id === c.id && choix.n === c.n && c.moi === undefined; choix = meme ? null : c; coup = null; neuve = -1; if (choix && choix.type === 'carte') { if (c.moi === undefined) Sons.carte(); else Sons.clic(); const k = G.e.m[G.e.j][choix.n]; if (enAttenteMoi()) { const I = new Set(options().map(o => o.moi)); if (I.size === 1) choix.moi = [...I][0]; } if (!enAttenteMoi() && k !== 'pipe') { const O = options(); if (O.length === 1) coup = O[0]; } } else { Sons.clic(); if (choix) { const O = options(); if (O.length === 1) coup = O[0]; } } rafraichir(); if (choix) approcher(); else if (!touche) recadrer(320); }
   /* toucher le plateau : le repère le plus proche du doigt */
   const ecran = v => { const w = moteur.getRenderWidth(), h = moteur.getRenderHeight(), p = B.Vector3.Project(v, B.Matrix.Identity(), scene.getTransformMatrix(), cam.viewport.toGlobal(w, h)); return [p.x * toile.clientWidth / w, p.y * toile.clientHeight / h]; };
   // Même volume de sélection au doigt, au rayon et en prise directe.
@@ -167,6 +177,65 @@ function demarrer() {
   function survoler(b) { const c = b && b.c; if (c) { if (apercu && coup === c) return; if (coup && !apercu) return; coup = c; apercu = true; } else { if (!apercu) return; coup = null; apercu = false; } if (!occupe && G) { conseil(); reperes(); } }
   function toucherPlateau(x, y) { if (!G || occupe || estBot()) return; const C = candidats();
     let m = 40, b = null; for (const o of C) { const [X, Y] = ecran(o.v), d = Math.hypot(X - x, Y - y); if (d < m) { m = d; b = o; } } if (b) return prendre(b); if (choix && choix.type !== 'carte') { choix = coup = null; rafraichir(); if (!touche) recadrer(320); } else if (coup && options().length > 1) { coup = null; rafraichir(); } }
+  // Sur écran tactile, distinguer le tap des gestes de caméra dès le départ.
+  const doigts = new Map();
+  let geste = null;
+  function mesurer() {
+    const [a,b] = doigts.values();
+    return b ? { x:(a.x+b.x)/2, y:(a.y+b.y)/2, d:Math.hypot(a.x-b.x,a.y-b.y) } : a;
+  }
+  function pointerMobile(e) {
+    if (e.pointerType !== 'touch') return;
+    const id = e.pointerId, p = { x:e.clientX, y:e.clientY };
+    if (e.type === 'pointerdown') {
+      if (!G || enAR() || !$('menu').hidden) return;
+      e.stopImmediatePropagation();
+      toile.setPointerCapture(id);
+      doigts.set(id,p);
+      if (doigts.size === 1) geste = { ...p, t:e.timeStamp, tap:true };
+      else {
+        geste.tap = false;
+        geste.depart = mesurer(); geste.vue = lireCam();
+      }
+      return;
+    }
+    if (!doigts.has(id)) return;
+    e.stopImmediatePropagation();
+    if (e.type !== 'pointermove') {
+      doigts.delete(id);
+      if (doigts.size === 2) { geste.depart = mesurer(); geste.vue = lireCam(); }
+      if (e.type === 'pointerup' && geste.tap && e.timeStamp-geste.t < 600 &&
+          Math.hypot(p.x-geste.x,p.y-geste.y) < 14 && G && !enAR() && $('menu').hidden)
+        toucherPlateau(p.x,p.y);
+      if (!doigts.size) geste = null;
+      return;
+    }
+    const avant = doigts.size === 2 ? geste.depart : mesurer();
+    doigts.set(id,p);
+    if (doigts.size > 2 || !G || enAR() || !$('menu').hidden) return;
+    if (geste.tap && Math.hypot(p.x-geste.x,p.y-geste.y) < 14) return;
+    geste.tap = false; numeroVol++;
+    touche = true; $('entier').hidden = false;
+    const apres = mesurer(), dx = apres.x-avant.x, dy = apres.y-avant.y;
+    // Référence commune aux deux doigts, même si leurs événements arrivent séparément.
+    const c = doigts.size === 2 ? { ...geste.vue, T:geste.vue.T.clone() } : lireCam();
+    if (doigts.size === 1) {
+      c.a -= dx * .006;
+      c.b = clamp(c.b - dy * .006, cam.lowerBetaLimit, cam.upperBetaLimit);
+    } else {
+      const u = 2*c.r*Math.tan(cam.fov/2)/toile.clientHeight;
+      const r = clamp(c.r*Math.max(12,avant.d)/Math.max(12,apres.d), cam.lowerRadiusLimit, cam.upperRadiusLimit);
+      const s = Math.sin(c.a), co = Math.cos(c.a), v = dy/Math.max(.45,Math.cos(c.b));
+      c.T.x = clamp(c.T.x + u*(dx*s-v*co), -BORD.x, BORD.x);
+      c.T.z = clamp(c.T.z - u*(dx*co+v*s), BORD.z0, BORD.z1);
+      // Suivre la pente sans sauter à chaque rocher.
+      c.T.y = .08 + clamp(c.T.z,0,.42)*.64;
+      c.ox *= r/c.r; c.oy *= r/c.r; c.r = r;
+    }
+    poser(c);
+  }
+  for (const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])
+    toile.addEventListener(type,pointerMobile,true);
   let bas = null; toile.addEventListener('pointerdown', e => { bas = bas ? { fini: 1 } : { x: e.clientX, y: e.clientY, t: e.timeStamp }; }); addEventListener('pointerup', e => { const b = bas; bas = null; if (!b || b.fini || e.target !== toile) return; if (Math.hypot(e.clientX - b.x, e.clientY - b.y) < (e.pointerType === 'touch' ? 14 : 9) && e.timeStamp - b.t < 600) toucherPlateau(e.clientX, e.clientY); else if (!occupe && G) { touche = true; $('entier').hidden = false; } }); addEventListener('pointercancel', () => { bas = null; });
   toile.addEventListener('wheel', () => { if (G && !occupe) { touche = true; $('entier').hidden = false; } }, { passive: true });
   /* ---------- mouvements ---------- */
@@ -231,10 +300,22 @@ function demarrer() {
   /* ---------- déroulé d'un tour ---------- */
   async function tour(suite) { const s = serie; choix = coup = null; garder(G.e); if (G.mode === 'd' && !suite && !G.e.encore) { $('passe').dataset.j = G.e.j; $('passeT').textContent = `${CLANS[G.e.j]}, à vous`; $('passe').hidden = false; $('main').innerHTML = ''; for (const x of ['jouer', 'lancer', 'finir', 'chiffres', 'deJ']) $(x).hidden = true; scores(); P.pieces(G.e, -1); reperes(); return; }
     neuve = !suite && G.e.pioche ? G.e.m[G.e.j].length - 1 : -1; if (!enLigne() && estBot() && !G.e.de) pensee = Blague.attente(+G.mode); if (neuve >= 0 && !estBot()) { Sons.carte(); dire(G.e.perimees && G.e.perimees.length ? `${G.e.perimees.map(k => CARTES[k][0]).join(' et ')} ne servait plus. Carte échangée.` : G.e.encore ? Blague.dit('encore') : `« ${CARTES[G.e.pioche][4]} »`); } else if (!enLigne() && estBot() && G.e.encore) dire(`${nomClan(1)} rejoue !`); rafraichir(); if (enLigne() || !estBot()) return;
-    await attendre(calme ? 200 : 900); if (s !== serie) return; if (!G.e.de) { if (!await montrerCoup({ type: 'de', ...lanceDes() }, s)) return; }
-    let L = G.e.mu.length ? [] : choisirBot(G.e, +G.mode); for (let i = 0; i < L.length; i++) { const c = L[i].carte === 'relance' ? { ...L[i], ...lanceDes() } : L[i]; if (!await montrerCoup(c, s)) return; if (gagnant(G.e) >= 0) return finir(gagnant(G.e), s); if (c.carte === 'relance' || c.carte === 'double') { L = choisirBot(G.e, +G.mode); i = -1; } } passer(s); }
+    await attendre(calme ? 200 : 900); if (s !== serie) return;
+    const carte = carteBot(G.e,+G.mode);
+    if (carte && !await montrerCoup(carte,s)) return;
+    if (!G.e.de && !await montrerCoup({ type:'de', ...lanceDes() },s)) return;
+    if (peutLancer(G.e) && (G.e.de < 4 || !choisirBot(G.e,0).length))
+      if (!await montrerCoup({ type:'de', ...lanceDes() },s)) return;
+    while (G.e.reste) {
+      const [c] = choisirBot(G.e,+G.mode);
+      if (!c) break;
+      if (!await montrerCoup(c,s)) return;
+      if (gagnant(G.e) >= 0) return finir(gagnant(G.e),s);
+    }
+    passer(s);
+  }
   function passer(s = serie) { if (enLigne()) return ligne.demander({ type: 'fin' }); if (s !== serie) return; G.e = finTour(G.e); choix = coup = null; P.placer(G.e, vueDe()); P.ombres(false); tour(); }
-  async function agir(c) { if (occupe || !c || estBot()) return; apercu = false; if (enLigne()) return ligne.demander(c); const s = serie; if (c.carte === 'relance') c = { ...c, ...lanceDes() }; if (!await montrerCoup(c, s)) return; const v = gagnant(G.e); if (v >= 0) return finir(v, s); choix = coup = null; garder(G.e); const M = possibles(); if (G.e.de && G.e.mu.length && !miens().some(i => M.B[i].length) && !M.A.length) return passer(s); rafraichir(); }
+  async function agir(c) { if (occupe || !c || estBot() || (c.type === 'de' && !peutLancer(G.e))) return; apercu = false; if (enLigne()) return ligne.demander(c); const s = serie; if (!await montrerCoup(c, s)) return; const v = gagnant(G.e); if (v >= 0) return finir(v, s); choix = coup = null; garder(G.e); const M = possibles(); if (G.e.de && G.e.mu.length && !miens().some(i => M.B[i].length) && !M.A.length) return passer(s); rafraichir(); }
   async function montrerCoup(c, s, resultat) { // joue le coup et montre ses étapes ; rend false si la partie a été quittée
     if (!resultat && c.type === 'bouge') {
       c = trajetValide(G.e, c);
@@ -242,7 +323,7 @@ function demarrer() {
     }
     const bot = enLigne() ? distant() : estBot(), avant = G.e, R = resultat || jouerCoup(avant, c), j = avant.j; occupe = true; { const g = G.e; G.e = R.e; garder(R.e); G.e = g; } const vu = c.type === 'carte' && !bot && $('main').querySelector(`[data-i="${c.n}"]`); if (vu) vu.classList.add('part'); choix = coup = null; scores(); reperes(); for (const x of ['jouer', 'lancer', 'finir', 'chiffres']) $(x).hidden = true; $('main').classList.add('attente');
     if (c.type !== 'de') dire(''); $('conseil').textContent = !bot ? '' : c.type === 'de' ? `${nomClan(j)} lance le dé.` : c.type === 'carte' ? `${nomClan(j)} joue ${CARTES[c.carte][0]}.` : `${nomClan(j)} avance ${NOMS[c.id]}.`; if (bot && c.type === 'carte') { await montrer(c.carte, s); if (s !== serie) return false; }
-    const deE = R.E.find(E => E.des); if (deE) { await montrerDe(deE.des, s); if (s !== serie) return false; if (c.carte === 'relance') dire(Blague.dit('relance')); else if (deE.de === 1) dire(Blague.dit('de1')); else if (deE.de === 6) dire(Blague.dit('de6', { n: nomClan(j) === 'Toi' ? 'Ton nain' : nomClan(j) })); } if (c.carte === 'pipe') dire(Blague.dit('pipe')); if (c.carte === 'elan') dire(Blague.dit('elan')); if (['deux', 'charge', 'cafe', 'menage'].includes(c.carte)) dire(Blague.dit(c.carte));
+    const deE = R.E.find(E => E.des); if (deE) { await montrerDe(deE.des, s); if (s !== serie) return false; if (avant.de) dire(Blague.dit('relance')); else if (deE.de === 1) dire(Blague.dit('de1')); else if (deE.de === 6) dire(Blague.dit('de6', { n: nomClan(j) === 'Toi' ? 'Ton nain' : nomClan(j) })); } if (c.carte === 'pipe') dire(Blague.dit('pipe')); if (c.carte === 'elan') dire(Blague.dit('elan')); if (['deux', 'charge', 'cafe', 'menage'].includes(c.carte)) dire(Blague.dit(c.carte));
     if (c.type !== 'de') P.ombres(true); const fuite = R.E.some(E => ['glace', 'chute', 'trappe', 'avalanche', 'pousse'].includes(E.raison) || E.avalanche !== undefined); if (!touche && c.type !== 'de' && (bot || fuite || c.type === 'bouge') && c.a >= 0 && !(c.carte === 'trappe' && bot)) { const v = vueEntiere(), k = POS[c.a], z = fuite ? 0.90 : 0.72; voler({ ...v, r: v.r * z, T: B.Vector3.Lerp(v.T, V(k[0], k[2], k[1]), fuite ? 0.2 : 0.55), ox: v.ox * z, oy: v.oy * z }, 420); await attendre(calme ? 80 : 240); if (s !== serie) return false; }
     const T = avant.t.map(x => x.slice()); for (const E of R.E) { if (E.de !== undefined || E.choisi !== undefined || E.garde !== undefined || E.piege !== undefined) { if (E.garde !== undefined) { Sons.mine(); dire(Blague.dit('garde'), E.garde); } continue; } if (E.casque !== undefined) { Sons.construit('rocher'); navigator.vibrate?.(40); dire(Blague.dit('casque', { n: NOMS[E.casque] }), E.casque); const N = P.nains[E.casque]; await anime(420, u => { N.rotation.z = Math.sin(u * 18) * 0.28 * (1 - u); }); await attendre(calme ? 200 : 700); if (s !== serie) return false; continue; }
       if (E.dodo !== undefined) { dire(Blague.dit('sieste'), E.dodo); const N = P.nains[E.dodo]; Sons.poum(); await anime(500, u => { N.rotation.x = -1.45 * doux(u); }); continue; }

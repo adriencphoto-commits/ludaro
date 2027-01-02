@@ -1,6 +1,6 @@
 /* Le salon attribue les sièges. Les clans restent fixes jusqu'à la fin.
    L'hôte arbitre chaque demande, tire les cartes et lance le dé. */
-const PROTO = 2, COULEURS = ['Rouge', 'Bleu', 'Vert', 'Or'];
+const PROTO = 3, COULEURS = ['Rouge', 'Bleu', 'Vert', 'Or'];
 class SalonMine extends Net {
   message(p, m) {
     // Une demande peut contenir la position d'une trappe. Ne jamais la relayer.
@@ -21,12 +21,12 @@ function arbitrer(e, c) {
     return;
   }
   let coup;
-  if (c.type === 'de' && !e.de) coup = { type: 'de', ...lanceDes() };
+  if (c.type === 'de' && peutLancer(e)) coup = { type: 'de', ...lanceDes() };
   if (c.type === 'bouge') coup = mouvements.find(x => x.id === c.id && x.a === c.a);
   if (c.type === 'carte' && Number.isInteger(c.n)) {
     const carte = e.m[e.j][c.n];
     const x = actions(e).find(x => x.carte === carte && ['a','id','moi','s','v'].every(k => x[k] === c[k]));
-    if (x) coup = { ...x, n: c.n, ...(carte === 'relance' ? lanceDes() : {}) };
+    if (x) coup = { ...x, n: c.n };
   }
   if (coup) return { coup, ...jouerCoup(e, coup) };
 }

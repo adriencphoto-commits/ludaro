@@ -53,14 +53,14 @@ function ModeAR(J) {
   function pose() { eclairer(); P.figer(true); P.ombres(true); mettre('jeu'); attendre = -8; hands.forEach(h => pulse(h, 0.4, 30)); }
 
   /* ---------- panneau ---------- */
-  const REGLES = ['Lance le dé, puis avance un nain de ce nombre de cases, toujours vers la mine.', 'Joue une carte par tour, avant ou après le dé.', 'Tu arrives pile sur un adversaire ? Il retourne au dernier bouclier.', 'Flocon : on glisse si on s’y arrête. Vagues : on s’arrête net.', 'Bouclier : personne ne peut t’y toucher.', 'Le premier clan qui met ses trois nains dans la mine gagne.'];
+  const REGLES = ['Lance le dé, puis avance un nain de ce nombre de cases, toujours vers la mine.', 'Joue une carte avant le dé si tu peux.', 'Tu arrives pile sur un adversaire ? Il retourne au dernier bouclier.', 'Flocon : on glisse si on s’y arrête. Vagues : on s’arrête net.', 'Bouclier : personne ne peut t’y toucher.', 'Le premier clan qui met ses trois nains dans la mine gagne.'];
   function contenu() { const $v = i => !$(i).hidden, b = (t, f, o) => ({ t, f, ...o });
     if (etat === 'placement') return { titre: 'Pose le jeu', texte: sol === 'vraie' ? 'Attrape-le avec la gâchette, ou pince et tire. Baisse-le jusqu’à ta table.' : 'Attrape la table avec la gâchette, ou pince et tire.', deux: 1, boutons: [b('Ma vraie table', () => { sol = 'vraie'; disposer(); }, { on: sol === 'vraie' }), b('Table en bois', () => { sol = 'bois'; disposer(); }, { on: sol === 'bois' }), b('Petit plateau', () => { k = 0.62; disposer(); }, { on: k < 0.7 }), b('Grand plateau', () => { k = 0.8; disposer(); }, { on: k > 0.7 }), b('Devant moi', devant), b('C’est bon', pose, { fort: 1 })] };
     if (page === 'regles') return { titre: 'Règles', liste: REGLES, boutons: [b('Compris', () => { page = ''; }, { fort: 1 })] };
     if (!J.G) { const g = J.lire(), r = g && g.mode !== 'd'; return { titre: 'Contre qui ?', texte: 'Trois nains vont à la mine. Trois autres aussi.', deux: r, boutons: [...(r ? [b('Reprendre', () => J.lancer(g.mode, g), { fort: 1 })] : []), b('Marcel, facile', () => J.lancer('0')), b('Mado, coriace', () => J.lancer('1')), b('Nino, rusé', () => J.lancer('2')), ...(r ? [b('Règles', () => { page = 'regles'; })] : [])] }; }
     if ($v('fin') && $v('menu')) return { titre: $('finT').textContent, texte: $('finP').textContent, boutons: $('rejouer').hidden ? [b('Retour', () => $('finM').click())] : [b('Rejouer', () => $('rejouer').click(), { fort: 1 }), b('Changer d’adversaire', () => $('finM').click())] };
-    const L = []; if (!J.occupe) { if ($v('jouer') && !J.apercu && !relance()) L.push(b($('jouer').textContent, () => $('jouer').click(), { fort: 1 })); if ($v('chiffres')) for (const q of $('chiffres').children) L.push(b(q.textContent, () => q.click(), { petit: 1 })); if (J.choix && J.choix.type === 'carte') { const q = $('main').querySelector('.prise'); if (q) L.push(b('Reposer la carte', () => q.click(), { petit: 0 })); } if ($v('finir')) L.push(b('Finir le tour', () => $('finir').click())); }
-    return { jeu: 1, texte: disponible() ? (prise ? 'Lâche le dé pour le lancer.' : 'Prends le dé à gauche et lance-le. Gâchette ou pincement.') : $('conseil').textContent.replace(/Touche/g, 'Vise').replace(/touche/g, 'vise').replace(/([!?])\./g, '$1'), de: J.G.e.de, boutons: L }; }
+    const L = []; if (!J.occupe) { if ($v('jouer') && !J.apercu) L.push(b($('jouer').textContent, () => $('jouer').click(), { fort: 1 })); if ($v('chiffres')) for (const q of $('chiffres').children) L.push(b(q.textContent, () => q.click(), { petit: 1 })); if (J.choix && J.choix.type === 'carte') { const q = $('main').querySelector('.prise'); if (q) L.push(b('Reposer la carte', () => q.click(), { petit: 0 })); } if ($v('finir')) L.push(b('Finir le tour', () => $('finir').click())); }
+    return { jeu: 1, texte: disponible() && !J.G.e.de ? (prise ? 'Lâche le dé pour le lancer.' : 'Prends le dé à gauche et lance-le. Gâchette ou pincement.') : $('conseil').textContent.replace(/Touche/g, 'Vise').replace(/touche/g, 'vise').replace(/([!?])\./g, '$1'), de: J.G.e.de, boutons: L }; }
   let vu = null;
   function dessiner() { const c = vu, S = panneau, g = S.g, W = S.pw, H = S.ph, M = 52; g.clearRect(0, 0, W, H); rr(g, 4, 4, W - 8, H - 8, 34); g.fillStyle = C.fond; g.fill(); g.lineWidth = 5; g.strokeStyle = C.filet; g.stroke(); S.zones = []; let y = 78;
     if (c.jeu) { const n = J.G.e.m.length, w = (W - 2 * M + 20) / n - 20; J.G.e.m.forEach((_, j) => { const x = M + j * (w + 20), trait = J.G.e.j === j; rr(g, x, 36, w, 96, 16); g.fillStyle = ['#cf3d2e','#3a78c2','#237344','#956100'][j]; g.fill(); if (trait) { g.lineWidth = 8; g.strokeStyle = C.fort; g.stroke(); } ecrire(g, n > 2 ? J.nom(j) + ' ' + arrivees(J.G.e,j) + '/3' : J.nom(j), x + 16, 86, 46, '#fff', 'left', FONT, 600, w - (n > 2 ? 32 : 180)); if (n <= 2) for (let i = 0; i < 3; i++) { const X = x + w - 128 + i * 38; g.beginPath(); g.moveTo(X + 14, 62); g.lineTo(X + 28, 98); g.lineTo(X + 28, 108); g.lineTo(X, 108); g.lineTo(X, 98); g.closePath(); g.fillStyle = i < arrivees(J.G.e, j) ? C.fort : 'rgba(0,0,0,.35)'; g.fill(); } }); y = 190; if (c.de) { rr(g, W - M - 120, 158, 120, 120, 22); g.fillStyle = '#f6e9cd'; g.fill(); ecrire(g, c.de, W - M - 60, 222, 88, C.surFort, 'center', TITRE); } const L = couper(g, c.texte, 46, W - 2 * M - (c.de ? 150 : 0)); L.forEach((l, i) => ecrire(g, l, M, y + 10 + i * 58, 46)); y += L.length * 58 + 20; }
@@ -83,7 +83,7 @@ function ModeAR(J) {
         if (!v && etat === 'jeu') { 
           if (pris) { if (h.trDown && !h.sqDown) f = () => J.prendre(pris.o); h.point.position.copyFrom(monde(pris.o.v)); if (h.sqDown) { if (!(J.choix && J.choix.type === 'nain' && J.choix.id === pris.o.id)) J.choisir({ type: 'nain', id: pris.o.id }); h.tient = { id: pris.o.id, b: null, d: P.nains[pris.o.id].position.clone() }; pulse(h, 0.45, 18); continue; } }
           else { let c = null; for (const q of main) if (q.m.isVisible) { const w = viser(h, q.m, 0.078, 0.1107); if (w && (!c || w.t < c.t)) c = { q, t: w.t }; }
-            if (c) { t = c.t; c.q.chaud = true; if (libre) f = () => { const b = c.q.b; if (relance() && b.classList.contains('prise')) return b.click(); if (b.classList.contains('prise') && J.coup && !J.apercu) J.agir(J.coup); else b.click(); }; }
+            if (c) { t = c.t; c.q.chaud = true; if (libre) f = () => { const b = c.q.b; if (b.classList.contains('prise') && J.coup && !J.apercu) J.agir(J.coup); else b.click(); }; }
             else if (libre) { let m = 1, b = null; for (const o of L) { const w = monde(o.v), q = w.subtract(h.ro), l = V3.Dot(q, h.rd), e = Math.sqrt(Math.max(0, q.lengthSquared() - l * l)) / (0.016 + 0.020 * l); if (l > 0.02 && e < m) { m = e; b = o; t = l; } } if (b) { survol = b; f = () => J.prendre(b); } } } }
       } if (!h.point.isVisible || t < 3) rayon(h, t); if (f && h.trDown) { pulse(h, 0.35, 14); f(); signature = ''; if (J.occupe) return; } }
     J.survoler(survol && survol.c ? survol : null); const s = survol && survol.c; if (s !== jouer.s) { jouer.s = s; if (s) hands.forEach(h => pulse(h, 0.08, 6)); } if (change) signature = ''; }
@@ -113,9 +113,8 @@ function ModeAR(J) {
   // Le dé se manipule en mètres dans le repère de la table, quelle que soit la taille du plateau.
   const placeDe = () => V(-.31 * k - .085, .02025, -.36);
   let prise = null, jet = null, dernierTour = null;
-  const relance = () => J.coup?.carte === 'relance' && !J.apercu;
   const disponible = () => etat === 'jeu' && J.G && !J.occupe && !J.bot() && $('menu').hidden &&
-    (!$('lancer').hidden || relance());
+    !$('lancer').hidden;
   function rangerDe() {
     prise = jet = null;
     P.de.parent = T; P.de.scaling.setAll(1.35); P.de.position.copyFrom(placeDe());
@@ -146,7 +145,7 @@ function ModeAR(J) {
     if (!h.sq) {
       if (prise.haut < .045 && v.length() < .18) { rangerDe(); return true; }
       jet = { depart: a, v }; prise = null; pulse(h,.55,28);
-      if (relance()) J.agir(J.coup); else $('lancer').click();
+      $('lancer').click();
     }
     return true;
   }

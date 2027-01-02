@@ -138,7 +138,8 @@ body #menu #regles li{margin:9px 0}body #menu #regles i{color:var(--ui-doux)}bod
 <div id="regles" hidden><div class="tete"><h2 style="grid-column:1/-1">Règles du jeu</h2></div><section>
 <p><b>But :</b> faire entrer tes trois nains dans la mine avant les autres clans.</p>
 <p>Chacun joue pour soi. Les trois chemins du départ sont ouverts à tous les clans, quel que soit leur côté.</p>
-<h3>À ton tour</h3><ol><li>Tu pioches une carte.</li><li>Tu lances le dé.</li><li>Tu avances un nain de ce nombre de cases, toujours vers la mine. Pour la mine, pas besoin du compte juste.</li></ol><p>Tu peux aussi jouer une carte, avant ou après le dé.</p>
+<h3>À ton tour</h3><ol><li>Tu pioches une carte.</li><li>Tu joues une carte si tu peux.</li><li>Tu lances le dé.</li><li>Tu avances un nain de ce nombre de cases, toujours vers la mine. Pour la mine, pas besoin du compte juste.</li></ol><p>Le Dé pipé remplace le lancer. Sans carte jouable, lance directement le dé.</p>
+<h3>Caméra sur mobile</h3><p>Glisse un doigt pour tourner, deux pour déplacer la vue. Pince pour zoomer. Vue entière recentre le plateau.</p>
 <h3>La seule punition</h3><p>Retour au dernier abri. Ça arrive quand un nain glisse, tombe dans une trappe, prend une boule de neige ou se fait bousculer.</p>
 <h3>Les cases</h3><ul class="cases"><li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#f3b63a" stroke="#3a2413" stroke-width="3"/><path d="M20 9q5 3 9 3q1 13-9 19q-10-6-9-19q4 0 9-3z" fill="#8c2f1c" stroke="#fbeecb" stroke-width="1.5"/></svg><span><b>Abri.</b> Personne ne peut t'y toucher.</span></li><li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#8fdcff" stroke="#3a2413" stroke-width="3"/><path d="M20 9v22M10.500 14.500l19 11M29.500 14.500l-19 11" stroke="#0d4f80" stroke-width="3" stroke-linecap="round"/></svg><span><b>Glace.</b> Tu t'y arrêtes, tu glisses. La traverser ne fait rien.</span></li><li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#4d6a4a" stroke="#3a2413" stroke-width="3"/><path d="M9 15q3-4 6 0t6 0t6 0t4 0M9 22q3-4 6 0t6 0t6 0t4 0M11 29q3-4 6 0t6 0t6 0" fill="none" stroke="#e9f0d2" stroke-width="2.200"/></svg><span><b>Marais.</b> Tu t'arrêtes net.</span></li></ul>
 <h3>Grimper</h3><p>La carte Échelle fait monter un étage en un pas. Si un copain attend déjà sur ta case, au pied de la paroi, il te fait la courte échelle, sans carte.</p><h3>Bousculer</h3><p>Tu arrives pile sur un nain adverse ? Il retourne au dernier abri. Une pile résiste à une bousculade ordinaire. Une carte ciblée touche toute la pile. Au dé, choisis un seul nain.</p><p>Pour poser un passage, repère les deux cases de même numéro. La flèche va du départ à l’arrivée.</p>
@@ -147,7 +148,7 @@ body #menu #regles li{margin:9px 0}body #menu #regles i{color:var(--ui-doux)}bod
 <style>#langue{position:fixed;z-index:30;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));display:inline-flex;align-items:center;gap:2px;box-sizing:border-box;min-height:44px;padding:4px;border:1.5px solid;border-radius:10px;font:600 15px/1 Jost,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}#langue span{display:grid;place-items:center;min-width:36px;height:33px;border-radius:7px}#langue:focus-visible{outline:3px solid currentColor;outline-offset:2px}#langue[hidden],body.xr #langue{display:none}header>#langue{position:static;border:1px solid var(--bord);border-radius:24px;background:none;color:inherit;min-height:48px;padding:4px 5px}header>#langue span{border-radius:20px;height:38px}header>#langue .oui{background:var(--texte);color:var(--fond)}@media(max-width:700px){header>#langue{min-height:44px;height:44px;padding:3px}header>#langue .oui{display:none}}</style>
 <script id="deux-langues">/* bouton français / espagnol, et textes de la page */
 {
-  const T = {"La Courte Échelle": "¡Aúpa, enanos!", "On peigne les barbes…": "Peinando las barbas…", "Menu": "Menú", "Vue entière": "Vista completa", "Lancer le dé": "Tirar el dado", "Jouer": "Jugar", "Finir le tour": "Terminar el turno", "Passe le téléphone. Et on ne regarde pas les cartes, on vous voit.": "Pasa el teléfono. Y nada de mirar las cartas, que os vemos.", "Voir mes cartes": "Ver mis cartas", "← Tous les jeux": "← Todos los juegos", "C'est l'histoire de trois nains qui vont à la mine en passant par la grande forêt. Et là, ils tombent sur trois autres nains.": "Esto son tres enanos que van a la mina por el gran bosque. Y de pronto se topan con otros tres enanos.", "En AR": "En RA", "Sur ta vraie table": "En tu mesa de verdad", "Reprendre": "Seguir", "La partie en cours": "La partida en curso", "En ligne": "En línea", "2 à 4 joueurs, chacun pour soi": "De 2 a 4 jugadores, todos contra todos", "Contre Marcel": "Contra Marcel", "Facile, surtout après sa troisième chope": "Fácil, sobre todo tras su tercera jarra", "Contre Mado": "Contra Mado", "Coriace, avec une barbe et un plan": "Dura, con barba y con un plan", "Contre Nino": "Contra Nino", "Rusé, il compte tes cartes et tes bières": "Astuto, cuenta tus cartas y tus cervezas", "À deux, même écran": "A dos, misma pantalla", "On se passe le téléphone, sans tricher": "Os pasáis el teléfono, sin trampas", "Nouvelle version, recharger": "Nueva versión, recargar", "Règles du jeu": "Reglas del juego", "Crédits": "Créditos", "Chacun pour soi. Le premier à faire entrer ses trois nains dans la mine gagne.": "Todos contra todos. Gana quien lleve primero a sus tres enanos a la mina.", "Créer une partie": "Crear partida", "Rejoindre avec le code": "Entrar con el código", "Envoyer le lien": "Enviar enlace", "Commencer": "Empezar", "Retour": "Volver", "Au casque, commence ici puis choisis « Continuer en AR » dans le menu de la partie.": "Con las gafas, empieza aquí y elige « Seguir en RA » en el menú de la partida.", "Pause": "Pausa", "Activer le micro": "Activar el micrófono", "Continuer en AR": "Seguir en RA", "Quitter la partie": "Salir de la partida", "Rejouer": "Jugar otra vez", "Retour à l'accueil": "Volver al inicio", "But :": "Objetivo:", "faire entrer tes trois nains dans la mine avant les autres clans.": "meter a tus tres enanos en la mina antes que los demás clanes.", "Chacun joue pour soi. Les trois chemins du départ sont ouverts à tous les clans, quel que soit leur côté.": "Cada uno juega por su cuenta. Todos los clanes pueden elegir cualquiera de los tres caminos iniciales.", "À ton tour": "En tu turno", "Tu pioches une carte.": "Robas una carta.", "Tu lances le dé.": "Tiras el dado.", "Tu avances un nain de ce nombre de cases, toujours vers la mine. Pour la mine, pas besoin du compte juste.": "Avanzas un enano ese número de casillas, siempre hacia la mina. Para entrar en la mina no hace falta el número exacto.", "Tu peux aussi jouer une carte, avant ou après le dé.": "También puedes jugar una carta, antes o después del dado.", "La seule punition": "El único castigo", "Retour au dernier abri. Ça arrive quand un nain glisse, tombe dans une trappe, prend une boule de neige ou se fait bousculer.": "Vuelta al último refugio. Ocurre cuando un enano resbala, cae en una trampilla, recibe una bola de nieve o lo empujan.", "Les cases": "Las casillas", "Abri.": "Refugio.", "Personne ne peut t'y toucher.": "Ahí nadie puede tocarte.", "Glace.": "Hielo.", "Tu t'y arrêtes, tu glisses. La traverser ne fait rien.": "Si te paras, resbalas. Cruzarlo no hace nada.", "Marais.": "Pantano.", "Tu t'arrêtes net.": "Te paras en seco.", "Grimper": "Subir", "La carte Échelle fait monter un étage en un pas. Si un copain attend déjà sur ta case, au pied de la paroi, il te fait la courte échelle, sans carte.": "La carta Escalera hace subir un piso en un paso. Si un compañero ya espera en tu casilla, al pie de la pared, te aúpa sin necesidad de carta.", "Bousculer": "Empujar", "Tu arrives pile sur un nain adverse ? Il retourne au dernier abri. Une pile résiste à une bousculade ordinaire. Une carte ciblée touche toute la pile. Au dé, choisis un seul nain.": "¿Caes justo sobre un enano rival? Vuelve al último refugio. Una pila resiste un empujón normal. Una carta dirigida afecta a toda la pila. Con el dado, elige un solo enano.", "Pour poser un passage, repère les deux cases de même numéro. La flèche va du départ à l’arrivée.": "Para colocar un paso, busca las dos casillas con el mismo número. La flecha va desde la salida hasta la llegada.", "Les 24 cartes": "Las 24 cartas", "Chaque clan a son propre paquet de 30 cartes. Tous les paquets ont la même composition et sont mélangés séparément. Quand ta pioche est vide, tu repars avec un paquet identique.": "Cada clan tiene su propio mazo de 30 cartas. Todos los mazos tienen la misma composición y se barajan por separado. Cuando se acabe el tuyo, recibirás otro idéntico.", "Une carte qui ne peut plus servir, comme un pont après la rivière, est échangée toute seule au début de ton tour.": "Una carta que ya no puede servir, como un puente después del río, se cambia sola al empezar tu turno.", "Compris": "Entendido", "Plateau de jeu en relief": "Tablero de juego en relieve", "Pioche": "Mazo", "Code à six chiffres": "Código de seis cifras", "Lien de la partie": "Enlace de la partida"}, net = s => s.replace(/\s+/g, ' ').trim();
+  const T = {"La Courte Échelle": "¡Aúpa, enanos!", "On peigne les barbes…": "Peinando las barbas…", "Menu": "Menú", "Vue entière": "Vista completa", "Lancer le dé": "Tirar el dado", "Jouer": "Jugar", "Finir le tour": "Terminar el turno", "Passe le téléphone. Et on ne regarde pas les cartes, on vous voit.": "Pasa el teléfono. Y nada de mirar las cartas, que os vemos.", "Voir mes cartes": "Ver mis cartas", "← Tous les jeux": "← Todos los juegos", "C'est l'histoire de trois nains qui vont à la mine en passant par la grande forêt. Et là, ils tombent sur trois autres nains.": "Esto son tres enanos que van a la mina por el gran bosque. Y de pronto se topan con otros tres enanos.", "En AR": "En RA", "Sur ta vraie table": "En tu mesa de verdad", "Reprendre": "Seguir", "La partie en cours": "La partida en curso", "En ligne": "En línea", "2 à 4 joueurs, chacun pour soi": "De 2 a 4 jugadores, todos contra todos", "Contre Marcel": "Contra Marcel", "Facile, surtout après sa troisième chope": "Fácil, sobre todo tras su tercera jarra", "Contre Mado": "Contra Mado", "Coriace, avec une barbe et un plan": "Dura, con barba y con un plan", "Contre Nino": "Contra Nino", "Rusé, il compte tes cartes et tes bières": "Astuto, cuenta tus cartas y tus cervezas", "À deux, même écran": "A dos, misma pantalla", "On se passe le téléphone, sans tricher": "Os pasáis el teléfono, sin trampas", "Nouvelle version, recharger": "Nueva versión, recargar", "Règles du jeu": "Reglas del juego", "Crédits": "Créditos", "Chacun pour soi. Le premier à faire entrer ses trois nains dans la mine gagne.": "Todos contra todos. Gana quien lleve primero a sus tres enanos a la mina.", "Créer une partie": "Crear partida", "Rejoindre avec le code": "Entrar con el código", "Envoyer le lien": "Enviar enlace", "Commencer": "Empezar", "Retour": "Volver", "Au casque, commence ici puis choisis « Continuer en AR » dans le menu de la partie.": "Con las gafas, empieza aquí y elige « Seguir en RA » en el menú de la partida.", "Pause": "Pausa", "Activer le micro": "Activar el micrófono", "Continuer en AR": "Seguir en RA", "Quitter la partie": "Salir de la partida", "Rejouer": "Jugar otra vez", "Retour à l'accueil": "Volver al inicio", "But :": "Objetivo:", "faire entrer tes trois nains dans la mine avant les autres clans.": "meter a tus tres enanos en la mina antes que los demás clanes.", "Chacun joue pour soi. Les trois chemins du départ sont ouverts à tous les clans, quel que soit leur côté.": "Cada uno juega por su cuenta. Todos los clanes pueden elegir cualquiera de los tres caminos iniciales.", "À ton tour": "En tu turno", "Tu pioches une carte.": "Robas una carta.", "Tu joues une carte si tu peux.": "Juega una carta si puedes.", "Tu lances le dé.": "Tiras el dado.", "Tu avances un nain de ce nombre de cases, toujours vers la mine. Pour la mine, pas besoin du compte juste.": "Avanzas un enano ese número de casillas, siempre hacia la mina. Para entrar en la mina no hace falta el número exacto.", "Le Dé pipé remplace le lancer. Sans carte jouable, lance directement le dé.": "El dado trucado sustituye la tirada. Si no puedes jugar una carta, tira directamente.", "Caméra sur mobile": "Cámara en el móvil", "Glisse un doigt pour tourner, deux pour déplacer la vue. Pince pour zoomer. Vue entière recentre le plateau.": "Desliza un dedo para girar y dos para mover la vista. Pellizca para ajustar el zoom. Vista completa centra el tablero.", "La seule punition": "El único castigo", "Retour au dernier abri. Ça arrive quand un nain glisse, tombe dans une trappe, prend une boule de neige ou se fait bousculer.": "Vuelta al último refugio. Ocurre cuando un enano resbala, cae en una trampilla, recibe una bola de nieve o lo empujan.", "Les cases": "Las casillas", "Abri.": "Refugio.", "Personne ne peut t'y toucher.": "Ahí nadie puede tocarte.", "Glace.": "Hielo.", "Tu t'y arrêtes, tu glisses. La traverser ne fait rien.": "Si te paras, resbalas. Cruzarlo no hace nada.", "Marais.": "Pantano.", "Tu t'arrêtes net.": "Te paras en seco.", "Grimper": "Subir", "La carte Échelle fait monter un étage en un pas. Si un copain attend déjà sur ta case, au pied de la paroi, il te fait la courte échelle, sans carte.": "La carta Escalera hace subir un piso en un paso. Si un compañero ya espera en tu casilla, al pie de la pared, te aúpa sin necesidad de carta.", "Bousculer": "Empujar", "Tu arrives pile sur un nain adverse ? Il retourne au dernier abri. Une pile résiste à une bousculade ordinaire. Une carte ciblée touche toute la pile. Au dé, choisis un seul nain.": "¿Caes justo sobre un enano rival? Vuelve al último refugio. Una pila resiste un empujón normal. Una carta dirigida afecta a toda la pila. Con el dado, elige un solo enano.", "Pour poser un passage, repère les deux cases de même numéro. La flèche va du départ à l’arrivée.": "Para colocar un paso, busca las dos casillas con el mismo número. La flecha va desde la salida hasta la llegada.", "Les 24 cartes": "Las 24 cartas", "Chaque clan a son propre paquet de 30 cartes. Tous les paquets ont la même composition et sont mélangés séparément. Quand ta pioche est vide, tu repars avec un paquet identique.": "Cada clan tiene su propio mazo de 30 cartas. Todos los mazos tienen la misma composición y se barajan por separado. Cuando se acabe el tuyo, recibirás otro idéntico.", "Une carte qui ne peut plus servir, comme un pont après la rivière, est échangée toute seule au début de ton tour.": "Una carta que ya no puede servir, como un puente después del río, se cambia sola al empezar tu turno.", "Compris": "Entendido", "Plateau de jeu en relief": "Tablero de juego en relieve", "Pioche": "Mazo", "Code à six chiffres": "Código de seis cifras", "Lien de la partie": "Enlace de la partida"}, net = s => s.replace(/\s+/g, ' ').trim();
   const mettre = r => {
     const w = document.createTreeWalker(r, 5);
     for (let n = w.nextNode(); n; n = w.nextNode()) {
@@ -172,7 +173,7 @@ body #menu #regles li{margin:9px 0}body #menu #regles i{color:var(--ui-doux)}bod
 </script>
 <script src="https://cdn.jsdelivr.net/npm/babylonjs@9.38.1/babylon.js" integrity="sha384-XfXiVN6DZt3wb36Y5cmq7/BNklkkZPfLx6z/nsqk3MHwiB/bPdnEs6Yagwa9aaEq" crossorigin="anonymous"></script>
 <script>
-const VERSION = +'202701020021';
+const VERSION = +'202701020033';
 // Le sélecteur de langue commun est créé en fin de page.
 addEventListener('DOMContentLoaded', () => {
   const langue = document.getElementById('langue');
@@ -554,7 +555,7 @@ class Voix {
 }
 
 /* RÈGLES de La Courte Échelle. Aucune dépendance à l'affichage.
-   Un tour : on pioche une carte, on lance le dé, on avance un nain d'exactement ce nombre, toujours vers la mine. Une carte jouable, avant ou après le dé.
+   Un tour : on pioche, on joue une carte si possible, on lance le dé, on avance un nain d'exactement ce nombre, toujours vers la mine.
    Une seule punition partout : retour au dernier abri (glace, bousculade, trappe, boule de neige, avalanche).
    État e : t = nains par case ; glace, corde, roc, ronce = cases ; rocJ = qui a posé chaque rocher ; piege = [{k, j}] trappes secrètes ; ech, gal = raccourcis ouverts ;
    garde = nains sous lanterne ; m = mains ; p = pioches par clan ; d = défausse ; j = joueur ; de = résultat (0 = pas lancé) ; joue = carte jouée ; reste = nains à bouger ; mu = nains déjà bougés. */
@@ -591,7 +592,7 @@ const CARTES = {
   trappe: [(EN_ESPAGNOL?"Trampilla":'Trappe'), (EN_ESPAGNOL?"Se coloca en secreto. El próximo enano que se pare en ella vuelve al último refugio.":'Posée en secret. Le prochain nain qui s\'y arrête retourne au dernier abri.'), 3, 'coup', (EN_ESPAGNOL?"Cuidado con el escalón.":'Attention à la marche.')],
   neige: [(EN_ESPAGNOL?"Bola de nieve":'Boule de neige'), (EN_ESPAGNOL?"Devuelve a un enano rival al último refugio.":'Renvoie un nain adverse au dernier abri.'), 2, 'coup', (EN_ESPAGNOL?"Con una piedra dentro es trampa. Hay una.":'Avec un caillou dedans, c\'est de la triche. Il y en a un.')], pied: [(EN_ESPAGNOL?"Palanca":'Pied-de-biche'), (EN_ESPAGNOL?"Desmonta un atajo o un obstáculo.":'Démonte un raccourci ou un obstacle.'), 2, 'coup', (EN_ESPAGNOL?"Pata de cabra. Ninguna cabra ha sufrido daños.":'Aucun pied ni aucune biche maltraités.')],
   passe: [(EN_ESPAGNOL?"Cambiazo":'Passe-passe'), (EN_ESPAGNOL?"Intercambia uno de tus enanos con uno rival, ambos en el bosque o ambos en la montaña.":'Échange un de tes nains avec un adverse, tous deux en forêt ou tous deux en montagne.'), 2, 'coup', (EN_ESPAGNOL?"Nada en las manos, todo en la barba.":'Rien dans les mains, tout dans la barbe.')], avalanche: [(EN_ESPAGNOL?"Avalancha":'Avalanche'), (EN_ESPAGNOL?"Los enanos de una terraza vuelven al último refugio, los tuyos también.":'Les nains d\'une terrasse retournent au dernier abri, les tiens aussi.'), 1, 'coup', (EN_ESPAGNOL?"¡¿Quién ha estornudado?!":'Qui a éternué ?!')],
-  elan: [(EN_ESPAGNOL?"Impulso":'Élan'), (EN_ESPAGNOL?"Suma 2 a tu dado.":'Ajoute 2 à ton dé.'), 5, 'aide', (EN_ESPAGNOL?"Le ha parecido ver una taberna.":'Il a cru voir une taverne.')], relance: [(EN_ESPAGNOL?"Otra tirada":'Relance'), (EN_ESPAGNOL?"Vuelve a tirar tu dado.":'Relance ton dé.'), 3, 'aide', (EN_ESPAGNOL?"La primera no contaba.":'Le premier ne comptait pas.')], pipe: [(EN_ESPAGNOL?"Dado trucado":'Dé pipé'), (EN_ESPAGNOL?"Elige tú mismo el número del dado.":'Choisis toi-même le chiffre du dé.'), 2, 'aide', (EN_ESPAGNOL?"Un dado totalmente honrado, palabra.":'Un dé parfaitement honnête, juré.')],
+  elan: [(EN_ESPAGNOL?"Impulso":'Élan'), (EN_ESPAGNOL?"Suma 2 a tu dado.":'Ajoute 2 à ton dé.'), 5, 'aide', (EN_ESPAGNOL?"Le ha parecido ver una taberna.":'Il a cru voir une taverne.')], relance: [(EN_ESPAGNOL?"Otra tirada":'Relance'), (EN_ESPAGNOL?"Después de tirar, puedes volver a tirar una vez antes de moverte.":'Après ton lancer, tu peux relancer une fois avant de bouger.'), 3, 'aide', (EN_ESPAGNOL?"La primera no contaba.":'Le premier ne comptait pas.')], pipe: [(EN_ESPAGNOL?"Dado trucado":'Dé pipé'), (EN_ESPAGNOL?"Elige tú mismo el número del dado.":'Choisis toi-même le chiffre du dé.'), 2, 'aide', (EN_ESPAGNOL?"Un dado totalmente honrado, palabra.":'Un dé parfaitement honnête, juré.')],
   deux: [(EN_ESPAGNOL?"De dos en dos":'Deux par deux'), (EN_ESPAGNOL?"Avanza dos enanos el mismo número.":'Avance deux nains du même nombre.'), 4, 'aide', (EN_ESPAGNOL?"El primero sabe adónde va. El otro sigue la cerveza.":'Le premier sait où il va. L\'autre suit la bière.')], lanterne: [(EN_ESPAGNOL?"Farol":'Lanterne'), (EN_ESPAGNOL?"Uno de tus enanos es intocable hasta tu próximo turno.":'Un de tes nains est intouchable jusqu\'à ton prochain tour.'), 2, 'aide', (EN_ESPAGNOL?"Luz encendida, pelea prohibida.":'Lumière allumée, bagarre interdite.')],
   vol: [(EN_ESPAGNOL?"Mano larga":'Main leste'), (EN_ESPAGNOL?"Roba una carta al azar a un clan rival.":'Vole une carte au hasard à un clan adverse.'), 2, 'coup', (EN_ESPAGNOL?"Todavía busca su carta. Y su reloj.":'Il cherche encore sa carte. Et sa montre.')], sieste: [(EN_ESPAGNOL?"Siestecita":'Ronflette'), (EN_ESPAGNOL?"Un enano rival duerme durante su próximo turno.":'Un nain adverse dort pendant son prochain tour.'), 2, 'coup', (EN_ESPAGNOL?"Se le oye desde el valle.":'On l\'entend jusqu\'à la vallée.')],
   charge: [(EN_ESPAGNOL?"¡A la carga!":'Charge !'), (EN_ESPAGNOL?"Tu enano empuja a todos los rivales que encuentra a su paso.":'Ton nain bouscule tous les adversaires sur son passage.'), 2, 'coup', (EN_ESPAGNOL?"Apartaos, no sabe frenar.":'Poussez-vous, il ne sait pas freiner.')], flair: [(EN_ESPAGNOL?"Olfato":'Flair'), (EN_ESPAGNOL?"Uno de tus enanos corre al próximo refugio, pero no a la mina.":'Un de tes nains file au prochain abri, mais pas à la mine.'), 4, 'pas', (EN_ESPAGNOL?"Ha olido el guiso.":'Il a senti le ragoût.')],
@@ -660,7 +661,7 @@ function ciblesCarte(e, id, carte) {
   });
 }
 function actions(e, kinds) { // ce qu'on peut faire des cartes en main
-  const L = [], vu = {}, j = e.j; if (e.joue) return L; const tous = Array.from({ length: NB * e.m.length }, (_, i) => i), bouge = e.mu.length > 0;
+  const L = [], vu = {}, j = e.j; if (e.joue || e.de) return L; const tous = Array.from({ length: NB * e.m.length }, (_, i) => i), bouge = e.mu.length > 0;
   const stock = { echelle: e.ech.filter(estEch).length, pont: e.ech.filter(s => !estEch(s)).length,
       galerie: e.gal.length, corde: e.corde.length, rocher: e.roc.length, ronces: e.ronce.length };
   e.m[j].forEach((carte, n) => { if (vu[carte] || (kinds && !kinds.includes(carte))) return; vu[carte] = 1;
@@ -675,12 +676,12 @@ function actions(e, kinds) { // ce qu'on peut faire des cartes en main
     else if (carte === 'passe') { for (const i of tous) if (clanDe(i) === j && touchable(e, i)) for (const q of tous) if (clanDe(q) !== j && touchable(e, q) && enMontagne(caseDe(e, i)) === enMontagne(caseDe(e, q))) plus(caseDe(e, q), { id: q, moi: i }); }
     else if (carte === 'avalanche') TERRASSES.forEach((T, s) => { if (T.some(k => !estSur(k) && e.t[k].some(i => !e.garde.includes(i)))) plus(T[2], { s }); });
     else if (carte === 'elan' || carte === 'deux') { if (!bouge) plus(-1); }
-    else if (carte === 'relance') { if (e.de && !bouge) plus(-1); }
+    else if (carte === 'relance') { if (!bouge) plus(-1); }
     else if (carte === 'pipe') { if (!bouge) for (let v = 1; v <= 6; v++) plus(-1, { v }); }
     else if (carte === 'sieste') { for (const i of tous) if (clanDe(i) !== j && caseDe(e, i) !== MINE && !e.dodo.includes(i)) plus(caseDe(e, i), { id: i }); }
     else if (carte === 'flair') { for (const i of tous) if (clanDe(i) === j && caseDe(e, i) !== MINE && !e.dodo.includes(i)) { const c = versAbri(e, i); if (c) plus(caseDe(e, i), { id: i, b: c[c.length - 1] }); } }
     else if (carte === 'vol') { if (e.m.some((m, i) => i !== j && m.length)) plus(-1); } else if (carte === 'menage') { if (e.m[j].length > 1) plus(-1); } else if (carte === 'cafe') plus(-1);
-    else if (carte === 'charge') { if (!bouge) plus(-1); } else if (carte === 'double') { if (e.de && !bouge) plus(-1); }
+    else if (carte === 'charge') { if (!bouge) plus(-1); } else if (carte === 'double') { if (!bouge) plus(-1); }
     else if (carte === 'lanterne') { for (const i of tous) if (clanDe(i) === j && caseDe(e, i) !== MINE && !estSur(caseDe(e, i))) plus(caseDe(e, i), { id: i }); } });
   return L;
 }
@@ -697,9 +698,24 @@ function trajetValide(e, c) {
   if (!Number.isInteger(c.id) || clanDe(c.id) !== e.j) return;
   return trajets(e, c.id).find(x => x.a === c.a);
 }
+function peutLancer(e) {
+  return e.de ? !!e.relance && !e.mu.length : e.joue || !actions(e).length;
+}
 function jouerCoup(e0, c) {
   const e = copier(e0), E = [], j = e.j;
-  if (c.type === 'de') { e.de = c.v + (e.elan || 0); e.des = c.des; E.push({ de: c.v, des: c.des }); return { e, E }; }
+  if (c.type === 'de') {
+    if (!peutLancer(e)) return { e, E };
+    if (e.de) e.relance = 0;
+    e.de = c.v + (e.elan || 0); e.des = c.des; E.push({ de: c.v, des: c.des });
+    if (e.double) {
+      const ok = c.ok ?? Math.random() < .5;
+      if (ok) e.de *= 2; else e.reste = 0;
+      e.double = 0; e.des = null; e.perdu = ok ? 0 : 1;
+      E.push({ double: ok, total: e.de });
+    }
+    return { e, E };
+  }
+  if (c.type === 'carte' && (e.de || e.joue)) return { e, E };
   if (c.type === 'bouge') { c = trajetValide(e, c); if (!c) return { e, E }; e.reste--; e.mu.push(c.id); mettre(e, c.id, c.a); E.push({ id: c.id, c: c.c, raison: 'marche', hisse: c.hisse }); for (const k of e.charge ? c.c.slice(1) : c.pousse >= 0 ? [c.a] : []) if (!estSur(k)) for (const i of e.t[k].slice()) if (clanDe(i) !== j && !e.garde.includes(i)) tomber(e, i, E, 'pousse'); arriver(e, c.id, E); return { e, E }; }
   e.joue = 1; e.m[j].splice(c.n, 1); const k = c.a, sort = ['echelle', 'pont', 'corde', 'galerie', 'rocher', 'ronces', 'trappe'].includes(c.carte); if (!sort) e.d = [...e.d, c.carte]; // une pièce posée quitte la pioche tant qu'elle est sur le plateau
   switch (c.carte) {
@@ -715,17 +731,17 @@ function jouerCoup(e0, c) {
       for (const id of retour) mettre(e, id, a);
       E.push({ echange: [c.moi, c.id], aller, retour }); break; }
     case 'avalanche': E.push({ avalanche: c.s }); for (const q of TERRASSES[c.s]) if (!estSur(q)) for (const i of e.t[q].slice()) if (!e.garde.includes(i)) tomber(e, i, E, 'avalanche'); break;
-    case 'elan': e.elan = 2; if (e.de) e.de += 2; break; case 'relance': e.de = c.v + (e.elan || 0); e.des = c.des; E.push({ de: c.v, des: c.des }); break; case 'pipe': e.de = c.v; e.des = null; E.push({ choisi: c.v }); break;
+    case 'elan': e.elan = 2; break; case 'relance': e.relance = 1; break; case 'pipe': e.de = c.v; e.des = null; E.push({ choisi: c.v }); break;
     case 'vol': { const victimes = e.m.map((_, i) => i).filter(i => i !== j && e.m[i].length), victime = victimes.length === 1 ? victimes[0] : victimes[Math.floor(Math.random() * victimes.length)], M = e.m[victime], q = Math.random() * M.length | 0, v = M[q]; M.splice(q, 1); e.m[j].push(v); E.push({ vol: v, victime }); break; }
     case 'sieste': for (const id of ciblesCarte(e, c.id, 'sieste')) { e.dodo.push(id); E.push({ dodo: id }); } break; case 'charge': e.charge = 1; break; case 'cafe': e.rejoue = 1; break;
     case 'flair': { const P = versAbri(e, c.id), a = P[P.length - 1]; for (const id of ciblesCarte(e, c.id, 'flair')) { mettre(e, id, a); E.push({ id, c: P, raison: 'marche', flair: 1 }); } break; }
     case 'menage': { const M = e.m[j]; e.d = [...e.d, ...M]; e.m[j] = []; M.forEach(() => tirer(e)); e.menage = 1; break; }
-    case 'double': { const ok = c.ok === undefined ? Math.random() < 0.5 : c.ok; if (ok) e.de *= 2; else e.reste = 0; e.elan = 0; e.des = null; e.perdu = ok ? 0 : 1; E.push({ double: ok, total: e.de }); break; }
+    case 'double': e.double = 1; break;
     case 'deux': e.reste = 2; break; case 'lanterne': for (const id of ciblesCarte(e, c.id, 'lanterne')) { e.garde.push(id); E.push({ garde: id }); } break;
   }
   return { e, E };
 }
-function finTour(e0) { const e = copier(e0), encore = e.rejoue; e.dodo = e.dodo.filter(i => clanDe(i) !== e.j); if (!encore) { e.j = (e.j + 1) % e.m.length; e.garde = e.garde.filter(i => clanDe(i) !== e.j); for (const k of e.roc) if (e.rocJ[k] === e.j) e.d = [...e.d, 'rocher']; e.roc = e.roc.filter(k => e.rocJ[k] !== e.j); } e.de = e.joue = e.elan = e.charge = e.rejoue = e.perdu = e.menage = 0; e.encore = encore ? 1 : 0; e.des = null; e.reste = 1; e.mu = []; return piocher(e); }
+function finTour(e0) { const e = copier(e0), encore = e.rejoue; e.dodo = e.dodo.filter(i => clanDe(i) !== e.j); if (!encore) { e.j = (e.j + 1) % e.m.length; e.garde = e.garde.filter(i => clanDe(i) !== e.j); for (const k of e.roc) if (e.rocJ[k] === e.j) e.d = [...e.d, 'rocher']; e.roc = e.roc.filter(k => e.rocJ[k] !== e.j); } e.relance = e.double = e.de = e.joue = e.elan = e.charge = e.rejoue = e.perdu = e.menage = 0; e.encore = encore ? 1 : 0; e.des = null; e.reste = 1; e.mu = []; return piocher(e); }
 
 /* ---------- bots ---------- */
 function reste(e) { const D = Array(NC).fill(-1); D[MINE] = 0; const f = k => { if (D[k] >= 0) return D[k]; let m = 99; for (const [v] of suivantes(e, k, false)) m = Math.min(m, f(v) + 1 + (e.roc.includes(v) ? 2 : freine(e, v) ? 1.6 : 0)); return D[k] = m; }; for (let k = 0; k < NC; k++) f(k); return D; }
@@ -735,16 +751,26 @@ function note(e, j) {
   for (const q of e.piege) v += (q.j === j ? 1 : -1) * 1.1; for (const i of e.dodo) v += clanDe(i) === j ? -2 : 2; return v + e.m[j].length * 0.9 - e.m[autre(j)].length * 0.6 + (e.rejoue ? 4.5 : 0) + (e.menage ? 0.95 : 0);
 }
 const sansSecret = (e, j) => { const x = copier(e); x.piege = x.piege.filter(q => q.j === j); x.m[autre(j)] = x.m[autre(j)].map(c => c === 'casque' ? 'elan' : c); return x; };
-function choisirBot(e0, niveau) { // appelé après le dé ; rend la suite de coups
-  const j = e0.j, e = sansSecret(e0, j), flou = [9, 3.6, 0.05][niveau], L = [], ajoute = (s, x) => L.push({ s, e: x, v: note(x, j) + Math.random() * flou });
-  const bouges = x => { const R = []; for (let i = j * NB; i < (j + 1) * NB; i++) for (const c of trajets(x, i)) R.push(c); return R; }, AV = ['echelle', 'pont', 'galerie', 'corde', 'neige', 'pied', 'passe', 'avalanche', 'elan', 'pipe', 'deux', 'charge', 'flair'], AP = Object.keys(CARTES).filter(k => !['elan', 'pipe', 'deux', 'relance', 'charge', 'double', 'casque'].includes(k));
-  const B = bouges(e).map(b => { const x = jouerCoup(e, b).e; return { b, x, v: note(x, j) }; }).sort((a, b) => b.v - a.v); for (const o of B) ajoute([o.b], o.x); if (!B.length) ajoute([], e);
-  if (niveau || Math.random() < 0.6) { for (const o of (B.length ? B.slice(0, 5) : [{ x: e }])) if (gagnant(o.x) < 0) for (const a of actions(o.x, AP)) ajoute(o.b ? [o.b, a] : [a], jouerCoup(o.x, a).e);
-    for (const a of actions(e, AV)) { const x = jouerCoup(e, a).e; if (a.carte === 'deux') { for (const o of bouges(x)) { const y = jouerCoup(x, o).e; let b = null; for (const q of bouges(y)) { const z = jouerCoup(y, q).e, v = note(z, j); if (!b || v > b.v) b = { q, z, v }; } if (b) ajoute([a, o, b.q], b.z); } } else for (const b of bouges(x)) ajoute([a, b], jouerCoup(x, b).e); }
-    const rel = actions(e, ['relance'])[0]; if (rel && B.length) { let s = 0; for (const v of [1, 2, 3, 4, 5, 6]) { const x = jouerCoup(e, { ...rel, v }).e; s += Math.max(...bouges(x).map(b => note(jouerCoup(x, b).e, j)), -99); } L.push({ s: [rel], e, v: s / 6 + Math.random() * flou, rel: 1 }); } }
-  { const q = actions(e, ['double'])[0]; if (q && B.length) { const x = jouerCoup(e, { ...q, ok: true }).e; L.push({ s: [q], e, v: 0.5 * Math.max(...bouges(x).map(b => note(jouerCoup(x, b).e, j)), -99) + 0.5 * note(jouerCoup(e, { ...q, ok: false }).e, j) + Math.random() * flou, rel: 1 }); } }
+// Le bot choisit sans connaître le futur résultat du dé.
+function carteBot(e0, niveau) {
+  const e = sansSecret(e0, e0.j), flou = [9,3.6,.05][niveau];
+  let meilleur = -Infinity, choix;
+  for (const c of actions(e)) {
+    const bonus = { elan:2, deux:3, pipe:c.v, relance:1, charge:1 }[c.carte] || 0;
+    const v = note(jouerCoup(e,c).e,e.j) + bonus + Math.random()*flou;
+    if (v > meilleur) { meilleur = v; choix = c; }
+  }
+  return choix;
+}
+function choisirBot(e0, niveau) {
+  const j = e0.j, e = sansSecret(e0, j), flou = [9, 3.6, 0.05][niveau], L = [];
+  for (let i = j * NB; i < (j + 1) * NB; i++) for (const c of trajets(e,i)) {
+    const x = jouerCoup(e,c).e;
+    L.push({ s:[c], e:x, v:note(x,j)+Math.random()*flou });
+  }
+  if (!L.length) return [];
   L.sort((a, b) => b.v - a.v); if (niveau < 2) return L[0].s;
-  let b = null; for (const o of L.slice(0, 8)) { if (gagnant(o.e) >= 0 || o.rel || o.e.rejoue) o.w = o.v; else { let s = 0; const y = finTour(o.e); for (const v of [1, 2, 3, 4, 5, 6]) { y.de = v; let q = note(y, j); for (let i = y.j * NB; i < (y.j + 1) * NB; i++) for (const c of trajets(y, i)) q = Math.min(q, note(jouerCoup(y, c).e, j)); s += q; } o.w = s / 6 * 0.7 + o.v * 0.3 + 1; } if (!b || o.w > b.w) b = o; } return b.s;
+  let b = null; for (const o of L.slice(0, 8)) { if (gagnant(o.e) >= 0 || o.e.rejoue) o.w = o.v; else { let s = 0; const y = finTour(o.e); for (const v of [1, 2, 3, 4, 5, 6]) { y.de = v; let q = note(y, j); for (let i = y.j * NB; i < (y.j + 1) * NB; i++) for (const c of trajets(y, i)) q = Math.min(q, note(jouerCoup(y, c).e, j)); s += q; } o.w = s / 6 * 0.7 + o.v * 0.3 + 1; } if (!b || o.w > b.w) b = o; } return b.s;
 }
 
 /* BRIQUES COMMUNES, copiées du dépôt echecs (decor.js, animaux.js, _env.js). Reporter les changements. */
@@ -1260,7 +1286,7 @@ function MenuCasque(o) {
 
 /* Le salon attribue les sièges. Les clans restent fixes jusqu'à la fin.
    L'hôte arbitre chaque demande, tire les cartes et lance le dé. */
-const PROTO = 2, COULEURS = [(EN_ESPAGNOL?"Rojo":'Rouge'), (EN_ESPAGNOL?"Azul":'Bleu'), (EN_ESPAGNOL?"Verde":'Vert'), (EN_ESPAGNOL?"Oro":'Or')];
+const PROTO = 3, COULEURS = [(EN_ESPAGNOL?"Rojo":'Rouge'), (EN_ESPAGNOL?"Azul":'Bleu'), (EN_ESPAGNOL?"Verde":'Vert'), (EN_ESPAGNOL?"Oro":'Or')];
 class SalonMine extends Net {
   message(p, m) {
     // Une demande peut contenir la position d'une trappe. Ne jamais la relayer.
@@ -1281,12 +1307,12 @@ function arbitrer(e, c) {
     return;
   }
   let coup;
-  if (c.type === 'de' && !e.de) coup = { type: 'de', ...lanceDes() };
+  if (c.type === 'de' && peutLancer(e)) coup = { type: 'de', ...lanceDes() };
   if (c.type === 'bouge') coup = mouvements.find(x => x.id === c.id && x.a === c.a);
   if (c.type === 'carte' && Number.isInteger(c.n)) {
     const carte = e.m[e.j][c.n];
     const x = actions(e).find(x => x.carte === carte && ['a','id','moi','s','v'].every(k => x[k] === c[k]));
-    if (x) coup = { ...x, n: c.n, ...(carte === 'relance' ? lanceDes() : {}) };
+    if (x) coup = { ...x, n: c.n };
   }
   if (coup) return { coup, ...jouerCoup(e, coup) };
 }
@@ -1421,7 +1447,7 @@ function partieEnLigne(ui) {
   return { moi, libre, demander, quitter, reprendre, salon, coupure, attente: () => attente };
 }
 
-/* PARTIE : on pioche, on lance le dé, on avance un nain, et on peut jouer une carte. Choix sur le plateau, mouvements, caméra, menus. */
+/* PARTIE : on pioche, on joue une carte, on lance le dé puis on avance un nain. Choix sur le plateau, mouvements, caméra, menus. */
 const $ = i => document.getElementById(i), attendre = ms => new Promise(r => setTimeout(r, ms)), hasard = a => a[Math.random() * a.length | 0];
 const NOMS = ['Thorgnole', 'Brunehache', 'Grosbidon', 'Barbarouf', 'Enclumette', 'Chopine', 'Bûchefer', 'Mousse', 'Bock', 'Pépitor', 'Ambre', 'Brioche'], CLANS = [(EN_ESPAGNOL?"Los Narizotas Rojas":'Les Rouges-Trognes'), (EN_ESPAGNOL?"Los Azules de Auvernia":'Les Bleus-d\'Auvergne')], COURT = [(EN_ESPAGNOL?"Narizotas Rojas":'Rouges-Trognes'), (EN_ESPAGNOL?"Azules de Auvernia":'Bleus-d\'Auvergne')], BOTS = ['Marcel', 'Mado', 'Nino'];
 const VERS = { [ID.camp]: (EN_ESPAGNOL?"al campamento":'au camp'), [ID.cab]: (EN_ESPAGNOL?"a la cabaña":'à la cabane'), [ID.g]: (EN_ESPAGNOL?"al claro":'à la clairière'), [ID.f]: (EN_ESPAGNOL?"al pie de la montaña":'au pied de la montagne'), [ID.v]: (EN_ESPAGNOL?"al primer collado":'au premier col'), [ID.k]: (EN_ESPAGNOL?"a la cornisa":'à la corniche'), [ID.p]: (EN_ESPAGNOL?"al último refugio":'au dernier refuge') }, UNE = { echelle: (EN_ESPAGNOL?"la escalera":'l\'échelle'), pont: (EN_ESPAGNOL?"el puente":'le pont'), rocher: (EN_ESPAGNOL?"la roca":'le rocher'), ronces: (EN_ESPAGNOL?"las zarzas":'les ronces'), galerie: (EN_ESPAGNOL?"el túnel":'la galerie') };
@@ -1447,7 +1473,8 @@ function demarrer() {
   const poser = c => { cam.alpha = c.a; cam.beta = c.b; cam.radius = c.r; cam.setTarget(c.T.clone(), false, false, true); cam.targetScreenOffset.set(-c.ox, c.oy); };
   const lireCam = () => ({ a: cam.alpha, b: cam.beta, r: cam.radius, T: cam.target.clone(), ox: -cam.targetScreenOffset.x, oy: cam.targetScreenOffset.y });
   let AR = null; const enAR = () => !!AR && AR.on;
-  const voler = (c, ms) => { if (enAR()) return Promise.resolve(); const d = lireCam(), m = (a, b, u) => a + (b - a) * u; cam.inertialAlphaOffset = cam.inertialBetaOffset = cam.inertialRadiusOffset = 0; return anime(ms, u => { u = doux(u); poser({ a: m(d.a, c.a, u), b: m(d.b, c.b, u), r: m(d.r, c.r, u), T: B.Vector3.Lerp(d.T, c.T, u), ox: m(d.ox, c.ox, u), oy: m(d.oy, c.oy, u) }); }); };
+  let numeroVol = 0;
+  const voler = (c, ms) => { if (enAR()) return Promise.resolve(); const d = lireCam(), m = (a, b, u) => a + (b - a) * u; cam.inertialAlphaOffset = cam.inertialBetaOffset = cam.inertialRadiusOffset = 0; const vol = ++numeroVol; return anime(ms, u => { if (vol !== numeroVol) return; u = doux(u); poser({ a: m(d.a, c.a, u), b: m(d.b, c.b, u), r: m(d.r, c.r, u), T: B.Vector3.Lerp(d.T, c.T, u), ox: m(d.ox, c.ox, u), oy: m(d.oy, c.oy, u) }); }); };
   const recadrer = (ms = 0) => { if (enAR()) return Promise.resolve(); touche = false; $('entier').hidden = true; const c = vueEntiere(); return ms ? voler(c, ms) : (poser(c), Promise.resolve()); };
   /* ---------- état ---------- */
   let G = null, choix = null, coup = null, occupe = false, serie = 0; // choix : { type: 'nain', id } | { type: 'carte', n, moi }
@@ -1524,7 +1551,7 @@ function demarrer() {
     if (coup && coup.c) { let q = 0; for (let i = 0; i + 1 < coup.c.length; i++) { const A = POS[coup.c[i]], Z = POS[coup.c[i + 1]]; for (const t of [0.3, 0.5, 0.7]) { const p = P.pts[q++]; if (!p) break; const x = A[0] + (Z[0] - A[0]) * t, z = A[1] + (Z[1] - A[1]) * t; p.position.set(x, Math.max(hauteur(x, z), Math.min(A[2], Z[2])) + 0.006, z); p.isVisible = true; } } } }
   const routeRepli = (k, r) => { const c = [k]; while (c[c.length - 1] !== r && AVANT[c[c.length - 1]] >= 0) c.push(AVANT[c[c.length - 1]]); return c; };
   let neuve = -1, pensee = '', apercu = false, montree = '';
-  function main() { const j = enLigne() ? ligne.moi() : estBot() ? 0 : G.e.j, inactif = occupe || estBot(), M = inactif ? null : possibles(), C = G.e.m[j], m = (C.length - 1) / 2; $('main').innerHTML = C.map((k, i) => { const vide = !inactif && k !== 'casque' && !M.A.some(c => c.carte === k); return `<button data-i="${i}" data-k="${k}" style="--r:${(i - m) * 4}deg;--y:${(i - m) * (i - m) * 3}px" class="${choix && choix.n === i ? 'prise' : ''}${vide ? ' vide' : ''}${neuve === i && !inactif ? ' neuve' : ''}" aria-label="${CARTES[k][0]}. ${CARTES[k][1]}">${htmlCarte(k)}</button>`; }).join(''); $('main').classList.toggle('attente', inactif); $('main').style.setProperty('--n', Math.max(4, C.length)); }
+  function main() { const j = enLigne() ? ligne.moi() : estBot() ? 0 : G.e.j, inactif = occupe || estBot() || G.e.joue || G.e.de, M = inactif ? null : possibles(), C = G.e.m[j], m = (C.length - 1) / 2; $('main').innerHTML = C.map((k, i) => { const vide = !inactif && k !== 'casque' && !M.A.some(c => c.carte === k); return `<button data-i="${i}" data-k="${k}" style="--r:${(i - m) * 4}deg;--y:${(i - m) * (i - m) * 3}px" class="${choix && choix.n === i ? 'prise' : ''}${vide ? ' vide' : ''}${neuve === i && !inactif ? ' neuve' : ''}" aria-label="${CARTES[k][0]}. ${CARTES[k][1]}">${htmlCarte(k)}</button>`; }).join(''); $('main').classList.toggle('attente', inactif); $('main').style.setProperty('--n', Math.max(4, C.length)); }
   function phrase(c) {
     const noms = id => ciblesCarte(G.e, id, c.carte).map(i => NOMS[i]).join(', ');
     const groupe = c.type === 'carte' && c.id >= 0 && ciblesCarte(G.e, c.id, c.carte).length > 1;
@@ -1534,13 +1561,22 @@ function demarrer() {
       case 'avalanche': { const L = TERRASSES[c.s].filter(k => !estSur(k)).flatMap(k => G.e.t[k]).filter(i => !G.e.garde.includes(i)); return (EN_ESPAGNOL?`La avalancha arrastra a ${L.map(i => NOMS[i]).join(', ')}.`:`L'avalanche emporte ${L.map(i => NOMS[i]).join(', ')}.`); } case 'sieste': return groupe ? (EN_ESPAGNOL?`${N} dormirán el próximo turno.`:`${N} dormiront au prochain tour.`) : (EN_ESPAGNOL?`${N} roncará durante todo su próximo turno.`:`${N} va ronfler pendant tout son prochain tour.`); case 'flair': return groupe ? (EN_ESPAGNOL?`${N} corren ${VERS[c.b]}.`:`${N} filent ${VERS[c.b]}.`) : (EN_ESPAGNOL?`${N} corre ${VERS[c.b]}.`:`${N} file ${VERS[c.b]}.`); case 'lanterne': return (EN_ESPAGNOL?`Nadie podrá tocar a ${N} hasta tu próximo turno.`:`Personne ne pourra toucher ${N} jusqu'à ton prochain tour.`); default: return CARTES[c.carte][1]; }
     const fin = VERS[REPLI(c.a)], tun = c.c.some((k, q) => q && k < NC && c.c[q - 1] < NC && !CASES[c.c[q - 1]].suite.includes(k)), par = c.hisse ? (EN_ESPAGNOL?"¡Aúpa! ":'Courte échelle ! ') : tun ? (EN_ESPAGNOL?"¡Por el túnel! ":'Par le tunnel ! ') : ''; if (c.a === MINE) return (EN_ESPAGNOL?`${par}¡${N} entra en la mina!`:`${par}${N} entre dans la mine !`); if (c.glisse) return (EN_ESPAGNOL?`${par}¡Resbala! ${N} volverá ${fin}.`:`${par}Ça glisse ! ${N} retournera ${fin}.`); if (c.pousse >= 0) return (EN_ESPAGNOL?`${par}${N} empuja a ${NOMS[c.pousse]}, que vuelve ${fin}.`:`${par}${N} bouscule ${NOMS[c.pousse]}, qui retourne ${fin}.`); if (freine(G.e, c.a) && c.pas < G.e.de) return (EN_ESPAGNOL?`${par}${N} se para en seco ${CASES[c.a].type === 'marais' ? "en el pantano" : "en las zarzas"}.`:`${par}${N} s'arrête net ${CASES[c.a].type === 'marais' ? (EN_ESPAGNOL?"en el pantano":'dans le marais') : (EN_ESPAGNOL?"en las zarzas":'dans les ronces')}.`); return estSur(c.a) ? (EN_ESPAGNOL?`${par}${N} se pone a salvo.`:`${par}${N} se met à l'abri.`) : (EN_ESPAGNOL?`${par}${N} avanza hasta aquí.`:`${par}${N} avance jusqu'ici.`); }
   function conseil() { const t = $('conseil'), b = $('jouer'), l = $('lancer'), f = $('finir'), c6 = $('chiffres'), d = $('deJ'); b.hidden = l.hidden = f.hidden = c6.hidden = true; const e = G.e; d.hidden = !e.de; if (e.de) d.innerHTML = desHtml(e); if (occupe) return; if (estBot()) { t.textContent = !enLigne() ? pensee : ligne.coupure() ? (EN_ESPAGNOL?"Reconectando…":'Reconnexion…') : ligne.attente() ? (EN_ESPAGNOL?"Esperando…":'En attente…') : (EN_ESPAGNOL?"Turno del clan ":'Au tour du clan ') + COULEURS[e.j]; return; }
+    l.textContent = e.de ? (EN_ESPAGNOL?"Volver a tirar":'Relancer') : (EN_ESPAGNOL?"Tirar el dado":'Lancer le dé');
+    l.hidden = !peutLancer(e) || !!(e.de && choix);
     const M = possibles(), bouge = miens().some(i => M.B[i].length), cartes = M.A.length > 0, C = e.m[e.j];
-    if (coup) { t.textContent = (bouts(coup) ? (EN_ESPAGNOL?"Paso ":'Passage ') + (1 + options().findIndex(o => o.a === coup.a)) + ' · ' : '') + phrase(coup); b.textContent = coup.type === 'bouge' ? (coup.hisse ? (EN_ESPAGNOL?"Aupar":'Hisser') : (EN_ESPAGNOL?"Avanzar":'Avancer')) : { neige: (EN_ESPAGNOL?"Lanzar":'Lancer'), pied: (EN_ESPAGNOL?"Desmontar":'Démonter'), passe: (EN_ESPAGNOL?"Intercambiar":'Échanger'), avalanche: (EN_ESPAGNOL?"Provocar":'Déclencher'), relance: (EN_ESPAGNOL?"Volver a tirar":'Relancer'), elan: (EN_ESPAGNOL?"Tomar impulso":'Prendre l\'élan'), deux: (EN_ESPAGNOL?"Adelante":'En avant'), lanterne: (EN_ESPAGNOL?"Encender":'Allumer'), galerie: (EN_ESPAGNOL?"Abrir":'Ouvrir'), sieste: (EN_ESPAGNOL?"Dormir":'Endormir'), flair: (EN_ESPAGNOL?"Correr":'Filer'), vol: (EN_ESPAGNOL?"Robar":'Voler'), charge: (EN_ESPAGNOL?"Cargar":'Charger'), cafe: (EN_ESPAGNOL?"Beber":'Boire'), menage: (EN_ESPAGNOL?"Tirar todo":'Tout jeter'), double: (EN_ESPAGNOL?"Probar suerte":'Tenter') }[coup.carte] || (EN_ESPAGNOL?"Colocar":'Poser'); b.hidden = false; return; }
+    if (coup) { t.textContent = (bouts(coup) ? (EN_ESPAGNOL?"Paso ":'Passage ') + (1 + options().findIndex(o => o.a === coup.a)) + ' · ' : '') + phrase(coup); b.textContent = coup.type === 'bouge' ? (coup.hisse ? (EN_ESPAGNOL?"Aupar":'Hisser') : (EN_ESPAGNOL?"Avanzar":'Avancer')) : { neige: (EN_ESPAGNOL?"Lanzar":'Lancer'), pied: (EN_ESPAGNOL?"Desmontar":'Démonter'), passe: (EN_ESPAGNOL?"Intercambiar":'Échanger'), avalanche: (EN_ESPAGNOL?"Provocar":'Déclencher'), relance: (EN_ESPAGNOL?"Jugar":'Jouer'), elan: (EN_ESPAGNOL?"Tomar impulso":'Prendre l\'élan'), deux: (EN_ESPAGNOL?"Adelante":'En avant'), lanterne: (EN_ESPAGNOL?"Encender":'Allumer'), galerie: (EN_ESPAGNOL?"Abrir":'Ouvrir'), sieste: (EN_ESPAGNOL?"Dormir":'Endormir'), flair: (EN_ESPAGNOL?"Correr":'Filer'), vol: (EN_ESPAGNOL?"Robar":'Voler'), charge: (EN_ESPAGNOL?"Cargar":'Charger'), cafe: (EN_ESPAGNOL?"Beber":'Boire'), menage: (EN_ESPAGNOL?"Tirar todo":'Tout jeter'), double: (EN_ESPAGNOL?"Probar suerte":'Tenter') }[coup.carte] || (EN_ESPAGNOL?"Colocar":'Poser'); b.hidden = false; return; }
     if (choix) { if (choix.type === 'nain') { t.textContent = (EN_ESPAGNOL?`¿Adónde va ${NOMS[choix.id]}? Toca una casilla.${options().some(c => c.glisse || c.pousse >= 0) ? " En rojo, se resbala o se empuja." : ''}`:`Où va ${NOMS[choix.id]} ? Touche une case.${options().some(c => c.glisse || c.pousse >= 0) ? (EN_ESPAGNOL?" En rojo, se resbala o se empuja.":' En rouge, ça glisse ou ça bouscule.') : ''}`); return; } const k = C[choix.n], O = options(); if (k === 'pipe' && O.length) { t.textContent = (EN_ESPAGNOL?"¿Qué número quieres?":'Quel chiffre veux-tu ?'); c6.hidden = false; return; }
       if (O.length && bouts(O[0])) { t.textContent = (EN_ESPAGNOL?"Mismo número, mismo paso. La flecha indica el sentido.":'Même numéro, même passage. La flèche indique le sens.'); return; }
-      t.textContent = CARTES[k][1] + (enAttenteMoi() && O.length ? (EN_ESPAGNOL?" Toca primero tu enano.":' Touche d\'abord ton nain.') : O.length ? (EN_ESPAGNOL?" Toca un círculo.":' Touche un cercle.') : k === 'casque' ? '' : e.joue ? (EN_ESPAGNOL?" Ya has jugado una carta.":' Tu as déjà joué une carte.') : (k === 'relance' || k === 'double') && !e.de ? (EN_ESPAGNOL?" Se juega después del dado.":' À jouer après le dé.') : ['elan', 'deux', 'relance', 'pipe', 'double', 'charge'].includes(k) ? (EN_ESPAGNOL?" Se juega antes de avanzar.":' À jouer avant d\'avancer.') : (EN_ESPAGNOL?" Por ahora no sirve de nada.":' Rien à faire avec, pour l\'instant.')); if (!O.length && !e.de) l.hidden = false; return; }
-    if (!e.de) { l.hidden = false; t.textContent = e.pioche && !e.joue ? (EN_ESPAGNOL?`Has robado ${CARTES[e.pioche][0]}. Tira el dado, o juega antes una carta.`:`Tu as pioché ${CARTES[e.pioche][0]}. Lance le dé, ou joue une carte d'abord.`) : (EN_ESPAGNOL?"Tira el dado.":'Lance le dé.'); return; }
-    f.hidden = bouge && !e.mu.length; t.textContent = bouge ? `${e.mu.length ? (EN_ESPAGNOL?"Queda un enano por avanzar":'Encore un nain à avancer') : (EN_ESPAGNOL?`Avanza un enano ${e.de} casilla${e.de > 1 ? 's' : ''}${e.elan ? ` (${e.de - e.elan} + ${e.elan})` : ''}`:`Avance un nain de ${e.de} case${e.de > 1 ? 's' : ''}${e.elan ? ` (${e.de - e.elan} + ${e.elan})` : ''}`)}.${cartes ? (EN_ESPAGNOL?" También puedes jugar una carta.":' Tu peux aussi jouer une carte.') : ''}` : e.mu.length ? (EN_ESPAGNOL?"Todavía puedes jugar una carta.":'Tu peux encore jouer une carte.') : e.perdu ? (EN_ESPAGNOL?"¡Fallo! Nadie se mueve en este turno.":'Raté ! Personne ne bouge ce tour-ci.') : (EN_ESPAGNOL?"Ningún enano puede avanzar.":'Aucun nain ne peut avancer.'); }
+      t.textContent = CARTES[k][1] + (enAttenteMoi() && O.length ? (EN_ESPAGNOL?" Toca primero tu enano.":' Touche d\'abord ton nain.') : O.length ? (EN_ESPAGNOL?" Toca un círculo.":' Touche un cercle.') : k === 'casque' ? '' : e.de || e.joue ? (EN_ESPAGNOL?" Espera tu próximo turno.":' Attends ton prochain tour.') : (EN_ESPAGNOL?" No hay objetivos disponibles.":' Aucune cible disponible.')); return; }
+    if (!e.de) {
+      t.textContent = cartes ? (EN_ESPAGNOL?"Juega una carta antes de tirar el dado.":'Joue une carte avant de lancer le dé.') : e.joue ? (EN_ESPAGNOL?"Tira el dado.":'Lance le dé.') : (EN_ESPAGNOL?"No hay cartas disponibles. Tira el dado.":'Aucune carte jouable. Lance le dé.');
+      return;
+    }
+    f.hidden = bouge && !e.mu.length;
+    t.textContent = !l.hidden ? (EN_ESPAGNOL?"Vuelve a tirar una vez o conserva el resultado.":'Relance une fois ou garde ton résultat.') :
+      bouge ? (e.mu.length ? (EN_ESPAGNOL?"Te queda un enano por mover.":'Encore un nain à avancer.') : (EN_ESPAGNOL?`Avanza un enano ${e.de} casilla${e.de > 1 ? 's' : ''}${e.elan ? ` (${e.de - e.elan} + ${e.elan})` : ''}.`:`Avance un nain de ${e.de} case${e.de > 1 ? 's' : ''}${e.elan ? ` (${e.de - e.elan} + ${e.elan})` : ''}.`)) :
+      e.mu.length ? (EN_ESPAGNOL?"Movimiento terminado.":'Déplacement terminé.') : e.perdu ? (EN_ESPAGNOL?"¡Fallo! Nadie se mueve en este turno.":'Raté ! Personne ne bouge ce tour-ci.') : (EN_ESPAGNOL?"Ningún enano puede avanzar.":'Aucun nain ne peut avancer.');
+  }
   function rafraichir() { scores(); main(); conseil(); reperes(); }
   // la caméra s'approche du nain choisi et de ses arrivées
   function approcher() { if (touche || !choix) return; const passages = options().flatMap(c => bouts(c) || []);
@@ -1550,7 +1586,7 @@ function demarrer() {
       return voler({ ...v, r:v.r*z, T:centre, ox:v.ox*z, oy:v.oy*z }, 380);
     }
     const O = options().filter(c => c.a >= 0 && c.a < NC), I = choix.type === 'nain' ? [caseDe(G.e, choix.id)] : []; if (choix.type !== 'nain' || !O.length) return void recadrer(320); const K = [...I, ...O.map(c => c.a)].map(k => POS[k]), X = K.map(p => p[0]), Z = K.map(p => p[1]), mi = a => (Math.min(...a) + Math.max(...a)) / 2, dx = Math.max(...X) - Math.min(...X), dz = Math.max(...Z) - Math.min(...Z), v = vueEntiere(), z = clamp(Math.max((dx + 0.13) / 0.62, (dz + 0.20) / 0.80), 0.46, 1), k = clamp((1 - z) / 0.5, 0, 1), y = mi(K.map(p => p[2])); voler({ ...v, r: v.r * z, T: B.Vector3.Lerp(v.T, V(mi(X), y + 0.01, mi(Z)), k), ox: v.ox * z, oy: v.oy * z }, 380); }
-  function choisir(c) { if (!G || occupe || estBot()) return; const meme = choix && c && choix.type === c.type && choix.id === c.id && choix.n === c.n && c.moi === undefined; choix = meme ? null : c; coup = null; neuve = -1; if (choix && choix.type === 'carte') { if (c.moi === undefined) Sons.carte(); else Sons.clic(); const k = G.e.m[G.e.j][choix.n]; if (enAttenteMoi()) { const I = new Set(options().map(o => o.moi)); if (I.size === 1) choix.moi = [...I][0]; } if (!enAttenteMoi() && k !== 'pipe') { const O = options(); if (O.length === 1) coup = O[0]; } } else { Sons.clic(); if (choix) { const O = options(); if (O.length === 1) coup = O[0]; } } rafraichir(); if (choix) approcher(); else if (!touche) recadrer(320); }
+  function choisir(c) { if (!G || occupe || estBot() || (c?.type === 'carte' && (G.e.de || G.e.joue))) return; const meme = choix && c && choix.type === c.type && choix.id === c.id && choix.n === c.n && c.moi === undefined; choix = meme ? null : c; coup = null; neuve = -1; if (choix && choix.type === 'carte') { if (c.moi === undefined) Sons.carte(); else Sons.clic(); const k = G.e.m[G.e.j][choix.n]; if (enAttenteMoi()) { const I = new Set(options().map(o => o.moi)); if (I.size === 1) choix.moi = [...I][0]; } if (!enAttenteMoi() && k !== 'pipe') { const O = options(); if (O.length === 1) coup = O[0]; } } else { Sons.clic(); if (choix) { const O = options(); if (O.length === 1) coup = O[0]; } } rafraichir(); if (choix) approcher(); else if (!touche) recadrer(320); }
   /* toucher le plateau : le repère le plus proche du doigt */
   const ecran = v => { const w = moteur.getRenderWidth(), h = moteur.getRenderHeight(), p = B.Vector3.Project(v, B.Matrix.Identity(), scene.getTransformMatrix(), cam.viewport.toGlobal(w, h)); return [p.x * toile.clientWidth / w, p.y * toile.clientHeight / h]; };
   // Même volume de sélection au doigt, au rayon et en prise directe.
@@ -1590,6 +1626,65 @@ function demarrer() {
   function survoler(b) { const c = b && b.c; if (c) { if (apercu && coup === c) return; if (coup && !apercu) return; coup = c; apercu = true; } else { if (!apercu) return; coup = null; apercu = false; } if (!occupe && G) { conseil(); reperes(); } }
   function toucherPlateau(x, y) { if (!G || occupe || estBot()) return; const C = candidats();
     let m = 40, b = null; for (const o of C) { const [X, Y] = ecran(o.v), d = Math.hypot(X - x, Y - y); if (d < m) { m = d; b = o; } } if (b) return prendre(b); if (choix && choix.type !== 'carte') { choix = coup = null; rafraichir(); if (!touche) recadrer(320); } else if (coup && options().length > 1) { coup = null; rafraichir(); } }
+  // Sur écran tactile, distinguer le tap des gestes de caméra dès le départ.
+  const doigts = new Map();
+  let geste = null;
+  function mesurer() {
+    const [a,b] = doigts.values();
+    return b ? { x:(a.x+b.x)/2, y:(a.y+b.y)/2, d:Math.hypot(a.x-b.x,a.y-b.y) } : a;
+  }
+  function pointerMobile(e) {
+    if (e.pointerType !== 'touch') return;
+    const id = e.pointerId, p = { x:e.clientX, y:e.clientY };
+    if (e.type === 'pointerdown') {
+      if (!G || enAR() || !$('menu').hidden) return;
+      e.stopImmediatePropagation();
+      toile.setPointerCapture(id);
+      doigts.set(id,p);
+      if (doigts.size === 1) geste = { ...p, t:e.timeStamp, tap:true };
+      else {
+        geste.tap = false;
+        geste.depart = mesurer(); geste.vue = lireCam();
+      }
+      return;
+    }
+    if (!doigts.has(id)) return;
+    e.stopImmediatePropagation();
+    if (e.type !== 'pointermove') {
+      doigts.delete(id);
+      if (doigts.size === 2) { geste.depart = mesurer(); geste.vue = lireCam(); }
+      if (e.type === 'pointerup' && geste.tap && e.timeStamp-geste.t < 600 &&
+          Math.hypot(p.x-geste.x,p.y-geste.y) < 14 && G && !enAR() && $('menu').hidden)
+        toucherPlateau(p.x,p.y);
+      if (!doigts.size) geste = null;
+      return;
+    }
+    const avant = doigts.size === 2 ? geste.depart : mesurer();
+    doigts.set(id,p);
+    if (doigts.size > 2 || !G || enAR() || !$('menu').hidden) return;
+    if (geste.tap && Math.hypot(p.x-geste.x,p.y-geste.y) < 14) return;
+    geste.tap = false; numeroVol++;
+    touche = true; $('entier').hidden = false;
+    const apres = mesurer(), dx = apres.x-avant.x, dy = apres.y-avant.y;
+    // Référence commune aux deux doigts, même si leurs événements arrivent séparément.
+    const c = doigts.size === 2 ? { ...geste.vue, T:geste.vue.T.clone() } : lireCam();
+    if (doigts.size === 1) {
+      c.a -= dx * .006;
+      c.b = clamp(c.b - dy * .006, cam.lowerBetaLimit, cam.upperBetaLimit);
+    } else {
+      const u = 2*c.r*Math.tan(cam.fov/2)/toile.clientHeight;
+      const r = clamp(c.r*Math.max(12,avant.d)/Math.max(12,apres.d), cam.lowerRadiusLimit, cam.upperRadiusLimit);
+      const s = Math.sin(c.a), co = Math.cos(c.a), v = dy/Math.max(.45,Math.cos(c.b));
+      c.T.x = clamp(c.T.x + u*(dx*s-v*co), -BORD.x, BORD.x);
+      c.T.z = clamp(c.T.z - u*(dx*co+v*s), BORD.z0, BORD.z1);
+      // Suivre la pente sans sauter à chaque rocher.
+      c.T.y = .08 + clamp(c.T.z,0,.42)*.64;
+      c.ox *= r/c.r; c.oy *= r/c.r; c.r = r;
+    }
+    poser(c);
+  }
+  for (const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])
+    toile.addEventListener(type,pointerMobile,true);
   let bas = null; toile.addEventListener('pointerdown', e => { bas = bas ? { fini: 1 } : { x: e.clientX, y: e.clientY, t: e.timeStamp }; }); addEventListener('pointerup', e => { const b = bas; bas = null; if (!b || b.fini || e.target !== toile) return; if (Math.hypot(e.clientX - b.x, e.clientY - b.y) < (e.pointerType === 'touch' ? 14 : 9) && e.timeStamp - b.t < 600) toucherPlateau(e.clientX, e.clientY); else if (!occupe && G) { touche = true; $('entier').hidden = false; } }); addEventListener('pointercancel', () => { bas = null; });
   toile.addEventListener('wheel', () => { if (G && !occupe) { touche = true; $('entier').hidden = false; } }, { passive: true });
   /* ---------- mouvements ---------- */
@@ -1654,10 +1749,22 @@ function demarrer() {
   /* ---------- déroulé d'un tour ---------- */
   async function tour(suite) { const s = serie; choix = coup = null; garder(G.e); if (G.mode === 'd' && !suite && !G.e.encore) { $('passe').dataset.j = G.e.j; $('passeT').textContent = (EN_ESPAGNOL?`${CLANS[G.e.j]}, os toca`:`${CLANS[G.e.j]}, à vous`); $('passe').hidden = false; $('main').innerHTML = ''; for (const x of ['jouer', 'lancer', 'finir', 'chiffres', 'deJ']) $(x).hidden = true; scores(); P.pieces(G.e, -1); reperes(); return; }
     neuve = !suite && G.e.pioche ? G.e.m[G.e.j].length - 1 : -1; if (!enLigne() && estBot() && !G.e.de) pensee = Blague.attente(+G.mode); if (neuve >= 0 && !estBot()) { Sons.carte(); dire(G.e.perimees && G.e.perimees.length ? (EN_ESPAGNOL?`${G.e.perimees.map(k => CARTES[k][0]).join(" y ")} ya no servía. Carta cambiada.`:`${G.e.perimees.map(k => CARTES[k][0]).join((EN_ESPAGNOL?" y ":' et '))} ne servait plus. Carte échangée.`) : G.e.encore ? Blague.dit('encore') : `« ${CARTES[G.e.pioche][4]} »`); } else if (!enLigne() && estBot() && G.e.encore) dire((EN_ESPAGNOL?`¡${nomClan(1)} repite turno!`:`${nomClan(1)} rejoue !`)); rafraichir(); if (enLigne() || !estBot()) return;
-    await attendre(calme ? 200 : 900); if (s !== serie) return; if (!G.e.de) { if (!await montrerCoup({ type: 'de', ...lanceDes() }, s)) return; }
-    let L = G.e.mu.length ? [] : choisirBot(G.e, +G.mode); for (let i = 0; i < L.length; i++) { const c = L[i].carte === 'relance' ? { ...L[i], ...lanceDes() } : L[i]; if (!await montrerCoup(c, s)) return; if (gagnant(G.e) >= 0) return finir(gagnant(G.e), s); if (c.carte === 'relance' || c.carte === 'double') { L = choisirBot(G.e, +G.mode); i = -1; } } passer(s); }
+    await attendre(calme ? 200 : 900); if (s !== serie) return;
+    const carte = carteBot(G.e,+G.mode);
+    if (carte && !await montrerCoup(carte,s)) return;
+    if (!G.e.de && !await montrerCoup({ type:'de', ...lanceDes() },s)) return;
+    if (peutLancer(G.e) && (G.e.de < 4 || !choisirBot(G.e,0).length))
+      if (!await montrerCoup({ type:'de', ...lanceDes() },s)) return;
+    while (G.e.reste) {
+      const [c] = choisirBot(G.e,+G.mode);
+      if (!c) break;
+      if (!await montrerCoup(c,s)) return;
+      if (gagnant(G.e) >= 0) return finir(gagnant(G.e),s);
+    }
+    passer(s);
+  }
   function passer(s = serie) { if (enLigne()) return ligne.demander({ type: 'fin' }); if (s !== serie) return; G.e = finTour(G.e); choix = coup = null; P.placer(G.e, vueDe()); P.ombres(false); tour(); }
-  async function agir(c) { if (occupe || !c || estBot()) return; apercu = false; if (enLigne()) return ligne.demander(c); const s = serie; if (c.carte === 'relance') c = { ...c, ...lanceDes() }; if (!await montrerCoup(c, s)) return; const v = gagnant(G.e); if (v >= 0) return finir(v, s); choix = coup = null; garder(G.e); const M = possibles(); if (G.e.de && G.e.mu.length && !miens().some(i => M.B[i].length) && !M.A.length) return passer(s); rafraichir(); }
+  async function agir(c) { if (occupe || !c || estBot() || (c.type === 'de' && !peutLancer(G.e))) return; apercu = false; if (enLigne()) return ligne.demander(c); const s = serie; if (!await montrerCoup(c, s)) return; const v = gagnant(G.e); if (v >= 0) return finir(v, s); choix = coup = null; garder(G.e); const M = possibles(); if (G.e.de && G.e.mu.length && !miens().some(i => M.B[i].length) && !M.A.length) return passer(s); rafraichir(); }
   async function montrerCoup(c, s, resultat) { // joue le coup et montre ses étapes ; rend false si la partie a été quittée
     if (!resultat && c.type === 'bouge') {
       c = trajetValide(G.e, c);
@@ -1665,7 +1772,7 @@ function demarrer() {
     }
     const bot = enLigne() ? distant() : estBot(), avant = G.e, R = resultat || jouerCoup(avant, c), j = avant.j; occupe = true; { const g = G.e; G.e = R.e; garder(R.e); G.e = g; } const vu = c.type === 'carte' && !bot && $('main').querySelector(`[data-i="${c.n}"]`); if (vu) vu.classList.add('part'); choix = coup = null; scores(); reperes(); for (const x of ['jouer', 'lancer', 'finir', 'chiffres']) $(x).hidden = true; $('main').classList.add('attente');
     if (c.type !== 'de') dire(''); $('conseil').textContent = !bot ? '' : c.type === 'de' ? (EN_ESPAGNOL?`${nomClan(j)} tira el dado.`:`${nomClan(j)} lance le dé.`) : c.type === 'carte' ? (EN_ESPAGNOL?`${nomClan(j)} juega ${CARTES[c.carte][0]}.`:`${nomClan(j)} joue ${CARTES[c.carte][0]}.`) : (EN_ESPAGNOL?`${nomClan(j)} avanza con ${NOMS[c.id]}.`:`${nomClan(j)} avance ${NOMS[c.id]}.`); if (bot && c.type === 'carte') { await montrer(c.carte, s); if (s !== serie) return false; }
-    const deE = R.E.find(E => E.des); if (deE) { await montrerDe(deE.des, s); if (s !== serie) return false; if (c.carte === 'relance') dire(Blague.dit('relance')); else if (deE.de === 1) dire(Blague.dit('de1')); else if (deE.de === 6) dire(Blague.dit('de6', { n: nomClan(j) === (EN_ESPAGNOL?"Tú":'Toi') ? (EN_ESPAGNOL?"Tu enano":'Ton nain') : nomClan(j) })); } if (c.carte === 'pipe') dire(Blague.dit('pipe')); if (c.carte === 'elan') dire(Blague.dit('elan')); if (['deux', 'charge', 'cafe', 'menage'].includes(c.carte)) dire(Blague.dit(c.carte));
+    const deE = R.E.find(E => E.des); if (deE) { await montrerDe(deE.des, s); if (s !== serie) return false; if (avant.de) dire(Blague.dit('relance')); else if (deE.de === 1) dire(Blague.dit('de1')); else if (deE.de === 6) dire(Blague.dit('de6', { n: nomClan(j) === (EN_ESPAGNOL?"Tú":'Toi') ? (EN_ESPAGNOL?"Tu enano":'Ton nain') : nomClan(j) })); } if (c.carte === 'pipe') dire(Blague.dit('pipe')); if (c.carte === 'elan') dire(Blague.dit('elan')); if (['deux', 'charge', 'cafe', 'menage'].includes(c.carte)) dire(Blague.dit(c.carte));
     if (c.type !== 'de') P.ombres(true); const fuite = R.E.some(E => ['glace', 'chute', 'trappe', 'avalanche', 'pousse'].includes(E.raison) || E.avalanche !== undefined); if (!touche && c.type !== 'de' && (bot || fuite || c.type === 'bouge') && c.a >= 0 && !(c.carte === 'trappe' && bot)) { const v = vueEntiere(), k = POS[c.a], z = fuite ? 0.90 : 0.72; voler({ ...v, r: v.r * z, T: B.Vector3.Lerp(v.T, V(k[0], k[2], k[1]), fuite ? 0.2 : 0.55), ox: v.ox * z, oy: v.oy * z }, 420); await attendre(calme ? 80 : 240); if (s !== serie) return false; }
     const T = avant.t.map(x => x.slice()); for (const E of R.E) { if (E.de !== undefined || E.choisi !== undefined || E.garde !== undefined || E.piege !== undefined) { if (E.garde !== undefined) { Sons.mine(); dire(Blague.dit('garde'), E.garde); } continue; } if (E.casque !== undefined) { Sons.construit('rocher'); navigator.vibrate?.(40); dire(Blague.dit('casque', { n: NOMS[E.casque] }), E.casque); const N = P.nains[E.casque]; await anime(420, u => { N.rotation.z = Math.sin(u * 18) * 0.28 * (1 - u); }); await attendre(calme ? 200 : 700); if (s !== serie) return false; continue; }
       if (E.dodo !== undefined) { dire(Blague.dit('sieste'), E.dodo); const N = P.nains[E.dodo]; Sons.poum(); await anime(500, u => { N.rotation.x = -1.45 * doux(u); }); continue; }
@@ -1778,14 +1885,14 @@ function ModeAR(J) {
   function pose() { eclairer(); P.figer(true); P.ombres(true); mettre('jeu'); attendre = -8; hands.forEach(h => pulse(h, 0.4, 30)); }
 
   /* ---------- panneau ---------- */
-  const REGLES = [(EN_ESPAGNOL?"Tira el dado y avanza un enano ese número de casillas, siempre hacia la mina.":'Lance le dé, puis avance un nain de ce nombre de cases, toujours vers la mine.'), (EN_ESPAGNOL?"Juega una carta por turno, antes o después del dado.":'Joue une carte par tour, avant ou après le dé.'), (EN_ESPAGNOL?"¿Caes justo sobre un rival? Vuelve al último escudo.":'Tu arrives pile sur un adversaire ? Il retourne au dernier bouclier.'), (EN_ESPAGNOL?"Copo: resbalas si te paras. Olas: te paras en seco.":'Flocon : on glisse si on s’y arrête. Vagues : on s’arrête net.'), (EN_ESPAGNOL?"Escudo: nadie puede tocarte ahí.":'Bouclier : personne ne peut t’y toucher.'), (EN_ESPAGNOL?"Gana el primer clan que mete a sus tres enanos en la mina.":'Le premier clan qui met ses trois nains dans la mine gagne.')];
+  const REGLES = [(EN_ESPAGNOL?"Tira el dado y avanza un enano ese número de casillas, siempre hacia la mina.":'Lance le dé, puis avance un nain de ce nombre de cases, toujours vers la mine.'), (EN_ESPAGNOL?"Si puedes, juega una carta antes de tirar.":'Joue une carte avant le dé si tu peux.'), (EN_ESPAGNOL?"¿Caes justo sobre un rival? Vuelve al último escudo.":'Tu arrives pile sur un adversaire ? Il retourne au dernier bouclier.'), (EN_ESPAGNOL?"Copo: resbalas si te paras. Olas: te paras en seco.":'Flocon : on glisse si on s’y arrête. Vagues : on s’arrête net.'), (EN_ESPAGNOL?"Escudo: nadie puede tocarte ahí.":'Bouclier : personne ne peut t’y toucher.'), (EN_ESPAGNOL?"Gana el primer clan que mete a sus tres enanos en la mina.":'Le premier clan qui met ses trois nains dans la mine gagne.')];
   function contenu() { const $v = i => !$(i).hidden, b = (t, f, o) => ({ t, f, ...o });
     if (etat === 'placement') return { titre: (EN_ESPAGNOL?"Coloca el juego":'Pose le jeu'), texte: sol === 'vraie' ? (EN_ESPAGNOL?"Agárralo con el gatillo, o pellizca y tira. Bájalo hasta tu mesa.":'Attrape-le avec la gâchette, ou pince et tire. Baisse-le jusqu’à ta table.') : (EN_ESPAGNOL?"Agarra la mesa con el gatillo, o pellizca y tira.":'Attrape la table avec la gâchette, ou pince et tire.'), deux: 1, boutons: [b((EN_ESPAGNOL?"Mi mesa de verdad":'Ma vraie table'), () => { sol = 'vraie'; disposer(); }, { on: sol === 'vraie' }), b((EN_ESPAGNOL?"Mesa de madera":'Table en bois'), () => { sol = 'bois'; disposer(); }, { on: sol === 'bois' }), b((EN_ESPAGNOL?"Tablero pequeño":'Petit plateau'), () => { k = 0.62; disposer(); }, { on: k < 0.7 }), b((EN_ESPAGNOL?"Tablero grande":'Grand plateau'), () => { k = 0.8; disposer(); }, { on: k > 0.7 }), b((EN_ESPAGNOL?"Delante de mí":'Devant moi'), devant), b((EN_ESPAGNOL?"Ya está":'C’est bon'), pose, { fort: 1 })] };
     if (page === 'regles') return { titre: (EN_ESPAGNOL?"Reglas":'Règles'), liste: REGLES, boutons: [b((EN_ESPAGNOL?"Entendido":'Compris'), () => { page = ''; }, { fort: 1 })] };
     if (!J.G) { const g = J.lire(), r = g && g.mode !== 'd'; return { titre: (EN_ESPAGNOL?"¿Contra quién?":'Contre qui ?'), texte: (EN_ESPAGNOL?"Tres enanos van a la mina. Otros tres también.":'Trois nains vont à la mine. Trois autres aussi.'), deux: r, boutons: [...(r ? [b((EN_ESPAGNOL?"Seguir":'Reprendre'), () => J.lancer(g.mode, g), { fort: 1 })] : []), b((EN_ESPAGNOL?"Marcel, fácil":'Marcel, facile'), () => J.lancer('0')), b((EN_ESPAGNOL?"Mado, dura":'Mado, coriace'), () => J.lancer('1')), b((EN_ESPAGNOL?"Nino, astuto":'Nino, rusé'), () => J.lancer('2')), ...(r ? [b((EN_ESPAGNOL?"Reglas":'Règles'), () => { page = 'regles'; })] : [])] }; }
     if ($v('fin') && $v('menu')) return { titre: $('finT').textContent, texte: $('finP').textContent, boutons: $('rejouer').hidden ? [b((EN_ESPAGNOL?"Volver":'Retour'), () => $('finM').click())] : [b((EN_ESPAGNOL?"Jugar otra vez":'Rejouer'), () => $('rejouer').click(), { fort: 1 }), b((EN_ESPAGNOL?"Cambiar de rival":'Changer d’adversaire'), () => $('finM').click())] };
-    const L = []; if (!J.occupe) { if ($v('jouer') && !J.apercu && !relance()) L.push(b($('jouer').textContent, () => $('jouer').click(), { fort: 1 })); if ($v('chiffres')) for (const q of $('chiffres').children) L.push(b(q.textContent, () => q.click(), { petit: 1 })); if (J.choix && J.choix.type === 'carte') { const q = $('main').querySelector('.prise'); if (q) L.push(b((EN_ESPAGNOL?"Dejar la carta":'Reposer la carte'), () => q.click(), { petit: 0 })); } if ($v('finir')) L.push(b((EN_ESPAGNOL?"Terminar el turno":'Finir le tour'), () => $('finir').click())); }
-    return { jeu: 1, texte: disponible() ? (prise ? (EN_ESPAGNOL?"Suelta el dado para lanzarlo.":'Lâche le dé pour le lancer.') : (EN_ESPAGNOL?"Agarra el dado a la izquierda y lánzalo. Usa el gatillo o pellizca.":'Prends le dé à gauche et lance-le. Gâchette ou pincement.')) : $('conseil').textContent.replace(/Touche/g, (EN_ESPAGNOL?"Apunta":'Vise')).replace(/touche/g, 'vise').replace(/([!?])\./g, '$1'), de: J.G.e.de, boutons: L }; }
+    const L = []; if (!J.occupe) { if ($v('jouer') && !J.apercu) L.push(b($('jouer').textContent, () => $('jouer').click(), { fort: 1 })); if ($v('chiffres')) for (const q of $('chiffres').children) L.push(b(q.textContent, () => q.click(), { petit: 1 })); if (J.choix && J.choix.type === 'carte') { const q = $('main').querySelector('.prise'); if (q) L.push(b((EN_ESPAGNOL?"Dejar la carta":'Reposer la carte'), () => q.click(), { petit: 0 })); } if ($v('finir')) L.push(b((EN_ESPAGNOL?"Terminar el turno":'Finir le tour'), () => $('finir').click())); }
+    return { jeu: 1, texte: disponible() && !J.G.e.de ? (prise ? (EN_ESPAGNOL?"Suelta el dado para lanzarlo.":'Lâche le dé pour le lancer.') : (EN_ESPAGNOL?"Agarra el dado a la izquierda y lánzalo. Usa el gatillo o pellizca.":'Prends le dé à gauche et lance-le. Gâchette ou pincement.')) : $('conseil').textContent.replace(/Touche/g, (EN_ESPAGNOL?"Apunta":'Vise')).replace(/touche/g, 'vise').replace(/([!?])\./g, '$1'), de: J.G.e.de, boutons: L }; }
   let vu = null;
   function dessiner() { const c = vu, S = panneau, g = S.g, W = S.pw, H = S.ph, M = 52; g.clearRect(0, 0, W, H); rr(g, 4, 4, W - 8, H - 8, 34); g.fillStyle = C.fond; g.fill(); g.lineWidth = 5; g.strokeStyle = C.filet; g.stroke(); S.zones = []; let y = 78;
     if (c.jeu) { const n = J.G.e.m.length, w = (W - 2 * M + 20) / n - 20; J.G.e.m.forEach((_, j) => { const x = M + j * (w + 20), trait = J.G.e.j === j; rr(g, x, 36, w, 96, 16); g.fillStyle = ['#cf3d2e','#3a78c2','#237344','#956100'][j]; g.fill(); if (trait) { g.lineWidth = 8; g.strokeStyle = C.fort; g.stroke(); } ecrire(g, n > 2 ? J.nom(j) + ' ' + arrivees(J.G.e,j) + '/3' : J.nom(j), x + 16, 86, 46, '#fff', 'left', FONT, 600, w - (n > 2 ? 32 : 180)); if (n <= 2) for (let i = 0; i < 3; i++) { const X = x + w - 128 + i * 38; g.beginPath(); g.moveTo(X + 14, 62); g.lineTo(X + 28, 98); g.lineTo(X + 28, 108); g.lineTo(X, 108); g.lineTo(X, 98); g.closePath(); g.fillStyle = i < arrivees(J.G.e, j) ? C.fort : 'rgba(0,0,0,.35)'; g.fill(); } }); y = 190; if (c.de) { rr(g, W - M - 120, 158, 120, 120, 22); g.fillStyle = '#f6e9cd'; g.fill(); ecrire(g, c.de, W - M - 60, 222, 88, C.surFort, 'center', TITRE); } const L = couper(g, c.texte, 46, W - 2 * M - (c.de ? 150 : 0)); L.forEach((l, i) => ecrire(g, l, M, y + 10 + i * 58, 46)); y += L.length * 58 + 20; }
@@ -1808,7 +1915,7 @@ function ModeAR(J) {
         if (!v && etat === 'jeu') { 
           if (pris) { if (h.trDown && !h.sqDown) f = () => J.prendre(pris.o); h.point.position.copyFrom(monde(pris.o.v)); if (h.sqDown) { if (!(J.choix && J.choix.type === 'nain' && J.choix.id === pris.o.id)) J.choisir({ type: 'nain', id: pris.o.id }); h.tient = { id: pris.o.id, b: null, d: P.nains[pris.o.id].position.clone() }; pulse(h, 0.45, 18); continue; } }
           else { let c = null; for (const q of main) if (q.m.isVisible) { const w = viser(h, q.m, 0.078, 0.1107); if (w && (!c || w.t < c.t)) c = { q, t: w.t }; }
-            if (c) { t = c.t; c.q.chaud = true; if (libre) f = () => { const b = c.q.b; if (relance() && b.classList.contains('prise')) return b.click(); if (b.classList.contains('prise') && J.coup && !J.apercu) J.agir(J.coup); else b.click(); }; }
+            if (c) { t = c.t; c.q.chaud = true; if (libre) f = () => { const b = c.q.b; if (b.classList.contains('prise') && J.coup && !J.apercu) J.agir(J.coup); else b.click(); }; }
             else if (libre) { let m = 1, b = null; for (const o of L) { const w = monde(o.v), q = w.subtract(h.ro), l = V3.Dot(q, h.rd), e = Math.sqrt(Math.max(0, q.lengthSquared() - l * l)) / (0.016 + 0.020 * l); if (l > 0.02 && e < m) { m = e; b = o; t = l; } } if (b) { survol = b; f = () => J.prendre(b); } } } }
       } if (!h.point.isVisible || t < 3) rayon(h, t); if (f && h.trDown) { pulse(h, 0.35, 14); f(); signature = ''; if (J.occupe) return; } }
     J.survoler(survol && survol.c ? survol : null); const s = survol && survol.c; if (s !== jouer.s) { jouer.s = s; if (s) hands.forEach(h => pulse(h, 0.08, 6)); } if (change) signature = ''; }
@@ -1838,9 +1945,8 @@ function ModeAR(J) {
   // Le dé se manipule en mètres dans le repère de la table, quelle que soit la taille du plateau.
   const placeDe = () => V(-.31 * k - .085, .02025, -.36);
   let prise = null, jet = null, dernierTour = null;
-  const relance = () => J.coup?.carte === 'relance' && !J.apercu;
   const disponible = () => etat === 'jeu' && J.G && !J.occupe && !J.bot() && $('menu').hidden &&
-    (!$('lancer').hidden || relance());
+    !$('lancer').hidden;
   function rangerDe() {
     prise = jet = null;
     P.de.parent = T; P.de.scaling.setAll(1.35); P.de.position.copyFrom(placeDe());
@@ -1871,7 +1977,7 @@ function ModeAR(J) {
     if (!h.sq) {
       if (prise.haut < .045 && v.length() < .18) { rangerDe(); return true; }
       jet = { depart: a, v }; prise = null; pulse(h,.55,28);
-      if (relance()) J.agir(J.coup); else $('lancer').click();
+      $('lancer').click();
     }
     return true;
   }

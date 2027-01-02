@@ -1,5 +1,5 @@
 /* RÈGLES de La Courte Échelle. Aucune dépendance à l'affichage.
-   Un tour : on pioche une carte, on lance le dé, on avance un nain d'exactement ce nombre, toujours vers la mine. Une carte jouable, avant ou après le dé.
+   Un tour : on pioche, on joue une carte si possible, on lance le dé, on avance un nain d'exactement ce nombre, toujours vers la mine.
    Une seule punition partout : retour au dernier abri (glace, bousculade, trappe, boule de neige, avalanche).
    État e : t = nains par case ; glace, corde, roc, ronce = cases ; rocJ = qui a posé chaque rocher ; piege = [{k, j}] trappes secrètes ; ech, gal = raccourcis ouverts ;
    garde = nains sous lanterne ; m = mains ; p = pioches par clan ; d = défausse ; j = joueur ; de = résultat (0 = pas lancé) ; joue = carte jouée ; reste = nains à bouger ; mu = nains déjà bougés. */
@@ -36,7 +36,7 @@ const CARTES = {
   trappe: ['Trappe', 'Posée en secret. Le prochain nain qui s\'y arrête retourne au dernier abri.', 3, 'coup', 'Attention à la marche.'],
   neige: ['Boule de neige', 'Renvoie un nain adverse au dernier abri.', 2, 'coup', 'Avec un caillou dedans, c\'est de la triche. Il y en a un.'], pied: ['Pied-de-biche', 'Démonte un raccourci ou un obstacle.', 2, 'coup', 'Aucun pied ni aucune biche maltraités.'],
   passe: ['Passe-passe', 'Échange un de tes nains avec un adverse, tous deux en forêt ou tous deux en montagne.', 2, 'coup', 'Rien dans les mains, tout dans la barbe.'], avalanche: ['Avalanche', 'Les nains d\'une terrasse retournent au dernier abri, les tiens aussi.', 1, 'coup', 'Qui a éternué ?!'],
-  elan: ['Élan', 'Ajoute 2 à ton dé.', 5, 'aide', 'Il a cru voir une taverne.'], relance: ['Relance', 'Relance ton dé.', 3, 'aide', 'Le premier ne comptait pas.'], pipe: ['Dé pipé', 'Choisis toi-même le chiffre du dé.', 2, 'aide', 'Un dé parfaitement honnête, juré.'],
+  elan: ['Élan', 'Ajoute 2 à ton dé.', 5, 'aide', 'Il a cru voir une taverne.'], relance: ['Relance', 'Après ton lancer, tu peux relancer une fois avant de bouger.', 3, 'aide', 'Le premier ne comptait pas.'], pipe: ['Dé pipé', 'Choisis toi-même le chiffre du dé.', 2, 'aide', 'Un dé parfaitement honnête, juré.'],
   deux: ['Deux par deux', 'Avance deux nains du même nombre.', 4, 'aide', 'Le premier sait où il va. L\'autre suit la bière.'], lanterne: ['Lanterne', 'Un de tes nains est intouchable jusqu\'à ton prochain tour.', 2, 'aide', 'Lumière allumée, bagarre interdite.'],
   vol: ['Main leste', 'Vole une carte au hasard à un clan adverse.', 2, 'coup', 'Il cherche encore sa carte. Et sa montre.'], sieste: ['Ronflette', 'Un nain adverse dort pendant son prochain tour.', 2, 'coup', 'On l\'entend jusqu\'à la vallée.'],
   charge: ['Charge !', 'Ton nain bouscule tous les adversaires sur son passage.', 2, 'coup', 'Poussez-vous, il ne sait pas freiner.'], flair: ['Flair', 'Un de tes nains file au prochain abri, mais pas à la mine.', 4, 'pas', 'Il a senti le ragoût.'],
@@ -105,7 +105,7 @@ function ciblesCarte(e, id, carte) {
   });
 }
 function actions(e, kinds) { // ce qu'on peut faire des cartes en main
-  const L = [], vu = {}, j = e.j; if (e.joue) return L; const tous = Array.from({ length: NB * e.m.length }, (_, i) => i), bouge = e.mu.length > 0;
+  const L = [], vu = {}, j = e.j; if (e.joue || e.de) return L; const tous = Array.from({ length: NB * e.m.length }, (_, i) => i), bouge = e.mu.length > 0;
   const stock = { echelle: e.ech.filter(estEch).length, pont: e.ech.filter(s => !estEch(s)).length,
       galerie: e.gal.length, corde: e.corde.length, rocher: e.roc.length, ronces: e.ronce.length };
   e.m[j].forEach((carte, n) => { if (vu[carte] || (kinds && !kinds.includes(carte))) return; vu[carte] = 1;
@@ -120,12 +120,12 @@ function actions(e, kinds) { // ce qu'on peut faire des cartes en main
     else if (carte === 'passe') { for (const i of tous) if (clanDe(i) === j && touchable(e, i)) for (const q of tous) if (clanDe(q) !== j && touchable(e, q) && enMontagne(caseDe(e, i)) === enMontagne(caseDe(e, q))) plus(caseDe(e, q), { id: q, moi: i }); }
     else if (carte === 'avalanche') TERRASSES.forEach((T, s) => { if (T.some(k => !estSur(k) && e.t[k].some(i => !e.garde.includes(i)))) plus(T[2], { s }); });
     else if (carte === 'elan' || carte === 'deux') { if (!bouge) plus(-1); }
-    else if (carte === 'relance') { if (e.de && !bouge) plus(-1); }
+    else if (carte === 'relance') { if (!bouge) plus(-1); }
     else if (carte === 'pipe') { if (!bouge) for (let v = 1; v <= 6; v++) plus(-1, { v }); }
     else if (carte === 'sieste') { for (const i of tous) if (clanDe(i) !== j && caseDe(e, i) !== MINE && !e.dodo.includes(i)) plus(caseDe(e, i), { id: i }); }
     else if (carte === 'flair') { for (const i of tous) if (clanDe(i) === j && caseDe(e, i) !== MINE && !e.dodo.includes(i)) { const c = versAbri(e, i); if (c) plus(caseDe(e, i), { id: i, b: c[c.length - 1] }); } }
     else if (carte === 'vol') { if (e.m.some((m, i) => i !== j && m.length)) plus(-1); } else if (carte === 'menage') { if (e.m[j].length > 1) plus(-1); } else if (carte === 'cafe') plus(-1);
-    else if (carte === 'charge') { if (!bouge) plus(-1); } else if (carte === 'double') { if (e.de && !bouge) plus(-1); }
+    else if (carte === 'charge') { if (!bouge) plus(-1); } else if (carte === 'double') { if (!bouge) plus(-1); }
     else if (carte === 'lanterne') { for (const i of tous) if (clanDe(i) === j && caseDe(e, i) !== MINE && !estSur(caseDe(e, i))) plus(caseDe(e, i), { id: i }); } });
   return L;
 }
@@ -142,9 +142,24 @@ function trajetValide(e, c) {
   if (!Number.isInteger(c.id) || clanDe(c.id) !== e.j) return;
   return trajets(e, c.id).find(x => x.a === c.a);
 }
+function peutLancer(e) {
+  return e.de ? !!e.relance && !e.mu.length : e.joue || !actions(e).length;
+}
 function jouerCoup(e0, c) {
   const e = copier(e0), E = [], j = e.j;
-  if (c.type === 'de') { e.de = c.v + (e.elan || 0); e.des = c.des; E.push({ de: c.v, des: c.des }); return { e, E }; }
+  if (c.type === 'de') {
+    if (!peutLancer(e)) return { e, E };
+    if (e.de) e.relance = 0;
+    e.de = c.v + (e.elan || 0); e.des = c.des; E.push({ de: c.v, des: c.des });
+    if (e.double) {
+      const ok = c.ok ?? Math.random() < .5;
+      if (ok) e.de *= 2; else e.reste = 0;
+      e.double = 0; e.des = null; e.perdu = ok ? 0 : 1;
+      E.push({ double: ok, total: e.de });
+    }
+    return { e, E };
+  }
+  if (c.type === 'carte' && (e.de || e.joue)) return { e, E };
   if (c.type === 'bouge') { c = trajetValide(e, c); if (!c) return { e, E }; e.reste--; e.mu.push(c.id); mettre(e, c.id, c.a); E.push({ id: c.id, c: c.c, raison: 'marche', hisse: c.hisse }); for (const k of e.charge ? c.c.slice(1) : c.pousse >= 0 ? [c.a] : []) if (!estSur(k)) for (const i of e.t[k].slice()) if (clanDe(i) !== j && !e.garde.includes(i)) tomber(e, i, E, 'pousse'); arriver(e, c.id, E); return { e, E }; }
   e.joue = 1; e.m[j].splice(c.n, 1); const k = c.a, sort = ['echelle', 'pont', 'corde', 'galerie', 'rocher', 'ronces', 'trappe'].includes(c.carte); if (!sort) e.d = [...e.d, c.carte]; // une pièce posée quitte la pioche tant qu'elle est sur le plateau
   switch (c.carte) {
@@ -160,17 +175,17 @@ function jouerCoup(e0, c) {
       for (const id of retour) mettre(e, id, a);
       E.push({ echange: [c.moi, c.id], aller, retour }); break; }
     case 'avalanche': E.push({ avalanche: c.s }); for (const q of TERRASSES[c.s]) if (!estSur(q)) for (const i of e.t[q].slice()) if (!e.garde.includes(i)) tomber(e, i, E, 'avalanche'); break;
-    case 'elan': e.elan = 2; if (e.de) e.de += 2; break; case 'relance': e.de = c.v + (e.elan || 0); e.des = c.des; E.push({ de: c.v, des: c.des }); break; case 'pipe': e.de = c.v; e.des = null; E.push({ choisi: c.v }); break;
+    case 'elan': e.elan = 2; break; case 'relance': e.relance = 1; break; case 'pipe': e.de = c.v; e.des = null; E.push({ choisi: c.v }); break;
     case 'vol': { const victimes = e.m.map((_, i) => i).filter(i => i !== j && e.m[i].length), victime = victimes.length === 1 ? victimes[0] : victimes[Math.floor(Math.random() * victimes.length)], M = e.m[victime], q = Math.random() * M.length | 0, v = M[q]; M.splice(q, 1); e.m[j].push(v); E.push({ vol: v, victime }); break; }
     case 'sieste': for (const id of ciblesCarte(e, c.id, 'sieste')) { e.dodo.push(id); E.push({ dodo: id }); } break; case 'charge': e.charge = 1; break; case 'cafe': e.rejoue = 1; break;
     case 'flair': { const P = versAbri(e, c.id), a = P[P.length - 1]; for (const id of ciblesCarte(e, c.id, 'flair')) { mettre(e, id, a); E.push({ id, c: P, raison: 'marche', flair: 1 }); } break; }
     case 'menage': { const M = e.m[j]; e.d = [...e.d, ...M]; e.m[j] = []; M.forEach(() => tirer(e)); e.menage = 1; break; }
-    case 'double': { const ok = c.ok === undefined ? Math.random() < 0.5 : c.ok; if (ok) e.de *= 2; else e.reste = 0; e.elan = 0; e.des = null; e.perdu = ok ? 0 : 1; E.push({ double: ok, total: e.de }); break; }
+    case 'double': e.double = 1; break;
     case 'deux': e.reste = 2; break; case 'lanterne': for (const id of ciblesCarte(e, c.id, 'lanterne')) { e.garde.push(id); E.push({ garde: id }); } break;
   }
   return { e, E };
 }
-function finTour(e0) { const e = copier(e0), encore = e.rejoue; e.dodo = e.dodo.filter(i => clanDe(i) !== e.j); if (!encore) { e.j = (e.j + 1) % e.m.length; e.garde = e.garde.filter(i => clanDe(i) !== e.j); for (const k of e.roc) if (e.rocJ[k] === e.j) e.d = [...e.d, 'rocher']; e.roc = e.roc.filter(k => e.rocJ[k] !== e.j); } e.de = e.joue = e.elan = e.charge = e.rejoue = e.perdu = e.menage = 0; e.encore = encore ? 1 : 0; e.des = null; e.reste = 1; e.mu = []; return piocher(e); }
+function finTour(e0) { const e = copier(e0), encore = e.rejoue; e.dodo = e.dodo.filter(i => clanDe(i) !== e.j); if (!encore) { e.j = (e.j + 1) % e.m.length; e.garde = e.garde.filter(i => clanDe(i) !== e.j); for (const k of e.roc) if (e.rocJ[k] === e.j) e.d = [...e.d, 'rocher']; e.roc = e.roc.filter(k => e.rocJ[k] !== e.j); } e.relance = e.double = e.de = e.joue = e.elan = e.charge = e.rejoue = e.perdu = e.menage = 0; e.encore = encore ? 1 : 0; e.des = null; e.reste = 1; e.mu = []; return piocher(e); }
 
 /* ---------- bots ---------- */
 function reste(e) { const D = Array(NC).fill(-1); D[MINE] = 0; const f = k => { if (D[k] >= 0) return D[k]; let m = 99; for (const [v] of suivantes(e, k, false)) m = Math.min(m, f(v) + 1 + (e.roc.includes(v) ? 2 : freine(e, v) ? 1.6 : 0)); return D[k] = m; }; for (let k = 0; k < NC; k++) f(k); return D; }
@@ -180,14 +195,24 @@ function note(e, j) {
   for (const q of e.piege) v += (q.j === j ? 1 : -1) * 1.1; for (const i of e.dodo) v += clanDe(i) === j ? -2 : 2; return v + e.m[j].length * 0.9 - e.m[autre(j)].length * 0.6 + (e.rejoue ? 4.5 : 0) + (e.menage ? 0.95 : 0);
 }
 const sansSecret = (e, j) => { const x = copier(e); x.piege = x.piege.filter(q => q.j === j); x.m[autre(j)] = x.m[autre(j)].map(c => c === 'casque' ? 'elan' : c); return x; };
-function choisirBot(e0, niveau) { // appelé après le dé ; rend la suite de coups
-  const j = e0.j, e = sansSecret(e0, j), flou = [9, 3.6, 0.05][niveau], L = [], ajoute = (s, x) => L.push({ s, e: x, v: note(x, j) + Math.random() * flou });
-  const bouges = x => { const R = []; for (let i = j * NB; i < (j + 1) * NB; i++) for (const c of trajets(x, i)) R.push(c); return R; }, AV = ['echelle', 'pont', 'galerie', 'corde', 'neige', 'pied', 'passe', 'avalanche', 'elan', 'pipe', 'deux', 'charge', 'flair'], AP = Object.keys(CARTES).filter(k => !['elan', 'pipe', 'deux', 'relance', 'charge', 'double', 'casque'].includes(k));
-  const B = bouges(e).map(b => { const x = jouerCoup(e, b).e; return { b, x, v: note(x, j) }; }).sort((a, b) => b.v - a.v); for (const o of B) ajoute([o.b], o.x); if (!B.length) ajoute([], e);
-  if (niveau || Math.random() < 0.6) { for (const o of (B.length ? B.slice(0, 5) : [{ x: e }])) if (gagnant(o.x) < 0) for (const a of actions(o.x, AP)) ajoute(o.b ? [o.b, a] : [a], jouerCoup(o.x, a).e);
-    for (const a of actions(e, AV)) { const x = jouerCoup(e, a).e; if (a.carte === 'deux') { for (const o of bouges(x)) { const y = jouerCoup(x, o).e; let b = null; for (const q of bouges(y)) { const z = jouerCoup(y, q).e, v = note(z, j); if (!b || v > b.v) b = { q, z, v }; } if (b) ajoute([a, o, b.q], b.z); } } else for (const b of bouges(x)) ajoute([a, b], jouerCoup(x, b).e); }
-    const rel = actions(e, ['relance'])[0]; if (rel && B.length) { let s = 0; for (const v of [1, 2, 3, 4, 5, 6]) { const x = jouerCoup(e, { ...rel, v }).e; s += Math.max(...bouges(x).map(b => note(jouerCoup(x, b).e, j)), -99); } L.push({ s: [rel], e, v: s / 6 + Math.random() * flou, rel: 1 }); } }
-  { const q = actions(e, ['double'])[0]; if (q && B.length) { const x = jouerCoup(e, { ...q, ok: true }).e; L.push({ s: [q], e, v: 0.5 * Math.max(...bouges(x).map(b => note(jouerCoup(x, b).e, j)), -99) + 0.5 * note(jouerCoup(e, { ...q, ok: false }).e, j) + Math.random() * flou, rel: 1 }); } }
+// Le bot choisit sans connaître le futur résultat du dé.
+function carteBot(e0, niveau) {
+  const e = sansSecret(e0, e0.j), flou = [9,3.6,.05][niveau];
+  let meilleur = -Infinity, choix;
+  for (const c of actions(e)) {
+    const bonus = { elan:2, deux:3, pipe:c.v, relance:1, charge:1 }[c.carte] || 0;
+    const v = note(jouerCoup(e,c).e,e.j) + bonus + Math.random()*flou;
+    if (v > meilleur) { meilleur = v; choix = c; }
+  }
+  return choix;
+}
+function choisirBot(e0, niveau) {
+  const j = e0.j, e = sansSecret(e0, j), flou = [9, 3.6, 0.05][niveau], L = [];
+  for (let i = j * NB; i < (j + 1) * NB; i++) for (const c of trajets(e,i)) {
+    const x = jouerCoup(e,c).e;
+    L.push({ s:[c], e:x, v:note(x,j)+Math.random()*flou });
+  }
+  if (!L.length) return [];
   L.sort((a, b) => b.v - a.v); if (niveau < 2) return L[0].s;
-  let b = null; for (const o of L.slice(0, 8)) { if (gagnant(o.e) >= 0 || o.rel || o.e.rejoue) o.w = o.v; else { let s = 0; const y = finTour(o.e); for (const v of [1, 2, 3, 4, 5, 6]) { y.de = v; let q = note(y, j); for (let i = y.j * NB; i < (y.j + 1) * NB; i++) for (const c of trajets(y, i)) q = Math.min(q, note(jouerCoup(y, c).e, j)); s += q; } o.w = s / 6 * 0.7 + o.v * 0.3 + 1; } if (!b || o.w > b.w) b = o; } return b.s;
+  let b = null; for (const o of L.slice(0, 8)) { if (gagnant(o.e) >= 0 || o.e.rejoue) o.w = o.v; else { let s = 0; const y = finTour(o.e); for (const v of [1, 2, 3, 4, 5, 6]) { y.de = v; let q = note(y, j); for (let i = y.j * NB; i < (y.j + 1) * NB; i++) for (const c of trajets(y, i)) q = Math.min(q, note(jouerCoup(y, c).e, j)); s += q; } o.w = s / 6 * 0.7 + o.v * 0.3 + 1; } if (!b || o.w > b.w) b = o; } return b.s;
 }
