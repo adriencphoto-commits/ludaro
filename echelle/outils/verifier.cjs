@@ -1,0 +1,72 @@
+// Exécuter avec node outils/verifier.cjs, sans moteur 3D ni connexion réseau.
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const lire = nom => fs.readFileSync(path.join(__dirname, '../source', nom + '.js'), 'utf8');
+const code = ['01-regles', '02-briques', '05d-ligne'].map(lire).join('\n')
+  + '\n' + lire('04-plateau').split('function creerPlateau')[0];
+function verifier() {
+  const contenu = m => m.slice().sort();
+  const modele = contenu(paquet());
+  assert.equal(modele.length, 30);
+  assert.equal(modele.filter(c => c === 'passe').length, 1);
+  assert.equal(new Set(modele).size, 24);
+  for (let n = 2; n <= 4; n++) {
+    const e = nouvellePartie(n - 1, n);
+    for (let j = 0; j < n; j++) {
+      assert.deepEqual(contenu([...e.m[j], ...e.p[j]]), modele);
+      const vue = vuePrivee(e,j);
+      assert(vue.p.flat().every(c => c === null));
+      assert(vue.m.every((m,i) => i === j || m.every(c => c === null)));
+      for (let de = 1; de <= 6; de++) {
+        const destinations = i => trajets(e,i,de).map(c => c.c);
+        assert.deepEqual(destinations(j * NB), destinations(0));
+      }
+    }
+    assert.equal(trajets(e,0,1).length,3);
+    const distance = k => k === MINE ? 0 : 1 + Math.min(...CASES[k].suite.map(distance));
+    assert.equal(distance(0),47);
+  }
+  // Aucun dé ne doit permettre de franchir une paroi sans passage.
+  const e = nouvellePartie(0,4);
+  for (let k=0;k<MINE;k++) {
+    mettre(e,0,k);
+    for (let de=1;de<=12;de++) for (const {c} of trajets(e,0,de)) {
+      for (let i=1;i<c.length;i++) assert(CASES[c[i-1]].suite.includes(c[i]));
+    }
+  }
+  SITES.forEach(([a,b],s) => {
+    mettre(e,0,a);
+    assert(!trajets(e,0,1).some(c => c.a === b));
+    e.ech = [s];
+    assert(trajets(e,0,1).some(c => c.a === b));
+    e.ech = [];
+    mettre(e,1,a);
+    assert.equal(trajets(e,0,1).some(c => c.a === b && c.hisse),estEch(s));
+    mettre(e,1,0);
+  });
+  mettre(e,0,ID.a3); mettre(e,1,ID.a4);
+  assert(!trajets(e,0,2).some(c => c.a === ID.b6));
+  e.de = 2;
+  assert(!arbitrer(e,{type:'bouge', id:0,a:ID.b6}));
+  for (const [s,[a,b]] of GAL.entries()) {
+    mettre(e,0,a);
+    assert(!trajets(e,0,1).some(c => c.a === b));
+    e.gal = [s];
+    assert(trajets(e,0,1).some(c => c.a === b));
+    e.gal = [];
+  }
+  // Vérifier le dégagement sur le pourtour des trois dalles des marais.
+  const pont = PENTES.find(p => p.marais);
+  for (const i of ids('x1 x2 x3')) for (let a=0;a<6.29;a+=.1) {
+    const x = POS[i][0] + .0158*Math.cos(a) - pont.x0;
+    const z = POS[i][1] + .0158*Math.sin(a) - pont.z0;
+    const t = (x*pont.ux + z*pont.uz)/pont.l;
+    assert(t>0 && t<1 && Math.abs(z*pont.ux-x*pont.uz)<.029);
+    assert(pont.en(t)[1]-.0012 > POS[i][2]+.0032);
+  }
+  console.log('Départs, cartes, passages et pont vérifiés.');
+}
+const BABYLON = { Color3: { FromHexString: () => ({ toLinearSpace: () => ({r:1,g:1,b:1}) }) } };
+class Net {}
+eval(code + '\n(' + verifier.toString() + ')()');

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><script>/* langue, la même pour tous les jeux de Ludaro */ var EN_ESPAGNOL = (() => { try { return localStorage.getItem('ludaro-langue') === 'es'; } catch { return false; } })(); if (EN_ESPAGNOL) document.documentElement.lang = 'es';</script><meta charset="utf-8">
 <title>La Courte Échelle</title>
-<meta name="claude:search" content="Jeu de société en 3D et en français. Deux clans de trois nains traversent une grande forêt puis grimpent une montagne enneigée en relief jusqu'à la mine. À chaque tour, on pioche une carte, on lance le dé et on avance un nain. Seize cartes pour poser échelles et ponts, tendre des pièges ou déclencher une avalanche. Contre un bot ou à deux sur le même écran, avec des figurines de guerriers nains peintes, des haches, des barbes tressées et beaucoup de mauvaise foi.">
+<meta name="claude:search" content="Jeu de société en 3D et en français. Deux à quatre clans de trois nains traversent une grande forêt puis grimpent une montagne enneigée en relief jusqu'à la mine. À chaque tour, on pioche une carte, on lance le dé et on avance un nain. Seize cartes pour poser échelles et ponts, tendre des pièges ou déclencher une avalanche. Contre un bot ou à deux sur le même écran, avec des figurines de guerriers nains peintes, des haches, des barbes tressées et beaucoup de mauvaise foi.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
@@ -136,16 +136,18 @@ body #menu #regles li{margin:9px 0}body #menu #regles i{color:var(--ui-doux)}bod
 <div id="pauseE" hidden><div class="tete"><h2 style="grid-column:1/-1">Pause</h2></div><section><button class="fort" id="continuer">Reprendre</button><button id="micro" hidden>Activer le micro</button><button id="arP" hidden>Continuer en AR</button><button class="versRegles" data-de="pauseE">Règles du jeu</button><button class="son"></button><button id="quitter">Quitter la partie</button></section></div>
 <div id="fin" hidden><div class="tete"><h2 id="finT" style="grid-column:1/-1"></h2><p id="finP"></p></div><section><button class="fort" id="rejouer">Rejouer</button><button id="finM">Retour à l'accueil</button></section></div>
 <div id="regles" hidden><div class="tete"><h2 style="grid-column:1/-1">Règles du jeu</h2></div><section>
-<p><b>But :</b> faire entrer tes trois nains dans la mine avant l'autre clan.</p>
+<p><b>But :</b> faire entrer tes trois nains dans la mine avant les autres clans.</p>
+<p>Chacun joue pour soi. Les trois chemins du départ sont ouverts à tous les clans, quel que soit leur côté.</p>
 <h3>À ton tour</h3><ol><li>Tu pioches une carte.</li><li>Tu lances le dé.</li><li>Tu avances un nain de ce nombre de cases, toujours vers la mine. Pour la mine, pas besoin du compte juste.</li></ol><p>Tu peux aussi jouer une carte, avant ou après le dé.</p>
 <h3>La seule punition</h3><p>Retour au dernier abri. Ça arrive quand un nain glisse, tombe dans une trappe, prend une boule de neige ou se fait bousculer.</p>
 <h3>Les cases</h3><ul class="cases"><li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#f3b63a" stroke="#3a2413" stroke-width="3"/><path d="M20 9q5 3 9 3q1 13-9 19q-10-6-9-19q4 0 9-3z" fill="#8c2f1c" stroke="#fbeecb" stroke-width="1.5"/></svg><span><b>Abri.</b> Personne ne peut t'y toucher.</span></li><li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#8fdcff" stroke="#3a2413" stroke-width="3"/><path d="M20 9v22M10.500 14.500l19 11M29.500 14.500l-19 11" stroke="#0d4f80" stroke-width="3" stroke-linecap="round"/></svg><span><b>Glace.</b> Tu t'y arrêtes, tu glisses. La traverser ne fait rien.</span></li><li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#4d6a4a" stroke="#3a2413" stroke-width="3"/><path d="M9 15q3-4 6 0t6 0t6 0t4 0M9 22q3-4 6 0t6 0t6 0t4 0M11 29q3-4 6 0t6 0t6 0" fill="none" stroke="#e9f0d2" stroke-width="2.200"/></svg><span><b>Marais.</b> Tu t'arrêtes net.</span></li></ul>
-<h3>Grimper</h3><p>La carte Échelle fait monter un étage en un pas. Si un copain attend déjà sur ta case, au pied de la paroi, il te fait la courte échelle, sans carte.</p><h3>Bousculer</h3><p>Tu arrives pile sur un nain adverse ? Il retourne au dernier abri. Deux nains du même clan ensemble ne craignent rien.</p><h3>Les 24 cartes</h3><p>Une carte qui ne peut plus servir, comme un pont après la rivière, est échangée toute seule au début de ton tour.</p><ul id="listeC"></ul><button class="fort" id="regOk">Compris</button></section></div>
+<h3>Grimper</h3><p>La carte Échelle fait monter un étage en un pas. Si un copain attend déjà sur ta case, au pied de la paroi, il te fait la courte échelle, sans carte.</p><h3>Bousculer</h3><p>Tu arrives pile sur un nain adverse ? Il retourne au dernier abri. Deux nains du même clan ensemble ne craignent rien.</p><p>Pour poser un passage, repère les deux cases de même numéro. La flèche va du départ à l’arrivée.</p>
+<h3>Les 24 cartes</h3><p>Chaque clan a son propre paquet de 30 cartes. Tous les paquets ont la même composition et sont mélangés séparément. Quand ta pioche est vide, tu repars avec un paquet identique.</p><p>Une carte qui ne peut plus servir, comme un pont après la rivière, est échangée toute seule au début de ton tour.</p><ul id="listeC"></ul><button class="fort" id="regOk">Compris</button></section></div>
 </div>
 <style>#langue{position:fixed;z-index:30;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));display:inline-flex;align-items:center;gap:2px;box-sizing:border-box;min-height:44px;padding:4px;border:1.5px solid;border-radius:10px;font:600 15px/1 Jost,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}#langue span{display:grid;place-items:center;min-width:36px;height:33px;border-radius:7px}#langue:focus-visible{outline:3px solid currentColor;outline-offset:2px}#langue[hidden],body.xr #langue{display:none}header>#langue{position:static;border:1px solid var(--bord);border-radius:24px;background:none;color:inherit;min-height:48px;padding:4px 5px}header>#langue span{border-radius:20px;height:38px}header>#langue .oui{background:var(--texte);color:var(--fond)}@media(max-width:700px){header>#langue{min-height:44px;height:44px;padding:3px}header>#langue .oui{display:none}}</style>
 <script id="deux-langues">/* bouton français / espagnol, et textes de la page */
 {
-  const T = {"La Courte Échelle": "¡Aúpa, enanos!", "On peigne les barbes…": "Peinando las barbas…", "Menu": "Menú", "Vue entière": "Vista completa", "Lancer le dé": "Tirar el dado", "Jouer": "Jugar", "Finir le tour": "Terminar el turno", "Passe le téléphone. Et on ne regarde pas les cartes, on vous voit.": "Pasa el teléfono. Y nada de mirar las cartas, que os vemos.", "Voir mes cartes": "Ver mis cartas", "← Tous les jeux": "← Todos los juegos", "C'est l'histoire de trois nains qui vont à la mine en passant par la grande forêt. Et là, ils tombent sur trois autres nains.": "Esto son tres enanos que van a la mina por el gran bosque. Y de pronto se topan con otros tres enanos.", "En AR": "En RA", "Sur ta vraie table": "En tu mesa de verdad", "Reprendre": "Seguir", "La partie en cours": "La partida en curso", "En ligne": "En línea", "2 à 4 joueurs, chacun pour soi": "De 2 a 4 jugadores, todos contra todos", "Contre Marcel": "Contra Marcel", "Facile, surtout après sa troisième chope": "Fácil, sobre todo tras su tercera jarra", "Contre Mado": "Contra Mado", "Coriace, avec une barbe et un plan": "Dura, con barba y con un plan", "Contre Nino": "Contra Nino", "Rusé, il compte tes cartes et tes bières": "Astuto, cuenta tus cartas y tus cervezas", "À deux, même écran": "A dos, misma pantalla", "On se passe le téléphone, sans tricher": "Os pasáis el teléfono, sin trampas", "Nouvelle version, recharger": "Nueva versión, recargar", "Règles du jeu": "Reglas del juego", "Crédits": "Créditos", "Chacun pour soi. Le premier à faire entrer ses trois nains dans la mine gagne.": "Todos contra todos. Gana quien lleve primero a sus tres enanos a la mina.", "Créer une partie": "Crear partida", "Rejoindre avec le code": "Entrar con el código", "Envoyer le lien": "Enviar enlace", "Commencer": "Empezar", "Retour": "Volver", "Au casque, commence ici puis choisis « Continuer en AR » dans le menu de la partie.": "Con las gafas, empieza aquí y elige « Seguir en RA » en el menú de la partida.", "Pause": "Pausa", "Activer le micro": "Activar el micrófono", "Continuer en AR": "Seguir en RA", "Quitter la partie": "Salir de la partida", "Rejouer": "Jugar otra vez", "Retour à l'accueil": "Volver al inicio", "But :": "Objetivo:", "faire entrer tes trois nains dans la mine avant l'autre clan.": "meter a tus tres enanos en la mina antes que el otro clan.", "À ton tour": "En tu turno", "Tu pioches une carte.": "Robas una carta.", "Tu lances le dé.": "Tiras el dado.", "Tu avances un nain de ce nombre de cases, toujours vers la mine. Pour la mine, pas besoin du compte juste.": "Avanzas un enano ese número de casillas, siempre hacia la mina. Para entrar en la mina no hace falta el número exacto.", "Tu peux aussi jouer une carte, avant ou après le dé.": "También puedes jugar una carta, antes o después del dado.", "La seule punition": "El único castigo", "Retour au dernier abri. Ça arrive quand un nain glisse, tombe dans une trappe, prend une boule de neige ou se fait bousculer.": "Vuelta al último refugio. Ocurre cuando un enano resbala, cae en una trampilla, recibe una bola de nieve o lo empujan.", "Les cases": "Las casillas", "Abri.": "Refugio.", "Personne ne peut t'y toucher.": "Ahí nadie puede tocarte.", "Glace.": "Hielo.", "Tu t'y arrêtes, tu glisses. La traverser ne fait rien.": "Si te paras, resbalas. Cruzarlo no hace nada.", "Marais.": "Pantano.", "Tu t'arrêtes net.": "Te paras en seco.", "Grimper": "Subir", "La carte Échelle fait monter un étage en un pas. Si un copain attend déjà sur ta case, au pied de la paroi, il te fait la courte échelle, sans carte.": "La carta Escalera hace subir un piso en un paso. Si un compañero ya espera en tu casilla, al pie de la pared, te aúpa sin necesidad de carta.", "Bousculer": "Empujar", "Tu arrives pile sur un nain adverse ? Il retourne au dernier abri. Deux nains du même clan ensemble ne craignent rien.": "¿Caes justo sobre un enano rival? Vuelve al último refugio. Dos enanos del mismo clan juntos no temen nada.", "Les 24 cartes": "Las 24 cartas", "Une carte qui ne peut plus servir, comme un pont après la rivière, est échangée toute seule au début de ton tour.": "Una carta que ya no puede servir, como un puente después del río, se cambia sola al empezar tu turno.", "Compris": "Entendido", "Plateau de jeu en relief": "Tablero de juego en relieve", "Pioche": "Mazo", "Code à six chiffres": "Código de seis cifras", "Lien de la partie": "Enlace de la partida"}, net = s => s.replace(/\s+/g, ' ').trim();
+  const T = {"La Courte Échelle": "¡Aúpa, enanos!", "On peigne les barbes…": "Peinando las barbas…", "Menu": "Menú", "Vue entière": "Vista completa", "Lancer le dé": "Tirar el dado", "Jouer": "Jugar", "Finir le tour": "Terminar el turno", "Passe le téléphone. Et on ne regarde pas les cartes, on vous voit.": "Pasa el teléfono. Y nada de mirar las cartas, que os vemos.", "Voir mes cartes": "Ver mis cartas", "← Tous les jeux": "← Todos los juegos", "C'est l'histoire de trois nains qui vont à la mine en passant par la grande forêt. Et là, ils tombent sur trois autres nains.": "Esto son tres enanos que van a la mina por el gran bosque. Y de pronto se topan con otros tres enanos.", "En AR": "En RA", "Sur ta vraie table": "En tu mesa de verdad", "Reprendre": "Seguir", "La partie en cours": "La partida en curso", "En ligne": "En línea", "2 à 4 joueurs, chacun pour soi": "De 2 a 4 jugadores, todos contra todos", "Contre Marcel": "Contra Marcel", "Facile, surtout après sa troisième chope": "Fácil, sobre todo tras su tercera jarra", "Contre Mado": "Contra Mado", "Coriace, avec une barbe et un plan": "Dura, con barba y con un plan", "Contre Nino": "Contra Nino", "Rusé, il compte tes cartes et tes bières": "Astuto, cuenta tus cartas y tus cervezas", "À deux, même écran": "A dos, misma pantalla", "On se passe le téléphone, sans tricher": "Os pasáis el teléfono, sin trampas", "Nouvelle version, recharger": "Nueva versión, recargar", "Règles du jeu": "Reglas del juego", "Crédits": "Créditos", "Chacun pour soi. Le premier à faire entrer ses trois nains dans la mine gagne.": "Todos contra todos. Gana quien lleve primero a sus tres enanos a la mina.", "Créer une partie": "Crear partida", "Rejoindre avec le code": "Entrar con el código", "Envoyer le lien": "Enviar enlace", "Commencer": "Empezar", "Retour": "Volver", "Au casque, commence ici puis choisis « Continuer en AR » dans le menu de la partie.": "Con las gafas, empieza aquí y elige « Seguir en RA » en el menú de la partida.", "Pause": "Pausa", "Activer le micro": "Activar el micrófono", "Continuer en AR": "Seguir en RA", "Quitter la partie": "Salir de la partida", "Rejouer": "Jugar otra vez", "Retour à l'accueil": "Volver al inicio", "But :": "Objetivo:", "faire entrer tes trois nains dans la mine avant les autres clans.": "meter a tus tres enanos en la mina antes que los demás clanes.", "Chacun joue pour soi. Les trois chemins du départ sont ouverts à tous les clans, quel que soit leur côté.": "Cada uno juega por su cuenta. Todos los clanes pueden elegir cualquiera de los tres caminos iniciales.", "À ton tour": "En tu turno", "Tu pioches une carte.": "Robas una carta.", "Tu lances le dé.": "Tiras el dado.", "Tu avances un nain de ce nombre de cases, toujours vers la mine. Pour la mine, pas besoin du compte juste.": "Avanzas un enano ese número de casillas, siempre hacia la mina. Para entrar en la mina no hace falta el número exacto.", "Tu peux aussi jouer une carte, avant ou après le dé.": "También puedes jugar una carta, antes o después del dado.", "La seule punition": "El único castigo", "Retour au dernier abri. Ça arrive quand un nain glisse, tombe dans une trappe, prend une boule de neige ou se fait bousculer.": "Vuelta al último refugio. Ocurre cuando un enano resbala, cae en una trampilla, recibe una bola de nieve o lo empujan.", "Les cases": "Las casillas", "Abri.": "Refugio.", "Personne ne peut t'y toucher.": "Ahí nadie puede tocarte.", "Glace.": "Hielo.", "Tu t'y arrêtes, tu glisses. La traverser ne fait rien.": "Si te paras, resbalas. Cruzarlo no hace nada.", "Marais.": "Pantano.", "Tu t'arrêtes net.": "Te paras en seco.", "Grimper": "Subir", "La carte Échelle fait monter un étage en un pas. Si un copain attend déjà sur ta case, au pied de la paroi, il te fait la courte échelle, sans carte.": "La carta Escalera hace subir un piso en un paso. Si un compañero ya espera en tu casilla, al pie de la pared, te aúpa sin necesidad de carta.", "Bousculer": "Empujar", "Tu arrives pile sur un nain adverse ? Il retourne au dernier abri. Deux nains du même clan ensemble ne craignent rien.": "¿Caes justo sobre un enano rival? Vuelve al último refugio. Dos enanos del mismo clan juntos no temen nada.", "Pour poser un passage, repère les deux cases de même numéro. La flèche va du départ à l’arrivée.": "Para colocar un paso, busca las dos casillas con el mismo número. La flecha va desde la salida hasta la llegada.", "Les 24 cartes": "Las 24 cartas", "Chaque clan a son propre paquet de 30 cartes. Tous les paquets ont la même composition et sont mélangés séparément. Quand ta pioche est vide, tu repars avec un paquet identique.": "Cada clan tiene su propio mazo de 30 cartas. Todos los mazos tienen la misma composición y se barajan por separado. Cuando se acabe el tuyo, recibirás otro idéntico.", "Une carte qui ne peut plus servir, comme un pont après la rivière, est échangée toute seule au début de ton tour.": "Una carta que ya no puede servir, como un puente después del río, se cambia sola al empezar tu turno.", "Compris": "Entendido", "Plateau de jeu en relief": "Tablero de juego en relieve", "Pioche": "Mazo", "Code à six chiffres": "Código de seis cifras", "Lien de la partie": "Enlace de la partida"}, net = s => s.replace(/\s+/g, ' ').trim();
   const mettre = r => {
     const w = document.createTreeWalker(r, 5);
     for (let n = w.nextNode(); n; n = w.nextNode()) {
@@ -170,7 +172,7 @@ body #menu #regles li{margin:9px 0}body #menu #regles i{color:var(--ui-doux)}bod
 </script>
 <script src="https://cdn.jsdelivr.net/npm/babylonjs@9.38.1/babylon.js" integrity="sha384-XfXiVN6DZt3wb36Y5cmq7/BNklkkZPfLx6z/nsqk3MHwiB/bPdnEs6Yagwa9aaEq" crossorigin="anonymous"></script>
 <script>
-const VERSION = +'202701012301';
+const VERSION = +'202701020000';
 // Le sélecteur de langue commun est créé en fin de page.
 addEventListener('DOMContentLoaded', () => {
   const langue = document.getElementById('langue');
@@ -555,13 +557,13 @@ class Voix {
    Un tour : on pioche une carte, on lance le dé, on avance un nain d'exactement ce nombre, toujours vers la mine. Une carte jouable, avant ou après le dé.
    Une seule punition partout : retour au dernier abri (glace, bousculade, trappe, boule de neige, avalanche).
    État e : t = nains par case ; glace, corde, roc, ronce = cases ; rocJ = qui a posé chaque rocher ; piege = [{k, j}] trappes secrètes ; ech, gal = raccourcis ouverts ;
-   garde = nains sous lanterne ; m = mains ; p = pioche ; d = défausse ; j = joueur ; de = résultat (0 = pas lancé) ; joue = carte jouée ; reste = nains à bouger ; mu = nains déjà bougés. */
+   garde = nains sous lanterne ; m = mains ; p = pioches par clan ; d = défausse ; j = joueur ; de = résultat (0 = pas lancé) ; joue = carte jouée ; reste = nains à bouger ; mu = nains déjà bougés. */
 const NB = 3, MAIN = 5, DEPART = 3;
 // [nom, type, suite vers la mine]. Types : camp, sente, tronc, marais, palier, roche, mine. L'ordre compte : la première case qui mène à une autre sert de chemin de repli.
 const PLAN = [
-  ['camp', 'camp', 's1 m1'], ['m1', 'sente', 'm2'], ['m2', 'sente', 'm3'], ['m3', 'sente', 'm4'], ['m4', 'sente', 'mj'], ['mj', 'sente', 'o1 u1'], ['u1', 'tronc', 'u2'], ['u2', 'tronc', 'u3'],
-  ['u3', 'tronc', 'nc'], ['o1', 'sente', 'o2'], ['o2', 'sente', 'o3'], ['o3', 'sente', 'o4'], ['o4', 'sente', 'o5'], ['o5', 'sente', 'sb'], ['s1', 'sente', 's2'], ['s2', 'sente', 's3'],
-  ['s3', 'sente', 's4'], ['s4', 'sente', 's5'], ['s5', 'sente', 's6'], ['s6', 'sente', 's7'], ['s7', 'sente', 's8'], ['s8', 'sente', 's9'], ['s9', 'sente', 's10'], ['s10', 'sente', 's11'],
+  ['camp', 'camp', 's1 s5 s7'], ['m1', 'sente', 'm2'], ['m2', 'sente', 'm3'], ['m3', 'sente', 'm4'], ['m4', 'sente', 'mj'], ['mj', 'sente', 'o1 u1'], ['u1', 'tronc', 'u2'], ['u2', 'tronc', 'u3'],
+  ['u3', 'tronc', 'nc'], ['o1', 'sente', 'o2'], ['o2', 'sente', 'o3'], ['o3', 'sente', 'o4'], ['o4', 'sente', 'o5'], ['o5', 'sente', 'sb'], ['s1', 'sente', 's2'], ['s2', 'sente', 's3 m3'],
+  ['s3', 'sente', 's4'], ['s4', 'sente', 'm1'], ['s5', 'sente', 's6'], ['s6', 'sente', 'mj'], ['s7', 'sente', 's8'], ['s8', 'sente', 's9'], ['s9', 'sente', 's10 o3'], ['s10', 'sente', 's11'],
   ['s11', 'sente', 'sb'], ['sb', 'sente', 't1'], ['t1', 'tronc', 't2'], ['t2', 'tronc', 'nd'], ['nd', 'sente', 'd1 x1'], ['x1', 'marais', 'x2'], ['x2', 'marais', 'x3'], ['x3', 'marais', 'x4'],
   ['x4', 'sente', 'x5'], ['x5', 'sente', 'v'], ['d1', 'sente', 'cab'], ['cab', 'palier', 'e1'], ['e1', 'sente', 'e2'], ['e2', 'sente', 'e3'], ['e3', 'sente', 'nc'], ['nc', 'sente', 'w1 g'],
   ['g', 'palier', 'h1 l1'], ['l1', 'sente', 'l2'], ['l2', 'sente', 'l3'], ['l3', 'sente', 'l4'], ['l4', 'sente', 'l5'], ['l5', 'sente', 'l6'], ['l6', 'sente', 'l7'], ['l7', 'sente', 'l8'],
@@ -598,18 +600,35 @@ const CARTES = {
 };
 const clanDe = i => Math.floor(i / NB), autre = j => 1 - j, unDe = () => 1 + (Math.random() * 6 | 0), lanceDes = () => { const v = unDe(); return { v, des: [v] }; };
 const melanger = (a, h = Math.random) => { for (let i = a.length - 1; i > 0; i--) { const k = h() * (i + 1) | 0;[a[i], a[k]] = [a[k], a[i]]; } return a; };
+// Même composition pour tous, ordre indépendant. Les quantités de CARTES
+// restent les limites du matériel disponible simultanément sur le plateau.
+const exemplaires = k => ['echelle', 'elan', 'deux', 'relance', 'rocher', 'cafe'].includes(k) ? 2 : 1;
+const paquet = () => melanger(Object.keys(CARTES).flatMap(k => Array(exemplaires(k)).fill(k)));
 function nouvellePartie(premier, nombre = 2) {
-  const p = melanger(Object.entries(CARTES).flatMap(([k, c]) => Array(c[2]).fill(k))); let glace; do glace = melanger(PEUT_GELER.slice()).slice(0, 8).sort((a, b) => a - b); while (glace.some((g, i) => glace[i + 1] - g === 1) || TERRASSES.some(T => !T.some(k => glace.includes(k))));
-  const e = { t: Array.from({ length: TOT }, (_, i) => i ? [] : Array.from({ length: nombre * NB }, (_, n) => n % nombre * NB + Math.floor(n / nombre))), glace, corde: [], roc: [], rocJ: {}, dodo: [], ronce: [], piege: [], ech: [], gal: [], garde: [], m: Array.from({ length: nombre }, () => p.splice(0, DEPART)), p, d: [], j: premier, de: 0, joue: 0, reste: 1, mu: [], pioche: null };
+  const p = Array.from({ length: nombre }, paquet); let glace; do glace = melanger(PEUT_GELER.slice()).slice(0, 8).sort((a, b) => a - b); while (glace.some((g, i) => glace[i + 1] - g === 1) || TERRASSES.some(T => !T.some(k => glace.includes(k))));
+  const e = { t: Array.from({ length: TOT }, (_, i) => i ? [] : Array.from({ length: nombre * NB }, (_, n) => n % nombre * NB + Math.floor(n / nombre))), glace, corde: [], roc: [], rocJ: {}, dodo: [], ronce: [], piege: [], ech: [], gal: [], garde: [], m: p.map(pile => pile.splice(0, DEPART)), p, d: [], j: premier, de: 0, joue: 0, reste: 1, mu: [], pioche: null };
   return piocher(e);
 }
 // peut-on encore aller de k à a ?
 const APRES = (() => { const M = Array(NC); const f = k => { if (M[k]) return M[k]; const S = new Set([k]); for (const v of CASES[k].suite) for (const x of f(v)) S.add(x); return M[k] = S; }; CASES.forEach(c => f(c.i)); return M; })();
 /* Une carte de construction ne sert plus quand aucun nain du clan n'a d'emplacement libre devant lui. */
-function perimee(e, carte, j) { const L = carte === 'echelle' || carte === 'pont' ? SITES.filter((_, s) => estEch(s) === (carte === 'echelle') && !e.ech.includes(s)).map(p => p[0]) : carte === 'galerie' ? GAL.filter((_, s) => !e.gal.includes(s)).map(p => p[0]) : carte === 'corde' ? e.glace.filter(k => !e.corde.includes(k)) : null; return !!L && !e.t.some((T, k) => k < NC && T.some(i => clanDe(i) === j) && L.some(a => APRES[k].has(a))); }
-function tirer(e) { for (let g = 0; g < 14; g++) { if (!e.p.length) { e.p = melanger(e.d.slice()); e.d = []; } if (!e.p.length) return null; const c = e.p[e.p.length - 1]; e.p = e.p.slice(0, -1); if (perimee(e, c, e.j)) { e.d = [...e.d, c]; continue; } e.m[e.j] = [...e.m[e.j], c]; return c; } return null; }
+function perimee(e, carte, j) {
+  // La corde ne peut pas être démontée. Échanger ses doublons.
+  if (carte === 'corde' && e.corde.length >= CARTES.corde[2]) return true;
+  const L = carte === 'echelle' || carte === 'pont' ? SITES.filter((_, s) => estEch(s) === (carte === 'echelle') && !e.ech.includes(s)).map(p => p[0]) : carte === 'galerie' ? GAL.filter((_, s) => !e.gal.includes(s)).map(p => p[0]) : carte === 'corde' ? e.glace.filter(k => !e.corde.includes(k)) : null; return !!L && !e.t.some((T, k) => k < NC && T.some(i => clanDe(i) === j) && L.some(a => APRES[k].has(a))); }
+function tirer(e) {
+  const j = e.j;
+  for (;;) {
+    // Une nouvelle série identique prend le relais quand le paquet est épuisé.
+    const pile = e.p[j].length ? e.p[j] : paquet(), c = pile[pile.length - 1];
+    e.p[j] = pile.slice(0, -1);
+    if (perimee(e, c, j)) { e.d = [...e.d, c]; continue; }
+    e.m[j] = [...e.m[j], c];
+    return c;
+  }
+}
 function piocher(e) { const V = e.m[e.j].filter(c => perimee(e, c, e.j)); e.perimees = V; if (V.length) { e.m[e.j] = e.m[e.j].filter(c => !V.includes(c)); e.d = [...e.d, ...V]; V.forEach(() => tirer(e)); } e.pioche = e.m[e.j].length < MAIN ? tirer(e) : null; return e; }
-const copier = e => ({ ...e, t: e.t.map(x => x.slice()), corde: e.corde.slice(), roc: e.roc.slice(), rocJ: { ...e.rocJ }, ronce: e.ronce.slice(), piege: e.piege.slice(), ech: e.ech.slice(), gal: e.gal.slice(), garde: e.garde.slice(), dodo: e.dodo.slice(), m: e.m.map(main => main.slice()), mu: e.mu.slice() });
+const copier = e => ({ ...e, p: e.p.slice(), t: e.t.map(x => x.slice()), corde: e.corde.slice(), roc: e.roc.slice(), rocJ: { ...e.rocJ }, ronce: e.ronce.slice(), piege: e.piege.slice(), ech: e.ech.slice(), gal: e.gal.slice(), garde: e.garde.slice(), dodo: e.dodo.slice(), m: e.m.map(main => main.slice()), mu: e.mu.slice() });
 const caseDe = (e, id) => { for (let k = 0; k < TOT; k++) if (e.t[k].includes(id)) return k; };
 const chez = (e, k, j) => { let n = 0; for (const i of e.t[k]) if (clanDe(i) === j) n++; return n; };
 const glisse = (e, k) => k < NC && e.glace.includes(k) && !e.corde.includes(k);
@@ -620,17 +639,21 @@ function suivantes(e, k, copain) { const L = CASES[k].suite.map(v => [v, -1, 0])
 /* Cases où un nain arrive en n pas exactement. Marais et ronces l'arrêtent avant, la mine aussi : pas besoin du compte juste. */
 function trajets(e, id, n = e.de) {
   const j = clanDe(id), k0 = caseDe(e, id); if (k0 === MINE || !n || !e.reste || e.mu.includes(id) || e.dodo.includes(id)) return []; let L = { [k0]: { c: [k0], hisse: false } }; const R = {};
-  for (let s = 1; s <= n; s++) { const N = {}; for (const q in L) { const k = +q, o = L[q]; for (const [v, via, h] of suivantes(e, k, e.t[k].some(i => i !== id && clanDe(i) === j))) { if (e.roc.includes(v)) continue; const x = { c: via < 0 ? [...o.c, v] : [...o.c, via, v], hisse: o.hisse || !!h, pas: s }, D = s === n || v === MINE || freine(e, v) ? R : N; if (!D[v] || (D[v].hisse && !x.hisse)) D[v] = x; } } L = N; }
+  for (let s = 1; s <= n; s++) { const N = {}; for (const q in L) { const k = +q, o = L[q]; for (const [v, via, h] of suivantes(e, k, k === k0 && e.t[k].some(i => i !== id && clanDe(i) === j))) { if (e.roc.includes(v)) continue; const x = { c: via < 0 ? [...o.c, v] : [...o.c, via, v], hisse: o.hisse || !!h, pas: s }, D = s === n || v === MINE || freine(e, v) ? R : N; if (!D[v] || (D[v].hisse && !x.hisse)) D[v] = x; } } L = N; }
   const S = []; for (const q in R) { const k = +q, A = estSur(k) ? [] : e.t[k].filter(i => clanDe(i) !== j); if ((A.length < 2 || e.charge) && !A.some(i => e.garde.includes(i))) S.push({ type: 'bouge', id, ...R[q], a: k, pousse: A.length ? A[0] : -1, glisse: glisse(e, k) }); }
   return S;
 }
 // chemin le plus court vers le prochain abri, mine exclue
 function versAbri(e, id) { const k0 = caseDe(e, id), D = { [k0]: [k0] }, Q = [k0]; for (const k of Q) for (const v of CASES[k].suite) { if (D[v] || v === MINE || e.roc.includes(v)) continue; D[v] = [...D[k], v]; if (estSur(v)) return D[v]; Q.push(v); } return null; }
-const posable = (e, k) => !estSur(k) && !CASES[k].type !== 'marais' && !e.roc.includes(k) && !e.ronce.includes(k) && !e.t[k].length;
+const posable = (e, k) => !estSur(k) && CASES[k].type !== 'marais' && !e.roc.includes(k) && !e.ronce.includes(k) && !e.t[k].length;
 const touchable = (e, i) => { const k = caseDe(e, i); return !estSur(k) && !e.garde.includes(i); };
 function actions(e, kinds) { // ce qu'on peut faire des cartes en main
   const L = [], vu = {}, j = e.j; if (e.joue) return L; const tous = Array.from({ length: NB * e.m.length }, (_, i) => i), bouge = e.mu.length > 0;
-  e.m[j].forEach((carte, n) => { if (vu[carte] || (kinds && !kinds.includes(carte))) return; vu[carte] = 1; const plus = (a, o) => L.push({ type: 'carte', carte, n, a, id: -1, ...o });
+  const stock = { echelle: e.ech.filter(estEch).length, pont: e.ech.filter(s => !estEch(s)).length,
+      galerie: e.gal.length, corde: e.corde.length, rocher: e.roc.length, ronces: e.ronce.length };
+  e.m[j].forEach((carte, n) => { if (vu[carte] || (kinds && !kinds.includes(carte))) return; vu[carte] = 1;
+    if (stock[carte] >= CARTES[carte][2]) return;
+    const plus = (a, o) => L.push({ type: 'carte', carte, n, a, id: -1, ...o });
     if (carte === 'echelle' || carte === 'pont') SITES.forEach((_, s) => { if (estEch(s) === (carte === 'echelle') && !e.ech.includes(s)) plus(NC + s); });
     else if (carte === 'galerie') GAL.forEach(([a, b], s) => { if (!e.gal.includes(s)) plus(a, { b, s }); });
     else if (carte === 'corde') { for (const k of e.glace) if (!e.corde.includes(k)) plus(k); }
@@ -656,10 +679,16 @@ function arriver(e, id, E) {
   if (q >= 0 && !e.garde.includes(id)) { e.piege.splice(q, 1); e.d = [...e.d, 'trappe']; E.push({ piege: k }); return tomber(e, id, E, 'trappe'); } if (glisse(e, k)) tomber(e, id, E, 'glace');
 }
 /* Joue un coup : { type: 'de', v }, un déplacement ou une carte. Rend l'état et les étapes à montrer. */
+// Le trajet de référence est recalculé après tout effet imprévu (piège,
+// casque, déplacement d'un allié). Ne jamais exécuter un tracé périmé.
+function trajetValide(e, c) {
+  if (!Number.isInteger(c.id) || clanDe(c.id) !== e.j) return;
+  return trajets(e, c.id).find(x => x.a === c.a);
+}
 function jouerCoup(e0, c) {
   const e = copier(e0), E = [], j = e.j;
   if (c.type === 'de') { e.de = c.v + (e.elan || 0); e.des = c.des; E.push({ de: c.v, des: c.des }); return { e, E }; }
-  if (c.type === 'bouge') { e.reste--; e.mu.push(c.id); mettre(e, c.id, c.a); E.push({ id: c.id, c: c.c, raison: 'marche', hisse: c.hisse }); for (const k of e.charge ? c.c.slice(1) : c.pousse >= 0 ? [c.a] : []) if (!estSur(k)) for (const i of e.t[k].slice()) if (clanDe(i) !== j && !e.garde.includes(i)) tomber(e, i, E, 'pousse'); arriver(e, c.id, E); return { e, E }; }
+  if (c.type === 'bouge') { c = trajetValide(e, c); if (!c) return { e, E }; e.reste--; e.mu.push(c.id); mettre(e, c.id, c.a); E.push({ id: c.id, c: c.c, raison: 'marche', hisse: c.hisse }); for (const k of e.charge ? c.c.slice(1) : c.pousse >= 0 ? [c.a] : []) if (!estSur(k)) for (const i of e.t[k].slice()) if (clanDe(i) !== j && !e.garde.includes(i)) tomber(e, i, E, 'pousse'); arriver(e, c.id, E); return { e, E }; }
   e.joue = 1; e.m[j].splice(c.n, 1); const k = c.a, sort = ['echelle', 'pont', 'corde', 'galerie', 'rocher', 'ronces', 'trappe'].includes(c.carte); if (!sort) e.d = [...e.d, c.carte]; // une pièce posée quitte la pioche tant qu'elle est sur le plateau
   switch (c.carte) {
     case 'echelle': case 'pont': e.ech.push(k - NC); E.push({ pose: k, quoi: 'echelle' }); break;
@@ -844,9 +873,9 @@ const ROCHE = 'data:image/webp;base64,UklGRoKvAQBXRUJQVlA4IHavAQBQ4wqdASqABUAEPp
 
 /* PLATEAU : relief de forêt et de montagne, décor, figurines, dé. Mètres. Le joueur est du côté z négatif. */
 const LIEUX = { // x, z, hauteur de chaque case
-  camp: [-0.224, -0.394, 0.012], m1: [-0.1644, -0.3628, 0.0151], m2: [-0.1251, -0.3466, 0.0163], m3: [-0.0822, -0.3366, 0.0161], m4: [-0.04, -0.3404, 0.016], mj: [0.002, -0.352, 0.016], u1: [0.0057, -0.3054, 0.015], u2: [0.0032, -0.259, 0.015], u3: [0.0002, -0.2119, 0.015], o1: [0.0433, -0.3378, 0.016], o2: [0.0859, -0.3376, 0.016], o3: [0.125, -0.3557, 0.016], o4: [0.1673, -0.3581, 0.016], o5: [0.2081, -0.3479, 0.016], s1: [-0.1636, -0.4249, 0.0149], s2: [-0.1231, -0.4368, 0.0161], s3: [-0.0803, -0.4305, 0.0162], s4: [-0.0355, -0.4242, 0.016], s5: [0.0072, -0.4328, 0.016], s6: [0.05, -0.44, 0.016], s7: [0.0936, -0.4335, 0.016], s8: [0.1358, -0.4245, 0.016], s9: [0.179, -0.428, 0.016], s10: [0.2203, -0.4185, 0.016], s11: [0.238, -0.3783, 0.016], sb: [0.25, -0.338, 0.016], t1: [0.2519, -0.2859, 0.015], t2: [0.2504, -0.2319, 0.015], nd: [0.246, -0.182, 0.016], x1: [0.2618, -0.1353, 0.016], x2: [0.2568, -0.0865, 0.0151], x3: [0.2516, -0.0396, 0.0182], x4: [0.262, 0.008, 0.03], x5: [0.256, 0.056, 0.056], d1: [0.1961, -0.1894, 0.0171], cab: [0.152, -0.196, 0.018], e1: [0.114, -0.1774, 0.0163], e2: [0.0765, -0.1889, 0.0159], e3: [0.0367, -0.1889, 0.016], nc: [0.004, -0.166, 0.016], g: [-0.012, -0.112, 0.018], l1: [0.032, -0.1204, 0.0163], l2: [0.0772, -0.126, 0.0159], l3: [0.1199, -0.1138, 0.016], l4: [0.1454, -0.0799, 0.016], l5: [0.1359, -0.0369, 0.016], l6: [0.0996, -0.0116, 0.016], l7: [0.0586, -0.0234, 0.016], l8: [0.0152, -0.029, 0.0155], l9: [-0.0216, -0.0075, 0.0176], l10: [-0.0306, 0.0365, 0.0285], h1: [-0.062, -0.098, 0.016], h2: [-0.1093, -0.0823, 0.016], h3: [-0.1267, -0.0368, 0.0158], w1: [-0.0408, -0.1805, 0.016], w2: [-0.086, -0.1827, 0.016], w3: [-0.1299, -0.1729, 0.016], w4: [-0.168, -0.148, 0.016], w5: [-0.1858, -0.1052, 0.016], w6: [-0.1899, -0.0594, 0.0157], w7: [-0.1724, -0.0179, 0.017], f: [-0.14, 0.012, 0.02], a1: [-0.1092, 0.0475, 0.0364], a2: [-0.0716, 0.0709, 0.0461], a3: [-0.0283, 0.0801, 0.0502], a4: [0.017, 0.0727, 0.054], a5: [0.0611, 0.0726, 0.058], a6: [0.1066, 0.0818, 0.0626], a7: [0.1519, 0.0768, 0.0682], a8: [0.1963, 0.0818, 0.0763], v: [0.236, 0.1, 0.086], b1: [0.2532, 0.1421, 0.1061], b2: [0.2165, 0.1656, 0.117], b3: [0.171, 0.1701, 0.1232], b4: [0.1259, 0.1659, 0.1275], b5: [0.0802, 0.1714, 0.131], b6: [0.036, 0.1759, 0.1344], b7: [-0.01, 0.1692, 0.139], b8: [-0.0562, 0.1668, 0.1434], b9: [-0.1007, 0.1733, 0.1471], b10: [-0.146, 0.1785, 0.1521], k: [-0.19, 0.182, 0.158], q1: [-0.2138, 0.2206, 0.1763], q2: [-0.1847, 0.249, 0.1905], q3: [-0.1397, 0.254, 0.1975], q4: [-0.0959, 0.2499, 0.2014], q5: [-0.0523, 0.256, 0.2054], q6: [-0.008, 0.262, 0.2092], q7: [0.0364, 0.2558, 0.213], q8: [0.0816, 0.2527, 0.2171], q9: [0.1249, 0.2611, 0.2218], q10: [0.1703, 0.2643, 0.2269], p: [0.214, 0.262, 0.232], r1: [0.2385, 0.3007, 0.2514], r2: [0.2074, 0.3323, 0.2656], r3: [0.1631, 0.3404, 0.2732], r4: [0.1177, 0.3341, 0.2773], r5: [0.0735, 0.3397, 0.2814], r6: [0.0285, 0.346, 0.2855], r7: [-0.0175, 0.3393, 0.29], r8: [-0.0634, 0.3415, 0.2954], r9: [-0.1068, 0.3523, 0.3011], mine: [-0.15, 0.366, 0.306] };
+  camp: [0, -0.504, 0.014], m1: [-0.1644, -0.3628, 0.016], m2: [-0.1251, -0.3466, 0.016], m3: [-0.0822, -0.3366, 0.016], m4: [-0.04, -0.3404, 0.016], mj: [0.002, -0.352, 0.016], u1: [0.0057, -0.3054, 0.015], u2: [0.0032, -0.259, 0.015], u3: [0.0002, -0.2119, 0.015], o1: [0.0433, -0.3378, 0.016], o2: [0.0859, -0.3376, 0.016], o3: [0.125, -0.3557, 0.016], o4: [0.1673, -0.3581, 0.016], o5: [0.2081, -0.3479, 0.016], s1: [-0.06, -0.459, 0.016], s2: [-0.102, -0.449, 0.016], s3: [-0.143, -0.437, 0.016], s4: [-0.171, -0.405, 0.016], s5: [0, -0.433, 0.016], s6: [0, -0.392, 0.016], s7: [0.06, -0.459, 0.016], s8: [0.104, -0.45, 0.016], s9: [0.147, -0.44, 0.016], s10: [0.191, -0.425, 0.016], s11: [0.228, -0.391, 0.016], sb: [0.25, -0.338, 0.016], t1: [0.2519, -0.2859, 0.015], t2: [0.2504, -0.2319, 0.015], nd: [0.246, -0.182, 0.016], x1: [0.2618, -0.1353, 0.016], x2: [0.2568, -0.0865, 0.0151], x3: [0.2516, -0.0396, 0.0182], x4: [0.262, 0.008, 0.03], x5: [0.256, 0.056, 0.056], d1: [0.1961, -0.1894, 0.0171], cab: [0.152, -0.196, 0.018], e1: [0.114, -0.1774, 0.0163], e2: [0.0765, -0.1889, 0.0159], e3: [0.0367, -0.1889, 0.016], nc: [0.004, -0.166, 0.016], g: [-0.012, -0.112, 0.018], l1: [0.032, -0.1204, 0.0163], l2: [0.0772, -0.126, 0.0159], l3: [0.1199, -0.1138, 0.016], l4: [0.1454, -0.0799, 0.016], l5: [0.1359, -0.0369, 0.016], l6: [0.0996, -0.0116, 0.016], l7: [0.0586, -0.0234, 0.016], l8: [0.0152, -0.029, 0.0155], l9: [-0.0216, -0.0075, 0.0176], l10: [-0.0306, 0.0365, 0.0285], h1: [-0.062, -0.098, 0.016], h2: [-0.1093, -0.0823, 0.016], h3: [-0.1267, -0.0368, 0.0158], w1: [-0.0408, -0.1805, 0.016], w2: [-0.086, -0.1827, 0.016], w3: [-0.1299, -0.1729, 0.016], w4: [-0.168, -0.148, 0.016], w5: [-0.1858, -0.1052, 0.016], w6: [-0.1899, -0.0594, 0.0157], w7: [-0.1724, -0.0179, 0.017], f: [-0.14, 0.012, 0.02], a1: [-0.1092, 0.0475, 0.0364], a2: [-0.0716, 0.0709, 0.0461], a3: [-0.0283, 0.0801, 0.0502], a4: [0.017, 0.0727, 0.054], a5: [0.0611, 0.0726, 0.058], a6: [0.1066, 0.0818, 0.0626], a7: [0.1519, 0.0768, 0.0682], a8: [0.1963, 0.0818, 0.0763], v: [0.236, 0.1, 0.086], b1: [0.2532, 0.1421, 0.1061], b2: [0.2165, 0.1656, 0.117], b3: [0.171, 0.1701, 0.1232], b4: [0.1259, 0.1659, 0.1275], b5: [0.0802, 0.1714, 0.131], b6: [0.036, 0.1759, 0.1344], b7: [-0.01, 0.1692, 0.139], b8: [-0.0562, 0.1668, 0.1434], b9: [-0.1007, 0.1733, 0.1471], b10: [-0.146, 0.1785, 0.1521], k: [-0.19, 0.182, 0.158], q1: [-0.2138, 0.2206, 0.1763], q2: [-0.1847, 0.249, 0.1905], q3: [-0.1397, 0.254, 0.1975], q4: [-0.0959, 0.2499, 0.2014], q5: [-0.0523, 0.256, 0.2054], q6: [-0.008, 0.262, 0.2092], q7: [0.0364, 0.2558, 0.213], q8: [0.0816, 0.2527, 0.2171], q9: [0.1249, 0.2611, 0.2218], q10: [0.1703, 0.2643, 0.2269], p: [0.214, 0.262, 0.232], r1: [0.2385, 0.3007, 0.2514], r2: [0.2074, 0.3323, 0.2656], r3: [0.1631, 0.3404, 0.2732], r4: [0.1177, 0.3341, 0.2773], r5: [0.0735, 0.3397, 0.2814], r6: [0.0285, 0.346, 0.2855], r7: [-0.0175, 0.3393, 0.29], r8: [-0.0634, 0.3415, 0.2954], r9: [-0.1068, 0.3523, 0.3011], mine: [-0.15, 0.366, 0.306] };
 const POS = CASES.map(c => LIEUX[c.nom]), RC = 15.8, RP = 20.5; // rayons des dalles, en millimètres
-const BORD = { x: 0.286, z0: -0.474, z1: 0.448 }, H_NAIN = 0.043, TAILLE = 0.92;
+const BORD = { x: 0.286, z0: -0.566, z1: 0.448 }, H_NAIN = 0.043, TAILLE = 0.92;
 const RIVIERE = [[-0.252, 0.050], [-0.260, -0.050], [-0.246, -0.150], [-0.188, -0.232], [-0.100, -0.262], [0.000, -0.257], [0.100, -0.260], [0.190, -0.272], [0.300, -0.264]];
 const MARAIS = CASES.filter(c => c.type === 'marais').map(c => POS[c.i]);
 const courbe = (L, n) => { const R = []; for (let i = 0; i + 1 < L.length; i++) { const a = L[Math.max(0, i - 1)], b = L[i], c = L[i + 1], d = L[Math.min(L.length - 1, i + 2)]; for (let t = 0; t < n; t++) { const x = t / n; R.push(b.map((_, q) => 0.5 * (2 * b[q] + (c[q] - a[q]) * x + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * x * x + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * x * x * x))); } } R.push(L[L.length - 1]); return R; };
@@ -882,12 +911,19 @@ function hauteur(x, z) {
   }
   h = -0.006 + (h + 0.006) * lisse(0.012, 0.030, dr + (bruitFixe(x * 60, z * 60) - 0.5) * 0.006);
   for (const [i, r] of PLATS) { const p = POS[i]; if (Math.abs(x - p[0]) > r * 1.3 || Math.abs(z - p[1]) > r * 1.3) continue; const d = Math.hypot(x - p[0], z - p[1]); h = p[2] + (h - p[2]) * lisse(r * 0.72, r * 1.25, d); }
-  return h;
+  // Clairière de départ commune, sans bosses sous les socles.
+  return h + (.014 - h) * lisse(-.466, -.493, z);
 }
 // Chantiers : l'échelle part du bord de la case du bas et s'appuie sur celle du haut. POS s'allonge d'une place à mi-hauteur.
 const PENTES = SITES.map(([a, b], n) => { const ec = estEch(n); const A = POS[a], Z = POS[b], l = Math.hypot(Z[0] - A[0], Z[1] - A[1]), ux = (Z[0] - A[0]) / l, uz = (Z[1] - A[1]) / l, p = { n, ux, uz, l: l - 0.030, x0: A[0] + ux * 0.0165, z0: A[1] + uz * 0.0165, y0: A[2] + 0.002, ec, y1: Z[2] + (ec ? 0.012 : 0.003), haut: 0 };
-  if (ec) for (let t = 0.1; t < 0.95; t += 0.05) p.haut = Math.max(p.haut, hauteur(p.x0 + ux * p.l * t, p.z0 + uz * p.l * t) - (p.y0 + (p.y1 - p.y0) * t) + 0.003); else p.y0 = p.y1 = 0.0215;
-  p.en = t => [p.x0 + ux * p.l * t, p.y0 + (p.y1 - p.y0) * t + p.haut * Math.min(1, t * 5, (1 - t) * 5) + (ec ? 0 : -0.003 * Math.sin(t * Math.PI)), p.z0 + uz * p.l * t]; return p; });
+  if (ec) for (let t = 0.1; t < 0.95; t += 0.05) p.haut = Math.max(p.haut, hauteur(p.x0 + ux * p.l * t, p.z0 + uz * p.l * t) - (p.y0 + (p.y1 - p.y0) * t) + 0.003); else {
+    // Le pont des marais rejoint une rive plus haute. Les planches
+    // franchissent les trois dalles, même au point bas de la courbe.
+    p.marais = a === ID.nd;
+    p.y0 = A[2] + .005;
+    p.y1 = Z[2] + .005;
+  }
+  p.en = t => [p.x0 + ux * p.l * t, p.y0 + (p.y1 - p.y0) * t + p.haut * Math.min(1, t * 5, (1 - t) * 5) + (ec ? 0 : (p.marais ? .006 : .001) * Math.sin(t * Math.PI)), p.z0 + uz * p.l * t]; return p; });
 PENTES.forEach(p => { const m = p.en(0.45); POS.push([m[0], m[2], m[1]]); });
 const distSite = (x, z) => { let m = 9; for (const p of PENTES) m = Math.min(m, versSeg(x, z, [p.x0, p.z0, 0], [p.x0 + p.ux * p.l, p.z0 + p.uz * p.l, 0])[0]); return m; };
 const mel = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t), TEINTES = ['#3a5526', '#587531', '#8f6f45', '#4a3a28', '#dfe7ec'].map(lin);
@@ -926,12 +962,12 @@ function creerPlateau(scene, pret) {
   const sapin = neige => { const e = 4 + (al() * 2 | 0), S = [[[2.6, 0, '#4a3020'], [2.0, 9, '#5a3b26']]]; let y = 5; for (let i = 0; i < e; i++) { const r = 13.5 * (1 - i / (e + 0.7)), h = 15 - i * 1.4; S.push([[r * 0.35, y + 2.6, '#2c5528'], [r, y, '#3a6a2c'], [r * 0.93, y + 1.5, neige && i > 0 ? '#e9f0f2' : '#6f9f48'], [r * 0.45, y + h * 0.55, neige ? '#dfe9ec' : '#4c8237'], [1.1, y + h, neige ? '#f4f8fa' : '#6f9f48']]); y += h * 0.56; }
     const ph = al() * 6; return tourner(scene, 's', S, { tour: 14, pas: 1, plie: (r, Y, t) => { const d = 1 + 0.17 * Math.sin(t * 7 + ph + Y * 300) * (r > 0.004 ? 1 : 0); return [r * d, Y - (d - 1) * 0.010]; } }); };
   const placeGrotte = k => CASES[k].mont ? [POS[k][0] + 0.0228, POS[k][1] + 0.027] : [POS[k][0] - 0.006, POS[k][1] + 0.028], PRESGROTTE = GAL.flat().map(placeGrotte);
-  const libre = (x, z, r) => PRESGROTTE.every(g => Math.hypot(g[0] - x, g[1] - z) > 0.034) && POS.slice(0, NC).every((p, i) => Math.hypot(p[0] - x, p[1] - z) > r + (CASES[i] && CASES[i].type === 'camp' ? 0.026 : estSur(i) ? 0.010 : 0)) && distSentier(x, z) > r * 0.62 && distRiv(x, z) > 0.024;
+  const libre = (x, z, r) => z > -.464 && PRESGROTTE.every(g => Math.hypot(g[0] - x, g[1] - z) > 0.034) && POS.slice(0, NC).every((p, i) => Math.hypot(p[0] - x, p[1] - z) > r + (CASES[i] && CASES[i].type === 'camp' ? 0.026 : estSur(i) ? 0.010 : 0)) && distSentier(x, z) > r * 0.62 && distRiv(x, z) > 0.024;
   const pousse = []; for (let n = 0, e = 0; n < 105 && e < 12000; e++) { const x = (al() * 2 - 1) * (BORD.x - 0.012), z = BORD.z0 + 0.014 + al() * (BORD.z1 - BORD.z0 - 0.03), h = hauteur(x, z), pente = Math.hypot(hauteur(x + 0.006, z) - h, hauteur(x, z + 0.006) - h) / 0.006; if (h > 0.34 || Math.hypot(x + 0.256, z + 0.316) < 0.045 || Math.hypot(x - 0.207, z + 0.108) < 0.036 || distMarais(x, z) < 0.022 || pente > 0.62 || (z > 0.03 && al() > 0.5)) continue;
     // devant une case, les arbres restent petits pour ne pas cacher les nains
     let s = 0.85 + al() * 0.75; for (const p of POS.slice(0, NC)) if (Math.abs(p[0] - x) < 0.036 && z < p[1] && p[1] - z < 0.085) s = Math.min(s, 0.50); s *= z > 0.03 ? 0.58 : 0.86; if (!libre(x, z, 0.0195 + s * 0.006) || pousse.some(q => Math.hypot(q[0] - x, q[1] - z) < 0.0125 * (q[2] + s))) continue; pousse.push([x, z, s]); n++; ajoute(sapin(h > 0.17), x, h - 0.002, z, s, al() * 6); }
   const caillou = (r, hex) => { const m = B.MeshBuilder.CreateIcoSphere('c', { radius: r, subdivisions: 2, flat: true }, scene), p = m.getVerticesData('position'), k = lin(hex), c = [], a = al() * 50; for (let i = 0; i < p.length; i += 3) { const d = 0.72 + fbm(p[i] / r * 1.3 + a, p[i + 2] / r * 1.3 + p[i + 1] / r) * 0.6; p[i] *= d; p[i + 1] *= d * 0.72; p[i + 2] *= d; const g = 0.65 + 0.5 * clamp(p[i + 1] / r + 0.4, 0, 1); c.push(k[0] * g, k[1] * g, k[2] * g, 1); } m.setVerticesData('position', p); m.setVerticesData('color', c); const nn = []; B.VertexData.ComputeNormals(p, m.getIndices(), nn); m.setVerticesData('normal', nn); return m; };
-  for (let n = 0, e = 0; n < 26 && e < 3000; e++) { const x = (al() * 2 - 1) * 0.275, z = BORD.z0 + 0.01 + al() * 0.89, h = hauteur(x, z); if (h > 0.26 || POS.some(p => Math.hypot(p[0] - x, p[1] - z) < 0.030) || distSentier(x, z) < 0.017 || distSite(x, z) < 0.020) continue; n++; ajoute(caillou(0.003 + al() * 0.0065, al() < 0.5 ? '#8b8f90' : '#767a7c'), x, h, z, 1, al() * 6); }
+  for (let n = 0, e = 0; n < 26 && e < 3000; e++) { const x = (al() * 2 - 1) * 0.275, z = BORD.z0 + 0.01 + al() * 0.89, h = hauteur(x, z); if (z < -.466 || h > 0.26 || POS.some(p => Math.hypot(p[0] - x, p[1] - z) < 0.030) || distSentier(x, z) < 0.017 || distSite(x, z) < 0.020) continue; n++; ajoute(caillou(0.003 + al() * 0.0065, al() < 0.5 ? '#8b8f90' : '#767a7c'), x, h, z, 1, al() * 6); }
   for (let n = 0, e = 0; n < 10 && e < 1500; e++) { const x = (al() * 2 - 1) * 0.27, z = -0.46 + al() * 0.48; if (!libre(x, z, 0.022) || pousse.some(q => Math.hypot(q[0] - x, q[1] - z) < 0.012)) continue; n++; const r = al() < 0.7 ? '#c4352a' : '#d99a3c', s = 0.55 + al() * 0.5; ajoute(T([[[1.6, 0, '#efe3c9'], [1.3, 5, '#efe3c9']], [[1.4, 5, '#d9c7a4'], [4.6, 4.6, r], [4.3, 6.6, r], [2.4, 8.6, r], [0, 9.2, r]]], { tour: 9 }), x, hauteur(x, z), z, s); }
   /* cases */
   const dalle = (r, hex, hex2, h = 3.4) => tourner(scene, 'd', [[[r, 0, hex2], [r, h * 0.62, hex2], [r * 0.955, h, hex]], [[r * 0.955, h, hex], [r * 0.80, h, hex]], [[r * 0.80, h, hex2], [r * 0.775, h - 0.7, hex2], [r * 0.75, h, hex]], [[r * 0.75, h, hex], [0, h, hex]]], { tour: 30, droit: true, plie: (q, y, t) => [q * (1 + 0.02 * Math.sin(t * 5 + r * 9)), y] });
@@ -946,9 +982,9 @@ function creerPlateau(scene, pret) {
     const o = B.MeshBuilder.CreateDisc('o', { radius: 0.0135, tessellation: 22, arc: 0.5 }, scene); o.setVerticesData('color', Array.from({ length: o.getTotalVertices() }, () => [0.004, 0.003, 0.003, 1]).flat()); o.setIndices([...o.getIndices(), ...o.getIndices().slice().reverse()]); ajoute(o, x, y + 0.001, z - (m ? 0.0045 : 0.0075), 1.02); return [x, y, z]; }));
   const HC = POS.map((p, i) => p[2] + (i >= NC ? 0.0030 : i === 0 || i === MINE ? 0.0008 : 0.0032));
   /* campement */
-  { const [x, z, y] = POS[0]; const toile = B.MeshBuilder.CreateCylinder('t', { height: 0.046, diameterTop: 0.054, diameterBottom: 0.054, tessellation: 3 }, scene); toile.setVerticesData('color', Array.from({ length: toile.getTotalVertices() }, () => [...lin('#c9b083'), 1]).flat()); toile.rotation.set(0, 0, Math.PI / 2); toile.bakeCurrentTransformIntoVertices(); toile.rotation.set(-Math.PI / 6 * 0, 0, 0); ajoute(colore(toile, (a, b, c) => { const k = Math.sin(a * 420) > 0.2 ? 1 : 0.62; return [k, k * 0.92, k * 0.86]; }), x - 0.034, y + 0.010, z + 0.076, 0.95, 0.35, Math.PI / 6 * 0);
+  { const [x, z, y] = POS[0]; const toile = B.MeshBuilder.CreateCylinder('t', { height: 0.046, diameterTop: 0.054, diameterBottom: 0.054, tessellation: 3 }, scene); toile.setVerticesData('color', Array.from({ length: toile.getTotalVertices() }, () => [...lin('#c9b083'), 1]).flat()); toile.rotation.set(0, 0, Math.PI / 2); toile.bakeCurrentTransformIntoVertices(); toile.rotation.set(-Math.PI / 6 * 0, 0, 0); ajoute(colore(toile, (a, b, c) => { const k = Math.sin(a * 420) > 0.2 ? 1 : 0.62; return [k, k * 0.92, k * 0.86]; }), x - 0.013, y + 0.010, z - 0.036, 0.95, 0.35, Math.PI / 6 * 0);
     for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28; ajoute(caillou(0.0042, '#8a8d8e'), x + Math.cos(a) * 0.0125, y + 0.001, z + Math.sin(a) * 0.0125); } for (const a of [0.3, 1.4, 2.5]) ajoute(tigeC([[-0.010, 0, 0, 0.0018], [0, 0.001, 0, 0.0018], [0.010, 0, 0, 0.0018]], '#5a3a22'), x, y + 0.003, z, 1, a);
-    ajoute(tigeC([[-0.015, 0, 0, 0.0052], [0, 0, 0, 0.0055], [0.015, 0, 0, 0.0052]], '#6d4a2b', 10), x + 0.050, y + 0.003, z - 0.050, 1, 0.3); }
+    ajoute(tigeC([[-0.015, 0, 0, 0.0052], [0, 0, 0, 0.0055], [0.015, 0, 0, 0.0052]], '#6d4a2b', 10), x + 0.034, y + 0.003, z - 0.021, 1, 0.3); }
   /* deux ponts de planches, avec leurs cases */
   for (const [a0, z0] of [['mj', 'nc'], ['sb', 'nd']]) { const P = [ID[a0]]; while (P[P.length - 1] !== ID[z0]) P.push(CASES[P[P.length - 1]].suite.find(s => CASES[s].type === 'tronc' || s === ID[z0])); const C = P.map(k => POS[k]); C.forEach((A, q) => { const Z = C[q + 1]; if (!Z) return; const l = Math.hypot(Z[0] - A[0], Z[1] - A[1]), ang = Math.atan2(Z[0] - A[0], Z[1] - A[1]), u0 = q ? 0 : 0.0185 / l, u1 = q === C.length - 2 ? 1 - 0.0185 / l : 1, n = Math.round(l * (u1 - u0) / 0.0066), nx = Math.cos(ang), nz = -Math.sin(ang), en = t => [A[0] + (Z[0] - A[0]) * t, A[1] + (Z[1] - A[1]) * t];
       for (let i = 0; i < n; i++) { const [x, z] = en(u0 + (u1 - u0) * (i + 0.5) / n); ajoute(boiteC(0.0400, 0.0028, 0.0058, i % 2 ? '#9a6e40' : '#80592f'), x, 0.0136, z, 1, ang + (al() - 0.5) * 0.05); }
@@ -962,14 +998,14 @@ function creerPlateau(scene, pret) {
   const mGlace = pbr('glace', '#ffffff', 0.10); mGlace.clearCoat.isEnabled = true; mGlace.environmentIntensity = 1.2;
   /* pièces que les joueurs posent */
   const plaques = {}; for (const k of PEUT_GELER) { const m = pose(pion(15.9, '#8fdcff', '#1d6fa8', 3.7), mGlace, 0); m.position.set(POS[k][0], POS[k][2] + 0.0004, POS[k][1]); plaques[k] = m; }
-  const echelles = PENTES.map(p => { const M = [], vx = -p.uz, vz = p.ux, w = p.ec ? 0.0100 : 0.0155, N = p.ec ? Math.round(p.l / 0.0105) : 17;
+  const echelles = PENTES.map(p => { const M = [], vx = -p.uz, vz = p.ux, w = p.ec ? 0.0100 : p.marais ? .029 : .016, N = p.ec ? Math.round(p.l / 0.0105) : Math.ceil(p.l / .007);
     for (const s of [-1, 1]) { const R = [], C = []; for (let i = 0; i <= 8; i++) { const q = p.en(i / 8); R.push([q[0] + vx * s * w, q[1], q[2] + vz * s * w, p.ec ? 0.0020 : 0.0013]); C.push([q[0] + vx * s * w, q[1] + 0.0150, q[2] + vz * s * w, 0.0009]); } M.push(tigeC(R, p.ec ? '#c08a4e' : '#cfae74', 7)); if (!p.ec) { M.push(tigeC(C, '#cfae74', 6)); for (let i = 0; i <= 8; i += 2) M.push(tigeC([R[i].slice(0, 3).concat(0.0008), C[i].slice(0, 3).concat(0.0008)].flatMap((a, j, A) => j ? [a] : [a, a.map((v, q) => (v + A[1][q]) / 2)]), '#b8965c', 5)); } }
-    for (let i = 1; i < N; i++) { const q = p.en(i / N); if (p.ec) M.push(tigeC([-1, 0, 1].map(s => [q[0] + vx * s * w, q[1] + 0.0004, q[2] + vz * s * w, 0.0014]), '#e0b277', 6)); else { const b = boiteC(w * 2.05, 0.0024, 0.0068, i % 2 ? '#a87a47' : '#8f6437'); b.rotation.y = Math.atan2(p.ux, p.uz) + (al() - 0.5) * 0.08; b.position.set(q[0], q[1], q[2]); b.bakeCurrentTransformIntoVertices(); M.push(b); } }
+    for (let i = p.ec ? 1 : 0; i < N; i++) { const q = p.en((i + (p.ec ? 0 : .5)) / N); if (p.ec) M.push(tigeC([-1, 0, 1].map(s => [q[0] + vx * s * w, q[1] + 0.0004, q[2] + vz * s * w, 0.0014]), '#e0b277', 6)); else { const b = boiteC(w * 2.05, 0.0024, p.l / N + .00035, i % 2 ? '#a87a47' : '#8f6437'); b.rotation.y = Math.atan2(p.ux, p.uz); b.position.set(q[0], q[1], q[2]); b.bakeCurrentTransformIntoVertices(); M.push(b); } }
     const m = pose(B.Mesh.MergeMeshes(M, true, true), mObjet); m.setEnabled(false); return m; });
   const rochers = [...Array(CARTES.rocher[2])].map((_, i) => { const M = [caillou(0.0140, '#8d8a84')]; for (const [a, r] of [[0.6, 0.0085], [2.7, 0.0075], [4.5, 0.0095]]) { const c = caillou(r, '#7a7772'); c.position.set(Math.cos(a) * 0.0125, -0.004, Math.sin(a) * 0.0125); c.bakeCurrentTransformIntoVertices(); M.push(c); } const m = pose(B.Mesh.MergeMeshes(M, true, true), mObjet); m.rotation.y = i * 1.7; m.setEnabled(false); m.metadata = { k: -1 }; return m; });
   const cordes = [...Array(CARTES.corde[2])].map(() => { const M = [tigeC([[0.0165, -0.002, 0.007, 0.0017], [0.0168, 0.010, 0.007, 0.0017], [0.0170, 0.021, 0.007, 0.0014]], '#8f98a1', 7)]; for (const [r, y] of [[0.0150, 0.0044], [0.0158, 0.0068]]) M.push(tigeC(Array.from({ length: 17 }, (_, i) => [Math.cos(i / 16 * 6.283) * r, y, Math.sin(i / 16 * 6.283) * r, 0.0015]), '#d8b377', 6)); const m = pose(B.Mesh.MergeMeshes(M, true, true), mObjet); m.setEnabled(false); m.metadata = { k: -1 }; return m; });
   const ronciers = [...Array(CARTES.ronces[2])].map(() => { const M = []; for (let i = 0; i < 9; i++) { const a = i * 0.7 + al(), b = a + 2 + al() * 1.6, r = 0.0135, h = 0.010 + al() * 0.012, P1 = [Math.cos(a) * r, 0, Math.sin(a) * r], P2 = [Math.cos(b) * r, 0, Math.sin(b) * r], pt = t => [P1[0] + (P2[0] - P1[0]) * t, Math.sin(t * Math.PI) * h, P1[2] + (P2[2] - P1[2]) * t]; M.push(tigeC([0, 0.25, 0.5, 0.75, 1].map(t => [...pt(t), 0.0013]), i % 2 ? '#5d7a30' : '#6a4a2a', 6)); for (let t = 0.15; t < 0.95; t += 0.16) { const q = pt(t), c = al() * 6.28; M.push(tigeC([[...q, 0.0008], [q[0] + Math.cos(c) * 0.0022, q[1] + 0.0016, q[2] + Math.sin(c) * 0.0022, 0.0005], [q[0] + Math.cos(c) * 0.0042, q[1] + 0.0030, q[2] + Math.sin(c) * 0.0042, 0.0002]], '#d9c79a', 4)); } if (i % 3 === 0) { const q = pt(0.5), m = caillou(0.0021, '#a02846'); m.position.set(q[0], q[1] + 0.002, q[2]); m.bakeCurrentTransformIntoVertices(); M.push(m); } } const m = pose(B.Mesh.MergeMeshes(M, true, true), mObjet); m.setEnabled(false); m.metadata = { k: -1 }; return m; });
-  const trappes = [...Array(CARTES.trappe[2])].map(() => { const M = []; for (let i = 0; i < 5; i++) { const b = boiteC(0.0225, 0.0016, 0.0040, i % 2 ? '#7a5530' : '#8f6539'); b.position.set(0, 0.0016, (i - 2) * 0.0046); b.bakeCurrentTransformIntoVertices(); M.push(b); } for (let i = 0; i < 9; i++) { const b = boiteC(0.0058, 0.0008, 0.0034, ['#6f8f38', '#a8742c', '#8a4a24'][i % 3]); b.rotation.set(al() - 0.5, al() * 6, al() - 0.5); b.position.set((al() - 0.5) * 0.020, 0.0034, (al() - 0.5) * 0.020); b.bakeCurrentTransformIntoVertices(); M.push(b); } const m = pose(B.Mesh.MergeMeshes(M, true, true), mObjet, 0); m.setEnabled(false); m.metadata = { k: -1 }; return m; });
+  const trappes = [...Array(CARTES.trappe[2] * 4)].map(() => { const M = []; for (let i = 0; i < 5; i++) { const b = boiteC(0.0225, 0.0016, 0.0040, i % 2 ? '#7a5530' : '#8f6539'); b.position.set(0, 0.0016, (i - 2) * 0.0046); b.bakeCurrentTransformIntoVertices(); M.push(b); } for (let i = 0; i < 9; i++) { const b = boiteC(0.0058, 0.0008, 0.0034, ['#6f8f38', '#a8742c', '#8a4a24'][i % 3]); b.rotation.set(al() - 0.5, al() * 6, al() - 0.5); b.position.set((al() - 0.5) * 0.020, 0.0034, (al() - 0.5) * 0.020); b.bakeCurrentTransformIntoVertices(); M.push(b); } const m = pose(B.Mesh.MergeMeshes(M, true, true), mObjet, 0); m.setEnabled(false); m.metadata = { k: -1 }; return m; });
   const ranger = (pool, L, h) => { for (const m of pool) if (!L.includes(m.metadata.k)) { m.metadata.k = -1; m.setEnabled(false); } for (const k of L) { let m = pool.find(q => q.metadata.k === k); if (!m) { m = pool.find(q => q.metadata.k < 0); if (!m) continue; m.metadata.k = k; } m.position.set(POS[k][0], POS[k][2] + h, POS[k][1]); m.scaling.setAll(1); m.setEnabled(true); } };
   let feuxGrotte = [];
   // vue : le clan dont on montre les trappes (-1 = aucune)
@@ -1031,6 +1067,12 @@ function creerPlateau(scene, pret) {
   CASES.forEach((c, i) => { if (SIGNES[c.type]) signe(c.type, i, c.sur ? 0.0235 : 0.021, 0.0037); }); for (const k of PEUT_GELER) { const m = signe('glace', k, 0.0225, 0); m.parent = plaques[k]; m.position.set(0, 0.0040, 0); }
   /* pastilles : le nombre de pas pour atteindre une case. 0 = courte échelle */
   const pastille = (n, rouge) => { const t = texFrom(scene, 'pas' + n + rouge, 128, 128, g => { g.clearRect(0, 0, 128, 128); g.beginPath(); g.arc(64, 64, 58, 0, 7); g.fillStyle = rouge ? '#d63a22' : '#ffd257'; g.fill(); g.lineWidth = 8; g.strokeStyle = '#2a1608'; g.stroke(); g.strokeStyle = g.fillStyle = rouge ? '#ffffff' : '#2a1608'; if (n) { g.font = '700 84px Jost, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, 64, 70); } else { g.lineWidth = 13; g.lineCap = g.lineJoin = 'round'; trait(g, [64, 98], [64, 34]); trait(g, [38, 58], [64, 32], [90, 58]); } }); t.hasAlpha = true; const m = lum('#000000'); m.emissiveTexture = t; m.opacityTexture = t; m.disableDepthWrite = true; m.depthFunction = 519; return m; }, mPas = {};
+  // Flèches temporaires des passages. Un couple de pastilles porte le même numéro.
+  const indications = Array.from({ length: SITES.length }, () => {
+    const fleche = B.MeshBuilder.CreateCylinder('sens', { diameterTop: 0, diameterBottom: .013, height: .019, tessellation: 8 }, scene);
+    fleche.material = mRep; fleche.parent = racine; fleche.isPickable = fleche.isVisible = false;
+    return fleche;
+  });
   const pastilles = [...Array(40)].map(() => { const p = B.MeshBuilder.CreatePlane('ps', { size: 0.028 }, scene); p.billboardMode = 7; p.parent = racine; p.isVisible = p.isPickable = false; p.alphaIndex = 900; return p; });
   const compter = (p, v, n, rouge) => { p.material = mPas[n + '' + rouge] ||= pastille(n, rouge); p.position.copyFrom(v); p.isVisible = true; };
   const fleches = nains.map(() => { const f = B.MeshBuilder.CreateCylinder('fl', { height: 0.017, diameterTop: 0.015, diameterBottom: 0, tessellation: 4 }, scene); f.material = mRep; f.parent = racine; f.isVisible = f.isPickable = false; return f; });
@@ -1043,15 +1085,22 @@ function creerPlateau(scene, pret) {
 
   /* places : côte à côte sur les endroits sûrs, un passager sur les épaules ailleurs */
   const RANG = [[-0.019, -0.010], [0.019, -0.008], [0, 0.018], [-0.030, 0.022], [0.031, 0.022], [0.003, -0.030]];
-  const CAMP = [[-0.028, -0.026], [0.004, -0.040], [0.034, -0.020], [-0.040, 0.012], [0.036, 0.018], [-0.004, 0.034]];
-  function lieu(k, r, n) { const p = POS[k];
+  let nombreClans = 2;
+  const camps = [[], [], [-.142,.142], [-.183,.183,0], [-.205,.205,-.085,.085]];
+  function lieu(k, r, n, id) { const p = POS[k];
+    if (k === 0) {
+      const j = clanDe(id), i = id % NB;
+      const centre = nombreClans === 3 && j === 2;
+      return V(camps[nombreClans][j] + (i - 1) * .034, .0146,
+        centre ? -.471 : -.522 + (i === 1 ? .019 : 0));
+    }
     if (estSur(k) && k !== MINE && n > 6) {
       const x = p[0] + (r % 4 - 1.5) * .029, z = p[1] + (Math.floor(r / 4) - 1) * .032;
       return V(x, k ? HC[k] : hauteur(x, z) + .0006, z);
     }
-    if (k === 0) return V(p[0] + CAMP[r][0], hauteur(p[0] + CAMP[r][0], p[1] + CAMP[r][1]) + 0.0006, p[1] + CAMP[r][1]); if (k === MINE) return V(p[0], HC[k], p[1] + 0.004); if (estSur(k)) { const e = n > 1 ? RANG[r] : [0, 0], s = 0.60; return V(p[0] + e[0] * s, HC[k], p[1] + e[1] * s); } return V(p[0], HC[k] + r * 0.0270, p[1] + r * 0.0066 - (k >= NC && estEch(k - NC) ? 0.006 : 0)); }
-  function placer(e, vue = -1) { nains.forEach((n, i) => { if (i >= e.m.length * NB) n.setEnabled(false); }); e.t.forEach((T, k) => T.forEach((id, r) => { const n = nains[id]; n.setEnabled(k !== MINE); n.scaling.setAll(1); n.position.copyFrom(lieu(k, r, T.length)); n.rotation.set(0, ((id * 37) % 7 - 3) * 0.06, 0); n.metadata.socle.isVisible = estSur(k) || r === 0; if (e.dodo && e.dodo.includes(id)) { n.rotation.set(-1.45, 0.5, 0); n.position.y += 0.014; n.position.z -= 0.012; } })); for (let i = 0; i < halos.length; i++) halos[i].forEach(h => h.setEnabled(!!e.garde && e.garde.includes(i))); if (e.glace) pieces(e, vue); }
-  return { figer, table, pastilles, compter, fleches, sg, racine, nains, lieu, placer, pieces, pieceEn, HC, anneau, mRep, mRouge, pts, de, versMoi, boules, GROTTES, ombres, carte, soleil, scene, mNain, lampeH };
+    if (k === MINE) return V(p[0], HC[k], p[1] + 0.004); if (estSur(k)) { const e = n > 1 ? RANG[r] : [0, 0], s = 0.60; return V(p[0] + e[0] * s, HC[k], p[1] + e[1] * s); } return V(p[0], HC[k] + r * 0.0270, p[1] + r * 0.0066 - (k >= NC && estEch(k - NC) ? 0.006 : 0)); }
+  function placer(e, vue = -1) { nombreClans = e.m.length; nains.forEach((n, i) => { if (i >= e.m.length * NB) n.setEnabled(false); }); e.t.forEach((T, k) => T.forEach((id, r) => { const n = nains[id]; n.setEnabled(k !== MINE); n.scaling.setAll(1); n.position.copyFrom(lieu(k, r, T.length, id)); n.rotation.set(0, ((id * 37) % 7 - 3) * 0.06, 0); n.metadata.socle.isVisible = estSur(k) || r === 0; if (e.dodo && e.dodo.includes(id)) { n.rotation.set(-1.45, 0.5, 0); n.position.y += 0.014; n.position.z -= 0.012; } })); for (let i = 0; i < halos.length; i++) halos[i].forEach(h => h.setEnabled(!!e.garde && e.garde.includes(i))); if (e.glace) pieces(e, vue); }
+  return { figer, table, indications, pastilles, compter, fleches, sg, racine, nains, lieu, placer, pieces, pieceEn, HC, anneau, mRep, mRouge, pts, de, versMoi, boules, GROTTES, ombres, carte, soleil, scene, mNain, lampeH };
 }
 
 /* SONS de synthèse : bois, pierre, glace, dé, eau. */
@@ -1195,7 +1244,7 @@ function MenuCasque(o) {
 
 /* Le salon attribue les sièges. Les clans restent fixes jusqu'à la fin.
    L'hôte arbitre chaque demande, tire les cartes et lance le dé. */
-const PROTO = 1, COULEURS = [(EN_ESPAGNOL?"Rojo":'Rouge'), (EN_ESPAGNOL?"Azul":'Bleu'), (EN_ESPAGNOL?"Verde":'Vert'), (EN_ESPAGNOL?"Oro":'Or')];
+const PROTO = 2, COULEURS = [(EN_ESPAGNOL?"Rojo":'Rouge'), (EN_ESPAGNOL?"Azul":'Bleu'), (EN_ESPAGNOL?"Verde":'Vert'), (EN_ESPAGNOL?"Oro":'Or')];
 class SalonMine extends Net {
   message(p, m) {
     // Une demande peut contenir la position d'une trappe. Ne jamais la relayer.
@@ -1205,7 +1254,7 @@ class SalonMine extends Net {
 }
 function vuePrivee(e, j) {
   return { ...e, m: e.m.map((m, i) => i === j ? m : Array(m.length).fill(null)),
-    p: Array(e.p.length).fill(null), piege: e.piege.filter(q => q.j === j),
+    p: e.p.map(pile => Array(pile.length).fill(null)), piege: e.piege.filter(q => q.j === j),
     pioche: j === e.j ? e.pioche : null, perimees: j === e.j ? e.perimees : [] };
 }
 function arbitrer(e, c) {
@@ -1391,12 +1440,20 @@ function demarrer() {
   const estBot = () => enLigne() ? !ligne.libre() : G.mode !== 'd' && G.e.j === 1, nomClan = j => enLigne() ? (j === ligne.moi() ? (EN_ESPAGNOL?"Tú":'Toi') : COULEURS[j]) : G.mode === 'd' ? CLANS[j] : j ? BOTS[G.mode] : (EN_ESPAGNOL?"Tú":'Toi');
   const garder = e => { if (enLigne()) return; try { if (e && gagnant(e) < 0) localStorage.setItem(CLE, JSON.stringify({ e, mode: G.mode })); else localStorage.removeItem(CLE); } catch (_) {} };
   const valide = g => g && g.e && ['0', '1', '2', 'd'].includes(g.mode) && Array.isArray(g.e.t) && g.e.t.length === TOT && g.e.t.flat().length === 6 && Array.isArray(g.e.glace) && Array.isArray(g.e.piege) && Array.isArray(g.e.dodo) && g.e.m.flat().every(k => CARTES[k]) && gagnant(g.e) < 0;
-  const lire = () => { try { const g = JSON.parse(localStorage.getItem(CLE)); return valide(g) ? g : null; } catch (_) { return null; } };
+  const lire = () => { try { const g = JSON.parse(localStorage.getItem(CLE));
+    if (!valide(g)) return null;
+    // Les sauvegardes antérieures ont une seule pioche. Garder les mains en cours.
+    if (!Array.isArray(g.e.p[0])) g.e.p = g.e.m.map(main => {
+      const pile = paquet();
+      for (const k of main) { const i = pile.indexOf(k); if (i >= 0) pile.splice(i, 1); }
+      return pile;
+    });
+    return g; } catch (_) { return null; } };
   let finDit, qui = -1; const dire = (t, id = -1) => { clearTimeout(finDit); qui = id; const d = $('dit'); d.textContent = t; d.classList.toggle('bulle', id >= 0); d.style.cssText = ''; placerBulle(); if (t) finDit = setTimeout(() => { $('dit').textContent = ''; }, 2900); };
   // la bulle suit la tête du nain qui parle
   const placerBulle = () => { if (qui < 0 || !G || enAR()) return; const d = $('dit'); if (!d.textContent) return; const [x, y] = ecran(P.nains[qui].position.add(V(0, 0.062, 0))), w = d.offsetWidth / 2 + 8, X = clamp(x, w, toile.clientWidth - w); d.style.left = X + 'px'; d.style.top = Math.max(62, y - d.offsetHeight - 12) + 'px'; d.style.setProperty('--q', clamp(x - X, 24 - w, w - 24) + 'px'); }; scene.onAfterRenderObservable.add(() => placerBulle());
   /* ---------- affichage ---------- */
-  function scores() { const F = G.e.d[G.e.d.length - 1]; $('pileD').innerHTML = F ? `<img class="${CARTES[F][3]}" src="${ART[F]}" alt="">` : ''; $('pileD').classList.toggle('vide', !F); $('pileD').setAttribute('aria-label', F ? (EN_ESPAGNOL?`Descarte: ${CARTES[F][0]}`:`Défausse : ${CARTES[F][0]}`) : (EN_ESPAGNOL?"Descarte vacío":'Défausse vide')); $('pileP').innerHTML = `<b>${G.e.p.length}</b>`; $('hautB').classList.toggle('multi', enLigne()); $('hautB').style.setProperty('--nb', G.e.m.length);
+  function scores() { const F = G.e.d[G.e.d.length - 1]; $('pileD').innerHTML = F ? `<img class="${CARTES[F][3]}" src="${ART[F]}" alt="">` : ''; $('pileD').classList.toggle('vide', !F); $('pileD').setAttribute('aria-label', F ? (EN_ESPAGNOL?`Descarte: ${CARTES[F][0]}`:`Défausse : ${CARTES[F][0]}`) : (EN_ESPAGNOL?"Descarte vacío":'Défausse vide')); $('pileP').innerHTML = `<b>${G.e.p[Math.max(0, vueDe())].length}</b>`; $('hautB').classList.toggle('multi', enLigne()); $('hautB').style.setProperty('--nb', G.e.m.length);
     for (let j = 0; j < 4; j++) { $('s' + j).hidden = j >= G.e.m.length; if (j >= G.e.m.length) continue; const n = arrivees(G.e, j), d = $('s' + j); d.classList.toggle('trait', G.e.j === j); d.innerHTML = `<span>${enLigne() && j === ligne.moi() ? COULEURS[j] + ' ★' : G.mode === 'd' ? COURT[j] : nomClan(j)}</span><u>${[0, 1, 2].map(k => `<i class="${k < n ? 'ok' : ''}"></i>`).join('')}</u>`; d.setAttribute('aria-label', (EN_ESPAGNOL?`${nomClan(j)}, ${n} de 3 en la mina`:`${nomClan(j)}, ${n} sur 3 dans la mine`)); } }
   const miens = () => [0, 1, 2].map(i => i + G.e.j * NB);
   const memo = {}; const possibles = () => { const e = G.e; if (memo.e !== e) { memo.e = e; memo.A = actions(e); memo.B = {}; for (const i of miens()) memo.B[i] = e.de && e.reste ? trajets(e, i) : []; } return memo; };
@@ -1404,13 +1461,49 @@ function demarrer() {
   const options = () => { if (!choix) return []; const M = possibles(); if (choix.type === 'nain') return M.B[choix.id]; const k = G.e.m[G.e.j][choix.n]; let L = M.A.filter(c => c.carte === k).map(c => ({ ...c, n: choix.n })); if (k === 'passe') { if (choix.moi === undefined) return L; L = L.filter(c => c.moi === choix.moi); } return L; };
   const enAttenteMoi = () => choix && choix.type === 'carte' && G.e.m[G.e.j][choix.n] === 'passe' && choix.moi === undefined;
   const pointDe = c => c.id >= 0 && c.type === 'carte' ? P.nains[c.id].position.clone() : V(POS[c.a][0], P.HC[c.a], POS[c.a][1]);
-  const pointsDe = c => c.carte === 'avalanche' ? TERRASSES[c.s].map(k => V(POS[k][0], P.HC[k], POS[k][1])) : c.b !== undefined ? [pointDe(c), V(POS[c.b][0], P.HC[c.b], POS[c.b][1])] : [pointDe(c)];
-  function reperes() { P.anneau.forEach(a => { a.isVisible = false; }); P.fleches.forEach(a => { a.isVisible = false; }); P.pts.forEach(p => { p.isVisible = false; }); P.pastilles.forEach(p => { p.isVisible = false; }); if (occupe || !G || estBot()) return; let n = 0;
+  const bouts = c => c.carte === 'galerie' ? GAL[c.s] :
+    ['echelle', 'pont'].includes(c.carte) ? SITES[c.a - NC] : null;
+  const dalle = i => V(POS[i][0], P.HC[i], POS[i][1]);
+  const pointsDe = c => bouts(c) ? [...bouts(c).map(dalle), ...(c.carte === 'galerie' ?
+    P.GROTTES[c.s].map(p => V(...p)) : [pointDe(c)])] : c.carte === 'avalanche' ? TERRASSES[c.s].map(k => V(POS[k][0], P.HC[k], POS[k][1])) : c.b !== undefined ? [pointDe(c), V(POS[c.b][0], P.HC[c.b], POS[c.b][1])] : [pointDe(c)];
+  function passages(L) {
+    let n = 0, p = 0;
+    for (const [i,c] of L.entries()) {
+      if (coup && c.a !== coup.a) continue;
+      const [a,b] = bouts(c), A = dalle(a), Z = dalle(b), f = P.indications[i];
+      const y = V(0,.012,0), axe = Z.subtract(A).normalize();
+      const trajet = t => {
+        const v = B.Vector3.Lerp(A, Z, t);
+        v.y = Math.max(v.y, hauteur(v.x, v.z)) + .014;
+        return v;
+      };
+      f.position.copyFrom(trajet(.55)); f.isVisible = true;
+      f.rotationQuaternion = B.Quaternion.Identity();
+      B.Quaternion.FromUnitVectorsToRef(B.Axis.Y, axe, f.rotationQuaternion);
+      // Décaler les deux repères vers l'intérieur pour les cases communes à deux échelles.
+      for (const t of [.14,.86]) P.compter(P.pastilles[n++], trajet(t).add(y), i+1, 0);
+      if (coup || L.length <= 3) {
+        for (const t of [.25,.35,.72]) {
+          const m = P.pts[p++]; m.position.copyFrom(trajet(t)); m.isVisible = true;
+        }
+        if (c.carte === 'galerie') P.GROTTES[c.s].forEach((q,j) => {
+          const m = P.pts[p++]; m.position.copyFrom(B.Vector3.Lerp(j ? Z : A, V(...q), .5).add(y)); m.isVisible = true;
+        });
+      }
+    }
+  }
+  function reperes() { P.indications.forEach(f => f.isVisible = false); P.anneau.forEach(a => { a.isVisible = false; }); P.fleches.forEach(a => { a.isVisible = false; }); P.pts.forEach(p => { p.isVisible = false; }); P.pastilles.forEach(p => { p.isVisible = false; }); if (occupe || !G || estBot()) return; let n = 0;
     const cercle = (v, d, rouge) => { const a = P.anneau[n++]; if (!a) return; a.material = rouge ? P.mRouge : P.mRep; a.position.copyFrom(v); a.position.y += 0.0032; a.scaling.setAll(d); a.isVisible = true; }; const M = possibles();
     if (!choix) { for (const i of miens()) if (M.B[i].length) P.fleches[i].isVisible = true; return; }
     if (enAttenteMoi()) { for (const i of new Set(options().map(c => c.moi))) { P.fleches[i].isVisible = true; cercle(P.nains[i].position, 1.02); } return; }
     const moi = choix.type === 'nain' ? choix.id : choix.moi; if (moi >= 0) { P.fleches[moi].isVisible = true; cercle(P.nains[moi].position, 1.02); }
-    for (const c of options()) if (c.a >= 0 && (!coup || apercu || coup === c || (coup.a === c.a && coup.id === c.id))) for (const v of pointsDe(c)) cercle(v, c.type === 'bouge' && estSur(c.a) ? 1.34 : 1.04, c.glisse || c.pousse >= 0 || ['neige', 'pied', 'passe', 'avalanche', 'sieste'].includes(c.carte));
+    const L = options();
+    if (L.length && bouts(L[0])) {
+      passages(L);
+      for (const c of L) if (!coup || coup.a === c.a) for (const v of pointsDe(c).slice(0,2)) cercle(v, 1.02);
+      return;
+    }
+    for (const c of L) if (c.a >= 0 && (!coup || apercu || coup === c || (coup.a === c.a && coup.id === c.id))) for (const v of pointsDe(c)) cercle(v, c.type === 'bouge' && estSur(c.a) ? 1.34 : 1.04, c.glisse || c.pousse >= 0 || ['neige', 'pied', 'passe', 'avalanche', 'sieste'].includes(c.carte));
     if (choix.type === 'nain') { let q = 0; for (const c of options()) if (!coup || apercu || coup.a === c.a) { const p = P.pastilles[q++]; if (p) P.compter(p, pointDe(c).add(G.e.t[c.a].length && !estSur(c.a) ? V(0, 0.010, -0.019) : V(0, 0.010, 0)), c.pas, c.glisse || c.pousse >= 0 ? 1 : 0); } }
     if (coup && coup.c) { let q = 0; for (let i = 0; i + 1 < coup.c.length; i++) { const A = POS[coup.c[i]], Z = POS[coup.c[i + 1]]; for (const t of [0.3, 0.5, 0.7]) { const p = P.pts[q++]; if (!p) break; const x = A[0] + (Z[0] - A[0]) * t, z = A[1] + (Z[1] - A[1]) * t; p.position.set(x, Math.max(hauteur(x, z), Math.min(A[2], Z[2])) + 0.006, z); p.isVisible = true; } } } }
   const routeRepli = (k, r) => { const c = [k]; while (c[c.length - 1] !== r && AVANT[c[c.length - 1]] >= 0) c.push(AVANT[c[c.length - 1]]); return c; };
@@ -1423,14 +1516,21 @@ function demarrer() {
     const fin = VERS[REPLI(c.a)], tun = c.c.some((k, q) => q && k < NC && c.c[q - 1] < NC && !CASES[c.c[q - 1]].suite.includes(k)), par = c.hisse ? (EN_ESPAGNOL?"¡Aúpa! ":'Courte échelle ! ') : tun ? (EN_ESPAGNOL?"¡Por el túnel! ":'Par le tunnel ! ') : ''; if (c.a === MINE) return (EN_ESPAGNOL?`${par}¡${N} entra en la mina!`:`${par}${N} entre dans la mine !`); if (c.glisse) return (EN_ESPAGNOL?`${par}¡Resbala! ${N} volverá ${fin}.`:`${par}Ça glisse ! ${N} retournera ${fin}.`); if (c.pousse >= 0) return (EN_ESPAGNOL?`${par}${N} empuja a ${NOMS[c.pousse]}, que vuelve ${fin}.`:`${par}${N} bouscule ${NOMS[c.pousse]}, qui retourne ${fin}.`); if (freine(G.e, c.a) && c.pas < G.e.de) return (EN_ESPAGNOL?`${par}${N} se para en seco ${CASES[c.a].type === 'marais' ? "en el pantano" : "en las zarzas"}.`:`${par}${N} s'arrête net ${CASES[c.a].type === 'marais' ? (EN_ESPAGNOL?"en el pantano":'dans le marais') : (EN_ESPAGNOL?"en las zarzas":'dans les ronces')}.`); return estSur(c.a) ? (EN_ESPAGNOL?`${par}${N} se pone a salvo.`:`${par}${N} se met à l'abri.`) : (EN_ESPAGNOL?`${par}${N} avanza hasta aquí.`:`${par}${N} avance jusqu'ici.`); }
   function conseil() { const t = $('conseil'), b = $('jouer'), l = $('lancer'), f = $('finir'), c6 = $('chiffres'), d = $('deJ'); b.hidden = l.hidden = f.hidden = c6.hidden = true; const e = G.e; d.hidden = !e.de; if (e.de) d.innerHTML = desHtml(e); if (occupe) return; if (estBot()) { t.textContent = !enLigne() ? pensee : ligne.coupure() ? (EN_ESPAGNOL?"Reconectando…":'Reconnexion…') : ligne.attente() ? (EN_ESPAGNOL?"Esperando…":'En attente…') : (EN_ESPAGNOL?"Turno del clan ":'Au tour du clan ') + COULEURS[e.j]; return; }
     const M = possibles(), bouge = miens().some(i => M.B[i].length), cartes = M.A.length > 0, C = e.m[e.j];
-    if (coup) { t.textContent = phrase(coup); b.textContent = coup.type === 'bouge' ? (coup.hisse ? (EN_ESPAGNOL?"Aupar":'Hisser') : (EN_ESPAGNOL?"Avanzar":'Avancer')) : { neige: (EN_ESPAGNOL?"Lanzar":'Lancer'), pied: (EN_ESPAGNOL?"Desmontar":'Démonter'), passe: (EN_ESPAGNOL?"Intercambiar":'Échanger'), avalanche: (EN_ESPAGNOL?"Provocar":'Déclencher'), relance: (EN_ESPAGNOL?"Volver a tirar":'Relancer'), elan: (EN_ESPAGNOL?"Tomar impulso":'Prendre l\'élan'), deux: (EN_ESPAGNOL?"Adelante":'En avant'), lanterne: (EN_ESPAGNOL?"Encender":'Allumer'), galerie: (EN_ESPAGNOL?"Abrir":'Ouvrir'), sieste: (EN_ESPAGNOL?"Dormir":'Endormir'), flair: (EN_ESPAGNOL?"Correr":'Filer'), vol: (EN_ESPAGNOL?"Robar":'Voler'), charge: (EN_ESPAGNOL?"Cargar":'Charger'), cafe: (EN_ESPAGNOL?"Beber":'Boire'), menage: (EN_ESPAGNOL?"Tirar todo":'Tout jeter'), double: (EN_ESPAGNOL?"Probar suerte":'Tenter') }[coup.carte] || (EN_ESPAGNOL?"Colocar":'Poser'); b.hidden = false; return; }
+    if (coup) { t.textContent = (bouts(coup) ? (EN_ESPAGNOL?"Paso ":'Passage ') + (1 + options().findIndex(o => o.a === coup.a)) + ' · ' : '') + phrase(coup); b.textContent = coup.type === 'bouge' ? (coup.hisse ? (EN_ESPAGNOL?"Aupar":'Hisser') : (EN_ESPAGNOL?"Avanzar":'Avancer')) : { neige: (EN_ESPAGNOL?"Lanzar":'Lancer'), pied: (EN_ESPAGNOL?"Desmontar":'Démonter'), passe: (EN_ESPAGNOL?"Intercambiar":'Échanger'), avalanche: (EN_ESPAGNOL?"Provocar":'Déclencher'), relance: (EN_ESPAGNOL?"Volver a tirar":'Relancer'), elan: (EN_ESPAGNOL?"Tomar impulso":'Prendre l\'élan'), deux: (EN_ESPAGNOL?"Adelante":'En avant'), lanterne: (EN_ESPAGNOL?"Encender":'Allumer'), galerie: (EN_ESPAGNOL?"Abrir":'Ouvrir'), sieste: (EN_ESPAGNOL?"Dormir":'Endormir'), flair: (EN_ESPAGNOL?"Correr":'Filer'), vol: (EN_ESPAGNOL?"Robar":'Voler'), charge: (EN_ESPAGNOL?"Cargar":'Charger'), cafe: (EN_ESPAGNOL?"Beber":'Boire'), menage: (EN_ESPAGNOL?"Tirar todo":'Tout jeter'), double: (EN_ESPAGNOL?"Probar suerte":'Tenter') }[coup.carte] || (EN_ESPAGNOL?"Colocar":'Poser'); b.hidden = false; return; }
     if (choix) { if (choix.type === 'nain') { t.textContent = (EN_ESPAGNOL?`¿Adónde va ${NOMS[choix.id]}? Toca una casilla.${options().some(c => c.glisse || c.pousse >= 0) ? " En rojo, se resbala o se empuja." : ''}`:`Où va ${NOMS[choix.id]} ? Touche une case.${options().some(c => c.glisse || c.pousse >= 0) ? (EN_ESPAGNOL?" En rojo, se resbala o se empuja.":' En rouge, ça glisse ou ça bouscule.') : ''}`); return; } const k = C[choix.n], O = options(); if (k === 'pipe' && O.length) { t.textContent = (EN_ESPAGNOL?"¿Qué número quieres?":'Quel chiffre veux-tu ?'); c6.hidden = false; return; }
+      if (O.length && bouts(O[0])) { t.textContent = (EN_ESPAGNOL?"Mismo número, mismo paso. La flecha indica el sentido.":'Même numéro, même passage. La flèche indique le sens.'); return; }
       t.textContent = CARTES[k][1] + (enAttenteMoi() && O.length ? (EN_ESPAGNOL?" Toca primero tu enano.":' Touche d\'abord ton nain.') : O.length ? (EN_ESPAGNOL?" Toca un círculo.":' Touche un cercle.') : k === 'casque' ? '' : e.joue ? (EN_ESPAGNOL?" Ya has jugado una carta.":' Tu as déjà joué une carte.') : (k === 'relance' || k === 'double') && !e.de ? (EN_ESPAGNOL?" Se juega después del dado.":' À jouer après le dé.') : ['elan', 'deux', 'relance', 'pipe', 'double', 'charge'].includes(k) ? (EN_ESPAGNOL?" Se juega antes de avanzar.":' À jouer avant d\'avancer.') : (EN_ESPAGNOL?" Por ahora no sirve de nada.":' Rien à faire avec, pour l\'instant.')); if (!O.length && !e.de) l.hidden = false; return; }
     if (!e.de) { l.hidden = false; t.textContent = e.pioche && !e.joue ? (EN_ESPAGNOL?`Has robado ${CARTES[e.pioche][0]}. Tira el dado, o juega antes una carta.`:`Tu as pioché ${CARTES[e.pioche][0]}. Lance le dé, ou joue une carte d'abord.`) : (EN_ESPAGNOL?"Tira el dado.":'Lance le dé.'); return; }
     f.hidden = bouge && !e.mu.length; t.textContent = bouge ? `${e.mu.length ? (EN_ESPAGNOL?"Queda un enano por avanzar":'Encore un nain à avancer') : (EN_ESPAGNOL?`Avanza un enano ${e.de} casilla${e.de > 1 ? 's' : ''}${e.elan ? ` (${e.de - e.elan} + ${e.elan})` : ''}`:`Avance un nain de ${e.de} case${e.de > 1 ? 's' : ''}${e.elan ? ` (${e.de - e.elan} + ${e.elan})` : ''}`)}.${cartes ? (EN_ESPAGNOL?" También puedes jugar una carta.":' Tu peux aussi jouer une carte.') : ''}` : e.mu.length ? (EN_ESPAGNOL?"Todavía puedes jugar una carta.":'Tu peux encore jouer une carte.') : e.perdu ? (EN_ESPAGNOL?"¡Fallo! Nadie se mueve en este turno.":'Raté ! Personne ne bouge ce tour-ci.') : (EN_ESPAGNOL?"Ningún enano puede avanzar.":'Aucun nain ne peut avancer.'); }
   function rafraichir() { scores(); main(); conseil(); reperes(); }
   // la caméra s'approche du nain choisi et de ses arrivées
-  function approcher() { if (touche || !choix) return; const O = options().filter(c => c.a >= 0 && c.a < NC), I = choix.type === 'nain' ? [caseDe(G.e, choix.id)] : []; if (choix.type !== 'nain' || !O.length) return void recadrer(320); const K = [...I, ...O.map(c => c.a)].map(k => POS[k]), X = K.map(p => p[0]), Z = K.map(p => p[1]), mi = a => (Math.min(...a) + Math.max(...a)) / 2, dx = Math.max(...X) - Math.min(...X), dz = Math.max(...Z) - Math.min(...Z), v = vueEntiere(), z = clamp(Math.max((dx + 0.13) / 0.62, (dz + 0.20) / 0.80), 0.46, 1), k = clamp((1 - z) / 0.5, 0, 1), y = mi(K.map(p => p[2])); voler({ ...v, r: v.r * z, T: B.Vector3.Lerp(v.T, V(mi(X), y + 0.01, mi(Z)), k), ox: v.ox * z, oy: v.oy * z }, 380); }
+  function approcher() { if (touche || !choix) return; const passages = options().flatMap(c => bouts(c) || []);
+    if (passages.length && !enAR()) {
+      const centre = passages.reduce((v,i) => v.add(dalle(i)), V(0,0,0)).scale(1/passages.length);
+      const v = vueEntiere(), z = .79;
+      return voler({ ...v, r:v.r*z, T:centre, ox:v.ox*z, oy:v.oy*z }, 380);
+    }
+    const O = options().filter(c => c.a >= 0 && c.a < NC), I = choix.type === 'nain' ? [caseDe(G.e, choix.id)] : []; if (choix.type !== 'nain' || !O.length) return void recadrer(320); const K = [...I, ...O.map(c => c.a)].map(k => POS[k]), X = K.map(p => p[0]), Z = K.map(p => p[1]), mi = a => (Math.min(...a) + Math.max(...a)) / 2, dx = Math.max(...X) - Math.min(...X), dz = Math.max(...Z) - Math.min(...Z), v = vueEntiere(), z = clamp(Math.max((dx + 0.13) / 0.62, (dz + 0.20) / 0.80), 0.46, 1), k = clamp((1 - z) / 0.5, 0, 1), y = mi(K.map(p => p[2])); voler({ ...v, r: v.r * z, T: B.Vector3.Lerp(v.T, V(mi(X), y + 0.01, mi(Z)), k), ox: v.ox * z, oy: v.oy * z }, 380); }
   function choisir(c) { if (!G || occupe || estBot()) return; const meme = choix && c && choix.type === c.type && choix.id === c.id && choix.n === c.n && c.moi === undefined; choix = meme ? null : c; coup = null; neuve = -1; if (choix && choix.type === 'carte') { if (c.moi === undefined) Sons.carte(); else Sons.clic(); const k = G.e.m[G.e.j][choix.n]; if (enAttenteMoi()) { const I = new Set(options().map(o => o.moi)); if (I.size === 1) choix.moi = [...I][0]; } if (!enAttenteMoi() && k !== 'pipe') { const O = options(); if (O.length === 1) coup = O[0]; } } else { Sons.clic(); if (choix) { const O = options(); if (O.length === 1) coup = O[0]; } } rafraichir(); if (choix) approcher(); else if (!touche) recadrer(320); }
   /* toucher le plateau : le repère le plus proche du doigt */
   const ecran = v => { const w = moteur.getRenderWidth(), h = moteur.getRenderHeight(), p = B.Vector3.Project(v, B.Matrix.Identity(), scene.getTransformMatrix(), cam.viewport.toGlobal(w, h)); return [p.x * toile.clientWidth / w, p.y * toile.clientHeight / h]; };
@@ -1444,7 +1544,7 @@ function demarrer() {
   let bas = null; toile.addEventListener('pointerdown', e => { bas = bas ? { fini: 1 } : { x: e.clientX, y: e.clientY, t: performance.now() }; }); addEventListener('pointerup', e => { const b = bas; bas = null; if (!b || b.fini || e.target !== toile) return; if (Math.hypot(e.clientX - b.x, e.clientY - b.y) < 9 && performance.now() - b.t < 600) toucherPlateau(e.clientX, e.clientY); else if (!occupe && G) { touche = true; $('entier').hidden = false; } }); addEventListener('pointercancel', () => { bas = null; });
   toile.addEventListener('wheel', () => { if (G && !occupe) { touche = true; $('entier').hidden = false; } }, { passive: true });
   /* ---------- mouvements ---------- */
-  const placesDe = T => { const o = {}; T.forEach((x, k) => x.forEach((id, r) => { o[id] = P.lieu(k, r, x.length); })); return o; };
+  const placesDe = T => { const o = {}; T.forEach((x, k) => x.forEach((id, r) => { o[id] = P.lieu(k, r, x.length, id); })); return o; };
   const pivot = id => ((id * 37) % 7 - 3) * 0.06;
   async function mouvoir(T, E, s, lent) { // T : occupation affichée, modifiée sur place
     const { id, c, raison } = E, a = c[c.length - 1], N = P.nains[id], D = N.position.clone(); T.forEach((x, k) => { T[k] = x.filter(i => i !== id); }); T[a] = [...T[a], id]; const F = placesDe(T), autres = T.flat().filter(i => i !== id && F[i]), A0 = autres.map(i => P.nains[i].position.clone()), ranger = u => autres.forEach((i, q) => B.Vector3.LerpToRef(A0[q], F[i], doux(u), P.nains[i].position)); const fini = () => { N.position.copyFrom(F[id]); N.rotation.set(0, pivot(id), 0); T[a].forEach((i, r) => { P.nains[i].metadata.socle.isVisible = estSur(a) || r === 0; }); };
@@ -1454,17 +1554,30 @@ function demarrer() {
     if (raison === 'trappe') { dire(Blague.dit('trappe', { n: NOMS[id] }), id); Sons.construit('retire'); Sons.poum(); navigator.vibrate?.([40, 40, 60]); await anime(260, u => { N.position.y = D.y - Math.sin(u * Math.PI / 2) * 0.030; N.rotation.y = pivot(id) + u * 3; ranger(0); }); await anime(520, u => { B.Vector3.LerpToRef(D, F[id], doux(u), N.position); N.position.y += -0.030 * (1 - u) + Math.sin(u * Math.PI) * 0.055; N.rotation.x = u * 6.283; ranger(u); }); if (s === serie) fini(); return; }
     if (raison === 'pousse') { Sons.poum(); navigator.vibrate?.(30); await anime(680, u => { B.Vector3.LerpToRef(D, F[id], doux(u), N.position); N.position.y += Math.sin(u * Math.PI) * 0.075; N.rotation.x = -u * 12.566; ranger(u); }); if (s === serie) fini(); return; }
     if (raison === 'hisse') { Sons.lance(); await anime(620, u => { const w = doux(u); B.Vector3.LerpToRef(D, F[id], w, N.position); N.position.y = D.y + (F[id].y - D.y) * Math.min(1, u * 1.7) + Math.sin(u * Math.PI) * 0.035; N.rotation.y = pivot(id) + u * 6.283; ranger(u); }); Sons.pas('roche'); if (s === serie) fini(); return; }
-    if (raison === 'pose') { await anime(200, u => { B.Vector3.LerpToRef(D, F[id], doux(u), N.position); ranger(u); }); if (s !== serie) return; Sons.pas(a < NC ? CASES[a].type : 'sente'); } else for (let q = 1; q < c.length; q++) { const k = c[q], fin = q === c.length - 1, X = N.position.clone(), Y = fin ? F[id] : V(POS[k][0], P.HC[k] + (estSur(k) ? 0 : T[k].length * 0.036), POS[k][1]), sit = k >= NC || c[q - 1] >= NC, tunnel = !sit && raison === 'marche' && !CASES[c[q - 1]].suite.includes(k), roche = k < NC && G.e.roc.includes(k), h = sit ? 0.010 : (roche ? 0.030 : 0.020) + Math.max(0, Y.y - X.y) * 0.5; if (roche) Y.y += 0.022;
+    for (let q = 1; q < c.length; q++) { const k = c[q], fin = q === c.length - 1, X = N.position.clone(), Y = fin ? F[id] : V(POS[k][0], P.HC[k] + (estSur(k) ? 0 : T[k].length * 0.036), POS[k][1]), sit = k >= NC || c[q - 1] >= NC, tunnel = !sit && raison === 'marche' && !CASES[c[q - 1]].suite.includes(k), roche = k < NC && G.e.roc.includes(k), h = sit ? 0.010 : (roche ? 0.030 : 0.020) + Math.max(0, Y.y - X.y) * 0.5; if (roche) Y.y += 0.022;
       if (tunnel) { const g = GAL.flat(), I = P.GROTTES.flat(), E1 = I[g.indexOf(c[q - 1])], E2 = I[g.indexOf(k)]; Sons.lance(); await anime(300, u => { B.Vector3.LerpToRef(X, V(...E1), doux(u), N.position); N.scaling.setAll(1 - u * 0.92); }); if (s !== serie) return; await attendre(calme ? 60 : 220); await anime(300, u => { B.Vector3.LerpToRef(V(...E2), Y, doux(u), N.position); N.scaling.setAll(0.08 + u * 0.92); if (fin) ranger(u); }); N.scaling.setAll(1); if (s !== serie) return; Sons.pas(CASES[k].type); continue; }
       await anime(lent ? 270 : 230, u => { B.Vector3.LerpToRef(X, Y, doux(u), N.position); N.position.y += Math.sin(u * Math.PI) * h; N.rotation.x = -Math.sin(u * Math.PI * 2) * 0.10; N.rotation.z = Math.sin(u * Math.PI) * (q % 2 ? 0.05 : -0.05); if (fin) ranger(u); }); if (s !== serie) return; Sons.pas(k < NC && glisse(G.e, k) ? 'glace' : k >= NC ? 'sente' : CASES[k].type); }
-    fini(); if ((raison === 'marche' || raison === 'pose') && a !== MINE) { const der = c[c.length - 1], tun = c.some((k, q) => q && k < NC && c[q - 1] < NC && !CASES[c[q - 1]].suite.includes(k)), autre_ = T[a].filter(i => i !== id), adv = autre_.find(i => clanDe(i) !== clanDe(id)), t = adv !== undefined && !estSur(a) ? 'pousse' : tun ? 'tunnel' : der < NC && CASES[der].type === 'marais' ? 'marais' : der < NC && G.e.ronce.includes(der) ? 'ronces' : !estSur(a) && autre_.length ? 'epaules' : estSur(a) && Math.random() < 0.5 ? 'abri' : Math.random() < 0.28 ? 'marche' : ''; if (t && !glisse(G.e, a)) dire(Blague.dit(t, { n: NOMS[id], v: adv !== undefined ? NOMS[adv] : '' }), id); }
+    fini(); if (raison === 'marche' && a !== MINE) { const der = c[c.length - 1], tun = c.some((k, q) => q && k < NC && c[q - 1] < NC && !CASES[c[q - 1]].suite.includes(k)), autre_ = T[a].filter(i => i !== id), adv = autre_.find(i => clanDe(i) !== clanDe(id)), t = adv !== undefined && !estSur(a) ? 'pousse' : tun ? 'tunnel' : der < NC && CASES[der].type === 'marais' ? 'marais' : der < NC && G.e.ronce.includes(der) ? 'ronces' : !estSur(a) && autre_.length ? 'epaules' : estSur(a) && Math.random() < 0.5 ? 'abri' : Math.random() < 0.28 ? 'marche' : ''; if (t && !glisse(G.e, a)) dire(Blague.dit(t, { n: NOMS[id], v: adv !== undefined ? NOMS[adv] : '' }), id); }
     if (a === MINE) { Sons.mine(); dire(Blague.dit('mine', { n: NOMS[id] }), id); await anime(520, u => { P.lampeH.scaling.setAll(1 + Math.sin(u * Math.PI) * 1.6); N.position.z = F[id].z + u * 0.016; N.scaling.setAll(1 - u * 0.85); }); N.setEnabled(false); } }
   async function piece(E, apres, s) { if (E.pose !== undefined) { if (E.quoi === 'trappe' && E.j !== vueDe()) { dire((EN_ESPAGNOL?`${nomClan(E.j)} esconde una trampilla en algún sitio…`:`${nomClan(E.j)} cache une trappe quelque part…`)); await attendre(calme ? 300 : 900); return; } P.pieces(apres, vueDe()); if (E.quoi === 'galerie') { dire(Blague.dit('galerie_')); Sons.mine(); await attendre(500); return; } const m = P.pieceEn(E.quoi, E.pose); if (!m) return; const y = m.position.y; Sons.lance(); await anime(430, u => { const w = u * u; m.position.y = y + (1 - w) * 0.16; }); m.position.y = y; if (s !== serie) return; dire(Blague.dit({ ronces: 'ronces_', pont: 'echelle' }[E.quoi] || E.quoi)); Sons.construit(E.quoi); if (E.quoi === 'rocher') navigator.vibrate?.(40); return; }
     Sons.construit('retire'); dire(Blague.dit('demonte')); if (E.quoi === 'galerie') { P.pieces(apres, vueDe()); return attendre(300); } const m = P.pieceEn(E.quoi, E.retire); if (!m) return; const y = m.position.y; await anime(380, u => { m.position.y = y + u * u * 0.17; }); m.setEnabled(false); }
   /* le dé tombe devant la caméra, puis file dans son cadre */
-  async function montrerDeAR(n, s) { // le dé roule à côté du plateau et y reste
-    const d = P.de, F = AR.placeDe(), Q = B.Quaternion.RotationYawPitchRoll(Math.random() * 0.9 - 0.45, 0, 0).multiply(B.Quaternion.RotationAxis(B.Axis.X, Math.PI / 2)).multiply(P.versMoi(n)), REB = [0, 0.34, 0.62, 0.84, 1], HB = [0.20, 0.060, 0.022, 0.006]; let der = 0; d.parent = AR.T; d.scaling.setAll(1.35); d.setEnabled(true); Sons.lance();
-    await anime(1000, u => { let i = 0; while (i < 3 && u > REB[i + 1]) i++; if (i > der) { der = i; Sons.de(1.1 - i * 0.2); } const t = (u - REB[i]) / (REB[i + 1] - REB[i]), y = i ? Math.sin(t * Math.PI) * HB[i] : HB[0] * (1 - t * t), w = 1 - Math.pow(1 - u, 2); d.position.set(F.x, F.y + y, F.z - 0.22 * (1 - w)); d.rotationQuaternion = B.Quaternion.RotationAxis(B.Axis.X, Math.pow(1 - u, 1.8) * 14).multiply(Q); }); d.rotationQuaternion = Q; d.position.copyFrom(F); if (s === serie) await attendre(320); }
+  async function montrerDeAR(n, s) {
+    const d = P.de, { chemin, chocs, axe, vitesse } = AR.lancerPhysique();
+    const face = B.Quaternion.RotationYawPitchRoll(Math.random() * Math.PI,0,0)
+      .multiply(B.Quaternion.RotationAxis(B.Axis.X, Math.PI/2)).multiply(P.versMoi(n));
+    const fin = chemin.length - 1, duree = fin / 120;
+    d.parent = AR.T; d.scaling.setAll(1.35); d.setEnabled(true); Sons.lance();
+    await anime(1000 * duree, u => {
+      if (!enAR()) return;
+      const t = u*fin, i = Math.min(fin-1, Math.floor(t));
+      B.Vector3.LerpToRef(chemin[i], chemin[i+1], t-i, d.position);
+      if (chocs.length && t >= chocs[0]) { chocs.shift(); Sons.de(.85); }
+      const rotation = B.Quaternion.RotationAxis(axe, vitesse*duree*u);
+      d.rotationQuaternion = B.Quaternion.Slerp(rotation, face, lisse(.62,1,u));
+    });
+    if (s === serie && enAR()) { d.rotationQuaternion = face; await attendre(240); }
+  }
   async function montrerDe(des, s) { if (enAR()) return montrerDeAR(des[0], s); $('deJ').hidden = true; P.de.scaling.setAll(1); const f = cam.fov / 2, h = toile.clientHeight, m = marges(), paysage = toile.clientWidth > h, z = 0.62, u0 = 2 * z * Math.tan(f) / h, y0 = ((m.bas - m.haut) / 2) * u0 - 0.03, x0 = paysage ? -($('basB').offsetWidth / 2) * u0 : 0, REB = [0, 0.38, 0.66, 0.86, 1], HB = [0.16, 0.055, 0.020, 0.006]; Sons.lance();
     const D = [P.de].map((d, k) => { d.parent = cam; d.setEnabled(true); return { d, x: x0, y: y0, ret: k * 0.09, der: 0, Q: B.Quaternion.RotationYawPitchRoll(0.40, 0.62, (Math.random() - 0.5) * 0.3).multiply(P.versMoi(des[k])), axe: V(Math.random() - 0.5, Math.random() - 0.5, 1).normalize() }; });
     await anime(980, u1 => { for (const o of D) { const u = clamp((u1 - o.ret) / (1 - 0.09), 0, 1); let i = 0; while (i < 3 && u > REB[i + 1]) i++; if (i > o.der) { o.der = i; Sons.de(1.1 - i * 0.2); navigator.vibrate?.(12); } const t = (u - REB[i]) / (REB[i + 1] - REB[i]), y = i ? Math.sin(t * Math.PI) * HB[i] : HB[0] * (1 - t * t), w = 1 - Math.pow(1 - u, 2); o.d.position.set(o.x - 0.11 * (1 - w), o.y + y, z); o.d.rotationQuaternion = B.Quaternion.RotationAxis(o.axe, -Math.pow(1 - u, 1.8) * 15).multiply(o.Q); } }); if (s === serie) await attendre(calme ? 200 : 420); for (const o of D) o.d.setEnabled(false); }
@@ -1484,6 +1597,10 @@ function demarrer() {
   function passer(s = serie) { if (enLigne()) return ligne.demander({ type: 'fin' }); if (s !== serie) return; G.e = finTour(G.e); choix = coup = null; P.placer(G.e, vueDe()); P.ombres(false); tour(); }
   async function agir(c) { if (occupe || !c || estBot()) return; apercu = false; if (enLigne()) return ligne.demander(c); const s = serie; if (c.carte === 'relance') c = { ...c, ...lanceDes() }; if (!await montrerCoup(c, s)) return; const v = gagnant(G.e); if (v >= 0) return finir(v, s); choix = coup = null; garder(G.e); const M = possibles(); if (G.e.de && G.e.mu.length && !miens().some(i => M.B[i].length) && !M.A.length) return passer(s); rafraichir(); }
   async function montrerCoup(c, s, resultat) { // joue le coup et montre ses étapes ; rend false si la partie a été quittée
+    if (!resultat && c.type === 'bouge') {
+      c = trajetValide(G.e, c);
+      if (!c) { P.placer(G.e, vueDe()); rafraichir(); return true; }
+    }
     const bot = enLigne() ? distant() : estBot(), avant = G.e, R = resultat || jouerCoup(avant, c), j = avant.j; occupe = true; { const g = G.e; G.e = R.e; garder(R.e); G.e = g; } const vu = c.type === 'carte' && !bot && $('main').querySelector(`[data-i="${c.n}"]`); if (vu) vu.classList.add('part'); choix = coup = null; scores(); reperes(); for (const x of ['jouer', 'lancer', 'finir', 'chiffres']) $(x).hidden = true; $('main').classList.add('attente');
     if (c.type !== 'de') dire(''); $('conseil').textContent = !bot ? '' : c.type === 'de' ? (EN_ESPAGNOL?`${nomClan(j)} tira el dado.`:`${nomClan(j)} lance le dé.`) : c.type === 'carte' ? (EN_ESPAGNOL?`${nomClan(j)} juega ${CARTES[c.carte][0]}.`:`${nomClan(j)} joue ${CARTES[c.carte][0]}.`) : (EN_ESPAGNOL?`${nomClan(j)} avanza con ${NOMS[c.id]}.`:`${nomClan(j)} avance ${NOMS[c.id]}.`); if (bot && c.type === 'carte') { await montrer(c.carte, s); if (s !== serie) return false; }
     const deE = R.E.find(E => E.des); if (deE) { await montrerDe(deE.des, s); if (s !== serie) return false; if (c.carte === 'relance') dire(Blague.dit('relance')); else if (deE.de === 1) dire(Blague.dit('de1')); else if (deE.de === 6) dire(Blague.dit('de6', { n: nomClan(j) === (EN_ESPAGNOL?"Tú":'Toi') ? (EN_ESPAGNOL?"Tu enano":'Ton nain') : nomClan(j) })); } if (c.carte === 'pipe') dire(Blague.dit('pipe')); if (c.carte === 'elan') dire(Blague.dit('elan')); if (['deux', 'charge', 'cafe', 'menage'].includes(c.carte)) dire(Blague.dit(c.carte));
@@ -1492,7 +1609,7 @@ function demarrer() {
       if (E.dodo !== undefined) { dire(Blague.dit('sieste'), E.dodo); const N = P.nains[E.dodo]; Sons.poum(); await anime(500, u => { N.rotation.x = -1.45 * doux(u); }); continue; }
       if (E.vol !== undefined) { Sons.carte(); const moi = !bot && G.mode !== 'd'; if (bot || moi || G.mode === 'd') { await montrer(E.vol, s); if (s !== serie) return false; } dire(bot ? (EN_ESPAGNOL?`¡${nomClan(j)} te roba ${CARTES[E.vol][0]}!`:`${nomClan(j)} te vole ${CARTES[E.vol][0]} !`) : (EN_ESPAGNOL?`¡Robas ${CARTES[E.vol][0]}!`:`Tu voles ${CARTES[E.vol][0]} !`)); continue; }
       if (E.double !== undefined) { await montrerPiece(E.double, s); if (s !== serie) return false; dire(E.double ? (EN_ESPAGNOL?`¡Doblado! ¡${E.total} casillas!`:`Doublé ! ${E.total} cases !`) : Blague.dit('perdu')); continue; }
-      if (E.nettoie !== undefined) { const m = P.pieceEn('ronces', E.nettoie); if (m) await anime(260, u => m.scaling.setAll(1 - u * 0.95)); if (s !== serie) return false; continue; } if (E.boule !== undefined) { await boule(E.boule, s); if (s === serie) dire(Blague.dit('neige', { n: NOMS[E.boule] }), E.boule); } else if (E.avalanche !== undefined) avalanche(E.avalanche, s).then(() => 0); else if (E.echange) await echanger(E.echange, T, s); else if (E.id === undefined) await piece(E, R.e, s); else { if (c.tenu && E.raison === 'marche' && E.id === c.id) E.raison = 'pose'; if (E.hisse) dire(Blague.dit('hisse'), E.id); await mouvoir(T, E, s, false); } if (s !== serie) return false; }
+      if (E.nettoie !== undefined) { const m = P.pieceEn('ronces', E.nettoie); if (m) await anime(260, u => m.scaling.setAll(1 - u * 0.95)); if (s !== serie) return false; continue; } if (E.boule !== undefined) { await boule(E.boule, s); if (s === serie) dire(Blague.dit('neige', { n: NOMS[E.boule] }), E.boule); } else if (E.avalanche !== undefined) avalanche(E.avalanche, s).then(() => 0); else if (E.echange) await echanger(E.echange, T, s); else if (E.id === undefined) await piece(E, R.e, s); else {  if (E.hisse) dire(Blague.dit('hisse'), E.id); await mouvoir(T, E, s, false); } if (s !== serie) return false; }
     G.e = R.e; P.placer(G.e, vueDe()); if (!touche && c.type !== 'de') voler(vueEntiere(), 380); await attendre(calme ? 60 : c.type === 'de' ? 60 : bot ? 400 : 180); if (s !== serie) return false; P.ombres(false); occupe = false; $('deJ').hidden = !G.e.de; if (G.e.de) $('deJ').innerHTML = desHtml(G.e); return true; }
   async function finir(v, s) { garder(null); scores(); $('main').classList.add('attente'); const moi = enLigne() ? v === ligne.moi() : G.mode === 'd' || v === 0, e = enLigne() ? 0 : NB - arrivees(G.e, autre(v)); Sons.fin(moi); occupe = true; await attendre(900); if (s !== serie) return; occupe = false;
     ecranMenu('fin'); if (enLigne()) {
@@ -1506,7 +1623,7 @@ function demarrer() {
   $('main').onclick = e => { const b = e.target.closest('button'); if (b) choisir({ type: 'carte', n: +b.dataset.i }); }; $('jouer').onclick = () => agir(coup); $('lancer').onclick = () => agir({ type: 'de', ...lanceDes() }); $('chiffres').onclick = e => { const b = e.target.closest('button'); if (b) agir(options().find(c => c.v === +b.dataset.v)); }; $('finir').onclick = () => { if (!occupe && !estBot()) { Sons.clic(); passer(); } }; $('entier').onclick = () => recadrer(450);
   document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { Sons.clic(); lancer(b.dataset.m); }); $('reprendre').onclick = () => { const g = lire(); if (g) lancer(g.mode, g); };
   $('passeOk').onclick = () => { $('passe').hidden = true; P.pieces(G.e, G.e.j); P.ombres(false); neuve = G.e.pioche && !G.e.joue && !G.e.de ? G.e.m[G.e.j].length - 1 : -1; rafraichir(); };
-  $('listeC').innerHTML = Object.values(CARTES).map(c => (EN_ESPAGNOL?`<li><b>${c[0]}</b> ×${c[2]}. ${c[1]} <i>«${c[4]}»</i></li>`:`<li><b>${c[0]}</b> ×${c[2]}. ${c[1]} <i>« ${c[4]} »</i></li>`)).join('');
+  $('listeC').innerHTML = Object.entries(CARTES).map(([k,c]) => (EN_ESPAGNOL?`<li><b>${c[0]}</b> ×${exemplaires(k)}. ${c[1]} <i>«${c[4]}»</i></li>`:`<li><b>${c[0]}</b> ×${exemplaires(k)}. ${c[1]} <i>« ${c[4]} »</i></li>`)).join('');
   let retour = 'accueil'; $('bPause').onclick = () => { retour = 'pauseE'; ecranMenu('pauseE'); }; $('continuer').onclick = () => { ecranMenu(null); }; $('quitter').onclick = () => { if (enLigne()) ligne.quitter(); serie++; anims.clear(); occupe = false; G = null; $('montre').hidden = $('passe').hidden = true; vitrine(); ecranMenu('accueil'); };
   document.querySelectorAll('.versRegles').forEach(b => b.onclick = () => { retour = b.dataset.de; ecranMenu('regles'); }); $('regOk').onclick = () => ecranMenu(retour); $('rejouer').onclick = () => lancer(G.mode); $('finM').onclick = $('quitter').onclick;
   const majSon = () => document.querySelectorAll('.son').forEach(b => { b.textContent = Sons.actif ? (EN_ESPAGNOL?"Quitar el sonido":'Couper le son') : (EN_ESPAGNOL?"Poner el sonido":'Remettre le son'); }); document.querySelectorAll('.son').forEach(b => b.onclick = () => { Sons.bascule(); majSon(); }); majSon();
@@ -1533,7 +1650,7 @@ function demarrer() {
     }
   });
   ligne.reprendre();
-  AR = ModeAR({ scene, P, moteur, cam, lire, lancer, candidats, prenables, prendre, survoler, agir, choisir, nom: nomClan, bot: estBot, get G() { return G; }, get occupe() { return occupe; }, get choix() { return choix; }, get coup() { return coup; }, get apercu() { return apercu; }, get qui() { return qui; }, get carte() { return montree; },
+  AR = ModeAR({ vueDe, scene, P, moteur, cam, lire, lancer, candidats, prenables, prendre, survoler, agir, choisir, nom: nomClan, bot: estBot, get G() { return G; }, get occupe() { return occupe; }, get choix() { return choix; }, get coup() { return coup; }, get apercu() { return apercu; }, get qui() { return qui; }, get carte() { return montree; },
     entre() { $('menu').hidden = !!G; for (const x of ['accueil', 'pauseE', 'fin', 'regles', 'salon']) $(x).hidden = G ? true : x !== 'accueil'; if (!G) vitrine(); }, sort() { apercu = false; P.de.setEnabled(false); P.de.parent = null; $('dit').style.cssText = ''; if (G && $('menu').hidden) ecranMenu('pauseE'); else if (!G) ecranMenu('accueil'); if (G) P.placer(G.e, vueDe()); P.ombres(false); moteur.resize(); recadrer(); } });
   (async () => { let ok = false; try { ok = !!navigator.xr && !(/Android|iPhone/.test(navigator.userAgent) && /Mobile/.test(navigator.userAgent) && !/Oculus|Quest|Pico/i.test(navigator.userAgent)) && await navigator.xr.isSessionSupported('immersive-ar'); } catch (_) {} $('ar').hidden = $('arP').hidden = !ok; $('ar').onclick = $('arP').onclick = () => { Sons.clic(); if (G && G.mode === 'd') return; AR.entrer(); }; if (ok) $('mots').textContent = (EN_ESPAGNOL?"Coloca el tablero en tu mesa y elige a tu rival.":'Pose le plateau sur ta table, puis choisis ton adversaire.'); })();
   /* appareil lent : on allège la définition, puis les ombres */
@@ -1586,11 +1703,11 @@ function ModeAR(J) {
 
   /* ---------- placement ---------- */
   const regard = () => { const c = xr.baseExperience.camera, f = c.getForwardRay().direction, l = Math.hypot(f.x, f.z) || 1; return { c, fx: f.x / l, fz: f.z / l }; };
-  function disposer() { // taille du plateau, table en bois, places des panneaux
-    P.racine.scaling.setAll(k); P.racine.position.set(0, 0.030 * k, 0); const bx = 0.31 * k, bz = 0.50 * k; main.forEach(c => { c.z = -bz - 0.070; }); panneau.m.position.set(bx + 0.235, 0.215, -0.02); panneau.m.rotation.set(0.34, 0.60, 0); grande.m.position.set(0, 0.36, -bz + 0.06); if (!meuble) faireMeuble(); meuble.setEnabled(sol === 'bois'); if (sol === 'bois') T.position.y = 0.74; }
+  function disposer() { dernierTour = null; // taille du plateau, table en bois, places des panneaux
+    P.racine.scaling.setAll(k); P.racine.position.set(0, 0.030 * k, 0); const bx = 0.31 * k, bz = .59 * k; main.forEach(c => { c.z = -bz - 0.070; }); panneau.m.position.set(bx + 0.235, 0.215, -0.02); panneau.m.rotation.set(0.34, 0.60, 0); grande.m.position.set(0, 0.36, -bz + 0.06); if (!meuble) faireMeuble(); meuble.setEnabled(sol === 'bois'); if (sol === 'bois') T.position.y = 0.74; }
   function faireMeuble() { meuble = new B.TransformNode('meuble', scene); meuble.parent = T; const bois = (n, a, b) => { const m = new B.PBRMaterial(n, scene); m.albedoTexture = texBois(scene, n, veines(512, 512, a, b, { onde: 0.5, cernes: 5, force: 1, pores: 1 })); m.metallic = 0; m.roughness = 0.5; m.maxSimultaneousLights = 2; return m; }, plat = bois('chene-ar', [150, 98, 56], [92, 56, 28]), pied = bois('pied-ar', [112, 70, 38], [64, 38, 19]), boite = (w, h, d, x, y, z, m) => { const b = B.MeshBuilder.CreateBox('m', { width: w, height: h, depth: d }, scene); b.material = m; b.position.set(x, y, z); b.parent = meuble; b.isPickable = false; b.receiveShadows = true; return b; };
     for (let i = 0; i < 6; i++) boite(0.152, 0.030, 1.22, -0.385 + i * 0.154, -0.0155, -0.03, plat); for (const x of [-0.38, 0.38]) for (const z of [-0.54, 0.48]) boite(0.062, 0.695, 0.062, x, -0.378, z, pied); for (const z of [-0.54, 0.48]) boite(0.70, 0.070, 0.028, 0, -0.080, z, pied); for (const x of [-0.38, 0.38]) boite(0.028, 0.070, 0.96, x, -0.080, -0.03, pied); }
-  function devant() { const { c, fx, fz } = regard(), d = 0.32 + 0.50 * k; T.rotation.y = Math.atan2(fx, fz); T.position.set(c.position.x + fx * d, sol === 'bois' ? 0.74 : clamp(c.position.y - 0.52, 0.30, 1.05), c.position.z + fz * d); }
+  function devant() { const { c, fx, fz } = regard(), d = .32 + .59 * k; T.rotation.y = Math.atan2(fx, fz); T.position.set(c.position.x + fx * d, sol === 'bois' ? 0.74 : clamp(c.position.y - 0.52, 0.30, 1.05), c.position.z + fz * d); }
   function placer(dt) { const libre = sol === 'vraie', borne = y => clamp(y, 0, 1.4), { fx, fz } = regard();
     for (const h of hands) { if (!h.ok) { h.drag = null; continue; } const yaw = Math.atan2(h.rd.x, h.rd.z); if (h.sq && !h.hot && !h.verrou && !hands.some(o => o !== h && o.drag)) { if (!h.drag) h.drag = { x: h.p.x, y: h.p.y, z: h.p.z, yaw, rx: T.position.x, ry: T.position.y, rz: T.position.z, a: T.rotation.y }; const d = h.drag; let a = h.main ? 0 : yaw - d.yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); const ox = d.rx - d.x, oz = d.rz - d.z, c = Math.cos(a), s = Math.sin(a); T.position.x = h.p.x + c * ox + s * oz; T.position.z = h.p.z - s * ox + c * oz; T.rotation.y = d.a + a; if (libre) T.position.y = borne(d.ry + h.p.y - d.y); break; }
       h.drag = null; if (!h.sq) h.verrou = false; if (h.side === 'left') { T.position.x += (fz * h.ax - fx * h.ay) * dt * 0.6; T.position.z += (-fx * h.ax - fz * h.ay) * dt * 0.6; } else { T.rotation.y += h.ax * dt * 1.1; if (libre) T.position.y = borne(T.position.y - h.ay * dt * 0.25); } } }
@@ -1605,8 +1722,8 @@ function ModeAR(J) {
     if (page === 'regles') return { titre: (EN_ESPAGNOL?"Reglas":'Règles'), liste: REGLES, boutons: [b((EN_ESPAGNOL?"Entendido":'Compris'), () => { page = ''; }, { fort: 1 })] };
     if (!J.G) { const g = J.lire(), r = g && g.mode !== 'd'; return { titre: (EN_ESPAGNOL?"¿Contra quién?":'Contre qui ?'), texte: (EN_ESPAGNOL?"Tres enanos van a la mina. Otros tres también.":'Trois nains vont à la mine. Trois autres aussi.'), deux: r, boutons: [...(r ? [b((EN_ESPAGNOL?"Seguir":'Reprendre'), () => J.lancer(g.mode, g), { fort: 1 })] : []), b((EN_ESPAGNOL?"Marcel, fácil":'Marcel, facile'), () => J.lancer('0')), b((EN_ESPAGNOL?"Mado, dura":'Mado, coriace'), () => J.lancer('1')), b((EN_ESPAGNOL?"Nino, astuto":'Nino, rusé'), () => J.lancer('2')), ...(r ? [b((EN_ESPAGNOL?"Reglas":'Règles'), () => { page = 'regles'; })] : [])] }; }
     if ($v('fin') && $v('menu')) return { titre: $('finT').textContent, texte: $('finP').textContent, boutons: $('rejouer').hidden ? [b((EN_ESPAGNOL?"Volver":'Retour'), () => $('finM').click())] : [b((EN_ESPAGNOL?"Jugar otra vez":'Rejouer'), () => $('rejouer').click(), { fort: 1 }), b((EN_ESPAGNOL?"Cambiar de rival":'Changer d’adversaire'), () => $('finM').click())] };
-    const L = []; if (!J.occupe) { if ($v('lancer')) L.push(b((EN_ESPAGNOL?"Tirar el dado":'Lancer le dé'), () => $('lancer').click(), { fort: 1 })); if ($v('jouer') && !J.apercu) L.push(b($('jouer').textContent, () => $('jouer').click(), { fort: 1 })); if ($v('chiffres')) for (const q of $('chiffres').children) L.push(b(q.textContent, () => q.click(), { petit: 1 })); if (J.choix && J.choix.type === 'carte') { const q = $('main').querySelector('.prise'); if (q) L.push(b((EN_ESPAGNOL?"Dejar la carta":'Reposer la carte'), () => q.click(), { petit: 0 })); } if ($v('finir')) L.push(b((EN_ESPAGNOL?"Terminar el turno":'Finir le tour'), () => $('finir').click())); }
-    return { jeu: 1, texte: $('conseil').textContent.replace(/Touche/g, (EN_ESPAGNOL?"Apunta":'Vise')).replace(/touche/g, 'vise').replace(/([!?])\./g, '$1'), de: J.G.e.de, boutons: L }; }
+    const L = []; if (!J.occupe) { if ($v('jouer') && !J.apercu && !relance()) L.push(b($('jouer').textContent, () => $('jouer').click(), { fort: 1 })); if ($v('chiffres')) for (const q of $('chiffres').children) L.push(b(q.textContent, () => q.click(), { petit: 1 })); if (J.choix && J.choix.type === 'carte') { const q = $('main').querySelector('.prise'); if (q) L.push(b((EN_ESPAGNOL?"Dejar la carta":'Reposer la carte'), () => q.click(), { petit: 0 })); } if ($v('finir')) L.push(b((EN_ESPAGNOL?"Terminar el turno":'Finir le tour'), () => $('finir').click())); }
+    return { jeu: 1, texte: disponible() ? (prise ? (EN_ESPAGNOL?"Suelta el dado para lanzarlo.":'Lâche le dé pour le lancer.') : (EN_ESPAGNOL?"Agarra el dado a la izquierda y lánzalo. Usa el gatillo o pellizca.":'Prends le dé à gauche et lance-le. Gâchette ou pincement.')) : $('conseil').textContent.replace(/Touche/g, (EN_ESPAGNOL?"Apunta":'Vise')).replace(/touche/g, 'vise').replace(/([!?])\./g, '$1'), de: J.G.e.de, boutons: L }; }
   let vu = null;
   function dessiner() { const c = vu, S = panneau, g = S.g, W = S.pw, H = S.ph, M = 52; g.clearRect(0, 0, W, H); rr(g, 4, 4, W - 8, H - 8, 34); g.fillStyle = C.fond; g.fill(); g.lineWidth = 5; g.strokeStyle = C.filet; g.stroke(); S.zones = []; let y = 78;
     if (c.jeu) { const n = J.G.e.m.length, w = (W - 2 * M + 20) / n - 20; J.G.e.m.forEach((_, j) => { const x = M + j * (w + 20), trait = J.G.e.j === j; rr(g, x, 36, w, 96, 16); g.fillStyle = ['#cf3d2e','#3a78c2','#237344','#956100'][j]; g.fill(); if (trait) { g.lineWidth = 8; g.strokeStyle = C.fort; g.stroke(); } ecrire(g, n > 2 ? J.nom(j) + ' ' + arrivees(J.G.e,j) + '/3' : J.nom(j), x + 16, 86, 46, '#fff', 'left', FONT, 600, w - (n > 2 ? 32 : 180)); if (n <= 2) for (let i = 0; i < 3; i++) { const X = x + w - 128 + i * 38; g.beginPath(); g.moveTo(X + 14, 62); g.lineTo(X + 28, 98); g.lineTo(X + 28, 108); g.lineTo(X, 108); g.lineTo(X, 98); g.closePath(); g.fillStyle = i < arrivees(J.G.e, j) ? C.fort : 'rgba(0,0,0,.35)'; g.fill(); } }); y = 190; if (c.de) { rr(g, W - M - 120, 158, 120, 120, 22); g.fillStyle = '#f6e9cd'; g.fill(); ecrire(g, c.de, W - M - 60, 222, 88, C.surFort, 'center', TITRE); } const L = couper(g, c.texte, 46, W - 2 * M - (c.de ? 150 : 0)); L.forEach((l, i) => ecrire(g, l, M, y + 10 + i * 58, 46)); y += L.length * 58 + 20; }
@@ -1619,17 +1736,17 @@ function ModeAR(J) {
       const but = prise ? 1 : c.chaud ? 0.55 : 0; c.h += (but - c.h) * (1 - Math.exp(-dt * 14)); const x = (i - (n - 1) / 2) * 0.083; c.m.position.set(x, 0.052 + c.h * 0.030, c.z + c.h * 0.006); c.m.rotation.set(0.78 - c.h * 0.16, x * 0.5, 0); c.m.scaling.setAll(1 + c.h * 0.12); }); }
 
   /* ---------- prendre un nain, viser une case ---------- */
-  function lacher(h) { if (!h.tient) return; h.tient = null; if (J.G) { J.survoler(null); P.placer(J.G.e, 0); } }
+  function lacher(h) { if (!h.tient) return; h.tient = null; if (J.G) { J.survoler(null); P.placer(J.G.e, J.vueDe()); } }
   function jouer(dt) { const libre = J.G && !J.occupe && !J.bot() && $('menu').hidden, L = libre ? J.candidats() : []; let survol = null, change = false; for (const c of main) c.chaud = false;
     for (const h of hands) { const avant = h.hot; h.hot = null; h.point.isVisible = false; if (!h.ok) { lacher(h); if (avant !== null) change = true; continue; } h.point.isVisible = !h.main; h.point.position.copyFrom(h.bout);
-      if (h.tient) { const N = P.nains[h.tient.id], p = versPlateau(h.bout); if (!libre) { h.tient = null; continue; } if (!h.sq) { const c = h.tient.b && h.tient.b.c; h.tient = null; J.survoler(null); if (c) { pulse(h, 0.5, 25); J.agir({ ...c, tenu: 1 }); return; } P.placer(J.G.e, 0); Sons.poum(); continue; } N.position.set(p.x, p.y - 0.030, p.z); N.rotation.x = 0; let m = Math.min(0.055, Math.hypot(h.tient.d.x - p.x, h.tient.d.z - p.z)), b = null; for (const o of L) if (o.c) { const d = Math.hypot(o.v.x - p.x, o.v.z - p.z) + Math.max(0, Math.abs(p.y - 0.03 - o.v.y) - 0.05); if (d < m) { m = d; b = o; } } survol = b || survol; if (b !== h.tient.b) { h.tient.b = b; if (b) pulse(h, 0.25, 12); } continue; }
+      if (h.tient) { const N = P.nains[h.tient.id], p = versPlateau(h.bout); if (!libre) { h.tient = null; continue; } if (!h.sq) { const c = h.tient.b && h.tient.b.c; h.tient = null; J.survoler(null); if (c) { pulse(h, 0.5, 25); P.placer(J.G.e, J.vueDe()); J.agir(c); return; } P.placer(J.G.e, J.vueDe()); Sons.poum(); continue; } N.position.set(p.x, p.y - 0.030, p.z); N.rotation.x = 0; let m = Math.min(0.055, Math.hypot(h.tient.d.x - p.x, h.tient.d.z - p.z)), b = null; for (const o of L) if (o.c) { const d = Math.hypot(o.v.x - p.x, o.v.z - p.z) + Math.max(0, Math.abs(p.y - 0.03 - o.v.y) - 0.05); if (d < m) { m = d; b = o; } } survol = b || survol; if (b !== h.tient.b) { h.tient.b = b; if (b) pulse(h, 0.25, 12); } continue; }
       let pris = null; // le nain à portée de main passe avant tout le reste
       if (etat === 'jeu') { if (libre) for (const id of J.prenables()) { const v = P.nains[id].position.add(V(0, 0.022, 0)), d = V3.Distance(monde(v), h.bout); if (d < 0.055 && (!pris || d < pris.d)) pris = { o: { id, v }, d }; } }
       if (!h.ray0 && !pris) continue; let t = 0.35, f = null; { const v = !pris && viser(h, panneau.m, panneau.w, panneau.h); if (v) { t = v.t; const X = v.x * panneau.pw, Y = v.y * panneau.ph, i = panneau.zones.findIndex(z => X > z[0] && X < z[0] + z[2] && Y > z[1] && Y < z[1] + z[3]); if (i >= 0) { h.hot = i; f = panneau.zones[i][4]; } } if (h.hot !== avant) { change = true; if (h.hot !== null) pulse(h, 0.12, 8); }
         if (!v && etat === 'jeu') { 
           if (pris) { h.point.position.copyFrom(monde(pris.o.v)); if (h.sqDown) { if (!(J.choix && J.choix.type === 'nain' && J.choix.id === pris.o.id)) J.choisir({ type: 'nain', id: pris.o.id }); h.tient = { id: pris.o.id, b: null, d: P.nains[pris.o.id].position.clone() }; pulse(h, 0.45, 18); continue; } }
           else { let c = null; for (const q of main) if (q.m.isVisible) { const w = viser(h, q.m, 0.078, 0.1107); if (w && (!c || w.t < c.t)) c = { q, t: w.t }; }
-            if (c) { t = c.t; c.q.chaud = true; if (libre) f = () => { const b = c.q.b; if (b.classList.contains('prise') && J.coup && !J.apercu) J.agir(J.coup); else b.click(); }; }
+            if (c) { t = c.t; c.q.chaud = true; if (libre) f = () => { const b = c.q.b; if (relance() && b.classList.contains('prise')) return b.click(); if (b.classList.contains('prise') && J.coup && !J.apercu) J.agir(J.coup); else b.click(); }; }
             else if (libre) { let m = 1, b = null; for (const o of L) { const w = monde(o.v), q = w.subtract(h.ro), l = V3.Dot(q, h.rd), e = Math.sqrt(Math.max(0, q.lengthSquared() - l * l)) / (0.016 + 0.020 * l); if (l > 0.02 && e < m) { m = e; b = o; t = l; } } if (b) { survol = b; f = () => J.prendre(b); } } } }
       } if (!h.point.isVisible || t < 3) rayon(h, t); if (f && h.trDown) { pulse(h, 0.35, 14); f(); signature = ''; if (J.occupe) return; } }
     J.survoler(survol && survol.c ? survol : null); const s = survol && survol.c; if (s !== jouer.s) { jouer.s = s; if (s) hands.forEach(h => pulse(h, 0.08, 6)); } if (change) signature = ''; }
@@ -1640,24 +1757,126 @@ function ModeAR(J) {
 
   /* ---------- menu du casque ---------- */
   const casque = MenuCasque({ scene, mains: () => hands, tete: () => xr.baseExperience.camera, pulse, tic: () => Sons.clic(), quitter: () => xr.baseExperience.exitXRAsync(), panneau: [], theme: { fond: C.fond, fond2: C.fond2, texte: C.texte, doux: C.doux, filet: C.filet, fort: C.fort, surFort: C.surFort, rayon: '#ffd257', police: FONT, affiche: TITRE, rond: 18 },
-    pret: () => on && attendre <= 0, enJeu: () => false, pause: () => { }, occupee: h => !!h.tient || !!h.drag, ou: p => V3.TransformCoordinatesToRef(V(-0.31 * k - 0.13, 0.11, -0.40 * k), T.computeWorldMatrix(true), p), perte: () => '',
+    pret: () => on && attendre <= 0, enJeu: () => false, pause: () => { }, occupee: h => prise?.h === h || !!h.tient || !!h.drag, ou: p => V3.TransformCoordinatesToRef(V(-0.31 * k - 0.13, 0.11, -0.40 * k), T.computeWorldMatrix(true), p), perte: () => '',
     menu: () => { const vif = J.G && $('menu').hidden; return { titre: vif ? (EN_ESPAGNOL?"Pausa":'Pause') : (EN_ESPAGNOL?"Menú":'Menu'), fort: { t: vif ? (EN_ESPAGNOL?"Seguir":'Reprendre') : (EN_ESPAGNOL?"Cerrar":'Fermer'), f: () => { } }, infos: J.G?.mode === 'ligne' ? (EN_ESPAGNOL?"En línea":'En ligne') : vif ? (EN_ESPAGNOL?`Contra ${J.nom(1)}. La partida se guarda si sales.`:`Contre ${J.nom(1)}. La partie est gardée si tu quittes.`) : '', liste: [vif && J.G.mode === 'ligne' && !$('micro').hidden && { t: $('micro').textContent, f: () => $('micro').click() }, vif && J.G.mode !== 'ligne' && { t: (EN_ESPAGNOL?"Empezar de nuevo":'Recommencer'), sur: { t: (EN_ESPAGNOL?"¿Empezar de nuevo?":'Recommencer ?'), x: (EN_ESPAGNOL?"Se perderá la partida en curso.":'La partie en cours sera perdue.'), oui: (EN_ESPAGNOL?"Sí, empezar de nuevo":'Oui, recommencer') }, f: () => J.lancer(J.G.mode) }, vif && { t: (EN_ESPAGNOL?"Cambiar de rival":'Changer d’adversaire'), f: () => $('quitter').click() }, { t: (EN_ESPAGNOL?"Reglas del juego":'Règles du jeu'), f: () => { if (etat === 'jeu') page = 'regles'; } }, { t: (EN_ESPAGNOL?"Mover el juego":'Déplacer le jeu'), f: () => mettre('placement') }, { t: Sons.actif ? (EN_ESPAGNOL?"Quitar el sonido":'Couper le son') : (EN_ESPAGNOL?"Poner el sonido":'Remettre le son'), f: () => { Sons.bascule(); return true; } }] }; } });
 
   /* ---------- boucle ---------- */
   scene.onBeforeRenderObservable.add(() => { if (!on) return; const now = performance.now(), dt = clamp((now - dernier) / 1000, 0.001, 0.1); dernier = now; const sm = xr.baseExperience.sessionManager; if (!sm.currentFrame || sm.session.visibilityState === 'hidden') return; casque.avant(); lireMains(sm.currentFrame, sm.referenceSpace);
     if (attendre > 0) { if (xr.baseExperience.camera.position.y > 0.3 && --attendre === 0) { devant(); hud.setEnabled(true); P.racine.setEnabled(true); mettre('placement'); } return; } if (attendre < 0 && ++attendre === 0) P.ombres(J.occupe);
-    for (const h of hands) h.ray.isVisible = h.point.isVisible = false; casque.image(); hud.setEnabled(!casque.ouvert); if (casque.ouvert) return;
-    jouer(dt); if (etat === 'placement') { placer(dt); T.computeWorldMatrix(true); eclairer(); if (hands.some(h => h.ok && h.aDown)) pose(); } majCartes(dt); majBulles();
+    for (const h of hands) h.ray.isVisible = h.point.isVisible = false; casque.image(); hud.setEnabled(!casque.ouvert); if (casque.ouvert) { if (prise) rangerDe(); return; }
+    afficherPiles(); if (!saisirDe(dt)) jouer(dt); if (etat === 'placement') { placer(dt); T.computeWorldMatrix(true); eclairer(); if (hands.some(h => h.ok && h.aDown)) pose(); } majCartes(dt); majBulles();
     vu = contenu(); const s = [etat, page, vu.titre, vu.texte, vu.de, J.G && J.G.e.j, J.G && J.G.e.m.map((_,j) => arrivees(J.G.e,j)).join('-'), vu.boutons.map(b => b.t + (b.on ? 1 : 0)), hands.map(h => h.hot)].join('|'); if (s !== signature) { signature = s; dessiner(); } });
 
   async function entrer() { $('erreur').textContent = ''; try {
     if (!xr) { xr = await B.WebXRDefaultExperience.CreateAsync(scene, { disableDefaultUI: true, disableTeleportation: true, disablePointerSelection: true, disableNearInteraction: true, disableHandTracking: true, ignoreNativeCameraTransformation: true, inputOptions: { doNotLoadControllerMeshes: true, disableOnlineControllerRepository: true }, optionalFeatures: false });
       xr.baseExperience.onStateChangedObservable.add(s => { if (s === B.WebXRState.IN_XR) { on = true; dernier = performance.now(); scene.clearColor = new B.Color4(0, 0, 0, 0); P.racine.parent = T; P.table.setEnabled(false); P.figer(false); disposer(); P.racine.setEnabled(false); hud.setEnabled(false); signature = dit = montre = ''; etat = 'attente'; attendre = 3; const ses = xr.baseExperience.sessionManager.session, fr = ses.supportedFrameRates; if (fr && ses.updateTargetFrameRate) ses.updateTargetFrameRate(Array.from(fr).includes(72) ? 72 : Math.max(...fr)).catch(() => { }); const l = ses.renderState && ses.renderState.baseLayer; if (l && 'fixedFoveation' in l) l.fixedFoveation = 0.6; J.entre(); }
-        else if (s === B.WebXRState.NOT_IN_XR && on) { on = false; casque.ranger(); for (const h of hands) { lacher(h); h.ray.isVisible = h.point.isVisible = false; } hud.setEnabled(false); if (meuble) meuble.setEnabled(false); P.figer(false); P.racine.parent = null; P.racine.scaling.setAll(1); P.racine.position.setAll(0); P.racine.setEnabled(true); T.position.setAll(0); T.rotation.y = 0; eclairer(); P.table.setEnabled(true); P.figer(true); scene.clearColor = B.Color4.FromHexString('#120c08ff'); scene.activeCamera = J.cam; J.sort(); } }); }
+        else if (s === B.WebXRState.NOT_IN_XR && on) { on = false; dernierTour = prise = jet = null; casque.ranger(); for (const h of hands) { lacher(h); h.ray.isVisible = h.point.isVisible = false; } hud.setEnabled(false); if (meuble) meuble.setEnabled(false); P.figer(false); P.racine.parent = null; P.racine.scaling.setAll(1); P.racine.position.setAll(0); P.racine.setEnabled(true); T.position.setAll(0); T.rotation.y = 0; eclairer(); P.table.setEnabled(true); P.figer(true); scene.clearColor = B.Color4.FromHexString('#120c08ff'); scene.activeCamera = J.cam; J.sort(); } }); }
     await xr.baseExperience.enterXRAsync('immersive-ar', 'local-floor', undefined, { optionalFeatures: ['hand-tracking'] }); } catch (e) { $('erreur').textContent = (EN_ESPAGNOL?"No se ha podido iniciar la RA: ":'L’AR n’a pas pu démarrer : ') + (e && e.message || e); } }
   /* le dé et la pièce, posés à côté du plateau */
-  const placeDe = () => V(-0.31 * k - 0.085, 0.021, -0.16);
-  return { entrer, T, placeDe, get on() { return on; }, get k() { return k; }, get etat() { return etat; }, hands, panneau, main, casque, pose, get vu() { return vu; } };
+  // Le dé se manipule en mètres dans le repère de la table, quelle que soit la taille du plateau.
+  const placeDe = () => V(-.31 * k - .085, .02025, -.36);
+  let prise = null, jet = null, dernierTour = null;
+  const relance = () => J.coup?.carte === 'relance' && !J.apercu;
+  const disponible = () => etat === 'jeu' && J.G && !J.occupe && !J.bot() && $('menu').hidden &&
+    (!$('lancer').hidden || relance());
+  function rangerDe() {
+    prise = jet = null;
+    P.de.parent = T; P.de.scaling.setAll(1.35); P.de.position.copyFrom(placeDe());
+    P.de.rotationQuaternion = Q4.Identity(); P.de.setEnabled(true);
+  }
+  function saisirDe(dt) {
+    if (!disponible()) {
+      if (prise) rangerDe();
+      dernierTour = null;
+      return false;
+    }
+    const d = P.de;
+    if (dernierTour !== J.G.e) { rangerDe(); dernierTour = J.G.e; }
+    const locale = h => V3.TransformCoordinates(h.bout, B.Matrix.Invert(T.computeWorldMatrix(true)));
+    if (!prise) {
+      const h = hands.find(h => h.ok && h.sqDown && !h.tient && V3.Distance(locale(h), d.position) < .064);
+      if (!h) return false;
+      prise = { h, v: V(0,0,0), p: locale(h), haut: 0 };
+      pulse(h,.35,18);
+    }
+    const { h, v, p } = prise;
+    if (!h.ok) { rangerDe(); return true; }
+    const a = locale(h);
+    a.y = Math.max(a.y, .02025);
+    v.addInPlace(a.subtract(p).scale(1 / Math.max(dt,.008)).subtract(v).scale(1 - Math.exp(-dt * 24)));
+    prise.haut = Math.max(prise.haut, a.y);
+    d.position.copyFrom(a); p.copyFrom(a);
+    if (!h.sq) {
+      if (prise.haut < .045 && v.length() < .18) { rangerDe(); return true; }
+      jet = { depart: a, v }; prise = null; pulse(h,.55,28);
+      if (relance()) J.agir(J.coup); else $('lancer').click();
+    }
+    return true;
+  }
+  // Trajectoire intégrée à 120 Hz. Le geste donne la vitesse et la rotation.
+  // La valeur du dé reste tirée par les règles, donc par l'hôte en ligne.
+  function lancerPhysique() {
+    const repos = placeDe(), depart = jet?.depart || repos.add(V(0,.19,-.09));
+    const v = jet?.v.clone() || V(.12,.15,1.05); jet = null;
+    if (v.length() > 2.8) v.normalize().scaleInPlace(2.8);
+    const p = depart.clone(), chemin = [p.clone()], chocs = [];
+    const axe = V(v.z + .3, v.y * .45, -.25 - v.x).normalize(), vitesse = 12 + 8*v.length();
+    const bord = (q, min, max) => {
+      if (p[q] >= min && p[q] <= max) return;
+      p[q] = clamp(p[q], min, max);
+      if ((p[q] === min) === (v[q] < 0)) v[q] *= -.52;
+    };
+    for (let i=1; i<=240; i++) {
+      v.y -= 9.81 / 120;
+      p.addInPlace(v.scale(1/120));
+      if (p.y <= repos.y) {
+        p.y = repos.y;
+        if (v.y < -.32) chocs.push(i);
+        v.y = v.y < -.32 ? -v.y*.39 : 0;
+        v.x *= .75; v.z *= .75;
+      }
+      bord('x', -.425, -.31*k-.029); bord('z', -.49, -.035);
+      chemin.push(p.clone());
+      if (p.y === repos.y && v.length() < .025) break;
+    }
+    return { chemin, chocs, axe, vitesse };
+  }
+
+  // Deux piles à droite, sur la table. Le dos de la pioche indique le nombre restant.
+  const piles = [(EN_ESPAGNOL?"Mazo":'Pioche'),(EN_ESPAGNOL?"Descarte":'Défausse')].map(nom => {
+    const corps = B.MeshBuilder.CreateBox(nom, {width:.077,depth:.11,height:1}, scene);
+    corps.material = lum(nom, '#cfb588'); corps.parent = hud; corps.isPickable = false;
+    const face = surface(nom + '-dessus',.078,.111,320,456);
+    face.m.rotation.x = Math.PI/2;
+    return {corps, face, nom};
+  });
+  function afficherPiles() {
+    const e = J.G?.e, visible = !!e && etat === 'jeu' && $('menu').hidden;
+    piles.forEach(({corps, face, nom},i) => {
+      corps.isVisible = face.m.isVisible = visible;
+      if (!visible) return;
+      const n = i ? e.d.length : e.p[Math.max(0,J.vueDe())].length;
+      const haut = Math.min(.025, .002 + n*.00072), x = .31*k+.064, z = -.405 + i*.13;
+      corps.scaling.y = haut; corps.position.set(x, haut/2, z);
+      face.m.position.set(x, haut+.0005, z);
+      const carte = i && n ? e.d[n-1] : null;
+      if (face.cle === (carte || n)) return;
+      face.cle = carte || n;
+      if (carte) {
+        face.m.material.emissiveTexture = face.m.material.opacityTexture = carteTex(carte);
+        return;
+      }
+      face.m.material.emissiveTexture = face.m.material.opacityTexture = face.t;
+      const g = face.g;
+      g.fillStyle = '#42291c'; g.fillRect(0,0,320,456);
+      g.strokeStyle = g.fillStyle = '#efcb80'; g.lineWidth = 6;
+      g.strokeRect(14,14,292,428); g.strokeRect(25,25,270,406);
+      g.textAlign = 'center'; g.font = '600 43px Jost, sans-serif'; g.fillText(nom,160,169,245);
+      g.font = 'bold 100px Jost, sans-serif'; g.fillText(n || '–',160,310); face.t.update();
+    });
+  }
+
+  return { entrer, T, placeDe, lancerPhysique, get on() { return on; }, get k() { return k; }, get etat() { return etat; }, hands, panneau, main, casque, pose, get vu() { return vu; } };
 }
 
 if (window.BABYLON) { const go = () => setTimeout(demarrer, 30); (document.fonts?.load ? Promise.race([document.fonts.load('40px "Abril Fatface"'), attendre(1500)]) : Promise.resolve()).then(go, go); } else $('attente').innerHTML = (EN_ESPAGNOL?"No se ha podido cargar el motor 3D.<small>Comprueba tu conexión y recarga la página.<\/small>":'Le moteur 3D n\'a pas pu se charger.<small>Vérifie ta connexion, puis recharge la page.</small>');

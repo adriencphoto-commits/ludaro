@@ -1,6 +1,6 @@
 /* Le salon attribue les sièges. Les clans restent fixes jusqu'à la fin.
    L'hôte arbitre chaque demande, tire les cartes et lance le dé. */
-const PROTO = 1, COULEURS = ['Rouge', 'Bleu', 'Vert', 'Or'];
+const PROTO = 2, COULEURS = ['Rouge', 'Bleu', 'Vert', 'Or'];
 class SalonMine extends Net {
   message(p, m) {
     // Une demande peut contenir la position d'une trappe. Ne jamais la relayer.
@@ -10,7 +10,7 @@ class SalonMine extends Net {
 }
 function vuePrivee(e, j) {
   return { ...e, m: e.m.map((m, i) => i === j ? m : Array(m.length).fill(null)),
-    p: Array(e.p.length).fill(null), piege: e.piege.filter(q => q.j === j),
+    p: e.p.map(pile => Array(pile.length).fill(null)), piege: e.piege.filter(q => q.j === j),
     pioche: j === e.j ? e.pioche : null, perimees: j === e.j ? e.perimees : [] };
 }
 function arbitrer(e, c) {

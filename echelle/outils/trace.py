@@ -18,12 +18,23 @@ def route(p,de,a,W,t='sente',bord=(0,0),pas=PAS,types=None):
     s=bord[0]+L*k/n; i=next(i for i in range(len(S)) if S[i]>=s); q=P[i]; nom=f'{p}{k}'; case(nom,(types or {}).get(k,t),*q); SUITE[prec].append(nom); prec=nom
   SUITE[prec].append(a); return n-1
 F=.016
-case('camp','camp',-.224,-.394,.012)
+case('camp','camp',0,-.504,.014)
 case('mj','sente',.002,-.352,F); case('sb','sente',.250,-.338,F); case('nd','sente',.246,-.182,F); case('nc','sente',.004,-.166,F)
 case('cab','palier',.152,-.196,.018); case('g','palier',-.012,-.112,.018); case('f','palier',-.140,.012,.020)
 case('v','palier',.236,.100,.086); case('k','palier',-.190,.182,.158); case('p','palier',.214,.262,.232); case('mine','mine',-.150,.366,.306)
-route('s','camp','sb',[(-.130,-.436),(-.040,-.424),(.050,-.440),(.140,-.424),(.215,-.424)],bord=(.022,0))
-route('m','camp','mj',[(-.140,-.352),(-.070,-.336)],bord=(.022,0)); route('o','mj','sb',[(.070,-.334),(.140,-.360),(.198,-.350)])
+# Les trois départs sont communs. Les indices historiques restent stables
+# pour reprendre aussi les parties sauvegardées avant l'agrandissement.
+for i,(x,z) in enumerate([(-.1644,-.3628),(-.1251,-.3466),(-.0822,-.3366),(-.04,-.3404)],1):
+  case('m'+str(i),'sente',x,z,F)
+  SUITE['m'+str(i)].append('m'+str(i+1) if i<4 else 'mj')
+for i,(x,z) in enumerate([(-.06,-.459),(-.102,-.449),(-.143,-.437),(-.171,-.405),
+                           (0,-.433),(0,-.392),(.06,-.459),(.104,-.45),(.147,-.44),(.191,-.425),(.228,-.391)],1):
+  case('s'+str(i),'sente',x,z,F)
+  SUITE['s'+str(i)].append({4:'m1',6:'mj',11:'sb'}.get(i,'s'+str(i+1)))
+SUITE['camp']=['s1','s5','s7']
+SUITE['s2'].append('m3')
+SUITE['s9'].append('o3')
+route('o','mj','sb',[(.070,-.334),(.140,-.360),(.198,-.350)])
 route('t','sb','nd',[(.252,-.260)],'tronc'); route('u','mj','nc',[(.006,-.290),(.000,-.225)],'tronc')
 route('d','nd','cab',[]); route('e','cab','nc',[(.105,-.176),(.055,-.196)])
 route('w','nc','f',[(-.050,-.182),(-.115,-.178),(-.168,-.148),(-.188,-.092),(-.184,-.034)]); 
@@ -47,6 +58,9 @@ while L:
     deg[m]-=1
     if not deg[m]: L.insert(0,m)
 assert len(O)==len(ORD)
+# Ordonner les données sérialisées comme le plateau initial.
+ordre = 'camp m1 m2 m3 m4 mj u1 u2 u3 o1 o2 o3 o4 o5 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 sb t1 t2 nd x1 x2 x3 x4 x5 d1 cab e1 e2 e3 nc g'.split()
+O = ordre + [n for n in O if n not in ordre]
 R=lambda n:{'camp':46,'palier':20.5,'mine':24}.get(TYPE[n],15.8)
 for i,a in enumerate(O):
   for b in O[i+1:]:
@@ -73,10 +87,13 @@ if len(sys.argv)>1:
   li=[f"['{n}', '{TYPE[n]}', '{' '.join(SUITE[n])}']" for n in O]; s=s[:i]+'const PLAN = [\n'+',\n'.join('  '+', '.join(li[k:k+8]) for k in range(0,len(li),8))+'];\n'+s[j:]
   sites=[f"'{a} {b}'" for a,b,_ in S]; ponts=[f"'{a} {b}'" for a,b,_ in P]
   near=lambda pre,x,z:min((n for n in O if re.fullmatch(pre+r'\d+',n)),key=lambda n:math.hypot(C[n][0]-x,C[n][1]-z))
-  gal=[f"'{near('l',.10,-.124)} {near('a',.10,.08)}'",f"'{near('a',.02,.07)} {near('b',.02,.17)}'"]; print(gal)
+  gal=["'l3 a6'", "'a2 b7'"]
   s=re.sub(r"const SITES = .*?\.map\(ids\), NE = \d+, GAL = .*?\.map\(ids\);",lambda m:f"const SITES = [{', '.join(sites+ponts)}].map(ids), NE = {len(sites)}, GAL = [{', '.join(gal)}].map(ids);",s)
   T=[[n for n in O if re.fullmatch(q+r'\d+',n)] for q in 'abqr']; T[0]=[n for n in T[0]]
   s=re.sub(r"const PEUT_GELER = '.*?'",lambda m:"const PEUT_GELER = '"+' '.join(sum([t[1:-1] for t in T],[]))+"'",s); s=re.sub(r"const TERRASSES = \[.*?\]\.map\(ids\);",lambda m:"const TERRASSES = ["+', '.join("'"+' '.join(t)+"'" for t in T)+"].map(ids);",s)
   s=re.sub(r"mont: i >= ID\.\w+","mont: /^([abqr]\\\\d|[vkp]$|mine)/.test(nom)",s)
   open(d+'01-regles.js','w').write(s)
-  f=lambda v:('%.4f'%v).rstrip('0').rstrip('.'); open('lieux.txt','w').write('const LIEUX = { // x, z, hauteur de chaque case\n  '+', '.join(f"{n}: [{f(C[n][0])}, {f(C[n][1])}, {f(.0150 if TYPE[n]=='tronc' else C[n][2])}]" for n in O)+' };\n')
+  f=lambda v:('%.4f'%v).rstrip('0').rstrip('.'); lieux = ('const LIEUX = { // x, z, hauteur de chaque case\n  '+', '.join(f"{n}: [{f(C[n][0])}, {f(C[n][1])}, {f(.0150 if TYPE[n]=='tronc' else C[n][2])}]" for n in O)+' };\n')
+  fichier=d+'04-plateau.js'
+  plateau=open(fichier).read()
+  open(fichier,'w').write(plateau[:plateau.index('const LIEUX')] + lieux + plateau[plateau.index('const POS ='):])

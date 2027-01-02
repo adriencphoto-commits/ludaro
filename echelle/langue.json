@@ -441,7 +441,16 @@
   "Commencer": "Empezar",
   "En ligne": "En línea",
   "Créer une partie": "Crear partida",
-  "Connexion…": "Conectando…"
+  "Connexion…": "Conectando…",
+  "faire entrer tes trois nains dans la mine avant les autres clans.": "meter a tus tres enanos en la mina antes que los demás clanes.",
+  "Chacun joue pour soi. Les trois chemins du départ sont ouverts à tous les clans, quel que soit leur côté.": "Cada uno juega por su cuenta. Todos los clanes pueden elegir cualquiera de los tres caminos iniciales.",
+  "Pour poser un passage, repère les deux cases de même numéro. La flèche va du départ à l’arrivée.": "Para colocar un paso, busca las dos casillas con el mismo número. La flecha va desde la salida hasta la llegada.",
+  "Chaque clan a son propre paquet de 30 cartes. Tous les paquets ont la même composition et sont mélangés séparément. Quand ta pioche est vide, tu repars avec un paquet identique.": "Cada clan tiene su propio mazo de 30 cartas. Todos los mazos tienen la misma composición y se barajan por separado. Cuando se acabe el tuyo, recibirás otro idéntico.",
+  "Lâche le dé pour le lancer.": "Suelta el dado para lanzarlo.",
+  "Même numéro, même passage. La flèche indique le sens.": "Mismo número, mismo paso. La flecha indica el sentido.",
+  "Prends le dé à gauche et lance-le. Gâchette ou pincement.": "Agarra el dado a la izquierda y lánzalo. Usa el gatillo o pellizca.",
+  "Passage ": "Paso ",
+  "Défausse": "Descarte"
  },
  "extraits": []
 }

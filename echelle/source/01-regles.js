@@ -2,13 +2,13 @@
    Un tour : on pioche une carte, on lance le dé, on avance un nain d'exactement ce nombre, toujours vers la mine. Une carte jouable, avant ou après le dé.
    Une seule punition partout : retour au dernier abri (glace, bousculade, trappe, boule de neige, avalanche).
    État e : t = nains par case ; glace, corde, roc, ronce = cases ; rocJ = qui a posé chaque rocher ; piege = [{k, j}] trappes secrètes ; ech, gal = raccourcis ouverts ;
-   garde = nains sous lanterne ; m = mains ; p = pioche ; d = défausse ; j = joueur ; de = résultat (0 = pas lancé) ; joue = carte jouée ; reste = nains à bouger ; mu = nains déjà bougés. */
+   garde = nains sous lanterne ; m = mains ; p = pioches par clan ; d = défausse ; j = joueur ; de = résultat (0 = pas lancé) ; joue = carte jouée ; reste = nains à bouger ; mu = nains déjà bougés. */
 const NB = 3, MAIN = 5, DEPART = 3;
 // [nom, type, suite vers la mine]. Types : camp, sente, tronc, marais, palier, roche, mine. L'ordre compte : la première case qui mène à une autre sert de chemin de repli.
 const PLAN = [
-  ['camp', 'camp', 's1 m1'], ['m1', 'sente', 'm2'], ['m2', 'sente', 'm3'], ['m3', 'sente', 'm4'], ['m4', 'sente', 'mj'], ['mj', 'sente', 'o1 u1'], ['u1', 'tronc', 'u2'], ['u2', 'tronc', 'u3'],
-  ['u3', 'tronc', 'nc'], ['o1', 'sente', 'o2'], ['o2', 'sente', 'o3'], ['o3', 'sente', 'o4'], ['o4', 'sente', 'o5'], ['o5', 'sente', 'sb'], ['s1', 'sente', 's2'], ['s2', 'sente', 's3'],
-  ['s3', 'sente', 's4'], ['s4', 'sente', 's5'], ['s5', 'sente', 's6'], ['s6', 'sente', 's7'], ['s7', 'sente', 's8'], ['s8', 'sente', 's9'], ['s9', 'sente', 's10'], ['s10', 'sente', 's11'],
+  ['camp', 'camp', 's1 s5 s7'], ['m1', 'sente', 'm2'], ['m2', 'sente', 'm3'], ['m3', 'sente', 'm4'], ['m4', 'sente', 'mj'], ['mj', 'sente', 'o1 u1'], ['u1', 'tronc', 'u2'], ['u2', 'tronc', 'u3'],
+  ['u3', 'tronc', 'nc'], ['o1', 'sente', 'o2'], ['o2', 'sente', 'o3'], ['o3', 'sente', 'o4'], ['o4', 'sente', 'o5'], ['o5', 'sente', 'sb'], ['s1', 'sente', 's2'], ['s2', 'sente', 's3 m3'],
+  ['s3', 'sente', 's4'], ['s4', 'sente', 'm1'], ['s5', 'sente', 's6'], ['s6', 'sente', 'mj'], ['s7', 'sente', 's8'], ['s8', 'sente', 's9'], ['s9', 'sente', 's10 o3'], ['s10', 'sente', 's11'],
   ['s11', 'sente', 'sb'], ['sb', 'sente', 't1'], ['t1', 'tronc', 't2'], ['t2', 'tronc', 'nd'], ['nd', 'sente', 'd1 x1'], ['x1', 'marais', 'x2'], ['x2', 'marais', 'x3'], ['x3', 'marais', 'x4'],
   ['x4', 'sente', 'x5'], ['x5', 'sente', 'v'], ['d1', 'sente', 'cab'], ['cab', 'palier', 'e1'], ['e1', 'sente', 'e2'], ['e2', 'sente', 'e3'], ['e3', 'sente', 'nc'], ['nc', 'sente', 'w1 g'],
   ['g', 'palier', 'h1 l1'], ['l1', 'sente', 'l2'], ['l2', 'sente', 'l3'], ['l3', 'sente', 'l4'], ['l4', 'sente', 'l5'], ['l5', 'sente', 'l6'], ['l6', 'sente', 'l7'], ['l7', 'sente', 'l8'],
@@ -45,18 +45,35 @@ const CARTES = {
 };
 const clanDe = i => Math.floor(i / NB), autre = j => 1 - j, unDe = () => 1 + (Math.random() * 6 | 0), lanceDes = () => { const v = unDe(); return { v, des: [v] }; };
 const melanger = (a, h = Math.random) => { for (let i = a.length - 1; i > 0; i--) { const k = h() * (i + 1) | 0;[a[i], a[k]] = [a[k], a[i]]; } return a; };
+// Même composition pour tous, ordre indépendant. Les quantités de CARTES
+// restent les limites du matériel disponible simultanément sur le plateau.
+const exemplaires = k => ['echelle', 'elan', 'deux', 'relance', 'rocher', 'cafe'].includes(k) ? 2 : 1;
+const paquet = () => melanger(Object.keys(CARTES).flatMap(k => Array(exemplaires(k)).fill(k)));
 function nouvellePartie(premier, nombre = 2) {
-  const p = melanger(Object.entries(CARTES).flatMap(([k, c]) => Array(c[2]).fill(k))); let glace; do glace = melanger(PEUT_GELER.slice()).slice(0, 8).sort((a, b) => a - b); while (glace.some((g, i) => glace[i + 1] - g === 1) || TERRASSES.some(T => !T.some(k => glace.includes(k))));
-  const e = { t: Array.from({ length: TOT }, (_, i) => i ? [] : Array.from({ length: nombre * NB }, (_, n) => n % nombre * NB + Math.floor(n / nombre))), glace, corde: [], roc: [], rocJ: {}, dodo: [], ronce: [], piege: [], ech: [], gal: [], garde: [], m: Array.from({ length: nombre }, () => p.splice(0, DEPART)), p, d: [], j: premier, de: 0, joue: 0, reste: 1, mu: [], pioche: null };
+  const p = Array.from({ length: nombre }, paquet); let glace; do glace = melanger(PEUT_GELER.slice()).slice(0, 8).sort((a, b) => a - b); while (glace.some((g, i) => glace[i + 1] - g === 1) || TERRASSES.some(T => !T.some(k => glace.includes(k))));
+  const e = { t: Array.from({ length: TOT }, (_, i) => i ? [] : Array.from({ length: nombre * NB }, (_, n) => n % nombre * NB + Math.floor(n / nombre))), glace, corde: [], roc: [], rocJ: {}, dodo: [], ronce: [], piege: [], ech: [], gal: [], garde: [], m: p.map(pile => pile.splice(0, DEPART)), p, d: [], j: premier, de: 0, joue: 0, reste: 1, mu: [], pioche: null };
   return piocher(e);
 }
 // peut-on encore aller de k à a ?
 const APRES = (() => { const M = Array(NC); const f = k => { if (M[k]) return M[k]; const S = new Set([k]); for (const v of CASES[k].suite) for (const x of f(v)) S.add(x); return M[k] = S; }; CASES.forEach(c => f(c.i)); return M; })();
 /* Une carte de construction ne sert plus quand aucun nain du clan n'a d'emplacement libre devant lui. */
-function perimee(e, carte, j) { const L = carte === 'echelle' || carte === 'pont' ? SITES.filter((_, s) => estEch(s) === (carte === 'echelle') && !e.ech.includes(s)).map(p => p[0]) : carte === 'galerie' ? GAL.filter((_, s) => !e.gal.includes(s)).map(p => p[0]) : carte === 'corde' ? e.glace.filter(k => !e.corde.includes(k)) : null; return !!L && !e.t.some((T, k) => k < NC && T.some(i => clanDe(i) === j) && L.some(a => APRES[k].has(a))); }
-function tirer(e) { for (let g = 0; g < 14; g++) { if (!e.p.length) { e.p = melanger(e.d.slice()); e.d = []; } if (!e.p.length) return null; const c = e.p[e.p.length - 1]; e.p = e.p.slice(0, -1); if (perimee(e, c, e.j)) { e.d = [...e.d, c]; continue; } e.m[e.j] = [...e.m[e.j], c]; return c; } return null; }
+function perimee(e, carte, j) {
+  // La corde ne peut pas être démontée. Échanger ses doublons.
+  if (carte === 'corde' && e.corde.length >= CARTES.corde[2]) return true;
+  const L = carte === 'echelle' || carte === 'pont' ? SITES.filter((_, s) => estEch(s) === (carte === 'echelle') && !e.ech.includes(s)).map(p => p[0]) : carte === 'galerie' ? GAL.filter((_, s) => !e.gal.includes(s)).map(p => p[0]) : carte === 'corde' ? e.glace.filter(k => !e.corde.includes(k)) : null; return !!L && !e.t.some((T, k) => k < NC && T.some(i => clanDe(i) === j) && L.some(a => APRES[k].has(a))); }
+function tirer(e) {
+  const j = e.j;
+  for (;;) {
+    // Une nouvelle série identique prend le relais quand le paquet est épuisé.
+    const pile = e.p[j].length ? e.p[j] : paquet(), c = pile[pile.length - 1];
+    e.p[j] = pile.slice(0, -1);
+    if (perimee(e, c, j)) { e.d = [...e.d, c]; continue; }
+    e.m[j] = [...e.m[j], c];
+    return c;
+  }
+}
 function piocher(e) { const V = e.m[e.j].filter(c => perimee(e, c, e.j)); e.perimees = V; if (V.length) { e.m[e.j] = e.m[e.j].filter(c => !V.includes(c)); e.d = [...e.d, ...V]; V.forEach(() => tirer(e)); } e.pioche = e.m[e.j].length < MAIN ? tirer(e) : null; return e; }
-const copier = e => ({ ...e, t: e.t.map(x => x.slice()), corde: e.corde.slice(), roc: e.roc.slice(), rocJ: { ...e.rocJ }, ronce: e.ronce.slice(), piege: e.piege.slice(), ech: e.ech.slice(), gal: e.gal.slice(), garde: e.garde.slice(), dodo: e.dodo.slice(), m: e.m.map(main => main.slice()), mu: e.mu.slice() });
+const copier = e => ({ ...e, p: e.p.slice(), t: e.t.map(x => x.slice()), corde: e.corde.slice(), roc: e.roc.slice(), rocJ: { ...e.rocJ }, ronce: e.ronce.slice(), piege: e.piege.slice(), ech: e.ech.slice(), gal: e.gal.slice(), garde: e.garde.slice(), dodo: e.dodo.slice(), m: e.m.map(main => main.slice()), mu: e.mu.slice() });
 const caseDe = (e, id) => { for (let k = 0; k < TOT; k++) if (e.t[k].includes(id)) return k; };
 const chez = (e, k, j) => { let n = 0; for (const i of e.t[k]) if (clanDe(i) === j) n++; return n; };
 const glisse = (e, k) => k < NC && e.glace.includes(k) && !e.corde.includes(k);
@@ -67,17 +84,21 @@ function suivantes(e, k, copain) { const L = CASES[k].suite.map(v => [v, -1, 0])
 /* Cases où un nain arrive en n pas exactement. Marais et ronces l'arrêtent avant, la mine aussi : pas besoin du compte juste. */
 function trajets(e, id, n = e.de) {
   const j = clanDe(id), k0 = caseDe(e, id); if (k0 === MINE || !n || !e.reste || e.mu.includes(id) || e.dodo.includes(id)) return []; let L = { [k0]: { c: [k0], hisse: false } }; const R = {};
-  for (let s = 1; s <= n; s++) { const N = {}; for (const q in L) { const k = +q, o = L[q]; for (const [v, via, h] of suivantes(e, k, e.t[k].some(i => i !== id && clanDe(i) === j))) { if (e.roc.includes(v)) continue; const x = { c: via < 0 ? [...o.c, v] : [...o.c, via, v], hisse: o.hisse || !!h, pas: s }, D = s === n || v === MINE || freine(e, v) ? R : N; if (!D[v] || (D[v].hisse && !x.hisse)) D[v] = x; } } L = N; }
+  for (let s = 1; s <= n; s++) { const N = {}; for (const q in L) { const k = +q, o = L[q]; for (const [v, via, h] of suivantes(e, k, k === k0 && e.t[k].some(i => i !== id && clanDe(i) === j))) { if (e.roc.includes(v)) continue; const x = { c: via < 0 ? [...o.c, v] : [...o.c, via, v], hisse: o.hisse || !!h, pas: s }, D = s === n || v === MINE || freine(e, v) ? R : N; if (!D[v] || (D[v].hisse && !x.hisse)) D[v] = x; } } L = N; }
   const S = []; for (const q in R) { const k = +q, A = estSur(k) ? [] : e.t[k].filter(i => clanDe(i) !== j); if ((A.length < 2 || e.charge) && !A.some(i => e.garde.includes(i))) S.push({ type: 'bouge', id, ...R[q], a: k, pousse: A.length ? A[0] : -1, glisse: glisse(e, k) }); }
   return S;
 }
 // chemin le plus court vers le prochain abri, mine exclue
 function versAbri(e, id) { const k0 = caseDe(e, id), D = { [k0]: [k0] }, Q = [k0]; for (const k of Q) for (const v of CASES[k].suite) { if (D[v] || v === MINE || e.roc.includes(v)) continue; D[v] = [...D[k], v]; if (estSur(v)) return D[v]; Q.push(v); } return null; }
-const posable = (e, k) => !estSur(k) && !CASES[k].type !== 'marais' && !e.roc.includes(k) && !e.ronce.includes(k) && !e.t[k].length;
+const posable = (e, k) => !estSur(k) && CASES[k].type !== 'marais' && !e.roc.includes(k) && !e.ronce.includes(k) && !e.t[k].length;
 const touchable = (e, i) => { const k = caseDe(e, i); return !estSur(k) && !e.garde.includes(i); };
 function actions(e, kinds) { // ce qu'on peut faire des cartes en main
   const L = [], vu = {}, j = e.j; if (e.joue) return L; const tous = Array.from({ length: NB * e.m.length }, (_, i) => i), bouge = e.mu.length > 0;
-  e.m[j].forEach((carte, n) => { if (vu[carte] || (kinds && !kinds.includes(carte))) return; vu[carte] = 1; const plus = (a, o) => L.push({ type: 'carte', carte, n, a, id: -1, ...o });
+  const stock = { echelle: e.ech.filter(estEch).length, pont: e.ech.filter(s => !estEch(s)).length,
+      galerie: e.gal.length, corde: e.corde.length, rocher: e.roc.length, ronces: e.ronce.length };
+  e.m[j].forEach((carte, n) => { if (vu[carte] || (kinds && !kinds.includes(carte))) return; vu[carte] = 1;
+    if (stock[carte] >= CARTES[carte][2]) return;
+    const plus = (a, o) => L.push({ type: 'carte', carte, n, a, id: -1, ...o });
     if (carte === 'echelle' || carte === 'pont') SITES.forEach((_, s) => { if (estEch(s) === (carte === 'echelle') && !e.ech.includes(s)) plus(NC + s); });
     else if (carte === 'galerie') GAL.forEach(([a, b], s) => { if (!e.gal.includes(s)) plus(a, { b, s }); });
     else if (carte === 'corde') { for (const k of e.glace) if (!e.corde.includes(k)) plus(k); }
@@ -103,10 +124,16 @@ function arriver(e, id, E) {
   if (q >= 0 && !e.garde.includes(id)) { e.piege.splice(q, 1); e.d = [...e.d, 'trappe']; E.push({ piege: k }); return tomber(e, id, E, 'trappe'); } if (glisse(e, k)) tomber(e, id, E, 'glace');
 }
 /* Joue un coup : { type: 'de', v }, un déplacement ou une carte. Rend l'état et les étapes à montrer. */
+// Le trajet de référence est recalculé après tout effet imprévu (piège,
+// casque, déplacement d'un allié). Ne jamais exécuter un tracé périmé.
+function trajetValide(e, c) {
+  if (!Number.isInteger(c.id) || clanDe(c.id) !== e.j) return;
+  return trajets(e, c.id).find(x => x.a === c.a);
+}
 function jouerCoup(e0, c) {
   const e = copier(e0), E = [], j = e.j;
   if (c.type === 'de') { e.de = c.v + (e.elan || 0); e.des = c.des; E.push({ de: c.v, des: c.des }); return { e, E }; }
-  if (c.type === 'bouge') { e.reste--; e.mu.push(c.id); mettre(e, c.id, c.a); E.push({ id: c.id, c: c.c, raison: 'marche', hisse: c.hisse }); for (const k of e.charge ? c.c.slice(1) : c.pousse >= 0 ? [c.a] : []) if (!estSur(k)) for (const i of e.t[k].slice()) if (clanDe(i) !== j && !e.garde.includes(i)) tomber(e, i, E, 'pousse'); arriver(e, c.id, E); return { e, E }; }
+  if (c.type === 'bouge') { c = trajetValide(e, c); if (!c) return { e, E }; e.reste--; e.mu.push(c.id); mettre(e, c.id, c.a); E.push({ id: c.id, c: c.c, raison: 'marche', hisse: c.hisse }); for (const k of e.charge ? c.c.slice(1) : c.pousse >= 0 ? [c.a] : []) if (!estSur(k)) for (const i of e.t[k].slice()) if (clanDe(i) !== j && !e.garde.includes(i)) tomber(e, i, E, 'pousse'); arriver(e, c.id, E); return { e, E }; }
   e.joue = 1; e.m[j].splice(c.n, 1); const k = c.a, sort = ['echelle', 'pont', 'corde', 'galerie', 'rocher', 'ronces', 'trappe'].includes(c.carte); if (!sort) e.d = [...e.d, c.carte]; // une pièce posée quitte la pioche tant qu'elle est sur le plateau
   switch (c.carte) {
     case 'echelle': case 'pont': e.ech.push(k - NC); E.push({ pose: k, quoi: 'echelle' }); break;
