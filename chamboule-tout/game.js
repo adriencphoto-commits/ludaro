@@ -1,9 +1,12 @@
 /* =====================================================================
-   CHAMBOULE-TOUT  (v0.6) — Ludaro Lab
+   CHAMBOULE-TOUT  (v0.7) — Ludaro Lab
    config.js       réglages
-   levels.js       niveaux et fête foraine
+   levels.js       allées, fête foraine, défi du jour
    progression.js  temps, médailles, meilleurs scores
    retours.js      sons et vibrations
+   decor.js        lumière, baraque, nuit de fête
+   effets.js       confettis, verre, pétards, ralenti
+   lots.js         les peluches à gagner
    game.js         la scène, la physique et les règles
    Menus, pause et bandeau communs : shared/ludaro-ecran.js. Casque : AR
    seulement (le mode VR a été retiré le 2 janvier 2027).
@@ -28,6 +31,9 @@ const etat = {
   score: 0,
   scoreDebut: 0,         // score à l'entrée du niveau : on y revient si on le rate
   foire: null,           // partie de fête foraine en cours
+  defi: null,            // stand du défi du jour, s'il est en cours
+  aFaire: [],            // verre brisé et mèches, traités hors du moteur physique
+  ralenti: false,        // un seul ralenti par balle
   carton: null,          // canettes tombées d'affilée { n, t, pos }
   attenteVerdict: null,
   canettes: [],
@@ -58,13 +64,7 @@ const scene = new BABYLON.Scene(engine);
 const COULEUR_FOND = BABYLON.Color4.FromHexString('#0a0a0fff');
 scene.clearColor = COULEUR_FOND;
 
-try {
-  scene.environmentTexture = BABYLON.CubeTexture.CreateFromPrefilteredData(
-    'https://assets.babylonjs.com/environments/environmentSpecular.env', scene);
-  scene.environmentIntensity = 0.5;
-} catch (e) {
-  /* sans reflets si hors-ligne */
-}
+creerReflets(scene);
 
 const camera = new BABYLON.UniversalCamera('cam', new BABYLON.Vector3(0, 1.6, 0), scene);
 camera.setTarget(new BABYLON.Vector3(0, 1.1, -2.4));
@@ -79,13 +79,23 @@ cadrer();
 
 /* éclairage généreux : le stand doit rester chaleureux sur le fond navy */
 const hemi = new BABYLON.HemisphericLight('hemi', new BABYLON.Vector3(0.2, 1, 0.3), scene);
-hemi.intensity = 0.55;
+hemi.intensity = 0.5;
 hemi.diffuse = BABYLON.Color3.FromHexString('#c9cdd9');
 hemi.groundColor = BABYLON.Color3.FromHexString('#1c1c28');
 const dir = new BABYLON.DirectionalLight('dir', new BABYLON.Vector3(-0.3, -1, -0.55), scene);
 dir.position = new BABYLON.Vector3(1.4, 3.4, 1.4);
-dir.intensity = 1.5;
+dir.intensity = 1.9;
 dir.diffuse = BABYLON.Color3.FromHexString('#f2ede2');
+/* la lampe du stand : chaude, juste au-dessus des canettes. Les pétards la font bondir. */
+const lampe = new BABYLON.PointLight('lampe', new BABYLON.Vector3(0, STAND_H + 0.95, -2.1), scene);
+lampe.range = 5;
+const LAMPE = 3.4;
+/* Au casque, sans les retouches d'image de l'écran, tout paraît plus sombre */
+function eclairer(casque) {
+  hemi.intensity = casque ? 0.85 : 0.5;
+  scene.environmentIntensity = casque ? 1.7 : 1.15;
+}
+lampe.intensity = LAMPE;
 const shadow = new BABYLON.ShadowGenerator(2048, dir);
 shadow.useBlurExponentialShadowMap = true;
 shadow.blurScale = 2;
@@ -106,7 +116,7 @@ pipeline.imageProcessing.toneMappingType = BABYLON.ImageProcessingConfiguration.
 pipeline.imageProcessing.exposure = 1.12;
 pipeline.imageProcessing.contrast = 1.16;
 pipeline.imageProcessing.vignetteEnabled = true;
-pipeline.imageProcessing.vignetteWeight = 1.7;
+pipeline.imageProcessing.vignetteWeight = 1.1;
 
 /* ---------- Textures procédurales ---------- */
 function texBois(nom, clair) {
@@ -160,27 +170,25 @@ function texRayures(nom) {
   return dt;
 }
 
-function texParquet(nom) {
+/* Le sol de la foire : sable tassé, confettis et brins de paille oubliés */
+function texSable(nom) {
   const dt = new BABYLON.DynamicTexture(nom, { width: 1024, height: 1024 }, scene, true);
   const ctx = dt.getContext();
-  const H = 128;
-  for (let r = 0; r < 8; r++) {
-    const t = 38 + Math.floor(Math.random() * 12);
-    ctx.fillStyle = 'rgb(' + t + ',' + Math.floor(t * 0.72) + ',' + Math.floor(t * 0.5) + ')';
-    ctx.fillRect(0, r * H, 1024, H);
-    for (let i = 0; i < 16; i++) {
-      ctx.strokeStyle = 'rgba(20,12,6,' + (0.06 + Math.random() * 0.1).toFixed(2) + ')';
-      ctx.lineWidth = 0.5 + Math.random() * 1.5;
-      const y = r * H + Math.random() * H;
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(1024, y + (Math.random() - 0.5) * 6);
-      ctx.stroke();
-    }
-    ctx.fillStyle = 'rgba(10,6,3,0.8)';
-    const dec = (r % 2) * 256;
-    for (let x = dec; x < 1024; x += 512) ctx.fillRect(x, r * H, 3, H);
-    ctx.fillRect(0, r * H, 1024, 2);
+  ctx.fillStyle = '#8b6f52';
+  ctx.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 9000; i++) {
+    ctx.fillStyle = i % 2 ? 'rgba(40,26,16,' + (Math.random() * 0.16).toFixed(2) + ')' : 'rgba(255,230,190,' + (Math.random() * 0.12).toFixed(2) + ')';
+    const r = Math.random() * 7;
+    ctx.fillRect(Math.random() * 1024, Math.random() * 1024, r, r * 0.6);
+  }
+  const tons = ['#d9ad4c', '#49a884', '#c76386', '#e6dcc4'];
+  for (let i = 0; i < 90; i++) {
+    ctx.save();
+    ctx.translate(Math.random() * 1024, Math.random() * 1024);
+    ctx.rotate(Math.random() * 6);
+    ctx.fillStyle = tons[i % 4];
+    ctx.fillRect(0, 0, 7, 4);
+    ctx.restore();
   }
   dt.update();
   return dt;
@@ -607,6 +615,42 @@ function dessinerPoids(ctx, cx, cy, s) {
   ctx.fillRect(cx - 56 * s, cy + 50 * s, 112 * s, 14 * s);
 }
 
+/* Étoile d'explosion, pour le pétard */
+function dessinerPetard(ctx, cx, cy, s) {
+  const etoile = (r, creux, col, n) => {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    for (let i = 0; i < n * 2; i++) {
+      const a = (i * Math.PI) / n - Math.PI / 2, q = (i % 2 ? creux : 1) * r * (i % 4 ? 1 : 1.12);
+      ctx.lineTo(cx + Math.cos(a) * q * s, cy + Math.sin(a) * q * s);
+    }
+    ctx.closePath();
+    ctx.fill();
+  };
+  etoile(128, 0.62, '#a8264f', 11);
+  etoile(106, 0.6, '#f0902f', 11);
+  etoile(74, 0.58, '#ffe08a', 11);
+  etoile(36, 0.6, '#fffaf0', 8);
+}
+
+/* Couronne, pour la canette dorée */
+function dessinerCouronne(ctx, cx, cy, s) {
+  const P = [[-92, 62], [-104, -52], [-50, 2], [0, -84], [50, 2], [104, -52], [92, 62]];
+  ctx.fillStyle = '#d3952a';
+  ctx.beginPath();
+  for (const [x, y] of P) ctx.lineTo(cx + x * s, cy + y * s);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#a86c14';
+  ctx.fillRect(cx - 92 * s, cy + 40 * s, 184 * s, 24 * s);
+  for (const [x, y] of [[-104, -58], [0, -90], [104, -58]]) {
+    ctx.fillStyle = '#c93f74';
+    ctx.beginPath();
+    ctx.arc(cx + x * s, cy + y * s, 15 * s, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
 /* Sens interdit, pour la canette à laisser debout : se comprend sans texte
    et sans distinguer les couleurs. */
 function dessinerInterdit(ctx, cx, cy, s) {
@@ -713,8 +757,8 @@ const ANIMAUX = [
 const matCanette = a => {
   const m = new BABYLON.PBRMaterial('canette_' + a.cle, scene);
   m.albedoTexture = texEtiquette(a);
-  m.metallic = 0.7;
-  m.roughness = 0.4;
+  m.metallic = 0.35;
+  m.roughness = 0.34;
   return m;
 };
 const matCanettes = ANIMAUX.map(matCanette);
@@ -724,6 +768,50 @@ const matLestee = matCanette({
 const matInterdite = matCanette({
   cle: 'interdite', dessin: dessinerInterdit, fond: ['#b5513f', '#98402f', '#742e22'], cerne: '#5a2219',
 });
+const matPetard = matCanette({
+  cle: 'petard', dessin: dessinerPetard, fond: ['#e0588a', '#c93f74', '#9c2b57'], cerne: '#7c1f43',
+});
+const matMeche = new BABYLON.StandardMaterial('meche', scene);
+matMeche.emissiveColor = BABYLON.Color3.FromHexString('#ffb347');
+matMeche.disableLighting = true;
+/* Bocaux : verre clair, bonbons dedans, couvercle vert ou rouge */
+const matVerre = new BABYLON.PBRMaterial('verre', scene);
+matVerre.albedoColor = BABYLON.Color3.FromHexString('#dff5ec');
+matVerre.metallic = 0;
+matVerre.roughness = 0.06;
+matVerre.alpha = 0.13;
+matVerre.environmentIntensity = 0.55;
+const matDedans = new BABYLON.PBRMaterial('bonbons', scene);
+matDedans.metallic = 0;
+matDedans.roughness = 0.35;
+function modeleBocal(couvercle) {
+  const L = [];
+  const peindre = (m, hex) => {
+    const c = BABYLON.Color3.FromHexString(hex).toLinearSpace();
+    m.setVerticesData('color', new Float32Array(Array.from({ length: m.getTotalVertices() }, () => [c.r, c.g, c.b, 1]).flat()));
+    L.push(m);
+  };
+  const tons = ['#f2c75c', '#49d6a4', '#e8739a', '#f4ecd8', '#5aa9e0', '#ef8a4a'];
+  for (let i = 0; i < 46; i++) {
+    const b = BABYLON.MeshBuilder.CreateSphere('b', { diameter: 0.019, segments: 4 }, scene);
+    const a = i * 2.4, r = 0.026 * Math.sqrt((i % 7 + 0.6) / 7);
+    b.position.set(Math.cos(a) * r, -0.056 + Math.floor(i / 7) * 0.0155, Math.sin(a) * r);
+    peindre(b, tons[i % 6]);
+  }
+  const c = BABYLON.MeshBuilder.CreateCylinder('c', { height: 0.022, diameter: CAN_R * 1.9, tessellation: 24 }, scene);
+  c.position.y = CAN_H / 2 - 0.0115;
+  peindre(c, couvercle);
+  const j = BABYLON.MeshBuilder.CreateTorus('j', { diameter: CAN_R * 1.86, thickness: 0.005, tessellation: 24 }, scene);
+  j.position.y = CAN_H / 2 - 0.022;
+  peindre(j, '#e6c65c');
+  const m = BABYLON.Mesh.MergeMeshes(L, true, true);
+  m.material = matDedans;
+  m.setEnabled(false);
+  return m;
+}
+const dedansBocal = modeleBocal('#2f7a53');
+const dedansPrecieux = modeleBocal('#c9362c');
+
 // Répartition cyclique des portraits sur les canettes, remise à zéro par niveau.
 let compteurCanette = 0;
 // Balles : cuir clair, fonte, caoutchouc ocre
@@ -732,12 +820,6 @@ const matBalles = {
   lourde: matPBR('balleLourde', '#5b606b', 0.75, 0.38),
   legere: matPBR('balleLegere', '#d1853f', 0, 0.75),
 };
-const matAmpoule = new BABYLON.StandardMaterial('ampoule', scene);
-matAmpoule.emissiveColor = BABYLON.Color3.FromHexString('#a7f3c0');
-matAmpoule.disableLighting = true;
-const matAmpouleAmbre = new BABYLON.StandardMaterial('ampouleAmbre', scene);
-matAmpouleAmbre.emissiveColor = BABYLON.Color3.FromHexString('#ffd28a');
-matAmpouleAmbre.disableLighting = true;
 // Vitre du niveau « Par la bande » : on voit les canettes, la balle ne passe pas
 const matVitre = new BABYLON.PBRMaterial('vitre', scene);
 matVitre.albedoColor = BABYLON.Color3.FromHexString('#9fe8bd');
@@ -745,8 +827,11 @@ matVitre.metallic = 0;
 matVitre.roughness = 0.15;
 matVitre.alpha = 0.22;
 // Canette dorée : ambre métallique, rapporte une balle bonus (niveau 10)
-const matOr = matPBR('or', '#ffb74d', 0.85, 0.3);
-matOr.emissiveColor = BABYLON.Color3.FromHexString('#3d2a08');
+const matOr = matCanette({
+  cle: 'doree', dessin: dessinerCouronne, fond: ['#f7d774', '#e0a83a', '#b57a1e'], cerne: '#8a5a12',
+});
+matOr.metallic = 0.6;
+matOr.roughness = 0.24;
 // Panneau de rebond : sombre avec lueur verte, signale la surface bondissante
 const matRebond = new BABYLON.PBRMaterial('rebond', scene);
 matRebond.albedoColor = BABYLON.Color3.FromHexString('#14231c');
@@ -756,13 +841,13 @@ matRebond.emissiveColor = BABYLON.Color3.FromHexString('#1d7a44');
 
 /* ---------- Environnement desktop (masqué en AR) ---------- */
 const envMeshes = [];
-const solPiece = BABYLON.MeshBuilder.CreateGround('solPiece', { width: 16, height: 16 }, scene);
+const solPiece = BABYLON.MeshBuilder.CreateGround('solPiece', { width: 44, height: 44 }, scene);
 const matSol = new BABYLON.PBRMaterial('matSol', scene);
-matSol.albedoTexture = texParquet('dtParquet');
-matSol.albedoTexture.uScale = 4;
-matSol.albedoTexture.vScale = 4;
+matSol.albedoTexture = texSable('dtSable');
+matSol.albedoTexture.uScale = 10;
+matSol.albedoTexture.vScale = 10;
 matSol.metallic = 0;
-matSol.roughness = 0.6;
+matSol.roughness = 0.95;
 solPiece.material = matSol;
 solPiece.receiveShadows = true;
 envMeshes.push(solPiece);
@@ -790,40 +875,11 @@ const plateau = boite('plateau', STAND_L + 0.08, PLATEAU_EP, STAND_P + 0.08, mat
 plateau.position.y = STAND_H - PLATEAU_EP / 2;
 plateau.receiveShadows = true;
 /* L'arrière est ouvert : les canettes chutent librement derrière le plateau.
-   Le fronton est porté par deux poteaux, comme un vrai portique de fête. */
-const fronton = boite('fronton', STAND_L + 0.3, 0.16, 0.05, matBois, false);
-fronton.position.set(0, STAND_H + 1.24, -STAND_P / 2 - 0.14);
-shadow.addShadowCaster(fronton);
+   Toit, enseigne, ampoules et rideau : decor.js. */
 for (const s of [-1, 1]) {
   const poteau = boite('poteau', 0.06, STAND_H + 1.32, 0.06, matBois, true);
   poteau.position.set(s * (STAND_L / 2 + 0.09), (STAND_H + 1.32) / 2, -STAND_P / 2 - 0.14);
   shadow.addShadowCaster(poteau);
-}
-const enseigne = BABYLON.MeshBuilder.CreatePlane('enseigne', { width: 1.05, height: 0.13 }, scene);
-enseigne.parent = stand;
-enseigne.position.set(0, STAND_H + 1.24, -STAND_P / 2 - 0.11);
-{
-  const dt = new BABYLON.DynamicTexture('dtEnseigne', { width: 1024, height: 128 }, scene, true);
-  const ctx = dt.getContext();
-  ctx.fillStyle = '#54371f';
-  ctx.fillRect(0, 0, 1024, 128);
-  ctx.font = 'bold 88px monospace';
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#f4f4fa';
-  ctx.shadowColor = '#4ade80';
-  ctx.shadowBlur = 18;
-  ctx.fillText('CHAMBOULE-TOUT', 512, 94);
-  dt.update();
-  const m = new BABYLON.StandardMaterial('matEnseigne', scene);
-  m.emissiveTexture = dt;
-  m.disableLighting = true;
-  enseigne.material = m;
-}
-for (let i = 0; i < 11; i++) {
-  const amp = BABYLON.MeshBuilder.CreateSphere('ampoule' + i, { diameter: 0.05, segments: 12 }, scene);
-  amp.material = i % 2 === 0 ? matAmpoule : matAmpouleAmbre;
-  amp.parent = stand;
-  amp.position.set(-STAND_L / 2 - 0.08 + i * (STAND_L + 0.16) / 10, STAND_H + 1.34, -STAND_P / 2 - 0.13);
 }
 for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
   const pied = BABYLON.MeshBuilder.CreateCylinder('pied', { height: 0.05, diameterTop: 0.055, diameterBottom: 0.075, tessellation: 16 }, scene);
@@ -831,6 +887,10 @@ for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
   pied.parent = stand;
   pied.position.set(sx * (STAND_L / 2 - 0.08), 0.025, sz * (STAND_P / 2 - 0.08));
 }
+
+const decor = creerDecor({ scene, stand, boite, matBois, matBoisClair, shadow, glow, env: envMeshes });
+const peluches = creerPeluches(scene, stand, decor.planche, shadow);
+const effets = creerEffets(scene, glow);
 
 /* ---------- Physique ---------- */
 const standStatics = [];
@@ -840,6 +900,12 @@ async function initPhysique() {
   scene.enablePhysics(new BABYLON.Vector3(0, -9.81, 0), plugin);
   const pe = scene.getPhysicsEngine();
   if (pe && pe.setSubTimeStep) pe.setSubTimeStep(1000 / 240);
+  /* Le ralenti : on donne moins de temps au moteur, en tranches plus fines */
+  const avancer = scene._advancePhysicsEngineStep;
+  scene._advancePhysicsEngineStep = pas => {
+    pe.setSubTimeStep(Temps.k < 0.99 ? 1000 / 480 : 1000 / 240);
+    avancer.call(scene, pas * Temps.k);
+  };
   // Havok est prêt : c'est la plus longue attente sur Quest (compilation du
   // WASM), on la matérialise par un vrai palier sur la barre de chargement.
   if (window.LudaroLoader) LudaroLoader.jalon(76);
@@ -880,14 +946,15 @@ const CHOC_DEBUT = BABYLON.PhysicsEventType.COLLISION_STARTED;
 function creerCanette(x, y, z, opts) {
   opts = opts || {};
   const type = opts.type || 'normale';
+  const verre = enVerre(type);
   const c = BABYLON.MeshBuilder.CreateCylinder('canette', { height: CAN_H, diameter: CAN_R * 2, tessellation: 24, faceUV: CAN_FACE_UV }, scene);
-  c.material = { doree: matOr, lestee: matLestee, interdite: matInterdite }[type]
+  c.material = { doree: matOr, lestee: matLestee, interdite: matInterdite, petard: matPetard, bocal: matVerre, precieux: matVerre }[type]
     || matCanettes[compteurCanette++ % matCanettes.length];
   c.position.set(x, y, z);
   // Le portrait est centré sur la couture opposée (face -X) : on pivote la
   // canette d'un quart de tour pour qu'il regarde la caméra (+Z) au repos.
   c.rotation.y = Math.PI / 2;
-  shadow.addShadowCaster(c);
+  if (!verre) shadow.addShadowCaster(c);
   const agg = new BABYLON.PhysicsAggregate(c, BABYLON.PhysicsShapeType.CYLINDER, {
     mass: type === 'lestee' ? CONFIG.MASSE_LESTEE : CONFIG.MASSE_CANETTE,
     friction: 0.6, restitution: 0.05, startAsleep: !opts.eveille,
@@ -896,14 +963,111 @@ function creerCanette(x, y, z, opts) {
   agg.body.setCollisionCallbackEnabled(true);
   const ton = 0.85 + Math.random() * 0.4;   // chaque canette a sa note
   agg.body.getCollisionObservable().add(ev => {
-    if (ev.type === CHOC_DEBUT && ev.impulse > 0.06) {
-      Retours.metal(ev.impulse / 1.6, ton, type === 'lestee');
-    }
+    if (ev.type !== CHOC_DEBUT) return;
+    const autre = ev.collidedAgainst && ev.collidedAgainst.transformNode;
+    const balle = !!autre && autre.name === 'balle';
+    if (type === 'petard' && (balle || ev.impulse > 0.5)) allumer(can);
+    if (verre && ev.impulse > (balle ? CONFIG.BOCAL_CHOC_BALLE : CONFIG.BOCAL_CHOC)) etat.aFaire.push({ can, t: 0, f: briser });
+    if (ev.impulse > 0.06) verre ? Retours.tinte(ev.impulse / 1.2, ton) : Retours.metal(ev.impulse / 1.6, ton, type === 'lestee');
   });
+  // ajoutés après le corps physique, pour ne pas en changer la forme
+  if (verre) {
+    const d = (type === 'precieux' ? dedansPrecieux : dedansBocal).clone('dedans', c);
+    d.position.setAll(0);
+    d.setEnabled(true);
+    shadow.addShadowCaster(d);
+  } else if (type === 'petard') {
+    const m = BABYLON.MeshBuilder.CreateTorus('meche', { diameter: 0.034, thickness: 0.006, tessellation: 14 }, scene);
+    m.material = matMeche;
+    m.parent = c;
+    m.position.y = CAN_H / 2 + 0.002;
+  }
   // refY : hauteur de repos, réévaluée tant que la canette reste debout
   // (voir verifierCanettes).
-  return { mesh: c, agg, tombee: false, type, refY: y };
+  const can = { mesh: c, agg, tombee: false, type, refY: y };
+  return can;
 }
+
+const enVerre = type => type === 'bocal' || type === 'precieux';
+/* Tout ce qui est rouge se garde : canette debout, bocal entier */
+const aEpargner = c => c.type === 'interdite' || c.type === 'precieux';
+
+/* ---------- Pétards et bocaux ----------
+   Un choc est annoncé pendant le calcul physique, où l'on ne peut rien
+   détruire : on le note, et l'image suivante s'en occupe. */
+function allumer(c, delai) {
+  if (c.allume || c.detruite) return;
+  c.allume = true;
+  c.foyer = c.mesh.position.clone();   // il explose là où on l'a touché
+  etat.aFaire.push({ can: c, t: delai == null ? CONFIG.PETARD_MECHE : delai, f: exploser });
+}
+function traiterChocs(dt) {
+  if (!etat.aFaire.length) return;
+  const L = etat.aFaire;
+  etat.aFaire = [];
+  for (const a of L) {
+    if (a.can.detruite) continue;
+    if ((a.t -= dt) > 0) etat.aFaire.push(a);
+    else a.f(a.can);
+    if (etat.phase === 'chargement') return;
+  }
+}
+/* Retire une canette du jeu, et réveille ce qui reposait dessus */
+function detruire(c) {
+  if (c.detruite) return;
+  const p = c.mesh.position.clone();
+  c.detruite = true;
+  c.agg.dispose();
+  c.mesh.dispose();
+  for (const a of corpsMobiles()) {
+    if (BABYLON.Vector3.Distance(a.mesh.position, p) < 0.45) reveiller(a);
+  }
+}
+/* Une pile au repos dort : ni impulsion ni appui retiré ne la réveillent */
+function reveiller(a) {
+  const pl = scene.getPhysicsEngine().getPhysicsPlugin(), h = pl._hknp, d = a.agg.body._pluginData;
+  if (h && h.HP_Body_SetActivationState && d) h.HP_Body_SetActivationState(d.hpBodyId, h.ActivationState.ACTIVE);
+}
+const corpsMobiles = () => etat.canettes.filter(c => !c.detruite).concat(etat.decors.filter(d => d.libre));
+function briser(c) {
+  const p = c.mesh.position.clone();
+  effets.verre(p);
+  Retours.verre();
+  detruire(c);
+  compterPerte(c, p);
+}
+function exploser(c) {
+  const p = c.foyer || c.mesh.position.clone();
+  effets.explosion(p);
+  Retours.explosion();
+  detruire(c);
+  compterPerte(c, p);
+  const R = CONFIG.PETARD_RAYON;
+  for (const a of corpsMobiles()) {
+    const e = a.mesh.position.subtract(p), d = e.length();
+    if (a.libre ? d > R * 1.3 : d > R) continue;
+    if (a.type === 'petard') allumer(a, 0.14);
+    if (enVerre(a.type) && d < R * 0.8) { etat.aFaire.push({ can: a, t: 0.02, f: briser }); continue; }
+    e.y = Math.abs(e.y) * 0.5 + 0.06;
+    e.normalize();
+    const m = a.libre ? 1.2 : a.type === 'lestee' ? CONFIG.MASSE_LESTEE : CONFIG.MASSE_CANETTE;
+    // à masse égale tout part pareil ; le plomb part moins vite, mais il part
+    const v = CONFIG.PETARD_SOUFFLE * (1.15 - 0.75 * d / R) * Math.pow(CONFIG.MASSE_CANETTE / m, 0.42);
+    reveiller(a);
+    a.agg.body.setLinearVelocity(a.agg.body.getLinearVelocity().add(e.scale(v)));
+    a.agg.body.setAngularVelocity(new BABYLON.Vector3(e.z * 9 + Math.random() * 4 - 2, Math.random() * 4 - 2, -e.x * 9 + Math.random() * 4 - 2));
+  }
+}
+/* Brisé ou explosé, c'est tombé. Une pièce à épargner fait perdre le niveau. */
+function compterPerte(c, pos) {
+  if (c.tombee) return;
+  c.tombee = true;
+  c.tChute = etat.animT;
+  if (etat.phase !== 'jeu') return;
+  if (aEpargner(c)) finNiveau(false, raisonEpargner(c));
+  else compterChute(c, pos);
+}
+const raisonEpargner = c => (c.type === 'precieux' ? (LANGUE==="en"?"The red jar had to stay whole.":LANGUE==="es"?"El tarro rojo tenía que quedar entero.":LANGUE==="eo"?"La ruĝa bokalo devis resti tuta.":'Le bocal rouge devait rester entier.') : (LANGUE==="en"?"The red can had to stay standing.":LANGUE==="es"?"La lata roja tenía que quedar en pie.":LANGUE==="eo"?"La ruĝa skatolo devis resti staranta.":'La canette rouge devait rester debout.'));
 
 /* Un étage de n canettes centré sur x, dont la base est à la hauteur y */
 const etage = (n, x, y) => Array.from({ length: n }, (_, i) => ({ x: x + (i - (n - 1) / 2) * ESP_X, y }));
@@ -914,6 +1078,9 @@ function construirePile(pile, dist, opts) {
   opts = opts || {};
   const base = STAND_H + (pile.y || 0);
   const places = [];
+  if (pile.socle) {
+    decorBoite(0.13, pile.y, 0.13, matBois, new BABYLON.Vector3(pile.x, STAND_H + pile.y / 2, -dist), 0, { friction: 0.7, restitution: 0.05 });
+  }
   const empiler = (rangs, y0) => rangs.forEach((n, r) =>
     places.push(...etage(n, pile.x, y0 + r * CAN_H)));
 
@@ -967,7 +1134,7 @@ function decorBoite(l, h, p, mat, pos, rotY, physOpts) {
   b.computeWorldMatrix(true);
   const agg = new BABYLON.PhysicsAggregate(b, BABYLON.PhysicsShapeType.BOX,
     Object.assign({ mass: 0, friction: 0.4, restitution: 0.2 }, physOpts || {}), scene);
-  etat.decors.push({ mesh: b, agg });
+  etat.decors.push({ mesh: b, agg, libre: !!(physOpts && physOpts.mass) });
   return b;
 }
 
@@ -1015,7 +1182,7 @@ function creerTableMobile(dist) {
    La boule n'est pas parentée au pivot : sa position est calculée
    chaque frame en coordonnées monde, la physique animée suit. */
 function creerPendule(dist) {
-  const L = 0.95;
+  const L = 0.76;
   const pivot = new BABYLON.TransformNode('pendulePivot', scene);
   pivot.position.set(0, STAND_H + 0.32 + L, -dist + 0.45);
   const corde = BABYLON.MeshBuilder.CreateCylinder('penduleCorde', { height: L, diameter: 0.014 }, scene);
@@ -1035,11 +1202,9 @@ function creerPendule(dist) {
   etat.pendule = { pivot, boule, L };
 }
 
-/* Niveau 6 : plateau tournant à secteurs colorés (rotation par vélocité,
-   pour entraîner les canettes ET que la rotation se voie) */
-function creerTourniquet(dist, cfg) {
-  const disc = BABYLON.MeshBuilder.CreateCylinder('tourniquet',
-    { height: 0.02, diameter: 0.55, tessellation: 48 }, scene);
+let secteurs = null;
+function matiereSecteurs() {
+  if (secteurs) return secteurs;
   const matSecteurs = new BABYLON.PBRMaterial('secteurs', scene);
   matSecteurs.albedoTexture = (function () {
     const dt = new BABYLON.DynamicTexture('dtSecteurs', { width: 256, height: 256 }, scene, true);
@@ -1059,6 +1224,14 @@ function creerTourniquet(dist, cfg) {
   })();
   matSecteurs.metallic = 0;
   matSecteurs.roughness = 0.55;
+  return (secteurs = matSecteurs);
+}
+/* Niveau 6 : plateau tournant à secteurs colorés (rotation par vélocité,
+   pour entraîner les canettes ET que la rotation se voie) */
+function creerTourniquet(dist, cfg) {
+  const disc = BABYLON.MeshBuilder.CreateCylinder('tourniquet',
+    { height: 0.02, diameter: 0.58, tessellation: 48 }, scene);
+  const matSecteurs = matiereSecteurs();
   disc.material = matSecteurs;
   disc.position.set(0, STAND_H + 0.01, -dist);
   shadow.addShadowCaster(disc);
@@ -1072,7 +1245,7 @@ function creerTourniquet(dist, cfg) {
   const y = STAND_H + 0.02 + CAN_H / 2;
   for (let i = 0; i < n; i++) {
     const a = (i * Math.PI * 2) / n;
-    etat.canettes.push(creerCanette(Math.cos(a) * r, y, -dist + Math.sin(a) * r, { eveille: true }));
+    etat.canettes.push(creerCanette(Math.cos(a) * r, y, -dist + Math.sin(a) * r, { eveille: true, type: (cfg.types || {})[i] }));
   }
   etat.canettes.push(creerCanette(0, y, -dist, { eveille: true }));
 }
@@ -1188,6 +1361,7 @@ function lancerBalle(position, vitesse, type) {
   });
   agg.body.setLinearVelocity(vitesse.scale(modele.vitesse));
   agg.body.setAngularVelocity(new BABYLON.Vector3(Math.random() * 4 - 2, Math.random() * 4 - 2, Math.random() * 4 - 2));
+  etat.ralenti = false;
   etat.ballesActives.push({ mesh: b, agg, naissance: performance.now() });
   Retours.lancer(vitesse.length() / 14);
 }
@@ -1243,7 +1417,7 @@ function matPoints(texte, couleur) {
   const dt = new BABYLON.DynamicTexture('dtPoints', { width: 512, height: 128 }, scene, true);
   const ctx = dt.getContext();
   ctx.clearRect(0, 0, 512, 128);
-  ctx.font = '700 ' + (texte.length > 7 ? 54 : 84) + 'px "Geist Mono", Consolas, monospace';
+  ctx.font = '700 ' + (texte.length > 7 ? 54 : 84) + 'px Jost, Futura, system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
@@ -1266,7 +1440,7 @@ function matPoints(texte, couleur) {
 const COULEUR_PTS = '#f4f0e2', COULEUR_BONUS = '#ffb74d';
 // Préparés au chargement : compilé au premier impact, le shader ferait arriver
 // les premiers points en retard.
-for (const [pts, couleur] of [[CONFIG.PTS_CANETTE, COULEUR_PTS], [CONFIG.PTS_LESTEE, COULEUR_PTS], [CONFIG.PTS_DOREE, COULEUR_BONUS]]) {
+for (const [pts, couleur] of [[CONFIG.PTS_CANETTE, COULEUR_PTS], [CONFIG.PTS_LESTEE, COULEUR_PTS], [CONFIG.PTS_PETARD, COULEUR_PTS], [CONFIG.PTS_BOCAL, COULEUR_PTS], [CONFIG.PTS_DOREE, COULEUR_BONUS]]) {
   matPoints('+' + pts, couleur).forceCompilation(pointsReserve[0].mesh);
 }
 function afficherPoints(texte, pos, couleur, hausse, echelle) {
@@ -1322,10 +1496,14 @@ function majChrono() {
 /* ---------- Niveaux ---------- */
 function detruireNiveau() {
   for (const c of etat.canettes) {
+    if (c.detruite) continue;
     c.agg.dispose();
     c.mesh.dispose();
   }
   etat.canettes = [];
+  etat.aFaire = [];
+  etat.ralenti = false;
+  Temps.net();
   compteurCanette = 0;
   nettoyerBalles(true);
   // La balle posée sur le socle (ou tenue) est celle du niveau quitté
@@ -1354,8 +1532,8 @@ function detruireNiveau() {
 }
 
 /* Le niveau ou la foire en cours : tout ce qui lit sa configuration passe ici */
-const cfgCourante = () => (etat.foire ? FOIRE : NIVEAUX[etat.niveau]);
-const titreCourant = () => (etat.foire ? FOIRE.nom : (etat.niveau + 1) + '. ' + cfgCourante().nom);
+const cfgCourante = () => (etat.foire ? FOIRE : etat.defi || NIVEAUX[etat.niveau]);
+const titreCourant = () => (etat.foire || etat.defi ? cfgCourante().nom : (etat.niveau + 1) + '. ' + cfgCourante().nom);
 
 let suiteTimer = null;   // enchaînement programmé après une manche
 function programmerSuite(f, ms) {
@@ -1367,8 +1545,19 @@ function programmerSuite(f, ms) {
 function chargerNiveau(n) {
   etat.niveau = n;
   etat.foire = null;
+  etat.defi = null;
   installer(NIVEAUX[n]);
   message(titreCourant(), NIVEAUX[n].info || '', 3200);
+}
+
+/* ---------- Défi du jour ---------- */
+function lancerDefi() {
+  const jour = jourDe(new Date());
+  etat.score = 0;
+  etat.foire = null;
+  etat.defi = Object.assign(defiDuJour(jour), { jour });
+  installer(etat.defi);
+  message(titreCourant(), etat.defi.info, 3600);
 }
 
 function installer(cfg) {
@@ -1382,6 +1571,10 @@ function installer(cfg) {
   etat.carton = null;
   etat.attenteVerdict = null;
   stand.position.z = -cfg.dist;
+  lampe.position.z = -cfg.dist + 0.45;
+  lampe.diffuse = BABYLON.Color3.FromHexString(decor.ambiance(cfg.allee != null ? cfg.allee : cfg.foire ? 1 : alleeDe(etat.niveau)).lampe);
+  effets.scene(-cfg.dist);
+  reculerMire();
   creerStatiquesStand();
   if (cfg.tableMobile) creerTableMobile(cfg.dist);
   const eveille = !!(cfg.tableMobile || cfg.ascenseur);
@@ -1415,6 +1608,7 @@ function installer(cfg) {
    perdre une seconde. */
 function lancerFoire() {
   etat.score = 0;
+  etat.defi = null;
   etat.foire = {
     parti: false,
     reste: CONFIG.FOIRE_DUREE,
@@ -1439,7 +1633,7 @@ function remonterPile(e) {
 /* L'emplacement est-il libre ? Une balle ou une canette voisine restée là
    ferait exploser la pile qu'on y pose. */
 function emplacementLibre(e) {
-  const dedans = m => Math.abs(m.position.x - e.x) < 0.2 && m.position.y > STAND_H - 0.02
+  const dedans = m => !m.isDisposed() && Math.abs(m.position.x - e.x) < 0.2 && m.position.y > STAND_H - 0.02
     && Math.abs(m.position.z + FOIRE.dist) < 0.16;
   return !etat.canettes.some(c => dedans(c.mesh)) && !etat.ballesActives.some(b => dedans(b.mesh));
 }
@@ -1453,15 +1647,18 @@ function animerFoire(dt) {
     // Plus de lancer, mais la balle déjà partie compte encore
     etat.ballesRestantes = 0;
     Retours.gong();
-    annulerCharge();
+    annulerGeste();
     afficherBalleMain(false);
     retirerBalleXR();
   }
   // Les canettes à terre sont ramassées, puis la pile est remontée
   etat.canettes = etat.canettes.filter(c => {
     if (!c.tombee || etat.animT - c.tChute < CONFIG.FOIRE_DEBARRAS) return true;
-    c.agg.dispose();
-    c.mesh.dispose();
+    if (!c.detruite) {
+      c.agg.dispose();
+      c.mesh.dispose();
+      c.detruite = true;
+    }
     c.ramassee = true;
     return false;
   });
@@ -1479,6 +1676,7 @@ function finFoire() {
   const record = Progression.enregistrerScore('foire', etat.score);
   majHUD();
   Retours.victoire();
+  acclamer(record ? 2 : 1);
   message((LANGUE==="en"?"Time's up!":LANGUE==="es"?"¡Tiempo!":LANGUE==="eo"?"La tempo finiĝis!":'Temps écoulé !'), fmtScore(etat.score) + (LANGUE==="en"?" points · ":LANGUE==="es"?" puntos · ":LANGUE==="eo"?" poentoj · ":' points · ') + etat.canettesTombees + (LANGUE==="en"?" cans":LANGUE==="es"?" latas":LANGUE==="eo"?" skatoloj":' canettes')
     + (record ? (LANGUE==="en"?" · record!":LANGUE==="es"?" · ¡récord!":LANGUE==="eo"?" · rekordo!":' · record !') : (LANGUE==="en"?" · record: ":LANGUE==="es"?" · récord: ":LANGUE==="eo"?" · rekordo: ":' · record : ') + fmtScore(Progression.score('foire'))), 0);
   finir();
@@ -1507,33 +1705,36 @@ function verifierCanettes() {
     if (!debout || chue) {
       c.tombee = true;
       c.tChute = etat.animT;
-      if (c.type === 'interdite') {
-        finNiveau(false, (LANGUE==="en"?"The red can had to stay standing.":LANGUE==="es"?"La lata roja tenía que quedar en pie.":LANGUE==="eo"?"La ruĝa skatolo devis resti staranta.":'La canette rouge devait rester debout.'));
+      if (c.type === 'petard') allumer(c);
+      if (aEpargner(c)) {
+        finNiveau(false, raisonEpargner(c));
         return;
       }
       compterChute(c);
-    } else if (c.type === 'interdite') {
+    } else if (aEpargner(c)) {
       interdite = true;
     } else {
       toutes = false;
     }
   }
   if (etat.foire || !toutes || !etat.canettes.length) return;
+  if (etat.aFaire.length) return;   // une mèche brûle encore
   // S'il y a une canette à épargner, elle doit encore être debout une fois le
   // calme revenu : sinon on gagnerait pendant qu'elle bascule.
   if (interdite && !calmeRevenu()) return;
   finNiveau(true);
 }
 
-function compterChute(c) {
-  const pts = { doree: CONFIG.PTS_DOREE, lestee: CONFIG.PTS_LESTEE }[c.type] || CONFIG.PTS_CANETTE;
+function compterChute(c, pos) {
+  pos = pos || c.mesh.position;
+  const pts = { doree: CONFIG.PTS_DOREE, lestee: CONFIG.PTS_LESTEE, petard: CONFIG.PTS_PETARD, bocal: CONFIG.PTS_BOCAL }[c.type] || CONFIG.PTS_CANETTE;
   etat.canettesTombees++;
   etat.score += pts;
   if (!etat.carton) etat.carton = { n: 0 };
   etat.carton.n++;
   etat.carton.t = etat.animT;
-  etat.carton.pos = c.mesh.position.clone();
-  afficherPoints('+' + pts, c.mesh.position, c.type === 'doree' ? COULEUR_BONUS : COULEUR_PTS);
+  etat.carton.pos = pos.clone();
+  afficherPoints('+' + pts, pos, c.type === 'doree' ? COULEUR_BONUS : COULEUR_PTS);
   if (c.type === 'doree') {
     Retours.doree();
     if (!etat.foire) {
@@ -1558,6 +1759,7 @@ function cloreCarton() {
   etat.score += bonus;
   afficherPoints((LANGUE==="en"?"Bull's-eye ×":LANGUE==="es"?"Pleno ×":LANGUE==="eo"?"Trafego ×":'Carton ×') + k.n + ' +' + bonus, k.pos, COULEUR_BONUS, 0.1, 1.7);
   Retours.carton();
+  if (k.n >= 5) peluches.sauter(0.6);
   majHUD();
 }
 
@@ -1574,7 +1776,7 @@ function canetteInstable(c) {
    encore debout ont fini de bouger (ou après VERDICT_MAX, pour ne jamais
    rester bloqué). */
 function calmeRevenu() {
-  if (etat.ballesActives.some(b => !balleInoffensive(b))) {
+  if (etat.aFaire.length || etat.ballesActives.some(b => !balleInoffensive(b))) {
     etat.attenteVerdict = null;
     return false;
   }
@@ -1600,15 +1802,19 @@ function finNiveau(gagne, raison) {
     etat.carton = null;
     etat.score = etat.scoreDebut;
     Retours.defaite();
+    Retours.public('oh');
+    peluches.bouder();
     majHUD();
-    message((LANGUE==="en"?"Missed…":LANGUE==="es"?"Fallo…":LANGUE==="eo"?"Maltrafe…":'Raté…'), raison || (LANGUE==="en"?"Putting the cans back!":LANGUE==="es"?"¡Volvemos a montar las latas!":LANGUE==="eo"?"Ni remetas la skatolojn!":'On remet les canettes !'), raison ? 2200 : 1400);
-    programmerSuite(() => chargerNiveau(etat.niveau), raison ? 2300 : 1500);
+    message(tirer('rate'), raison || (LANGUE==="en"?"Putting the cans back!":LANGUE==="es"?"¡Volvemos a montar las latas!":LANGUE==="eo"?"Ni remetas la skatolojn!":'On remet les canettes !'), raison ? 2200 : 1400);
+    programmerSuite(() => (etat.defi ? lancerDefi() : chargerNiveau(etat.niveau)), raison ? 2300 : 1500);
     return;
   }
   cloreCarton();
   etat.phase = 'transition';
   const cfg = cfgCourante();
+  if (etat.defi) return finDefi(temps);
   const n = etat.ballesLancees;
+  const lotsAvant = Progression.lots(), ouvertes = ALLEES.filter((_, a) => Progression.alleeOuverte(a)).length;
   const medaille = Progression.medaille(cfg, n);
   const avant = Progression.medaille(cfg, Progression.balles(cfg.id));
   Progression.enregistrerBalles(cfg.id, n);
@@ -1617,20 +1823,92 @@ function finNiveau(gagne, raison) {
   etat.score += etat.ballesRestantes * CONFIG.PTS_BALLE_RESTANTE;
   const meilleur = Progression.enregistrerScore('niveaux', etat.score);
   Retours.victoire();
+  const rang = 2 - Progression.MEDAILLES.indexOf(medaille);
+  acclamer(rang);
   const detail = (LANGUE==="en"?"Medal: ":LANGUE==="es"?"Medalla ":LANGUE==="eo"?"Medalo: ":'Médaille ') + medaille.de + (gagnee ? (LANGUE==="en"?" earned":LANGUE==="es"?" conseguida":LANGUE==="eo"?" gajnita":' gagnée') : '') + (LANGUE==="en"?" in ":LANGUE==="es"?" en ":LANGUE==="eo"?" per ":' en ') + n + (n > 1 ? (LANGUE==="en"?" balls":LANGUE==="es"?" bolas":LANGUE==="eo"?" pilkoj":' balles') : (LANGUE==="en"?" ball":LANGUE==="es"?" bola":LANGUE==="eo"?" pilko":' balle'))
     + ' · ' + fmtTemps(temps) + (record ? (LANGUE==="en"?", record!":LANGUE==="es"?", ¡récord!":LANGUE==="eo"?", rekordo!":', record !') : '');
+  majHUD();
+  const annonces = [[tirer(medaille.id), detail]];
+  const lots = Progression.lots();
+  if (lots > lotsAvant) annonces.push([(LANGUE==="en"?"New plush!":LANGUE==="es"?"¡Peluche nuevo!":LANGUE==="eo"?"Nova plua besto!":'Nouvelle peluche !'), (LANGUE==="en"?"You win ":LANGUE==="es"?"Ganas ":LANGUE==="eo"?"Vi gajnas ":'Tu gagnes ') + LOTS[lots - 1].nom + '.', () => {
+    peluches.montrer(lots, true);
+    Retours.doree();
+    effets.confettis(60);
+  }]);
+  ALLEES.forEach((a, k) => {
+    if (k >= ouvertes && Progression.alleeOuverte(k)) annonces.push([a.nom, (LANGUE==="en"?"Eight new stalls are waiting for you.":LANGUE==="es"?"Ocho casetas nuevas te esperan.":LANGUE==="eo"?"Ok novaj budoj atendas vin.":'Huit nouveaux stands t’attendent.'), () => Retours.carton()]);
+  });
   if (etat.niveau + 1 < NIVEAUX.length) {
-    majHUD();
-    message((LANGUE==="en"?"Cleared!":LANGUE==="es"?"¡Limpio!":LANGUE==="eo"?"Purigite!":'Nettoyé !'), detail, 2800);
-    programmerSuite(() => chargerNiveau(etat.niveau + 1), 3000);
+    const suite = Progression.ouvert(etat.niveau + 1) ? etat.niveau + 1 : Progression.prochain();
+    annoncer(annonces, () => chargerNiveau(suite));
   } else {
     etat.phase = 'fin';
-    majHUD();
-    message((LANGUE==="en"?"Everything is down!":LANGUE==="es"?"¡Todo al suelo!":LANGUE==="eo"?"Ĉio falis!":'Tout est tombé !'), (LANGUE==="en"?"Final score: ":LANGUE==="es"?"Puntuación final: ":LANGUE==="eo"?"Fina poentaro: ":'Score final : ') + fmtScore(etat.score)
-      + (meilleur ? (LANGUE==="en"?", your best!":LANGUE==="es"?", ¡tu mejor!":LANGUE==="eo"?", via plej bona!":', ton meilleur !') : (LANGUE==="en"?" (best: ":LANGUE==="es"?" (mejor: ":LANGUE==="eo"?" (plej bona: ":' (meilleur : ') + fmtScore(Progression.score('niveaux')) + ')')
-      + (LANGUE==="en"?" · medal: ":LANGUE==="es"?" · medalla ":LANGUE==="eo"?" · medalo: ":' · médaille ') + medaille.de, 0);
-    finir();
+    annoncer(annonces, () => {
+      const t = Progression.tickets();
+      message((LANGUE==="en"?"Everything is down!":LANGUE==="es"?"¡Todo al suelo!":LANGUE==="eo"?"Ĉio falis!":'Tout est tombé !'), (LANGUE==="en"?"Final score: ":LANGUE==="es"?"Puntuación final: ":LANGUE==="eo"?"Fina poentaro: ":'Score final : ') + fmtScore(etat.score)
+        + (meilleur ? (LANGUE==="en"?", your best!":LANGUE==="es"?", ¡tu mejor!":LANGUE==="eo"?", via plej bona!":', ton meilleur !') : (LANGUE==="en"?" (best: ":LANGUE==="es"?" (mejor: ":LANGUE==="eo"?" (plej bona: ":' (meilleur : ') + fmtScore(Progression.score('niveaux')) + ')')
+        + ' · ' + t + (LANGUE==="en"?" tickets":LANGUE==="es"?" tickets":LANGUE==="eo"?" biletoj":' tickets'), 0);
+      finir();
+    });
   }
+}
+/* Les annonces d'une victoire, l'une après l'autre : [titre, texte, effet] */
+function annoncer(L, suite) {
+  const [t, x, f] = L[0];
+  if (f) f();
+  message(t, x, 2800);
+  programmerSuite(() => (L.length > 1 ? annoncer(L.slice(1), suite) : suite()), 3000);
+}
+function finDefi() {
+  const jour = etat.defi.jour, neuf = !Progression.defi(jour), lotsAvant = Progression.lots();
+  etat.score += etat.ballesRestantes * CONFIG.PTS_BALLE_RESTANTE;
+  const record = Progression.enregistrerDefi(jour, etat.score), serie = Progression.serie(), lots = Progression.lots();
+  etat.phase = 'fin';
+  majHUD();
+  Retours.victoire();
+  acclamer(record ? 2 : 1);
+  if (lots > lotsAvant) peluches.montrer(lots, true);
+  message((LANGUE==="en"?"Challenge complete!":LANGUE==="es"?"¡Reto superado!":LANGUE==="eo"?"Defio plenumita!":'Défi relevé !'), fmtScore(etat.score) + (LANGUE==="en"?" points":LANGUE==="es"?" puntos":LANGUE==="eo"?" poentoj":' points')
+    + (record ? (neuf ? '' : (LANGUE==="en"?", today’s best!":LANGUE==="es"?", ¡récord del día!":LANGUE==="eo"?", rekordo de la tago!":', record du jour !')) : (LANGUE==="en"?" · today’s best: ":LANGUE==="es"?" · récord del día: ":LANGUE==="eo"?" · rekordo de la tago: ":' · record du jour : ') + fmtScore(Progression.defi(jour)))
+    + (neuf ? (LANGUE==="en"?" · 1 ticket earned":LANGUE==="es"?" · 1 ticket ganado":LANGUE==="eo"?" · 1 bileto gajnita":' · 1 ticket gagné') : '') + (serie > 1 ? ' · ' + serie + (LANGUE==="en"?" days in a row":LANGUE==="es"?" días seguidos":LANGUE==="eo"?" tagojn sinsekve":' jours de suite') : '')
+    + (lots > lotsAvant ? (LANGUE==="en"?" · You win ":LANGUE==="es"?" · Ganas ":LANGUE==="eo"?" · Vi gajnas ":' · Tu gagnes ') + LOTS[lots - 1].nom + '.' : ''), 0);
+  finir();
+}
+
+/* Le public, c'est la salle et les peluches : 0 bronze, 1 argent, 2 or ou record */
+function acclamer(force) {
+  decor.feter(1.6 + force);
+  effets.confettis([50, 110, 220][force]);
+  peluches.sauter([0.5, 0.8, 1.2][force]);
+  Retours.public(force > 1 ? 'explose' : 'bravo', 0.5 + force * 0.25);
+}
+/* Un titre au hasard, jamais deux fois le même de suite */
+const TITRES = {
+  or: [(LANGUE==="en"?"What an arm!":LANGUE==="es"?"¡Menudo brazo!":LANGUE==="eo"?"Kia brako!":'Quel bras !'), (LANGUE==="en"?"A work of art!":LANGUE==="es"?"¡Puro arte!":LANGUE==="eo"?"Vera arto!":'Du grand art !'), (LANGUE==="en"?"The boss is ruined!":LANGUE==="es"?"¡El jefe está arruinado!":LANGUE==="eo"?"La mastro bankrotis!":'Le patron est ruiné !'), (LANGUE==="en"?"Masterstroke!":LANGUE==="es"?"¡Golpe maestro!":LANGUE==="eo"?"Majstra ĵeto!":'Coup de maître !')],
+  argent: [(LANGUE==="en"?"Good aim!":LANGUE==="es"?"¡Buena puntería!":LANGUE==="eo"?"Bone celite!":'Bien visé !'), (LANGUE==="en"?"Cleared!":LANGUE==="es"?"¡Limpio!":LANGUE==="eo"?"Purigite!":'Nettoyé !'), (LANGUE==="en"?"Nice shot!":LANGUE==="es"?"¡Buen tiro!":LANGUE==="eo"?"Bela ĵeto!":'Joli coup !')],
+  bronze: [(LANGUE==="en"?"Not one left!":LANGUE==="es"?"¡No queda ni una!":LANGUE==="eo"?"Nenio restas!":'Tout y est passé !'), (LANGUE==="en"?"Down they go!":LANGUE==="es"?"¡Todas abajo!":LANGUE==="eo"?"Ili falas!":'Ça tombe !'), (LANGUE==="en"?"Cleared!":LANGUE==="es"?"¡Limpio!":LANGUE==="eo"?"Purigite!":'Nettoyé !')],
+  rate: [(LANGUE==="en"?"Missed…":LANGUE==="es"?"Fallo…":LANGUE==="eo"?"Maltrafe…":'Raté…'), (LANGUE==="en"?"So close…":LANGUE==="es"?"Casi…":LANGUE==="eo"?"Preskaŭ…":'Presque…'), (LANGUE==="en"?"One more try!":LANGUE==="es"?"¡Otra vez!":LANGUE==="eo"?"Ankoraŭ provu!":'Encore une !')],
+};
+const dernierTitre = {};
+function tirer(genre) {
+  const L = TITRES[genre].filter(t => t !== dernierTitre[genre]);
+  return (dernierTitre[genre] = L[Math.floor(Math.random() * L.length)]);
+}
+
+/* ---------- Ralenti de la dernière canette ----------
+   Quand tout ce qui restait debout est en train de tomber, on ralentit
+   jusqu'à ce que ce soit couché. */
+function surveillerRalenti() {
+  if (etat.foire || etat.phase !== 'jeu' || etat.ralenti || !etat.ballesLancees) return;
+  const reste = etat.canettes.filter(c => !c.tombee && !aEpargner(c));
+  if (!reste.length || !reste.every(enChute)) return;
+  etat.ralenti = true;
+  Temps.ralentir(1.5);
+  Retours.souffleCoupe();
+}
+function enChute(c) {
+  const up = BABYLON.Vector3.TransformNormal(HAUT, c.mesh.getWorldMatrix()).normalize();
+  return up.y < 0.86 || c.mesh.position.y < c.refY - 0.05 || c.allume;
 }
 
 /* Fin du parcours ou de la foire : à l'écran, la plaque reprend l'annonce.
@@ -1650,11 +1928,12 @@ function finir() {
 
 function nouvellePartie() {
   etat.score = 0;
-  chargerNiveau(0);
+  chargerNiveau(Progression.prochain());
 }
 /* « Rejouer » reprend ce qu'on vient de finir : la foire ou le parcours */
 function rejouer() {
   if (etat.foire) lancerFoire();
+  else if (etat.defi) lancerDefi();
   else nouvellePartie();
 }
 
@@ -1672,12 +1951,16 @@ function objectifCourant() {
     const r = Progression.score('foire');
     return r ? { k: (LANGUE==="en"?"Record":LANGUE==="es"?"Récord":LANGUE==="eo"?"Rekordo":'Record'), v: fmtScore(r) } : null;
   }
+  if (etat.defi) {
+    const r = Progression.defi(etat.defi.jour);
+    return r ? { k: (LANGUE==="en"?"Record":LANGUE==="es"?"Récord":LANGUE==="eo"?"Rekordo":'Record'), v: fmtScore(r) } : null;
+  }
   const o = Progression.objectif(cfgCourante());
   return o ? { k: (LANGUE==="en"?"Goal":LANGUE==="es"?"Objetivo":LANGUE==="eo"?"Celo":'Objectif'), v: o.nom + (LANGUE==="en"?" in ":LANGUE==="es"?" en ":LANGUE==="eo"?" per ":' en ') + o.balles + (o.balles > 1 ? (LANGUE==="en"?" balls":LANGUE==="es"?" bolas":LANGUE==="eo"?" pilkoj":' balles') : (LANGUE==="en"?" ball":LANGUE==="es"?" bola":LANGUE==="eo"?" pilko":' balle')) }
     : { k: (LANGUE==="en"?"Medal":LANGUE==="es"?"Medalla":LANGUE==="eo"?"Medalo":'Médaille'), v: { en: 'gold', es: 'oro', eo: 'oro' }[window.LANGUE] || 'or' };
 }
 /* Canettes à faire tomber : celle à épargner n'en est pas */
-const nbCibles = () => etat.canettes.filter(c => c.type !== 'interdite').length;
+const nbCibles = () => etat.canettes.filter(c => !aEpargner(c)).length;
 /* Nom de la prochaine balle, seulement dans les niveaux qui en ont de spéciales */
 const nomBalle = () => (Array.isArray(cfgCourante().balles) && etat.file.length
   ? CONFIG.BALLES[balleSuivante()].nom : '');
@@ -1720,15 +2003,21 @@ function effacerMessage() {
   uiXR.setMessage('');
 }
 
-/* ---------- Contrôles à plat (souris, doigt) : viser / charger / lancer ---------- */
+/* ---------- Lancer à l'écran ----------
+   Une mire reste sur le stand. Au doigt, on la déplace en glissant ou en
+   touchant un endroit ; à la souris, elle suit le pointeur. Un balayage vers le
+   haut lance dessus : sa force donne la hauteur, sa direction le côté. Même
+   geste que les Fléchettes. */
 const viseur = document.getElementById('viseur');
 const jaugeFill = document.getElementById('jaugeFill');
-let charge = 0;
-let enCharge = false;
-let souris = { x: innerWidth / 2, y: innerHeight / 2 };
+const elConseil = document.getElementById('conseil');
+const G = CONFIG.GESTE;
+const geste = { id: null, L: [], L0: null, doigt: matchMedia('(pointer: coarse)').matches };
+const mire = { x: 0, y: STAND_H + 0.2 };
+const borner = (v, a, b) => Math.max(a, Math.min(b, v));
 let rearmTimer = null;
 
-/* Réarme la balle du joueur dans le mode courant : en desktop celle qui suit la
+/* Réarme la balle du joueur dans le mode courant : à l'écran celle qui suit la
    caméra, en casque celle qui repose sur le socle. Les deux modes passent par
    ici (chargement de niveau, balle bonus des dorées) : sans ça, le socle XR
    resterait vide dès qu'on a vidé le compteur de balles. */
@@ -1749,63 +2038,122 @@ function programmerRearmBalleMain() {
 
 const balleMain = creerBalleMesh();
 balleMain.parent = camera;
-balleMain.position.set(0.16, -0.2, 0.5);
+/* La balle se tient au bas de l'écran : au milieu sur un téléphone, à droite
+   sur un grand écran. */
+function placerBalleMain() {
+  const h = Math.tan(camera.fov / 2) * 0.55, portrait = innerWidth < innerHeight;
+  balleMain.position.set(portrait ? 0 : 0.13, -h * (portrait ? 0.52 : 0.68), 0.55);
+}
+placerBalleMain();
 
-/* Le viseur suit la souris comme le doigt. Au doigt, il n'y a pas de survol
-   avant l'appui : la position doit donc être prise dès le pointerdown, sinon
-   la balle part là où on avait touché la fois d'avant. */
-function viser(e) {
-  souris.x = e.clientX;
-  souris.y = e.clientY;
-  viseur.style.left = e.clientX + 'px';
-  viseur.style.top = e.clientY + 'px';
+/* Point du stand sous un point de l'écran, dans le plan des canettes */
+function surStand(x, y) {
+  const r = scene.createPickingRay(x, y, BABYLON.Matrix.IdentityReadOnly, camera), t = (stand.position.z - r.origin.z) / r.direction.z;
+  return { x: r.origin.x + r.direction.x * t, y: r.origin.y + r.direction.y * t };
 }
-let pointeurCharge = null;   // le doigt (ou la souris) qui charge, les autres sont ignorés
-function annulerCharge() {
-  enCharge = false;
-  pointeurCharge = null;
-  viseur.classList.remove('charge');
-  jaugeFill.style.width = '0%';
+function poserMire(p) {
+  mire.x = borner(p.x, -0.85, 0.85);
+  mire.y = borner(p.y, STAND_H - 0.1, STAND_H + 1);
 }
-addEventListener('pointermove', e => {
-  if (pointeurCharge == null || e.pointerId === pointeurCharge) viser(e);
-});
-canvas.addEventListener('pointerdown', e => {
-  if (pointeurCharge != null) return;
-  viser(e);
-  if (etat.enXR || etat.phase !== 'jeu' || etat.ballesRestantes <= 0 || !balleMain.isEnabled()) return;
-  Retours.reveiller();
-  enCharge = true;
-  pointeurCharge = e.pointerId;
-  charge = 0;
-  viseur.classList.add('charge');
-});
-addEventListener('pointercancel', e => {
-  if (e.pointerId === pointeurCharge) annulerCharge();
-});
-addEventListener('pointerup', e => {
-  if (!enCharge || e.pointerId !== pointeurCharge) return;
-  annulerCharge();
-  if (etat.enXR || etat.phase !== 'jeu' || etat.ballesRestantes <= 0) return;
-  const ray = scene.createPickingRay(souris.x, souris.y, BABYLON.Matrix.Identity(), camera);
-  const puissance = 5.5 + charge * 8.5;
-  const vitesse = ray.direction.scale(puissance);
-  vitesse.y += 0.6;
-  const origine = camera.position.add(ray.direction.scale(0.45));
-  origine.y -= 0.08;
+function reculerMire() { if (geste.doigt) poserMire({ x: 0, y: STAND_H + 0.2 }); }
+/* La mire suit le doigt de façon relative : on vise le pouce en bas, sans
+   cacher les canettes. */
+function mireGlissee(q) {
+  const k = 2 * Math.tan(camera.fov / 2) * -stand.position.z / innerHeight, m = geste.m0;
+  return { x: m.x - (q.x - geste.L0.x) * k, y: m.y - (q.y - geste.L0.y) * k };
+}
+const vueFenetre = new BABYLON.Viewport(0, 0, 1, 1);
+function placerViseur() {
+  const l = innerWidth, h = innerHeight;
+  const p = BABYLON.Vector3.Project(new BABYLON.Vector3(mire.x, mire.y, stand.position.z), BABYLON.Matrix.IdentityReadOnly, scene.getTransformMatrix(), vueFenetre.toGlobal(l, h));
+  viseur.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-50%)`;
+  viseur.classList.toggle('pret', balleMain.isEnabled());
+}
+
+/* L'élan le plus vif des derniers instants, et l'endroit d'où il est parti */
+const allure = (a, b) => Math.hypot(b.x - a.x, b.y - a.y) / Math.max(8, b.t - a.t) * 1000;
+function balayage(L, fin) {
+  let m = null;
+  for (let j = L.length - 1; j > 0 && fin - L[j].t < 210; j--) {
+    let i = j - 1;
+    while (i > 0 && L[j].t - L[i].t < 28) i--;
+    const v = allure(L[i], L[j]);
+    if (L[i].y > L[j].y && (!m || v > m.v)) m = { v, i, j };
+  }
+  if (!m || m.v < G.MIN) return null;
+  let k = m.j;
+  const lent = Math.max(200, m.v * 0.35);
+  while (k > 0 && L[k - 1].y >= L[k].y && allure(L[k - 1], L[k]) > lent) k--;
+  return { v: m.v, a: Math.atan2(L[m.j].x - L[m.i].x, L[m.i].y - L[m.j].y), de: L[k] };
+}
+
+/* Vitesse qui mène la balle de `o` au point visé, à l'allure donnée */
+function vitesseVers(o, cible, S) {
+  const g = 9.81, e = cible.subtract(o), d = Math.hypot(e.x, e.z), a = g * d * d / (2 * S * S);
+  const t = (d - Math.sqrt(Math.max(0, d * d - 4 * a * (a + e.y)))) / (2 * a), c = S / Math.sqrt(1 + t * t);
+  return new BABYLON.Vector3(e.x / d * c, t * c, e.z / d * c);
+}
+function lancerEcran(g) {
+  const bon = geste.doigt ? G.BON : G.BON_SOURIS;
+  const cote = Math.sign(g.a) * Math.max(0, Math.abs(g.a) - G.MOU);
+  const o = balleMain.getAbsolutePosition().clone();
+  // la droite de l'écran est du côté des x négatifs
+  const cible = new BABYLON.Vector3(mire.x - Math.tan(cote) * G.COTE, mire.y, stand.position.z);
+  const v = vitesseVers(o, cible, G.VITESSE).normalize().scaleInPlace(borner(G.VITESSE * Math.pow(g.v / bon, G.FORCE), G.VMIN, G.VMAX));
   const type = balleSuivante();
   consommerBalle();
-  lancerBalle(origine, vitesse, type);
+  lancerBalle(o, v, type);
   majHUD();
   afficherBalleMain(false);
   programmerRearmBalleMain();
+  const f = g.v / bon;
+  jaugeFill.style.width = borner(50 + 36 * Math.log2(f), 4, 100).toFixed(0) + '%';
+  elConseil.textContent = Math.abs(cote) > 0.24 ? (LANGUE==="en"?"Swipe straighter":LANGUE==="es"?"Barre más recto":LANGUE==="eo"?"Glitu pli rekte":'Balaie plus droit') : f > 1.5 ? (LANGUE==="en"?"A little too hard":LANGUE==="es"?"Un poco demasiado fuerte":LANGUE==="eo"?"Iom tro forte":'Un peu trop fort') : f < 0.68 ? (LANGUE==="en"?"A little too soft":LANGUE==="es"?"Un poco demasiado suave":LANGUE==="eo"?"Iom tro milde":'Un peu trop doux') : '';
+}
+
+const peutLancer = () => !etat.enXR && etat.phase === 'jeu' && etat.ballesRestantes > 0 && balleMain.isEnabled();
+function annulerGeste() { geste.id = null; }
+canvas.addEventListener('pointerdown', e => {
+  if (etat.enXR || geste.id != null || etat.phase !== 'jeu') return;
+  Retours.reveiller();
+  geste.doigt = e.pointerType !== 'mouse';
+  if (!geste.doigt) poserMire(surStand(e.clientX, e.clientY));
+  geste.id = e.pointerId;
+  geste.L0 = { t: e.timeStamp, x: e.clientX, y: e.clientY };
+  geste.m0 = { x: mire.x, y: mire.y };
+  geste.L = [geste.L0];
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* rien */ }
+});
+canvas.addEventListener('pointermove', e => {
+  if (geste.id == null) {
+    if (e.pointerType === 'mouse' && !etat.enXR) { geste.doigt = false; poserMire(surStand(e.clientX, e.clientY)); }
+    return;
+  }
+  if (e.pointerId !== geste.id) return;
+  const q = { t: e.timeStamp, x: e.clientX, y: e.clientY };
+  geste.L.push(q);
+  if (geste.L.length > 90) geste.L.shift();
+  // pendant l'élan, la mire reste où il a commencé
+  if (geste.doigt) { const g = balayage(geste.L, e.timeStamp); poserMire(mireGlissee(g ? g.de : q)); }
+});
+for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, e => {
+  if (e.pointerId !== geste.id) return;
+  geste.id = null;
+  if (n !== 'pointerup' || etat.enXR || etat.phase !== 'jeu') return;
+  const g = balayage(geste.L, e.timeStamp), z = geste.L[geste.L.length - 1];
+  if (!g || Math.abs(g.a) > 1.1) {   // pas un lancer : on a visé
+    if (geste.doigt) poserMire(Math.hypot(z.x - geste.L0.x, z.y - geste.L0.y) < 10 ? surStand(z.x, z.y) : mireGlissee(z));
+    elConseil.textContent = (LANGUE==="en"?"Swipe up to throw.":LANGUE==="es"?"Barre hacia arriba para lanzar.":LANGUE==="eo"?"Glitu supren por ĵeti.":'Balaie vers le haut pour lancer.');
+    return;
+  }
+  if (geste.doigt) poserMire(mireGlissee(g.de));
+  if (peutLancer()) lancerEcran(g);
 });
 
-/* Au doigt, l'aide ne parle pas de souris */
-const AIDE_PLAT = matchMedia('(pointer: coarse)').matches
-  ? (LANGUE==="en"?"Touch to aim · hold to charge · release to throw":LANGUE==="es"?"Toca para apuntar · mantén para cargar · suelta para lanzar":LANGUE==="eo"?"Tuŝu por celi · tenu por ŝargi · lasu por ĵeti":'Touche pour viser · garde appuyé pour charger · relâche pour lancer')
-  : (LANGUE==="en"?"Aim with the mouse · hold the click to charge · release to throw":LANGUE==="es"?"Apunta con el ratón · mantén el clic para cargar · suelta para lanzar":LANGUE==="eo"?"Celu per la muso · tenu la klakon por ŝargi · lasu por ĵeti":'Vise à la souris · maintiens le clic pour charger · relâche pour lancer');
-document.getElementById('conseil').textContent = AIDE_PLAT;
+const AIDE_PLAT = geste.doigt
+  ? (LANGUE==="en"?"Drag to aim, swipe up to throw.":LANGUE==="es"?"Desliza para apuntar, barre hacia arriba para lanzar.":LANGUE==="eo"?"Ŝovu por celi, glitu supren por ĵeti.":'Glisse pour viser, balaie vers le haut pour lancer.')
+  : (LANGUE==="en"?"Aim with the mouse, hold the button and flick up to throw.":LANGUE==="es"?"Apunta con el ratón, mantén el clic y barre hacia arriba para lanzar.":LANGUE==="eo"?"Celu per la muso, tenu la butonon kaj glitu supren por ĵeti.":'Vise à la souris, clique et balaie vers le haut pour lancer.');
+elConseil.textContent = AIDE_PLAT;
 
 /* ---------- WebXR : VR et AR (passthrough), lancer au geste de la main ---------- */
 let xr = null;
@@ -2028,30 +2376,44 @@ function majUIXR() {
 /* Les lignes communes aux deux menus (écran et casque) : la foire, puis les
    niveaux avec leur médaille et leur temps. */
 function itemsMenu() {
-  const recordFoire = Progression.score('foire');
-  return [{
-    label: (LANGUE==="en"?"Funfair":LANGUE==="es"?"Feria":LANGUE==="eo"?"Foiro":'Fête foraine'),
-    temps: recordFoire ? fmtScore(recordFoire) : '',
-    accent: !!etat.foire,
-    action: lancerFoire,
-  }].concat(NIVEAUX.map((cfg, i) => {
+  const recordFoire = Progression.score('foire'), jour = Progression.defi(jourDe(new Date()));
+  const L = [
+    { label: (LANGUE==="en"?"Daily challenge":LANGUE==="es"?"Reto del día":LANGUE==="eo"?"Defio de la tago":'Défi du jour'), temps: jour ? fmtScore(jour) : '', accent: !!etat.defi, action: lancerDefi },
+    { label: (LANGUE==="en"?"Funfair":LANGUE==="es"?"Feria":LANGUE==="eo"?"Foiro":'Fête foraine'), temps: recordFoire ? fmtScore(recordFoire) : '', accent: !!etat.foire, action: lancerFoire },
+  ];
+  NIVEAUX.forEach((cfg, i) => {
+    if (i % PAR_ALLEE === 0) {
+      const a = ALLEES[alleeDe(i)], manque = a.seuil - Progression.medailles();
+      L.push({ titre: a.nom, temps: manque > 0 ? manque + (manque > 1 ? (LANGUE==="en"?" medals to go":LANGUE==="es"?" medallas más":LANGUE==="eo"?" medaloj mankas":' médailles manquent') : (LANGUE==="en"?" medal to go":LANGUE==="es"?" medalla más":LANGUE==="eo"?" medalo mankas":' médaille manque')) : '' });
+    }
     const m = Progression.medaille(cfg, Progression.balles(cfg.id));
     const t = Progression.temps(cfg.id);
-    return {
+    const ouvert = Progression.ouvert(i);
+    L.push({
       label: (i + 1) + '. ' + cfg.nom,
-      temps: [m && m.nom, t != null && fmtTemps(t)].filter(Boolean).join(' · '),
+      temps: ouvert ? [m && m.nom, t != null && fmtTemps(t)].filter(Boolean).join(' · ') : (LANGUE==="en"?"closed":LANGUE==="es"?"cerrado":LANGUE==="eo"?"fermita":'fermé'),
       couleurTemps: m ? m.couleur : null,
-      accent: !etat.foire && i === etat.niveau,
+      accent: !etat.foire && !etat.defi && i === etat.niveau,
+      ferme: !ouvert,
       action: () => {
+        if (!ouvert) return;
         etat.score = 0;
         chargerNiveau(i);
       },
-    };
-  }));
+    });
+  });
+  return L;
 }
-function texteMenu() {
-  const s = Progression.score('niveaux');
-  return (LANGUE==="en"?"The score starts again from zero.":LANGUE==="es"?"El marcador vuelve a empezar.":LANGUE==="eo"?"La poentaro rekomenciĝas de nulo.":'Le score repart de zéro.') + (s ? (LANGUE==="en"?" Your best: ":LANGUE==="es"?" Tu mejor: ":LANGUE==="eo"?" Via plej bona: ":' Ton meilleur : ') + fmtScore(s) + '.' : '');
+function texteMedailles() {
+  const m = Progression.medailles();
+  return m + (m > 1 ? (LANGUE==="en"?" medals out of ":LANGUE==="es"?" medallas de ":LANGUE==="eo"?" medaloj el ":' médailles sur ') : (LANGUE==="en"?" medals out of ":LANGUE==="es"?" medalla de ":LANGUE==="eo"?" medalo el ":' médaille sur ')) + NIVEAUX.length + '.';
+}
+const texteMenu = () => texteMedailles() + ' ' + texteLots();
+/* « 14 tickets, 3 peluches sur 8. Encore 7 tickets pour le chien. » */
+function texteLots() {
+  const t = Progression.tickets(), n = Progression.lots(), suivant = LOTS[n];
+  return t + (t > 1 ? (LANGUE==="en"?" tickets, ":LANGUE==="es"?" tickets, ":LANGUE==="eo"?" biletoj, ":' tickets, ') : (LANGUE==="en"?" ticket, ":LANGUE==="es"?" ticket, ":LANGUE==="eo"?" bileto, ":' ticket, ')) + n + (n > 1 ? (LANGUE==="en"?" plushes out of ":LANGUE==="es"?" peluches de ":LANGUE==="eo"?" pluaj bestoj el ":' peluches sur ') : (LANGUE==="en"?" plush out of ":LANGUE==="es"?" peluche de ":LANGUE==="eo"?" plua besto el ":' peluche sur ')) + LOTS.length + '.'
+    + (suivant ? (LANGUE==="en"?" Next one in ":LANGUE==="es"?" El próximo en ":LANGUE==="eo"?" La sekva post ":' Prochaine dans ') + (suivant.tickets - t) + (suivant.tickets - t > 1 ? (LANGUE==="en"?" tickets.":LANGUE==="es"?" tickets.":LANGUE==="eo"?" biletoj.":' tickets.') : (LANGUE==="en"?" ticket.":LANGUE==="es"?" ticket.":LANGUE==="eo"?" bileto.":' ticket.')) : '');
 }
 
 /* Le menu 3D reprend les niveaux et les records du menu HTML : en casque
@@ -2059,8 +2421,8 @@ function texteMenu() {
 function majMenuXR() {
   uiXR.setMenu({
     titre: (LANGUE==="en"?"Levels":LANGUE==="es"?"Niveles":LANGUE==="eo"?"Niveloj":'Niveaux'),
-    msg: texteMenu(),
-    items: itemsMenu(),
+    msg: texteMedailles(),   // une seule ligne sur le panneau du casque
+    items: itemsMenu().filter(x => !x.titre),
   });
 }
 
@@ -2086,7 +2448,7 @@ async function initXR() {
   casque = LudaroCasque({
     scene, xr, ui: uiXR, enXR: () => etat.enXR,
     infos: () => titreCourant() + (LANGUE==="en"?". Score ":LANGUE==="es"?". Puntuación ":LANGUE==="eo"?". Poentaro ":'. Score ') + fmtScore(etat.score) + '.',
-    regles: (LANGUE==="en"?"Knock down all the cans with as few balls as possible. Grab the ball on the stand with the trigger and throw it with a real arm swing. A golden can gives you a ball, a red can must stay standing. The stick turns the scene.":LANGUE==="es"?"Derriba todas las latas con el menor número de bolas. Coge la bola del pedestal con el gatillo y lánzala con un gesto real del brazo. Una lata dorada te da una bola, una roja debe quedar en pie. El stick gira la escena.":LANGUE==="eo"?"Faligu ĉiujn skatolojn per kiel eble plej malmultaj pilkoj. Prenu la pilkon sur la soklo per la ellasilo kaj ĵetu ĝin per vera braka gesto. Ora skatolo donas pilkon, ruĝa skatolo devas resti staranta. La stango turnas la scenon.":'Fais tomber toutes les canettes avec le moins de balles possible. Attrape la balle sur le socle avec la gâchette et lance-la d’un vrai geste du bras. Une canette dorée rapporte une balle, une canette rouge doit rester debout. Le stick tourne la scène.'),
+    regles: (LANGUE==="en"?"Knock down all the cans with as few balls as possible. Grab the ball on the stand with the trigger and throw it with a real arm swing. A golden can gives you a ball, a pink one explodes, a jar shatters. Leave everything red alone. The stick turns the scene.":LANGUE==="es"?"Derriba todas las latas con el menor número de bolas. Coge la bola del pedestal con el gatillo y lánzala con un gesto real del brazo. Una lata dorada te da una bola, una rosa explota, un tarro se rompe. Todo lo rojo se respeta. El stick gira la escena.":LANGUE==="eo"?"Faligu ĉiujn skatolojn per kiel eble plej malmultaj pilkoj. Prenu la pilkon sur la soklo per la ellasilo kaj ĵetu ĝin per vera braka gesto. Ora skatolo donas pilkon, rozkolora eksplodas, bokalo rompiĝas. Ĉio ruĝa restu netuŝita. La stango turnas la scenon.":'Fais tomber toutes les canettes avec le moins de balles possible. Attrape la balle sur le socle avec la gâchette et lance-la d’un vrai geste du bras. Une canette dorée rapporte une balle, une rose explose, un bocal se brise. Tout ce qui est rouge se garde. Le stick tourne la scène.'),
     niveaux: () => { majMenuXR(); uiXR.ouvrirMenu(); },
     recommencer, son: () => etat.sonActif, basculerSon,
   });
@@ -2139,7 +2501,8 @@ async function initXR() {
   xr.baseExperience.onStateChangedObservable.add(s => {
     if (s === BABYLON.WebXRState.IN_XR) {
       etat.enXR = true;
-      annulerCharge();
+      eclairer(true);
+      annulerGeste();
       // En AR (passthrough), le fond doit être transparent pour voir la pièce
       const session = xr.baseExperience.sessionManager.session;
       const blend = session && session.environmentBlendMode;
@@ -2164,6 +2527,7 @@ async function initXR() {
       document.getElementById('conseil').textContent = (LANGUE==="en"?"Grab the ball on the stand (trigger) and throw it with your arm!":LANGUE==="es"?"¡Coge la bola del pedestal (gatillo) y lánzala con el brazo!":LANGUE==="eo"?"Kaptu la pilkon sur la soklo (ellasilo) kaj ĵetu ĝin per braka gesto!":'Attrape la balle sur le socle (gâchette) et lance-la d’un geste du bras !');
     } else if (s === BABYLON.WebXRState.NOT_IN_XR) {
       etat.enXR = false;
+      eclairer(false);
       etat.modeAR = false;
       for (const m of envMeshes) m.setEnabled(true);
       scene.fogMode = BABYLON.Scene.FOGMODE_EXP2;
@@ -2253,6 +2617,7 @@ Retours.setManettes(() => {
 function choisirNiveau(i) { etat.score = 0; chargerNiveau(i); }
 function recommencer() {
   if (etat.foire) lancerFoire();
+  else if (etat.defi) lancerDefi();
   else choisirNiveau(etat.niveau);
 }
 function accueillir() { choisirNiveau(etat.niveau); ecran.aller('accueil'); }
@@ -2264,20 +2629,25 @@ function basculerSon() {
 const ecran = LudaroEcran({
   jouer: () => choisirNiveau(etat.niveau),
   recommencer,
-  quitter: () => choisirNiveau(etat.niveau),
+  quitter: () => choisirNiveau(Progression.prochain()),
   niveau: () => (etat.niveau + 1) + '. ' + NIVEAUX[etat.niveau].nom,
   niveaux: itemsMenu,
   msgNiveaux: texteMenu,
   son: () => etat.sonActif, basculerSon,
   entrerAR,
   change: p => {
-    if (p) annulerCharge();
+    if (p) annulerGeste();
     if (p === 'accueil') {
+      peluches.montrer(Progression.lots());
+      const d = Progression.defi(jourDe(new Date())), suite = Progression.serie();
+      document.getElementById('defiS').textContent = (d ? (LANGUE==="en"?"Your score: ":LANGUE==="es"?"Tu puntuación: ":LANGUE==="eo"?"Via poentaro: ":'Ton score : ') + fmtScore(d) : (LANGUE==="en"?"A new stall every day":LANGUE==="es"?"Una caseta nueva cada día":LANGUE==="eo"?"Nova budo ĉiutage":'Un stand neuf chaque jour')) + (suite > 1 ? '. ' + suite + (LANGUE==="en"?" days in a row":LANGUE==="es"?" días seguidos":LANGUE==="eo"?" tagojn sinsekve":' jours de suite') : '');
+      document.getElementById('lots').textContent = texteLots();
       const r = Progression.score('foire');
       document.getElementById('foireS').textContent = (LANGUE==="en"?"One minute, unlimited balls":LANGUE==="es"?"Un minuto, bolas sin límite":LANGUE==="eo"?"Unu minuto, senlimaj pilkoj":'Une minute, balles à volonté') + (r ? (LANGUE==="en"?". Record ":LANGUE==="es"?". Récord ":LANGUE==="eo"?". Rekordo ":'. Record ') + fmtScore(r) : '');
     }
   },
 });
+document.getElementById('defi').onclick = () => { ecran.fermer(); lancerDefi(); };
 document.getElementById('foire').onclick = () => { ecran.fermer(); lancerFoire(); };
 let casque = null;   // menu du casque, créé avec la session
 /* Un menu ouvert, à l'écran ou au casque, met la partie en pause */
@@ -2288,8 +2658,11 @@ function enPause() {
 /* ---------- Boucle principale ---------- */
 let tVerif = 0;
 scene.onBeforeRenderObservable.add(() => {
-  const dt = engine.getDeltaTime() / 1000;
+  const reel = engine.getDeltaTime() / 1000;
+  let dt = reel;
   if (casque) casque.image();
+  decor.animer(Math.min(0.1, reel));
+  peluches.image(Math.min(0.05, reel));
   const pause = enPause();
   scene.physicsEnabled = !pause;
   if (pause) {
@@ -2298,9 +2671,17 @@ scene.onBeforeRenderObservable.add(() => {
     return;
   }
 
-  if (enCharge) {
-    charge = Math.min(1, charge + dt / 1.1);
-    jaugeFill.style.width = (charge * 100).toFixed(0) + '%';
+  Temps.image(reel);
+  dt = reel * Temps.k;
+  chronoDebut += (reel - dt) * 1000;   // le ralenti ne coûte rien au chrono
+  traiterChocs(dt);
+  surveillerRalenti();
+  effets.image(Math.min(0.05, dt));
+  lampe.intensity = LAMPE * (1 + 3.5 * effets.secousse * effets.secousse);
+  if (!etat.enXR) {
+    const k = effets.secousse * 0.012;
+    camera.position.set((Math.random() - 0.5) * k, 1.6 + (Math.random() - 0.5) * k, 0);
+    placerViseur();
   }
 
   if (etat.obstacle) {
@@ -2394,6 +2775,7 @@ scene.onBeforeRenderObservable.add(() => {
 (async function () {
   await initPhysique();
   await initXR();
+  peluches.montrer(Progression.lots());
   nouvellePartie();
   ecran.aller('accueil');
   engine.runRenderLoop(() => scene.render());
@@ -2402,4 +2784,5 @@ scene.onBeforeRenderObservable.add(() => {
 addEventListener('resize', () => {
   engine.resize();
   cadrer();
+  placerBalleMain();
 });

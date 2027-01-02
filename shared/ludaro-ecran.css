@@ -19,6 +19,7 @@ body #menu #listeN{gap:8px}
 body #menu .niveau{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;line-height:1.2}
 body #menu .niveau span{color:var(--ui-doux);font-size:16px;text-align:right;flex:none;max-width:52%}
 body #menu .niveau[aria-current]{border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px var(--ui-accent);background:var(--ui-voile);font-weight:600}
+body #menu #listeN h3{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font:400 24px/1.1 var(--ui-titre);margin:14px 0 0}body #menu #listeN h3 small{font:400 16px/1.2 var(--ui-police);color:var(--ui-doux);text-align:right}
 body #menu .retourN{width:100%;margin-top:12px;background:var(--ui-fond);position:sticky;bottom:0;z-index:2;box-shadow:0 20px 0 var(--ui-fond),0 -10px 0 var(--ui-fond)}
 body #menu #pied{align-items:center}body #menu #pied .lien{min-height:46px;display:inline-flex;align-items:center}
 body #menu #regles h3{font:400 24px/1.1 var(--ui-titre);margin:10px 0 -4px}

@@ -6,7 +6,7 @@
      const ecran = LudaroEcran({
        jouer, recommencer, quitter,       // actions
        niveau: () => 'Niveau 1 · …',      // sous la carte « Jouer »
-       niveaux: () => [{ label, temps, couleurTemps, accent, action }],
+       niveaux: () => [{ label, temps, couleurTemps, accent, ferme, action }],   // ou { titre, temps } pour un groupe
        msgNiveaux: () => '…',
        option: () => ({ label, actif, f }),   // facultatif, réglage en tête des niveaux
        son: () => true, basculerSon,
@@ -30,9 +30,10 @@ function LudaroEcran(o) {
     const r = o.option && o.option();
     if (r) { const b = document.createElement('button'); b.type = 'button'; b.textContent = r.label; b.setAttribute('aria-pressed', r.actif); b.onclick = () => { r.f(); peindreNiveaux(); }; L.append(b); }
     for (const n of o.niveaux()) {
+      if (n.titre) { const h = document.createElement('h3'), x = document.createElement('small'); h.textContent = n.titre; x.textContent = n.temps || ''; h.append(x); L.append(h); continue; }
       const b = document.createElement('button'), t = document.createElement('b'), s = document.createElement('span');
       b.type = 'button'; b.className = 'niveau'; t.textContent = n.label; t.style.font = 'inherit'; s.textContent = n.temps || ''; if (n.couleurTemps) s.style.color = n.couleurTemps;
-      if (n.accent) b.setAttribute('aria-current', 'true');
+      if (n.accent) b.setAttribute('aria-current', 'true'); b.disabled = !!n.ferme;
       b.append(t, s); b.onclick = () => { aller(null); n.action(); }; L.append(b);
     }
   }

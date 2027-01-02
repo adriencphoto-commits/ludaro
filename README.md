@@ -42,3 +42,5 @@ L’interface suit La Courte Échelle. La plaque des menus vient de `commun/inte
 - `ludaro-xrui.js` : tableau, pupitre et liste des niveaux en AR
 
 Chaque jeu ne règle que ses couleurs (`--ui-*`) dans son `index.html`, le casque les reprend. Augmenter les `?v=` après un changement.
+
+Chamboule-tout : niveaux et allées dans `levels.js`, décor dans `decor.js`, confettis, verre, pétards et ralenti dans `effets.js`, peluches dans `lots.js`. Les réactions de la salle viennent de `flechettes/sons/`.

@@ -29,10 +29,27 @@ const CONFIG = {
   PTS_CANETTE: 100,
   PTS_LESTEE: 200,
   PTS_DOREE: 300,
+  PTS_PETARD: 150,
+  PTS_BOCAL: 120,
   PTS_BALLE_RESTANTE: 150,
   CARTON_MIN: 3,           // nombre de canettes d'un coup à partir duquel il y a bonus
   CARTON_PTS: 50,          // par canette au-delà de la première
   CARTON_DELAI: 0.7,       // s sans nouvelle chute : le carton est compté
+
+  // Pétards et bocaux
+  PETARD_MECHE: 0.02,      // s entre le contact et l'explosion
+  PETARD_RAYON: 0.33,      // m : au-delà, on ne sent plus rien
+  PETARD_SOUFFLE: 3.4,     // m/s donnés à une canette normale tout près
+  BOCAL_CHOC: 0.45,        // impulsion qui brise un bocal
+  BOCAL_CHOC_BALLE: 0.2,   // la même, quand c'est une balle
+
+  /* Lancer à l'écran : on balaie vers le haut. À l'allure BON, la balle arrive
+     pile sur la mire ; plus vite elle passe au-dessus, moins vite en dessous. */
+  GESTE: {
+    MIN: 420, BON: 1450, BON_SOURIS: 1900,   // px/s
+    VITESSE: 8.8, FORCE: 0.7, VMIN: 5, VMAX: 14,   // m/s, et part de l'allure rendue
+    COTE: 0.5, MOU: 0.05,                    // écart de côté, et angle pardonné (rad)
+  },
 
   // Verdict : la dernière balle jouée, on laisse les canettes finir de tomber
   VERDICT_MIN: 0.5,        // s d'attente au moins

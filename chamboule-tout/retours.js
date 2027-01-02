@@ -1,7 +1,8 @@
 /* ============================================================
    retours.js — Ce que le joueur entend et sent
 
-   Le son (WebAudio, 100 % procédural : aucun fichier à charger) et les
+   Le son (WebAudio, calculé, sauf les réactions de la salle, celles des
+   Fléchettes, chargées au premier geste ; sans elles le jeu continue) et les
    vibrations : celles de la manette qui lance en casque, celles du
    téléphone sur Android (iOS n'offre pas l'API au navigateur).
 
@@ -28,8 +29,21 @@ const Retours = (() => {
       sortie.connect(ac.destination);
     }
     if (ac.state === 'suspended') ac.resume().catch(() => {});
+    chargerSalle();
     return ac;
   }
+
+  const salle = {};
+  let salleDemandee = false;
+  function chargerSalle() {
+    if (salleDemandee) return;
+    salleDemandee = true;
+    for (const n of ['bravo', 'explose', 'oh']) {
+      fetch('../flechettes/sons/salle-' + n + '.mp3').then(r => (r.ok ? r.arrayBuffer() : Promise.reject()))
+        .then(b => ac.decodeAudioData(b)).then(b => { salle[n] = b; }).catch(() => {});
+    }
+  }
+  let derniereSalle = null;
   ['pointerdown', 'touchend', 'keydown'].forEach(t =>
     window.addEventListener(t, () => {
       if (ac && ac.state === 'suspended') ac.resume().catch(() => {});
@@ -117,6 +131,49 @@ const Retours = (() => {
     reveiller: audio,
     setManettes(f) { manettes = f; },
     metal, bois,
+
+    /* La salle : 'bravo', 'explose' ou 'oh' */
+    public(n, vol) {
+      if (!sonActif || !salle[n]) return;
+      const a = audio(), src = a.createBufferSource(), g = a.createGain();
+      if (derniereSalle) try { derniereSalle.stop(a.currentTime + 0.1); } catch (e) {}
+      src.buffer = salle[n];
+      g.gain.value = (vol || 0.6) * 0.8;
+      src.connect(g); g.connect(sortie); src.start();
+      derniereSalle = src;
+    },
+    /* Verre : un tintement au choc, des éclats quand il casse */
+    tinte(force, ton) {
+      if (!sonActif) return;
+      const f = Math.min(1, force);
+      [2100, 3350, 4700].forEach((h, i) => bip(h * ton, 0.14 / (1 + i * 0.5), 'sine', (0.02 + 0.06 * f) / (1 + i)));
+    },
+    verre() {
+      if (!sonActif) return;
+      vibrer(0.5, 50, 25);
+      souffle(5200, 0.7, 0.16, 0.5);
+      for (let i = 0; i < 9; i++) bip(2200 + Math.random() * 4200, 0.07 + Math.random() * 0.16, 'sine', 0.05, Math.random() * 0.22);
+    },
+    /* Pétard : claquement sec, coup sourd, crépitement */
+    explosion() {
+      vibrer(1, 180, [70, 30, 110]);
+      if (!sonActif) return;
+      souffle(1500, 0.5, 0.09, 1.1);
+      souffle(190, 0.7, 0.42, 1.5);
+      const a = audio(), o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
+      o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.28);
+      g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+      o.connect(g); g.connect(sortie); o.start(t); o.stop(t + 0.36);
+      for (let i = 0; i < 7; i++) bip(900 + Math.random() * 2600, 0.03, 'square', 0.02, 0.1 + Math.random() * 0.4);
+    },
+    /* Le début du ralenti : un souffle grave qui descend */
+    souffleCoupe() {
+      if (!sonActif) return;
+      const a = audio(), o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
+      o.type = 'triangle'; o.frequency.setValueAtTime(210, t); o.frequency.exponentialRampToValueAtTime(62, t + 0.7);
+      g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.13, t + 0.08); g.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
+      o.connect(g); g.connect(sortie); o.start(t); o.stop(t + 1);
+    },
 
     saisie() { vibrer(0.25, 25); bip(660, 0.06, 'sine', 0.08); },
     repose() { bip(330, 0.08, 'sine', 0.05); },
