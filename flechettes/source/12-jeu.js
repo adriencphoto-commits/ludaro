@@ -82,7 +82,7 @@ const moyenne = e => { const q = M.st[e]; return q.volees ? (q.pts / q.volees).t
 function finir() {
   P.phase = 'fini'; const g = M.gagnant, gagne = duo() || g === 0; P.ouvreSuite = (M.ouvre + 1) % M.n; const pt = e => M.depart - M.s[e], tous = duo(), rival = M.s.map((s, e) => e).filter(e => e).sort((a, b) => (b === g) - (a === g) || pt(b) - pt(a))[0];
   Verdict.rendre({ d: gagne ? 0 : 1, moi: pt(0), lui: pt(rival), genre: tous || M.n > 2 ? 'normal' : M.depart - Math.min(pt(0), pt(rival)) <= 40 ? 'serre' : '', style: ['neutre', 'gege', 'mado', 'nino'][cfg.level], sansDit: mode !== 'solo', nom: mode === 'solo' ? nomDe(1) : '' });
-  snd.final(gagne); Fete.lancer({ jeu: 'flechettes', gagne, son: cfg.sound, xr: xrOn, scene, devant: 0.8, taille: 0.3 }); if (snd.ok) setTimeout(() => Verdict.salle(Verdict.par(snd, () => snd.out, 0.8)), 600); if (ami()) net.preparer(false); eveil(false); setTimeout(() => { if (P.phase !== 'fini') return; state = 'menu'; vue = 'pause'; taire(); drawDom(); if (xrOn) showPanel('menu'); }, 1100);
+  snd.final(gagne); if (snd.ok) setTimeout(() => Verdict.salle(Verdict.par(snd, () => snd.out, 0.8)), 600); if (ami()) net.preparer(false); eveil(false); setTimeout(() => { if (P.phase !== 'fini') return; state = 'menu'; vue = 'pause'; taire(); drawDom(); if (xrOn) showPanel('menu'); }, 1100);
 }
 
 /* ---------- les fléchettes à l'écran ---------- */
