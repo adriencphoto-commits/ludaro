@@ -12,3 +12,5 @@ Jeu de plateau, sur écran ou en AR sur Quest. Deux clans de trois nains travers
 - `03c-roche.js` : image de la roche, peinte par `python3 outils/roche.py` (numpy, scipy, Pillow, node). À relancer si `hauteur`, le sentier ou `sol` changent, avant `construire.py`.
 - `03b-cartes.js` : les 24 emblèmes dorés et les trois cuirs, dessinés par `python3 outils/cartes.py`.
 - `sons/intro_fr.mp3` et `sons/intro_es.mp3` : voix ElevenLabs du début de partie (`Sons.intro`). Fichier absent : silence.
+
+Relances du conteur (`RELANCES` dans `05b-humour.js`) : joueur qui traîne (25 s puis 45 s), gros pépin, arrivée à la mine. Voix facultative dans `sons/<groupe><rang>_<langue>.mp3` (par exemple `traine1_fr.mp3`), silence sinon.

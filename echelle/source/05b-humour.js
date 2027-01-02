@@ -24,3 +24,9 @@ Object.assign(BLAGUES, {
 });
 const ATTENTE = { 0: ['Marcel cherche ses lunettes. Elles sont sur son casque.', 'Marcel demande si c\'est à lui.', 'Marcel finit sa chope d\'abord.', 'Marcel lit ses cartes à l\'envers.'], 1: ['Mado se tresse la barbe en réfléchissant.', 'Mado sourit. Ce n\'est pas bon signe.', 'Mado affûte sa hache, l\'air de rien.', 'Mado compte sur ses doigts, puis sur les tiens.'], 2: ['Nino a déjà prévu ta prochaine erreur.', 'Nino consulte un parchemin. C\'est le menu.', 'Nino hoche la tête. Tout se passe comme prévu.', 'Nino te plaint, un peu.'] };
 const Blague = (() => { const vus = {}; const tire = (k, L) => { let i; do i = Math.random() * L.length | 0; while (L.length > 1 && i === vus[k]); vus[k] = i; return L[i]; }; return { dit: (k, o = {}) => BLAGUES[k] ? tire(k, BLAGUES[k]).replace(/\{(\w+)\}/g, (_, c) => o[c] || '') : '', attente: m => tire('a' + m, ATTENTE[m]) }; })();
+/* RELANCES du conteur : « ils y vont, à la mine, par la grande forêt ? » Voix : sons/<groupe><rang>_<langue>.mp3 (silence si absent). */
+const RELANCES = {
+  traine: ['Alors, ces nains, ils y vont, à la mine ? Par la grande forêt, hein.', 'La graaande forêt ne va pas se traverser toute seule !', 'Vous y allez comment, à la mine ? En dormant ?', 'Je répète. Trois nains, la mine, la grande forêt. Ça vous dit quelque chose ?', 'À cette allure, la mine aura fermé.'],
+  evenement: ['Et c\'est comme ça que vous comptez aller à la mine ?', 'J\'ai dit par la grande forêt. Pas sur les fesses !', 'Magnifique. La mine vous attendra. Longtemps.', 'Petit rappel. La mine, c\'est de l\'autre côté de la graaande forêt.', 'Ils y vont, à la mine ! En marche arrière, mais ils y vont.'],
+  mine: ['Il y est allé ! À la mine ! Par la graaande forêt !', 'Un nain à la mine. Je n\'y croyais plus.', 'Et voilà ! La grande forêt, la mine, et même pas perdu.', 'Un de moins dans la forêt. Et les autres, ils y vont ou pas ?'],
+};
