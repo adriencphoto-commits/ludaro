@@ -11,3 +11,4 @@ Jeu de plateau, sur écran ou en AR sur Quest. Deux clans de trois nains travers
 - `outils/trace.py` dessine le parcours : `python3 trace.py ecrire` met à jour les cases dans `01-regles.js` et donne `LIEUX` dans `lieux.txt`, à coller dans `04-plateau.js`.
 - `03c-roche.js` : image de la roche, peinte par `python3 outils/roche.py` (numpy, scipy, Pillow, node). À relancer si `hauteur`, le sentier ou `sol` changent, avant `construire.py`.
 - `03b-cartes.js` : les 24 emblèmes dorés et les trois cuirs, dessinés par `python3 outils/cartes.py`.
+- `sons/intro_fr.mp3` et `sons/intro_es.mp3` : voix ElevenLabs du début de partie (`Sons.intro`). Fichier absent : silence.
