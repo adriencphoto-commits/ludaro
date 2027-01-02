@@ -95,5 +95,19 @@
    "'fr'",
    "'es'"
   ]
- ]
+ ],
+ "page": {
+  "Crédits et droits": "Créditos y derechos",
+  "Crédits et droits · Ludaro": "Créditos y derechos · Ludaro",
+  "← Retour à l’accueil": "← Volver a la portada",
+  "© 2026-2027 Ludaro. Tous droits réservés.": "© 2026-2027 Ludaro. Todos los derechos reservados.",
+  "Jeux imaginés et dirigés par le créateur de Ludaro, réalisés avec l’aide de l’IA.": "Juegos ideados y dirigidos por el creador de Ludaro y realizados con ayuda de la IA.",
+  "Éléments tiers": "Elementos de terceros",
+  "Les bibliothèques, polices et sons venant d’ailleurs restent sous leurs propres licences. Les crédits d’un jeu, quand il en a, sont indiqués sur sa propre page.": "Las bibliotecas, fuentes y sonidos de terceros conservan sus propias licencias. Los créditos de un juego, cuando los tiene, figuran en su propia página.",
+  "Polices de l’accueil": "Fuentes de la portada",
+  "Inter et Geist Mono, sous licence SIL Open Font License.": "Inter y Geist Mono, con licencia SIL Open Font License.",
+  "Mesure d’audience": "Medición de audiencia",
+  "Les visites sont comptées avec": "Las visitas se cuentan con",
+  ", sans cookies ni publicité.": ", sin cookies ni publicidad."
+ }
 }
