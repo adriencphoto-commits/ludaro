@@ -142,19 +142,10 @@ function verifier() {
     assert(trajets(e,0,1).some(c => c.a === b));
     e.gal = [];
   }
-  // Vérifier le dégagement sur le pourtour des trois dalles des marais.
-  const pont = PENTES.find(p => p.marais);
-  for (const i of ids('x1 x2 x3')) for (let a=0;a<6.29;a+=.1) {
-    const x = POS[i][0] + .0158*Math.cos(a) - pont.x0;
-    const z = POS[i][1] + .0158*Math.sin(a) - pont.z0;
-    const t = (x*pont.ux + z*pont.uz)/pont.l;
-    assert(t>0 && t<1 && Math.abs(z*pont.ux-x*pont.uz)<.029);
-    assert(pont.en(t)[1]-.0012 > POS[i][2]+.0032);
-  }
-  // Les ponts à poser ne recouvrent aucune case en dehors du marais.
-  for (const q of PENTES.filter(q => !q.ec && !q.marais)) CASES.forEach(c => { if (SITES[q.n].includes(c.i)) return;
+  // Les ponts à poser ne recouvrent aucune case .
+  for (const q of PENTES.filter(q => !q.ec)) CASES.forEach(c => { if (SITES[q.n].includes(c.i)) return;
     for (let t = .08; t <= .92; t += .01) { const m = q.en(t); assert(Math.hypot(POS[c.i][0] - m[0], POS[c.i][1] - m[2]) > .0305, c.nom + ' sous un pont'); } });
-  console.log('Ordre du tour, piles, départs, cartes, passages et pont vérifiés.');
+  console.log('Ordre du tour, piles, départs, cartes, passages et ponts vérifiés.');
 }
 const BABYLON = { Color3: { FromHexString: () => ({ toLinearSpace: () => ({r:1,g:1,b:1}) }) } };
 class Net {}

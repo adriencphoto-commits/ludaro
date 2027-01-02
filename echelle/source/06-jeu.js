@@ -2,7 +2,7 @@
 const $ = i => document.getElementById(i), attendre = ms => new Promise(r => setTimeout(r, ms)), hasard = a => a[Math.random() * a.length | 0];
 const NOMS = ['Thorgnole', 'Brunehache', 'Grosbidon', 'Barbarouf', 'Enclumette', 'Chopine', 'Bûchefer', 'Mousse', 'Bock', 'Pépitor', 'Ambre', 'Brioche'], CLANS = ['Les Rouges-Trognes', 'Les Bleus-d\'Auvergne'], COURT = ['Rouges-Trognes', 'Bleus-d\'Auvergne'], BOTS = ['Marcel', 'Mado', 'Nino'];
 const VERS = { [ID.camp]: 'au camp', [ID.cab]: 'à la cabane', [ID.g]: 'à la clairière', [ID.f]: 'au pied de la montagne', [ID.v]: 'au premier col', [ID.k]: 'à la corniche', [ID.p]: 'au dernier refuge' }, UNE = { echelle: 'l\'échelle', pont: 'le pont', rocher: 'le rocher', ronces: 'les ronces', galerie: 'la galerie' };
-const calme = matchMedia('(prefers-reduced-motion:reduce)').matches, CLE = 'echelle-partie-6';
+const calme = matchMedia('(prefers-reduced-motion:reduce)').matches, CLE = 'echelle-partie-7';
 const faceDe = n => { const P = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[n] || []; return `<svg viewBox="0 0 100 100" aria-label="${n}"><rect x="5" y="5" width="90" height="90" rx="18" fill="#f6e9cd"/>${P.map(p => `<circle cx="${26 + p % 3 * 24}" cy="${26 + (p / 3 | 0) * 24}" r="${n === 1 ? 13 : 8.5}" fill="${n === 1 ? '#b3261e' : '#2a1709'}"/>`).join('')}</svg>`; };
 const desHtml = e => (e.des ? e.des.map(faceDe).join('') : `<b>${e.de - (e.elan || 0)}</b>`) + (e.elan ? '<em>+2</em>' : '');
 const htmlCarte = k => `<span class="carte ${CARTES[k][3]}"><img src="${ART[k]}" alt="" draggable="false"><b>${CARTES[k][0]}</b><em>${CARTES[k][1]}</em><q>${CARTES[k][4]}</q>${APRES_DE.includes(k) ? `<i class="apres">${faceDe(5)}</i>` : ''}</span>`;

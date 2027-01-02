@@ -10,9 +10,9 @@ const PLAN = [
   ['u3', 'tronc', 'nc'], ['o1', 'sente', 'o2'], ['o2', 'sente', 'o3'], ['o3', 'sente', 'o4'], ['o4', 'sente', 'o5'], ['o5', 'sente', 'sb'], ['s1', 'sente', 's2'], ['s2', 'sente', 's3 m3'],
   ['s3', 'sente', 's4'], ['s4', 'sente', 'm1'], ['s5', 'sente', 's6'], ['s6', 'sente', 'mj'], ['s7', 'sente', 's8'], ['s8', 'sente', 's9'], ['s9', 'sente', 's10 o3'], ['s10', 'sente', 's11'],
   ['s11', 'sente', 'sb'], ['sb', 'sente', 't1'], ['t1', 'tronc', 't2'], ['t2', 'tronc', 'nd'], ['nd', 'sente', 'd1 x1'], ['x1', 'marais', 'x2'], ['x2', 'marais', 'x3'], ['x3', 'marais', 'x4'],
-  ['x4', 'sente', 'x5'], ['x5', 'sente', 'v'], ['d1', 'sente', 'cab'], ['cab', 'palier', 'e1'], ['e1', 'sente', 'e2'], ['e2', 'sente', 'e3'], ['e3', 'sente', 'nc'], ['nc', 'sente', 'w1 g'],
+  ['x4', 'marais', 'x5'], ['x5', 'marais', 'v'], ['d1', 'sente', 'cab'], ['cab', 'palier', 'e1'], ['e1', 'sente', 'e2'], ['e2', 'sente', 'e3'], ['e3', 'sente', 'nc'], ['nc', 'sente', 'w1 g'],
   ['g', 'palier', 'h1 l1'], ['l1', 'sente', 'l2'], ['l2', 'sente', 'l3'], ['l3', 'sente', 'l4'], ['l4', 'sente', 'l5'], ['l5', 'sente', 'l6'], ['l6', 'sente', 'l7'], ['l7', 'sente', 'l8'],
-  ['l8', 'sente', 'l9'], ['l9', 'sente', 'l10'], ['l10', 'sente', 'a3'], ['h1', 'marais', 'h2'], ['h2', 'marais', 'h3'], ['h3', 'marais', 'f'], ['w1', 'sente', 'w2'], ['w2', 'sente', 'w3'],
+  ['l8', 'sente', 'l9'], ['l9', 'sente', 'l10'], ['l10', 'sente', 'a3'], ['h1', 'marais', 'h2'], ['h2', 'marais', 'h3'], ['h3', 'sente', 'f'], ['w1', 'sente', 'w2'], ['w2', 'sente', 'w3'],
   ['w3', 'sente', 'w4'], ['w4', 'sente', 'w5'], ['w5', 'sente', 'w6'], ['w6', 'sente', 'w7'], ['w7', 'sente', 'f'], ['f', 'palier', 'a1'], ['a1', 'roche', 'a2'], ['a2', 'roche', 'a3'],
   ['a3', 'roche', 'a4'], ['a4', 'roche', 'a5'], ['a5', 'roche', 'a6'], ['a6', 'roche', 'a7'], ['a7', 'roche', 'a8'], ['a8', 'roche', 'v'], ['v', 'palier', 'b1'], ['b1', 'roche', 'b2'],
   ['b2', 'roche', 'b3'], ['b3', 'roche', 'b4'], ['b4', 'roche', 'b5'], ['b5', 'roche', 'b6'], ['b6', 'roche', 'b7'], ['b7', 'roche', 'b8'], ['b8', 'roche', 'b9'], ['b9', 'roche', 'b10'],
@@ -23,14 +23,14 @@ const ID = Object.fromEntries(PLAN.map((c, i) => [c[0], i])), ids = s => s ? s.s
 const CASES = PLAN.map(([nom, type, suite], i) => ({ i, nom, type, suite: ids(suite), sur: ['camp', 'palier', 'mine'].includes(type), mont: /^([abqr]\d|[vkp]$|mine)/.test(nom) }));
 const NC = CASES.length, MINE = ID.mine;
 // Raccourcis : échelles puis ponts, et galeries. Chacun compte un seul pas.
-const SITES = ['a4 b6', 'a5 b5', 'a6 b4', 'a7 b3', 'b6 q7', 'b7 q6', 'b8 q5', 'b9 q4', 'b10 q3', 'q6 r7', 'q7 r6', 'q8 r5', 'q9 r4', 'q10 r3', 'm1 w5', 'm3 w2', 'nd x4'].map(ids), NE = 14, GAL = ['l3 a6', 'a2 b7'].map(ids);
+const SITES = ['a4 b6', 'a5 b5', 'a6 b4', 'a7 b3', 'b6 q7', 'b7 q6', 'b8 q5', 'b9 q4', 'b10 q3', 'q6 r7', 'q7 r6', 'q8 r5', 'q9 r4', 'q10 r3', 'm1 w5', 'm3 w2'].map(ids), NE = 14, GAL = ['l3 a6', 'a2 b7'].map(ids);
 const TOT = NC + SITES.length, estEch = s => s < NE;
 const PEUT_GELER = 'a2 a3 a4 a5 a6 a7 b2 b3 b4 b5 b6 b7 b8 b9 q2 q3 q4 q5 q6 q7 q8 q9 r2 r3 r4 r5 r6 r7 r8'.split(' ').map(n => ID[n]);
 const TERRASSES = ['a1 a2 a3 a4 a5 a6 a7 a8', 'b1 b2 b3 b4 b5 b6 b7 b8 b9 b10', 'q1 q2 q3 q4 q5 q6 q7 q8 q9 q10', 'r1 r2 r3 r4 r5 r6 r7 r8 r9'].map(ids);
 const AVANT = Array(TOT).fill(-1); CASES.forEach(c => c.suite.forEach(s => { if (AVANT[s] < 0) AVANT[s] = c.i; })); SITES.forEach(([a], n) => { AVANT[NC + n] = a; }); // les cases sont rangées pour que le repli recule toujours
 const estSur = k => k < NC && CASES[k].sur, REPLI = k => { do k = AVANT[k]; while (!estSur(k)); return k; }, enMontagne = k => k < NC ? CASES[k].mont : k - NC < NE;
 const CARTES = {
-  echelle: ['Échelle', 'Monte à l\'étage du dessus en un seul pas.', 4, 'pas', 'Montée sans notice. Il reste trois vis.'], pont: ['Pont', 'Passe au-dessus de l\'eau ou du marais en un seul pas.', 2, 'pas', 'Poids maximal, deux nains à jeun.'],
+  echelle: ['Échelle', 'Monte à l\'étage du dessus en un seul pas.', 4, 'pas', 'Montée sans notice. Il reste trois vis.'], pont: ['Pont', 'Passe au-dessus de la rivière en un seul pas.', 2, 'pas', 'Poids maximal, deux nains à jeun.'],
   corde: ['Corde', 'Cette case gelée ne glisse plus.', 1, 'pas', 'Pour grimper. Pour le linge aussi.'], galerie: ['Galerie', 'Raccourci d\'un pas entre deux grottes.', 1, 'pas', 'Creusée par erreur, en cherchant la cave.'],
   rocher: ['Rocher', 'Bouche une case vide jusqu\'à ton prochain tour.', 3, 'coup', 'Il était là avant toi. Enfin, presque.'], ronces: ['Ronces', 'Le prochain nain qui passe sur cette case s\'arrête net.', 2, 'coup', 'Épilation gratuite.'],
   trappe: ['Trappe', 'Posée en secret. Le prochain nain qui s\'y arrête retourne au dernier abri.', 3, 'coup', 'Attention à la marche.'],

@@ -39,8 +39,8 @@ route('t','sb','nd',[(.252,-.260)],'tronc'); route('u','mj','nc',[(.006,-.290),(
 route('d','nd','cab',[]); route('e','cab','nc',[(.105,-.176),(.055,-.196)])
 route('w','nc','f',[(-.050,-.182),(-.115,-.178),(-.168,-.148),(-.188,-.092),(-.184,-.034)]); 
 SUITE['nc'].append('g')
-route('h','g','f',[(-.062,-.098),(-.112,-.080),(-.128,-.032)],'marais'); 
-route('x','nd','v',[(.264,-.120),(.250,-.056),(.262,.008,.030),(.256,.056,.056)],types={1:'marais',2:'marais',3:'marais'})
+route('h','g','f',[(-.062,-.098),(-.112,-.080),(-.128,-.032)],'marais',types={3:'sente'}); 
+route('x','nd','v',[(.264,-.120),(.250,-.056),(.262,.008,.030),(.256,.056,.056)],types={i:'marais' for i in range(1,6)})
 T1=[(-.094,.060,.042),(-.030,.080,.050),(.040,.070,.056),(.110,.082,.063),(.176,.076,.072)]
 route('a','f','v',T1,'roche')
 route('l','g','a3',[(.044,-.122),(.098,-.124),(.142,-.092),(.138,-.040),(.092,-.010),(.040,-.030),(-.014,-.018),(-.030,.030,.026)])
@@ -81,7 +81,7 @@ print('échelles',S)
 P=[]
 def pont(x,z0,z1): 
   a=min((n for n in O if C[n][1]<z0),key=lambda n:abs(C[n][0]-x)+abs(C[n][1]-z0)); b=min((n for n in O if z1<C[n][1]<-.12 and TYPE[n]!='tronc'),key=lambda n:abs(C[n][0]-C[a][0])+.5*abs(C[n][1]-z1)); P.append((a,b,dist[a]-dist[b]))
-P=[(a,b,dist[a]-dist[b]) for a,b in (('m1','w5'),('m3','w2'),('nd','x4'))]; print('ponts',P)
+P=[(a,b,dist[a]-dist[b]) for a,b in (('m1','w5'),('m3','w2'))]; print('ponts',P)
 if len(sys.argv)>1:
   d='../source/'; s=open(d+'01-regles.js').read(); i=s.index('const PLAN = [');j=s.index('const ID = ')
   li=[f"['{n}', '{TYPE[n]}', '{' '.join(SUITE[n])}']" for n in O]; s=s[:i]+'const PLAN = [\n'+',\n'.join('  '+', '.join(li[k:k+8]) for k in range(0,len(li),8))+'];\n'+s[j:]
