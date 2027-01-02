@@ -78,7 +78,7 @@ S=[]
 for bas,ht in (('a','b'),('b','q'),('q','r')):
   for a in [n for n in O if re.fullmatch(bas+r'\d+',n)]:
     b=min((n for n in O if re.fullmatch(ht+r'\d+',n)),key=lambda n:abs(C[n][0]-C[a][0])); g=dist[a]-dist[b]
-    if abs(C[a][0]-C[b][0])<.026 and 4<=g<=12 and .05<C[b][1]-C[a][1]<.125 and b not in [q[1] for q in S]: S.append((a,b,g))
+    if abs(C[a][0]-C[b][0])<.026 and 4<=g<=12 and .05<C[b][1]-C[a][1]<.125 and b not in [q[1] for q in S] and a not in ('a6','b7'): S.append((a,b,g))
 print('échelles',S)
 P=[]
 def pont(x,z0,z1): 

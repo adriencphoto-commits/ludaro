@@ -1,6 +1,6 @@
 /* Le salon attribue les sièges. Les clans restent fixes jusqu'à la fin.
    L'hôte arbitre chaque demande, tire les cartes et lance le dé. */
-const PROTO = 7, COULEURS = ['Rouge', 'Bleu', 'Vert', 'Or'];
+const PROTO = 8, COULEURS = ['Rouge', 'Bleu', 'Vert', 'Or'];
 class SalonMine extends Net {
   message(p, m) {
     // Une demande peut contenir la position d'une trappe. Ne jamais la relayer.

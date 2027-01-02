@@ -187,7 +187,7 @@ body #menu #regles li{margin:9px 0}body #menu #regles i{color:var(--ui-doux)}bod
 </script>
 <script src="https://cdn.jsdelivr.net/npm/babylonjs@9.38.1/babylon.js" integrity="sha384-XfXiVN6DZt3wb36Y5cmq7/BNklkkZPfLx6z/nsqk3MHwiB/bPdnEs6Yagwa9aaEq" crossorigin="anonymous"></script>
 <script>
-const VERSION = +'202701021318';
+const VERSION = +'202701021320';
 // Le sélecteur de langue commun est créé en fin de page.
 addEventListener('DOMContentLoaded', () => {
   const langue = document.getElementById('langue');
@@ -592,8 +592,8 @@ const PLAN = [
 const ID = Object.fromEntries(PLAN.map((c, i) => [c[0], i])), ids = s => s ? s.split(' ').map(n => ID[n]) : [];
 const CASES = PLAN.map(([nom, type, suite], i) => ({ i, nom, type, suite: ids(suite), sur: ['camp', 'palier', 'mine'].includes(type), mont: /^([abqr]\d|[vkp]$|mine)/.test(nom) }));
 const NC = CASES.length, MINE = ID.mine;
-// Raccourcis : échelles puis ponts, et galeries. Chacun compte un seul pas.
-const SITES = ['a4 b6', 'a5 b5', 'a6 b4', 'a7 b3', 'b6 q7', 'b7 q6', 'b8 q5', 'b9 q4', 'b10 q3', 'q6 r7', 'q7 r6', 'q8 r5', 'q9 r4', 'q10 r3', 'm1 w5', 'm3 w2'].map(ids), NE = 14, GAL = ['l3 a6', 'a2 b7'].map(ids);
+// Raccourcis : échelles puis ponts, et galeries. Chacun compte un seul pas. Pas d'échelle au-dessus d'une sortie de tunnel (a6, b7) : la grotte y débouche de plain-pied.
+const SITES = ['a4 b6', 'a5 b5', 'a7 b3', 'b6 q7', 'b8 q5', 'b9 q4', 'b10 q3', 'q6 r7', 'q7 r6', 'q8 r5', 'q9 r4', 'q10 r3', 'm1 w5', 'm3 w2'].map(ids), NE = 12, GAL = ['l3 a6', 'a2 b7'].map(ids);
 const TUNNELS = [['A', '#f0701a'], ['B', '#9447e0']]; // lettre et couleur de chaque paire de grottes
 const TOT = NC + SITES.length, estEch = s => s < NE;
 const PEUT_GELER = 'a2 a3 a4 a5 a6 a7 b2 b3 b4 b5 b6 b7 b8 b9 q2 q3 q4 q5 q6 q7 q8 q9 r2 r3 r4 r5 r6 r7 r8'.split(' ').map(n => ID[n]);
@@ -974,7 +974,7 @@ const PLATS = CASES.filter(c => c.type !== 'tronc').map(c => [c.i, c.type === 'c
 // Rochers à facettes : chaque bloc est un plan incliné, les arêtes sont franches.
 const alea = (i, j, k) => { let h = Math.imul(i + 137, 374761393) ^ Math.imul(j + 911, 668265263) ^ Math.imul(k + 17, 1274126177); h = Math.imul(h ^ (h >>> 13), 1103515245); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 function facettes(x, y, k) { const X = Math.floor(x), Y = Math.floor(y); let w = 0, v = 0; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const a = X + i, b = Y + j, dx = x - a - 0.15 - 0.7 * alea(a, b, k), dy = y - b - 0.15 - 0.7 * alea(a, b, k + 1), q = Math.exp(-13 * (Math.abs(dx) * 0.6 + Math.abs(dy) * 0.5 + Math.hypot(dx, dy) * 0.5)); w += q; v += q * (alea(a, b, k + 2) - 0.5 + dx * (alea(a, b, k + 3) - 0.5) * 1.3 + dy * (alea(a, b, k + 4) - 0.5) * 1.3); } return v / w; }
-const PAROIS = SITES.filter((_, n) => estEch(n)).map(([a, b]) => [POS[a], POS[b]]), distParoi = (x, z) => { let m = 9; for (const [A, B] of PAROIS) m = Math.min(m, versSeg(x, z, A, B)[0]); return m; };
+const PAROIS = [...SITES.filter((_, n) => estEch(n)), [ID.a6, ID.b4], [ID.b7, ID.q6]].map(([a, b]) => [POS[a], POS[b]]), distParoi = (x, z) => { let m = 9; for (const [A, B] of PAROIS) m = Math.min(m, versSeg(x, z, A, B)[0]); return m; };
 function hauteur(x, z) {
   const foret = 0.010 + fbm(x * 14, z * 14) * 0.010 - 0.005 * lisse(0.055, 0.025, distMarais(x, z)), dr = distRiv(x, z); let h = foret;
   if (z > 0.004) {
@@ -1036,8 +1036,8 @@ function creerPlateau(scene, pret) {
   const tigeC = (P, hex, t = 8) => { const m = tige(scene, 't', P, t), k = lin(hex), n = m.getTotalVertices(), c = []; for (let i = 0; i < n; i++) { const g = 0.75 + 0.45 * al(); c.push(k[0] * g, k[1] * g, k[2] * g, 1); } m.setVerticesData('color', c); return m; };
   const sapin = neige => { const e = 4 + (al() * 2 | 0), S = [[[2.6, 0, '#4a3020'], [2.0, 9, '#5a3b26']]]; let y = 5; for (let i = 0; i < e; i++) { const r = 13.5 * (1 - i / (e + 0.7)), h = 15 - i * 1.4; S.push([[r * 0.35, y + 2.6, '#2c5528'], [r, y, '#3a6a2c'], [r * 0.93, y + 1.5, neige && i > 0 ? '#e9f0f2' : '#6f9f48'], [r * 0.45, y + h * 0.55, neige ? '#dfe9ec' : '#4c8237'], [1.1, y + h, neige ? '#f4f8fa' : '#6f9f48']]); y += h * 0.56; }
     const ph = al() * 6; return tourner(scene, 's', S, { tour: 14, pas: 1, plie: (r, Y, t) => { const d = 1 + 0.17 * Math.sin(t * 7 + ph + Y * 300) * (r > 0.004 ? 1 : 0); return [r * d, Y - (d - 1) * 0.010]; } }); };
-  // Les sorties en montagne s'ouvrent sous leur case : au-dessus, elles se mélangeaient aux échelles.
-  const sortie = k => GAL.some(g => g[1] === k), placeGrotte = k => CASES[k].mont ? sortie(k) ? [POS[k][0] - 0.006, POS[k][1] - 0.046] : [POS[k][0] - 0.004, POS[k][1] + 0.030] : [POS[k][0] - 0.006, POS[k][1] + 0.028], PRESGROTTE = GAL.flat().map(placeGrotte);
+  // Chaque grotte s'ouvre juste derrière sa case, à la même hauteur : on entre et on sort de plain-pied.
+  const placeGrotte = k => CASES[k].mont ? [POS[k][0] - 0.004, POS[k][1] + 0.030] : [POS[k][0] - 0.006, POS[k][1] + 0.028], PRESGROTTE = GAL.flat().map(placeGrotte);
   const libre = (x, z, r) => z > -.464 && PRESGROTTE.every(g => Math.hypot(g[0] - x, g[1] - z) > 0.034) && POS.slice(0, NC).every((p, i) => Math.hypot(p[0] - x, p[1] - z) > r + (CASES[i] && CASES[i].type === 'camp' ? 0.026 : estSur(i) ? 0.010 : 0)) && distSentier(x, z) > r * 0.62 && distRiv(x, z) > 0.024;
   const pousse = []; for (let n = 0, e = 0; n < 105 && e < 12000; e++) { const x = (al() * 2 - 1) * (BORD.x - 0.012), z = BORD.z0 + 0.014 + al() * (BORD.z1 - BORD.z0 - 0.03), h = hauteur(x, z), pente = Math.hypot(hauteur(x + 0.006, z) - h, hauteur(x, z + 0.006) - h) / 0.006; if (h > 0.34 || Math.hypot(x + 0.256, z + 0.316) < 0.045 || Math.hypot(x - 0.207, z + 0.108) < 0.036 || distMarais(x, z) < 0.022 || pente > 0.62 || (z > 0.03 && al() > 0.5)) continue;
     // devant une case, les arbres restent petits pour ne pas cacher les nains
@@ -1054,7 +1054,7 @@ function creerPlateau(scene, pret) {
   /* roseaux et flaques du marais, cabane, grottes */
   for (const p of MARAIS) for (let i = 0; i < 9; i++) { const a = al() * 6.28, d = 0.021 + al() * 0.016, x = p[0] + Math.cos(a) * d, z = p[1] + Math.sin(a) * d; if (Math.abs(x) > 0.278 || POS.some(q => q !== p && Math.hypot(q[0] - x, q[1] - z) < 0.020) || distSite(x, z) < 0.018) continue; const y = hauteur(x, z), h = 0.012 + al() * 0.012, l = (al() - 0.5) * 0.006; ajoute(tigeC([[0, 0, 0, 0.0009], [l * 0.4, h * 0.6, 0, 0.0007], [l, h, 0, 0.0004]], '#7f9440', 5), x, y, z); if (al() < 0.5) ajoute(tigeC([[l * 0.8, h * 0.8, 0, 0.0011], [l, h, 0, 0.0014], [l * 1.1, h * 1.2, 0, 0.0010]], '#6a4324', 6), x, y, z); }
   { const x = 0.207, z = -0.108, y = hauteur(x, z) - 0.001, F = 0.030; for (let i = 0; i < 5; i++) { for (const s of [-1, 1]) { ajoute(tigeC([[-F * 0.62, 0, 0, 0.0027], [0, 0, 0, 0.0027], [F * 0.62, 0, 0, 0.0027]], i % 2 ? '#8a5d35' : '#9a6b3f', 8), x, y + 0.003 + i * 0.005, z + s * 0.012); ajoute(tigeC([[0, 0, -0.015, 0.0027], [0, 0, 0, 0.0027], [0, 0, 0.015, 0.0027]], '#8a5d35', 8), x + s * F * 0.5, y + 0.0055 + i * 0.005, z); } } for (const s of [-1, 1]) ajoute(boiteC(0.044, 0.0028, 0.0225, '#5f4a35'), x, y + 0.0345, z + s * 0.0088, 1, 0, s * 0.72); ajoute(boiteC(0.0095, 0.0165, 0.002, '#3a2415'), x - 0.004, y + 0.009, z - 0.0150); ajoute(boiteC(0.006, 0.006, 0.002, '#ffd873'), x + 0.0085, y + 0.0135, z - 0.0150); ajoute(boiteC(0.006, 0.014, 0.006, '#7b7672'), x + 0.012, y + 0.042, z + 0.006); }
-  const GROTTES = GAL.map(P2 => P2.map(k => { const m = CASES[k].mont, [x, z] = placeGrotte(k), y = m && !sortie(k) ? POS[k][2] + 0.001 : hauteur(x, z) - 0.001; if (!m) { for (let i = 0; i < 8; i++) { const a = i / 7 * 3.14; ajoute(caillou(0.0095 + al() * 0.003, '#7c7871'), x + Math.cos(a) * 0.0165, y + Math.sin(a) * 0.017, z + 0.006 + al() * 0.004); } for (let i = 0; i < 3; i++) ajoute(caillou(0.010, '#6f6b65'), x + (i - 1) * 0.010, y + 0.005, z + 0.011); } else for (let i = 0; i < 7; i++) { const a = i / 6 * 3.14; ajoute(caillou(0.0070, '#8a857c'), x + Math.cos(a) * 0.0150, y + Math.sin(a) * 0.018, z + 0.001); }
+  const GROTTES = GAL.map(P2 => P2.map(k => { const m = CASES[k].mont, [x, z] = placeGrotte(k), y = m ? POS[k][2] + 0.001 : hauteur(x, z) - 0.001; if (!m) { for (let i = 0; i < 8; i++) { const a = i / 7 * 3.14; ajoute(caillou(0.0095 + al() * 0.003, '#7c7871'), x + Math.cos(a) * 0.0165, y + Math.sin(a) * 0.017, z + 0.006 + al() * 0.004); } for (let i = 0; i < 3; i++) ajoute(caillou(0.010, '#6f6b65'), x + (i - 1) * 0.010, y + 0.005, z + 0.011); } else for (let i = 0; i < 7; i++) { const a = i / 6 * 3.14; ajoute(caillou(0.0070, '#8a857c'), x + Math.cos(a) * 0.0150, y + Math.sin(a) * 0.018, z + 0.001); }
     const o = B.MeshBuilder.CreateDisc('o', { radius: 0.0135, tessellation: 22, arc: 0.5 }, scene); o.setVerticesData('color', Array.from({ length: o.getTotalVertices() }, () => [0.004, 0.003, 0.003, 1]).flat()); o.setIndices([...o.getIndices(), ...o.getIndices().slice().reverse()]); ajoute(o, x, y + 0.001, z - (m ? 0.0045 : 0.0075), 1.02); return [x, y, z]; }));
   const HC = POS.map((p, i) => p[2] + (i >= NC ? 0.0030 : i === 0 || i === MINE ? 0.0008 : 0.0032));
   /* campement */
@@ -1083,9 +1083,9 @@ function creerPlateau(scene, pret) {
   const ronciers = [...Array(CARTES.ronces[2])].map(() => { const M = []; for (let i = 0; i < 9; i++) { const a = i * 0.7 + al(), b = a + 2 + al() * 1.6, r = 0.0135, h = 0.010 + al() * 0.012, P1 = [Math.cos(a) * r, 0, Math.sin(a) * r], P2 = [Math.cos(b) * r, 0, Math.sin(b) * r], pt = t => [P1[0] + (P2[0] - P1[0]) * t, Math.sin(t * Math.PI) * h, P1[2] + (P2[2] - P1[2]) * t]; M.push(tigeC([0, 0.25, 0.5, 0.75, 1].map(t => [...pt(t), 0.0013]), i % 2 ? '#5d7a30' : '#6a4a2a', 6)); for (let t = 0.15; t < 0.95; t += 0.16) { const q = pt(t), c = al() * 6.28; M.push(tigeC([[...q, 0.0008], [q[0] + Math.cos(c) * 0.0022, q[1] + 0.0016, q[2] + Math.sin(c) * 0.0022, 0.0005], [q[0] + Math.cos(c) * 0.0042, q[1] + 0.0030, q[2] + Math.sin(c) * 0.0042, 0.0002]], '#d9c79a', 4)); } if (i % 3 === 0) { const q = pt(0.5), m = caillou(0.0021, '#a02846'); m.position.set(q[0], q[1] + 0.002, q[2]); m.bakeCurrentTransformIntoVertices(); M.push(m); } } const m = pose(B.Mesh.MergeMeshes(M, true, true), mObjet); m.setEnabled(false); m.metadata = { k: -1 }; return m; });
   const trappes = [...Array(CARTES.trappe[2] * 4)].map(() => { const M = []; for (let i = 0; i < 5; i++) { const b = boiteC(0.0225, 0.0016, 0.0040, i % 2 ? '#7a5530' : '#8f6539'); b.position.set(0, 0.0016, (i - 2) * 0.0046); b.bakeCurrentTransformIntoVertices(); M.push(b); } for (let i = 0; i < 9; i++) { const b = boiteC(0.0058, 0.0008, 0.0034, ['#6f8f38', '#a8742c', '#8a4a24'][i % 3]); b.rotation.set(al() - 0.5, al() * 6, al() - 0.5); b.position.set((al() - 0.5) * 0.020, 0.0034, (al() - 0.5) * 0.020); b.bakeCurrentTransformIntoVertices(); M.push(b); } const m = pose(B.Mesh.MergeMeshes(M, true, true), mObjet, 0); m.setEnabled(false); m.metadata = { k: -1 }; return m; });
   const ranger = (pool, L, h) => { for (const m of pool) if (!L.includes(m.metadata.k)) { m.metadata.k = -1; m.setEnabled(false); } for (const k of L) { let m = pool.find(q => q.metadata.k === k); if (!m) { m = pool.find(q => q.metadata.k < 0); if (!m) continue; m.metadata.k = k; } m.position.set(POS[k][0], POS[k][2] + h, POS[k][1]); m.scaling.setAll(1); m.setEnabled(true); } };
-  let feuxGrotte = [], planches = [], traces = [];
+  let feuxGrotte = [], planches = [];
   // vue : le clan dont on montre les trappes (-1 = aucune)
-  const pieces = (e, vue = -1) => { for (const k in plaques) plaques[k].setEnabled(e.glace.includes(+k)); echelles.forEach((m, n) => { m.position.set(0, 0, 0); m.scaling.setAll(1); m.setEnabled(e.ech.includes(n)); }); ranger(rochers, e.roc, 0.011); ranger(cordes, e.corde, 0.002); ranger(ronciers, e.ronce, 0.0032); ranger(trappes, e.piege.filter(q => q.j === vue).map(q => q.k), 0.0034); feuxGrotte.forEach((F, s) => F.forEach(f => f.setEnabled(e.gal.includes(s)))); planches.forEach((m, s) => m.setEnabled(!e.gal.includes(s))); traces.forEach((L, s) => L.forEach(p => { p.isVisible = e.gal.includes(s); })); };
+  const pieces = (e, vue = -1) => { for (const k in plaques) plaques[k].setEnabled(e.glace.includes(+k)); echelles.forEach((m, n) => { m.position.set(0, 0, 0); m.scaling.setAll(1); m.setEnabled(e.ech.includes(n)); }); ranger(rochers, e.roc, 0.011); ranger(cordes, e.corde, 0.002); ranger(ronciers, e.ronce, 0.0032); ranger(trappes, e.piege.filter(q => q.j === vue).map(q => q.k), 0.0034); feuxGrotte.forEach((F, s) => F.forEach(f => f.setEnabled(e.gal.includes(s)))); planches.forEach((m, s) => m.setEnabled(!e.gal.includes(s))); };
   const pieceEn = (quoi, k) => quoi === 'echelle' || quoi === 'pont' ? echelles[k - NC] : ({ rocher: rochers, corde: cordes, ronces: ronciers, trappe: trappes }[quoi] || []).find(m => m.metadata.k === k);
 
   /* eau : rivière, cascade, étang */
@@ -1143,7 +1143,7 @@ function creerPlateau(scene, pret) {
   const patrons = {}, signe = (type, k, d, h) => { const p = patrons[type] ||= (() => { const m = B.MeshBuilder.CreateGround('sg', { width: d, height: d }, scene); m.material = SIGNES[type]; m.isVisible = false; return m; })(), m = p.createInstance('sg' + k); p.alphaIndex = m.alphaIndex = 1; m.parent = racine; m.isPickable = false; m.position.set(POS[k][0], POS[k][2] + h, POS[k][1]); return m; };
   CASES.forEach((c, i) => { if (SIGNES[c.type]) signe(c.type, i, c.sur ? 0.0235 : 0.021, 0.0037); }); for (const k of PEUT_GELER) { const m = signe('glace', k, 0.0225, 0); m.parent = plaques[k]; m.position.set(0, 0.0040, 0); }
   for (const k of CASES[0].suite) signe('depart', k, 0.022, 0.0037).rotation.y = Math.atan2(POS[k][0] - SORTIES[k][0], POS[k][1] - SORTIES[k][1]);
-  /* tunnels : une couleur et une lettre par paire. Entrée en bas avec une flèche, sortie en haut. Planches = fermé, points qui montent = ouvert */
+  /* tunnels : une couleur et une lettre par paire. Entrée en bas avec une flèche, sortie en haut. Planches = fermé, lumière = ouvert */
   GAL.forEach((paire, s) => { const hex = TUNNELS[s][1], M = [], G = GROTTES[s];
     paire.forEach((k, q) => { const p = POS[k], [x, y, z] = G[q], f = z - (CASES[k].mont ? 0.006 : 0.009), dx = x - p[0], dz = z - p[1], l = Math.hypot(dx, dz);
       M.push(tigeC(Array.from({ length: 29 }, (_, i) => [p[0] + Math.cos(i / 28 * 6.2832) * 0.0180, p[2] + 0.0018, p[1] + Math.sin(i / 28 * 6.2832) * 0.0180, 0.0021]), hex, 6)); // la case reliée
@@ -1152,8 +1152,7 @@ function creerPlateau(scene, pret) {
       const e = B.MeshBuilder.CreatePlane('ecriteau', { width: q ? 0.022 : 0.036, height: 0.022 }, scene); e.material = ecriteau(s, q); e.billboardMode = 7; e.parent = racine; e.isPickable = false; e.alphaIndex = 2; e.position.set(x - (q ? 0 : 0.008), y + 0.029, f - 0.004); });
     pose(B.Mesh.MergeMeshes(M, true, true), mObjet);
     const F = []; G.forEach(([x, y, z], q) => { for (const r of [-0.5, 0.5]) { const b = boiteC(0.032, 0.0052, 0.0020, r < 0 ? '#9a6e40' : '#7d572f'); b.rotation.z = r; b.position.set(x, y + 0.0085, z - (CASES[paire[q]].mont ? 0.0085 : 0.0115) - (r > 0 ? 0.002 : 0)); b.bakeCurrentTransformIntoVertices(); F.push(b); } }); planches.push(pose(B.Mesh.MergeMeshes(F, true, true), mObjet));
-    const [A, Z] = G, D = Math.hypot(Z[0] - A[0], Z[2] - A[2]), n = Math.round(D / 0.0105), pt = B.MeshBuilder.CreateSphere('tr', { diameter: 0.0056, segments: 6 }, scene), L = []; pt.material = lum(hex); pt.isVisible = pt.isPickable = false;
-    for (let i = 1; i < n; i++) { const u = i / n, x = A[0] + (Z[0] - A[0]) * u, z = A[2] + (Z[2] - A[2]) * u; const saut = POS.slice(0, NC).some(q => Math.hypot(q[0] - x, q[1] - z) < 0.0195) ? 0.010 : 0.004, p = pt.createInstance('tr' + i); p.parent = racine; p.isPickable = false; p.position.set(x, hauteur(x, z) + saut, z); L.push(p); } traces.push(L); });
+  });
   /* pastilles : le nombre de pas pour atteindre une case. 0 = courte échelle */
   const pastille = (n, rouge) => { const t = texFrom(scene, 'pas' + n + rouge, 128, 128, g => { g.clearRect(0, 0, 128, 128); g.beginPath(); g.arc(64, 64, 58, 0, 7); g.fillStyle = rouge ? '#d63a22' : '#ffd257'; g.fill(); g.lineWidth = 8; g.strokeStyle = '#2a1608'; g.stroke(); g.strokeStyle = g.fillStyle = rouge ? '#ffffff' : '#2a1608'; if (n) { g.font = '700 84px Jost, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, 64, 70); } else { g.lineWidth = 13; g.lineCap = g.lineJoin = 'round'; trait(g, [64, 98], [64, 34]); trait(g, [38, 58], [64, 32], [90, 58]); } }); t.hasAlpha = true; const m = lum('#000000'); m.emissiveTexture = t; m.opacityTexture = t; m.disableDepthWrite = true; m.depthFunction = 519; return m; }, mPas = {};
   // Flèches temporaires des passages. Un couple de pastilles porte le même numéro.
@@ -1169,7 +1168,7 @@ function creerPlateau(scene, pret) {
   /* lumière */
   makeEnv(scene); scene.environmentIntensity = 0.95; const soleil = new B.DirectionalLight('soleil', V(0.55, -1, 0.42).normalize(), scene); soleil.position = V(-0.5, 0.95, -0.4); soleil.diffuse = new B.Color3(1, 0.90, 0.74); soleil.intensity = 3.6; soleil.autoUpdateExtends = false; soleil.shadowMinZ = 0.2; soleil.shadowMaxZ = 2; soleil.orthoLeft = -0.66; soleil.orthoRight = 0.66; soleil.orthoTop = 0.66; soleil.orthoBottom = -0.66;
   const sg = new B.ShadowGenerator(2048, soleil); sg.usePercentageCloserFiltering = true; sg.filteringQuality = B.ShadowGenerator.QUALITY_MEDIUM; sg.bias = 0.0016; sg.normalBias = 0.0012; sg.setDarkness(0.12); ombre.forEach(m => sg.addShadowCaster(m, false)); const carte = sg.getShadowMap(); carte.refreshRate = 0; const ombres = oui => { carte.refreshRate = oui ? 1 : 0; };
-  let t = 0; scene.onBeforeRenderObservable.add(() => { t += Math.min(0.05, scene.getEngine().getDeltaTime() / 1000); mEau.bumpTexture.vOffset = -t * 0.10; texC.vOffset = t * 0.55; const f = 1 + 0.12 * Math.sin(t * 11) + 0.08 * Math.sin(t * 17.3); flamme.scaling.set(1.05 - f * 0.05, f, 1.05 - f * 0.05); flamme.rotation.y = t * 2; feuH.scaling.setAll(0.92 + f * 0.1); lampeH.scaling.setAll(0.97 + 0.04 * Math.sin(t * 2.2)); mRep.alpha = mRouge.alpha = 0.86 + 0.14 * Math.sin(t * 5); for (const L of traces) L.forEach((p, i) => { if (p.isVisible) p.scaling.setAll(0.75 + 0.6 * Math.max(0, Math.sin(t * 4 - i * 0.8))); }); fleches.forEach((f, i) => { if (f.isVisible) { f.position.copyFrom(nains[i].position); f.position.y += 0.067 + 0.005 * Math.sin(t * 5); f.rotation.y = t * 2; } }); });
+  let t = 0; scene.onBeforeRenderObservable.add(() => { t += Math.min(0.05, scene.getEngine().getDeltaTime() / 1000); mEau.bumpTexture.vOffset = -t * 0.10; texC.vOffset = t * 0.55; const f = 1 + 0.12 * Math.sin(t * 11) + 0.08 * Math.sin(t * 17.3); flamme.scaling.set(1.05 - f * 0.05, f, 1.05 - f * 0.05); flamme.rotation.y = t * 2; feuH.scaling.setAll(0.92 + f * 0.1); lampeH.scaling.setAll(0.97 + 0.04 * Math.sin(t * 2.2)); mRep.alpha = mRouge.alpha = 0.86 + 0.14 * Math.sin(t * 5); fleches.forEach((f, i) => { if (f.isVisible) { f.position.copyFrom(nains[i].position); f.position.y += 0.067 + 0.005 * Math.sin(t * 5); f.rotation.y = t * 2; } }); });
   const FIXES = [terrain, montagne, decor, table], figer = oui => FIXES.forEach(m => oui ? m.freezeWorldMatrix() : m.unfreezeWorldMatrix()); figer(true); terrain.alwaysSelectAsActiveMesh = montagne.alwaysSelectAsActiveMesh = decor.alwaysSelectAsActiveMesh = true;
 
   /* places : côte à côte sur les endroits sûrs, un passager sur les épaules ailleurs */
@@ -1344,7 +1343,7 @@ function MenuCasque(o) {
 
 /* Le salon attribue les sièges. Les clans restent fixes jusqu'à la fin.
    L'hôte arbitre chaque demande, tire les cartes et lance le dé. */
-const PROTO = 7, COULEURS = [(LANGUE==="en"?"Red":LANGUE==="es"?"Rojo":LANGUE==="eo"?"Ruĝa":'Rouge'), (LANGUE==="en"?"Blue":LANGUE==="es"?"Azul":LANGUE==="eo"?"Blua":'Bleu'), (LANGUE==="en"?"Green":LANGUE==="es"?"Verde":LANGUE==="eo"?"Verda":'Vert'), (LANGUE==="en"?"Gold":LANGUE==="es"?"Oro":LANGUE==="eo"?"Oro":'Or')];
+const PROTO = 8, COULEURS = [(LANGUE==="en"?"Red":LANGUE==="es"?"Rojo":LANGUE==="eo"?"Ruĝa":'Rouge'), (LANGUE==="en"?"Blue":LANGUE==="es"?"Azul":LANGUE==="eo"?"Blua":'Bleu'), (LANGUE==="en"?"Green":LANGUE==="es"?"Verde":LANGUE==="eo"?"Verda":'Vert'), (LANGUE==="en"?"Gold":LANGUE==="es"?"Oro":LANGUE==="eo"?"Oro":'Or')];
 class SalonMine extends Net {
   message(p, m) {
     // Une demande peut contenir la position d'une trappe. Ne jamais la relayer.
@@ -1509,7 +1508,7 @@ function partieEnLigne(ui) {
 const $ = i => document.getElementById(i), attendre = ms => new Promise(r => setTimeout(r, ms)), hasard = a => a[Math.random() * a.length | 0];
 const NOMS = ['Thorgnole', 'Brunehache', 'Grosbidon', 'Barbarouf', 'Enclumette', 'Chopine', 'Bûchefer', 'Mousse', 'Bock', 'Pépitor', 'Ambre', 'Brioche'], CLANS = [(LANGUE==="en"?"The Red Mugs":LANGUE==="es"?"Los Narizotas Rojas":LANGUE==="eo"?"La Ruĝaj Vizaĝoj":'Les Rouges-Trognes'), (LANGUE==="en"?"The Auvergne Blues":LANGUE==="es"?"Los Azules de Auvernia":LANGUE==="eo"?"La Bluoj de Aŭvernjo":'Les Bleus-d\'Auvergne')], COURT = [(LANGUE==="en"?"Red Mugs":LANGUE==="es"?"Narizotas Rojas":LANGUE==="eo"?"Ruĝaj Vizaĝoj":'Rouges-Trognes'), (LANGUE==="en"?"Auvergne Blues":LANGUE==="es"?"Azules de Auvernia":LANGUE==="eo"?"Bluoj de Aŭvernjo":'Bleus-d\'Auvergne')], BOTS = ['Marcel', 'Mado', 'Nino'];
 const VERS = { [ID.camp]: (LANGUE==="en"?"to the camp":LANGUE==="es"?"al campamento":LANGUE==="eo"?"al la tendaro":'au camp'), [ID.cab]: (LANGUE==="en"?"to the hut":LANGUE==="es"?"a la cabaña":LANGUE==="eo"?"al la kabano":'à la cabane'), [ID.g]: (LANGUE==="en"?"to the clearing":LANGUE==="es"?"al claro":LANGUE==="eo"?"al la maldensejo":'à la clairière'), [ID.f]: (LANGUE==="en"?"to the foot of the mountain":LANGUE==="es"?"al pie de la montaña":LANGUE==="eo"?"al la piedo de la monto":'au pied de la montagne'), [ID.v]: (LANGUE==="en"?"to the first pass":LANGUE==="es"?"al primer collado":LANGUE==="eo"?"al la unua montopasejo":'au premier col'), [ID.k]: (LANGUE==="en"?"to the ledge":LANGUE==="es"?"a la cornisa":LANGUE==="eo"?"al la kornico":'à la corniche'), [ID.p]: (LANGUE==="en"?"to the last refuge":LANGUE==="es"?"al último refugio":LANGUE==="eo"?"al la lasta rifuĝejo":'au dernier refuge') }, UNE = { echelle: (LANGUE==="en"?"the ladder":LANGUE==="es"?"la escalera":LANGUE==="eo"?"la ŝtupetaron":'l\'échelle'), pont: (LANGUE==="en"?"the bridge":LANGUE==="es"?"el puente":LANGUE==="eo"?"la ponton":'le pont'), rocher: (LANGUE==="en"?"the boulder":LANGUE==="es"?"la roca":LANGUE==="eo"?"la rokegon":'le rocher'), ronces: (LANGUE==="en"?"the brambles":LANGUE==="es"?"las zarzas":LANGUE==="eo"?"la rubusojn":'les ronces'), galerie: (LANGUE==="en"?"the tunnel":LANGUE==="es"?"el túnel":LANGUE==="eo"?"la tunelon":'le tunnel') };
-const calme = matchMedia('(prefers-reduced-motion:reduce)').matches, CLE = 'echelle-partie-8';
+const calme = matchMedia('(prefers-reduced-motion:reduce)').matches, CLE = 'echelle-partie-9';
 const faceDe = n => { const P = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[n] || []; return `<svg viewBox="0 0 100 100" aria-label="${n}"><rect x="5" y="5" width="90" height="90" rx="18" fill="#f6e9cd"/>${P.map(p => `<circle cx="${26 + p % 3 * 24}" cy="${26 + (p / 3 | 0) * 24}" r="${n === 1 ? 13 : 8.5}" fill="${n === 1 ? '#b3261e' : '#2a1709'}"/>`).join('')}</svg>`; };
 const desHtml = e => (e.des ? e.des.map(faceDe).join('') : `<b>${e.de - (e.elan || 0)}</b>`) + (e.elan ? '<em>+2</em>' : '');
 const htmlCarte = k => `<span class="carte ${CARTES[k][3]}"><img src="${ART[k]}" alt="" draggable="false"><b>${CARTES[k][0]}</b><em>${CARTES[k][1]}</em><q>${CARTES[k][4]}</q>${APRES_DE.includes(k) ? `<i class="apres">${faceDe(5)}</i>` : ''}</span>`;
@@ -1571,6 +1570,7 @@ function demarrer() {
     let n = 0, p = 0;
     for (const [i,c] of L.entries()) {
       if (coup && c.a !== coup.a) continue;
+      if (c.carte === 'galerie') continue; // écriteaux et cercles suffisent, le tunnel passe sous la roche
       const [a,b] = bouts(c), A = dalle(a), Z = dalle(b), f = P.indications[i];
       const y = V(0,.012,0), axe = Z.subtract(A).normalize();
       const trajet = t => {
@@ -1581,15 +1581,12 @@ function demarrer() {
       f.position.copyFrom(trajet(.55)); f.isVisible = true;
       f.rotationQuaternion = B.Quaternion.Identity();
       B.Quaternion.FromUnitVectorsToRef(B.Axis.Y, axe, f.rotationQuaternion);
-      // Décaler les deux repères vers l'intérieur pour les cases communes à deux échelles. Les tunnels ont déjà leur écriteau.
-      if (c.carte !== 'galerie') for (const t of [.14,.86]) P.compter(P.pastilles[n++], trajet(t).add(y), i+1, 0);
+      // Décaler les deux repères vers l'intérieur pour les cases communes à deux échelles.
+      for (const t of [.14,.86]) P.compter(P.pastilles[n++], trajet(t).add(y), i+1, 0);
       if (coup || L.length <= 3) {
         for (const t of [.25,.35,.72]) {
           const m = P.pts[p++]; m.position.copyFrom(trajet(t)); m.isVisible = true;
         }
-        if (c.carte === 'galerie') P.GROTTES[c.s].forEach((q,j) => {
-          const m = P.pts[p++]; m.position.copyFrom(B.Vector3.Lerp(j ? Z : A, V(...q), .5).add(y)); m.isVisible = true;
-        });
       }
     }
   }
@@ -1606,7 +1603,7 @@ function demarrer() {
     }
     for (const c of L) if (c.a >= 0 && (!coup || apercu || coup === c || (coup.a === c.a && coup.id === c.id))) for (const v of pointsDe(c)) cercle(v, c.type === 'bouge' && estSur(c.a) ? 1.34 : 1.04, c.glisse || c.pousse >= 0 || ['neige', 'pied', 'passe', 'avalanche', 'sieste'].includes(c.carte));
     if (choix.type === 'nain') { let q = 0; for (const c of options()) if (!coup || apercu || coup.a === c.a) { const p = P.pastilles[q++]; if (p) P.compter(p, pointDe(c).add(G.e.t[c.a].length && !estSur(c.a) ? V(0, 0.010, -0.019) : V(0, 0.010, 0)), c.pas, c.glisse || c.pousse >= 0 ? 1 : 0); } }
-    if (coup && coup.c) { let q = 0; for (let i = 0; i + 1 < coup.c.length; i++) { const A = POS[coup.c[i]], Z = POS[coup.c[i + 1]]; for (const t of [0.3, 0.5, 0.7]) { const p = P.pts[q++]; if (!p) break; const x = A[0] + (Z[0] - A[0]) * t, z = A[1] + (Z[1] - A[1]) * t; p.position.set(x, Math.max(hauteur(x, z), Math.min(A[2], Z[2])) + 0.006, z); p.isVisible = true; } } } }
+    if (coup && coup.c) { let q = 0; for (let i = 0; i + 1 < coup.c.length; i++) { const A = POS[coup.c[i]], Z = POS[coup.c[i + 1]]; const g = GAL.findIndex(([a, b]) => a === coup.c[i] && b === coup.c[i + 1]); if (g >= 0) { P.GROTTES[g].forEach((G2, j) => { const p = P.pts[q++], C = j ? Z : A; if (p) { p.position.set((C[0] + G2[0]) / 2, C[2] + 0.008, (C[1] + G2[2]) / 2); p.isVisible = true; } }); continue; } for (const t of [0.3, 0.5, 0.7]) { const p = P.pts[q++]; if (!p) break; const x = A[0] + (Z[0] - A[0]) * t, z = A[1] + (Z[1] - A[1]) * t; p.position.set(x, Math.max(hauteur(x, z), Math.min(A[2], Z[2])) + 0.006, z); p.isVisible = true; } } } }
   const routeRepli = (k, r) => { const c = [k]; while (c[c.length - 1] !== r && AVANT[c[c.length - 1]] >= 0) c.push(AVANT[c[c.length - 1]]); return c; };
   let neuve = -1, pensee = '', apercu = false, montree = '';
   function main() { const j = enLigne() ? ligne.moi() : estBot() ? 0 : G.e.j, M = occupe || estBot() ? null : possibles(), inactif = !M || !!(G.e.de && !M.A.length), C = G.e.m[j], m = (C.length - 1) / 2; $('main').innerHTML = C.map((k, i) => { const vide = !inactif && k !== 'casque' && !M.A.some(c => c.carte === k); return `<button data-i="${i}" data-k="${k}" style="--r:${(i - m) * 4}deg;--y:${(i - m) * (i - m) * 3}px" class="${choix && choix.n === i ? 'prise' : ''}${vide ? ' vide' : ''}${neuve === i && !inactif ? ' neuve' : ''}" aria-label="${CARTES[k][0]}. ${CARTES[k][1]}${APRES_DE.includes(k) ? (LANGUE==="en"?" Played after the die.":LANGUE==="es"?" Se juega después del dado.":LANGUE==="eo"?" Ludata post la ĵetkubo.":' Se joue après le dé.') : ''}">${htmlCarte(k)}</button>`; }).join(''); $('main').classList.toggle('attente', inactif); $('main').style.setProperty('--n', Math.max(4, C.length)); }

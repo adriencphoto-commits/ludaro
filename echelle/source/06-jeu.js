@@ -2,7 +2,7 @@
 const $ = i => document.getElementById(i), attendre = ms => new Promise(r => setTimeout(r, ms)), hasard = a => a[Math.random() * a.length | 0];
 const NOMS = ['Thorgnole', 'Brunehache', 'Grosbidon', 'Barbarouf', 'Enclumette', 'Chopine', 'Bûchefer', 'Mousse', 'Bock', 'Pépitor', 'Ambre', 'Brioche'], CLANS = ['Les Rouges-Trognes', 'Les Bleus-d\'Auvergne'], COURT = ['Rouges-Trognes', 'Bleus-d\'Auvergne'], BOTS = ['Marcel', 'Mado', 'Nino'];
 const VERS = { [ID.camp]: 'au camp', [ID.cab]: 'à la cabane', [ID.g]: 'à la clairière', [ID.f]: 'au pied de la montagne', [ID.v]: 'au premier col', [ID.k]: 'à la corniche', [ID.p]: 'au dernier refuge' }, UNE = { echelle: 'l\'échelle', pont: 'le pont', rocher: 'le rocher', ronces: 'les ronces', galerie: 'le tunnel' };
-const calme = matchMedia('(prefers-reduced-motion:reduce)').matches, CLE = 'echelle-partie-8';
+const calme = matchMedia('(prefers-reduced-motion:reduce)').matches, CLE = 'echelle-partie-9';
 const faceDe = n => { const P = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[n] || []; return `<svg viewBox="0 0 100 100" aria-label="${n}"><rect x="5" y="5" width="90" height="90" rx="18" fill="#f6e9cd"/>${P.map(p => `<circle cx="${26 + p % 3 * 24}" cy="${26 + (p / 3 | 0) * 24}" r="${n === 1 ? 13 : 8.5}" fill="${n === 1 ? '#b3261e' : '#2a1709'}"/>`).join('')}</svg>`; };
 const desHtml = e => (e.des ? e.des.map(faceDe).join('') : `<b>${e.de - (e.elan || 0)}</b>`) + (e.elan ? '<em>+2</em>' : '');
 const htmlCarte = k => `<span class="carte ${CARTES[k][3]}"><img src="${ART[k]}" alt="" draggable="false"><b>${CARTES[k][0]}</b><em>${CARTES[k][1]}</em><q>${CARTES[k][4]}</q>${APRES_DE.includes(k) ? `<i class="apres">${faceDe(5)}</i>` : ''}</span>`;
@@ -64,6 +64,7 @@ function demarrer() {
     let n = 0, p = 0;
     for (const [i,c] of L.entries()) {
       if (coup && c.a !== coup.a) continue;
+      if (c.carte === 'galerie') continue; // écriteaux et cercles suffisent, le tunnel passe sous la roche
       const [a,b] = bouts(c), A = dalle(a), Z = dalle(b), f = P.indications[i];
       const y = V(0,.012,0), axe = Z.subtract(A).normalize();
       const trajet = t => {
@@ -74,15 +75,12 @@ function demarrer() {
       f.position.copyFrom(trajet(.55)); f.isVisible = true;
       f.rotationQuaternion = B.Quaternion.Identity();
       B.Quaternion.FromUnitVectorsToRef(B.Axis.Y, axe, f.rotationQuaternion);
-      // Décaler les deux repères vers l'intérieur pour les cases communes à deux échelles. Les tunnels ont déjà leur écriteau.
-      if (c.carte !== 'galerie') for (const t of [.14,.86]) P.compter(P.pastilles[n++], trajet(t).add(y), i+1, 0);
+      // Décaler les deux repères vers l'intérieur pour les cases communes à deux échelles.
+      for (const t of [.14,.86]) P.compter(P.pastilles[n++], trajet(t).add(y), i+1, 0);
       if (coup || L.length <= 3) {
         for (const t of [.25,.35,.72]) {
           const m = P.pts[p++]; m.position.copyFrom(trajet(t)); m.isVisible = true;
         }
-        if (c.carte === 'galerie') P.GROTTES[c.s].forEach((q,j) => {
-          const m = P.pts[p++]; m.position.copyFrom(B.Vector3.Lerp(j ? Z : A, V(...q), .5).add(y)); m.isVisible = true;
-        });
       }
     }
   }
@@ -99,7 +97,7 @@ function demarrer() {
     }
     for (const c of L) if (c.a >= 0 && (!coup || apercu || coup === c || (coup.a === c.a && coup.id === c.id))) for (const v of pointsDe(c)) cercle(v, c.type === 'bouge' && estSur(c.a) ? 1.34 : 1.04, c.glisse || c.pousse >= 0 || ['neige', 'pied', 'passe', 'avalanche', 'sieste'].includes(c.carte));
     if (choix.type === 'nain') { let q = 0; for (const c of options()) if (!coup || apercu || coup.a === c.a) { const p = P.pastilles[q++]; if (p) P.compter(p, pointDe(c).add(G.e.t[c.a].length && !estSur(c.a) ? V(0, 0.010, -0.019) : V(0, 0.010, 0)), c.pas, c.glisse || c.pousse >= 0 ? 1 : 0); } }
-    if (coup && coup.c) { let q = 0; for (let i = 0; i + 1 < coup.c.length; i++) { const A = POS[coup.c[i]], Z = POS[coup.c[i + 1]]; for (const t of [0.3, 0.5, 0.7]) { const p = P.pts[q++]; if (!p) break; const x = A[0] + (Z[0] - A[0]) * t, z = A[1] + (Z[1] - A[1]) * t; p.position.set(x, Math.max(hauteur(x, z), Math.min(A[2], Z[2])) + 0.006, z); p.isVisible = true; } } } }
+    if (coup && coup.c) { let q = 0; for (let i = 0; i + 1 < coup.c.length; i++) { const A = POS[coup.c[i]], Z = POS[coup.c[i + 1]]; const g = GAL.findIndex(([a, b]) => a === coup.c[i] && b === coup.c[i + 1]); if (g >= 0) { P.GROTTES[g].forEach((G2, j) => { const p = P.pts[q++], C = j ? Z : A; if (p) { p.position.set((C[0] + G2[0]) / 2, C[2] + 0.008, (C[1] + G2[2]) / 2); p.isVisible = true; } }); continue; } for (const t of [0.3, 0.5, 0.7]) { const p = P.pts[q++]; if (!p) break; const x = A[0] + (Z[0] - A[0]) * t, z = A[1] + (Z[1] - A[1]) * t; p.position.set(x, Math.max(hauteur(x, z), Math.min(A[2], Z[2])) + 0.006, z); p.isVisible = true; } } } }
   const routeRepli = (k, r) => { const c = [k]; while (c[c.length - 1] !== r && AVANT[c[c.length - 1]] >= 0) c.push(AVANT[c[c.length - 1]]); return c; };
   let neuve = -1, pensee = '', apercu = false, montree = '';
   function main() { const j = enLigne() ? ligne.moi() : estBot() ? 0 : G.e.j, M = occupe || estBot() ? null : possibles(), inactif = !M || !!(G.e.de && !M.A.length), C = G.e.m[j], m = (C.length - 1) / 2; $('main').innerHTML = C.map((k, i) => { const vide = !inactif && k !== 'casque' && !M.A.some(c => c.carte === k); return `<button data-i="${i}" data-k="${k}" style="--r:${(i - m) * 4}deg;--y:${(i - m) * (i - m) * 3}px" class="${choix && choix.n === i ? 'prise' : ''}${vide ? ' vide' : ''}${neuve === i && !inactif ? ' neuve' : ''}" aria-label="${CARTES[k][0]}. ${CARTES[k][1]}${APRES_DE.includes(k) ? ' Se joue après le dé.' : ''}">${htmlCarte(k)}</button>`; }).join(''); $('main').classList.toggle('attente', inactif); $('main').style.setProperty('--n', Math.max(4, C.length)); }

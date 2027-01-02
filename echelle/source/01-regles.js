@@ -22,8 +22,8 @@ const PLAN = [
 const ID = Object.fromEntries(PLAN.map((c, i) => [c[0], i])), ids = s => s ? s.split(' ').map(n => ID[n]) : [];
 const CASES = PLAN.map(([nom, type, suite], i) => ({ i, nom, type, suite: ids(suite), sur: ['camp', 'palier', 'mine'].includes(type), mont: /^([abqr]\d|[vkp]$|mine)/.test(nom) }));
 const NC = CASES.length, MINE = ID.mine;
-// Raccourcis : échelles puis ponts, et galeries. Chacun compte un seul pas.
-const SITES = ['a4 b6', 'a5 b5', 'a6 b4', 'a7 b3', 'b6 q7', 'b7 q6', 'b8 q5', 'b9 q4', 'b10 q3', 'q6 r7', 'q7 r6', 'q8 r5', 'q9 r4', 'q10 r3', 'm1 w5', 'm3 w2'].map(ids), NE = 14, GAL = ['l3 a6', 'a2 b7'].map(ids);
+// Raccourcis : échelles puis ponts, et galeries. Chacun compte un seul pas. Pas d'échelle au-dessus d'une sortie de tunnel (a6, b7) : la grotte y débouche de plain-pied.
+const SITES = ['a4 b6', 'a5 b5', 'a7 b3', 'b6 q7', 'b8 q5', 'b9 q4', 'b10 q3', 'q6 r7', 'q7 r6', 'q8 r5', 'q9 r4', 'q10 r3', 'm1 w5', 'm3 w2'].map(ids), NE = 12, GAL = ['l3 a6', 'a2 b7'].map(ids);
 const TUNNELS = [['A', '#f0701a'], ['B', '#9447e0']]; // lettre et couleur de chaque paire de grottes
 const TOT = NC + SITES.length, estEch = s => s < NE;
 const PEUT_GELER = 'a2 a3 a4 a5 a6 a7 b2 b3 b4 b5 b6 b7 b8 b9 q2 q3 q4 q5 q6 q7 q8 q9 r2 r3 r4 r5 r6 r7 r8'.split(' ').map(n => ID[n]);
