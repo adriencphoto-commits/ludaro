@@ -61,10 +61,10 @@ function demarrer() {
   const pointsDe = c => bouts(c) ? [...bouts(c).map(dalle), ...(c.carte === 'galerie' ?
     P.GROTTES[c.s].map(p => V(...p)) : [pointDe(c)])] : c.carte === 'avalanche' ? TERRASSES[c.s].map(k => V(POS[k][0], P.HC[k], POS[k][1])) : c.b !== undefined ? [pointDe(c), V(POS[c.b][0], P.HC[c.b], POS[c.b][1])] : [pointDe(c)];
   function passages(L) {
-    let n = 0, p = 0;
+    let n = 0, p = 0; const T = [];
     for (const [i,c] of L.entries()) {
       if (coup && c.a !== coup.a) continue;
-      if (c.carte === 'galerie') continue; // écriteaux et cercles suffisent, le tunnel passe sous la roche
+      if (c.carte === 'galerie') { T.push(c.s); P.tunnels(T); continue; } // les couleurs suffisent, le tunnel passe sous la roche
       const [a,b] = bouts(c), A = dalle(a), Z = dalle(b), f = P.indications[i];
       const y = V(0,.012,0), axe = Z.subtract(A).normalize();
       const trajet = t => {
@@ -84,7 +84,7 @@ function demarrer() {
       }
     }
   }
-  function reperes() { P.indications.forEach(f => f.isVisible = false); P.anneau.forEach(a => { a.isVisible = false; }); P.fleches.forEach(a => { a.isVisible = false; }); P.pts.forEach(p => { p.isVisible = false; }); P.pastilles.forEach(p => { p.isVisible = false; }); if (occupe || !G || estBot()) return; let n = 0;
+  function reperes() { P.tunnels(); P.indications.forEach(f => f.isVisible = false); P.anneau.forEach(a => { a.isVisible = false; }); P.fleches.forEach(a => { a.isVisible = false; }); P.pts.forEach(p => { p.isVisible = false; }); P.pastilles.forEach(p => { p.isVisible = false; }); if (occupe || !G || estBot()) return; let n = 0;
     const cercle = (v, d, rouge) => { const a = P.anneau[n++]; if (!a) return; a.material = rouge ? P.mRouge : P.mRep; a.position.copyFrom(v); a.position.y += 0.0032; a.scaling.setAll(d); a.isVisible = true; }; const M = possibles();
     if (!choix) { for (const i of miens()) if (M.B[i].length) P.fleches[i].isVisible = true; return; }
     if (enAttenteMoi()) { for (const i of new Set(options().map(c => c.moi))) { P.fleches[i].isVisible = true; cercle(P.nains[i].position, 1.02); } return; }
