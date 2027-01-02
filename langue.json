@@ -1,5 +1,10 @@
 {
  "textes": {
+  "Joueurs": "Jugadores",
+  "Nombre de joueurs": "Número de jugadores",
+  "Solo": "Solo",
+  "Rechercher un jeu": "Buscar un juego",
+  "Tout effacer": "Borrar todo",
   "Bataille navale": "Batalla naval",
   "Repère et coule les cinq navires": "Localiza y hunde los cinco barcos",
   "À deux, casque et téléphone": "A dos, visor y teléfono",

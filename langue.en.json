@@ -1,5 +1,10 @@
 {
  "textes": {
+  "Joueurs": "Players",
+  "Nombre de joueurs": "Number of players",
+  "Solo": "Solo",
+  "Rechercher un jeu": "Search games",
+  "Tout effacer": "Clear all",
   "Bataille navale": "Battleship",
   "Repère et coule les cinq navires": "Find and sink the five ships",
   "À deux, casque et téléphone": "Two players, headset and phone",
