@@ -2,7 +2,7 @@
 
 Jeu de plateau, sur écran ou en AR sur Quest. Deux clans de trois nains traversent la forêt et grimpent à la mine. Le premier qui y met ses trois nains gagne. Deux à quatre clans : contre un à trois bots, en ligne, ou à deux sur le même écran. En AR, contre les bots ou en ligne.
 
-- Une carte par tour, avant le dé. `APRES_DE` (Élan, Relance, Quitte ou double) se joue après le lancer.
+- Une carte par tour au maximum, avant le dé, jamais obligatoire (`peutLancer`). Cinq cartes en main au plus : main pleine, pas de pioche. `APRES_DE` (Élan, Relance, Quitte ou double) se joue après le lancer.
 - Modifier `source/`, puis `python3 construire.py`.
 - `01-regles.js` : cases (`PLAN`), chantiers, 16 cartes (`CARTES`), déplacements, bots.
 - `04-plateau.js` : `LIEUX` (place des cases), `hauteur` (relief), décor, pièces, figurines. `05b-humour.js` : répliques. `06-jeu.js` : déroulé et caméra. `05c-menu.js` : menu du casque, copié de `pilote/source/05b-menu.js` (avec un `t.update()` en plus, sinon le chargement attend la texture). `07-ar.js` : mode AR (placement, panneau, cartes, nains pris à la main).

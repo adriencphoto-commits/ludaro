@@ -1,4 +1,4 @@
-/* PARTIE : on pioche, on joue une carte, on lance le dé puis on avance un nain. Choix sur le plateau, mouvements, caméra, menus. */
+/* PARTIE : on pioche, on joue une carte si on veut, on lance le dé puis on avance un nain. Choix sur le plateau, mouvements, caméra, menus. */
 const $ = i => document.getElementById(i), attendre = ms => new Promise(r => setTimeout(r, ms)), hasard = a => a[Math.random() * a.length | 0];
 const NOMS = ['Thorgnole', 'Brunehache', 'Grosbidon', 'Barbarouf', 'Enclumette', 'Chopine', 'Bûchefer', 'Mousse', 'Bock', 'Pépitor', 'Ambre', 'Brioche'], CLANS = ['Les Rouges-Trognes', 'Les Bleus-d\'Auvergne'], COURT = ['Rouges-Trognes', 'Bleus-d\'Auvergne'], BOTS = ['Marcel', 'Mado', 'Nino'];
 // Mode solo : un chiffre par bot, dans l'ordre des clans. '1' = contre Mado, '012' = contre les trois. Autres modes : 'd' (même écran), 'ligne'.
@@ -123,7 +123,7 @@ function demarrer() {
     const fin = VERS[REPLI(c.a)], tun = c.c.some((k, q) => q && k < NC && c.c[q - 1] < NC && !CASES[c.c[q - 1]].suite.includes(k)), par = c.hisse ? 'Courte échelle ! ' : tun ? 'Par le tunnel ! ' : ''; if (c.a === MINE) return `${par}${N} entre dans la mine !`; if (c.glisse) return `${par}Ça glisse ! ${N} retournera ${fin}.`; if (c.pousse >= 0) return `${par}${N} bouscule ${NOMS[c.pousse]}, qui retourne ${fin}.`; if (freine(G.e, c.a) && c.pas < G.e.de) return `${par}${N} s'arrête net ${CASES[c.a].type === 'marais' ? 'dans le marais' : 'dans les ronces'}.`; return estSur(c.a) ? `${par}${N} se met à l'abri.` : `${par}${N} avance jusqu'ici.`; }
   function conseil() { const t = $('conseil'), b = $('jouer'), l = $('lancer'), f = $('finir'), c6 = $('chiffres'), d = $('deJ'); b.hidden = l.hidden = f.hidden = c6.hidden = true; const e = G.e; d.hidden = !e.de; if (e.de) d.innerHTML = desHtml(e); if (occupe) return; if (estBot()) { t.textContent = !enLigne() ? pensee : ligne.coupure() ? 'Reconnexion…' : ligne.attente() ? 'En attente…' : 'Au tour du clan ' + COULEURS[e.j]; return; }
     l.textContent = e.de ? 'Relancer' : 'Lancer le dé';
-    l.hidden = !peutLancer(e) || !!(e.de && choix);
+    l.hidden = !peutLancer(e) || !!(e.de && choix); l.classList.toggle('second', !!coup && !e.de);
     const M = possibles(), bouge = miens().some(i => M.B[i].length), cartes = M.A.length > 0, C = e.m[e.j];
     if (coup) { t.textContent = (coup.carte === 'galerie' ? 'Tunnel ' + TUNNELS[coup.s][0] + ' · ' : bouts(coup) ? 'Passage ' + (1 + options().findIndex(o => o.a === coup.a)) + ' · ' : '') + phrase(coup); b.textContent = coup.type === 'bouge' ? (coup.hisse ? 'Hisser' : 'Avancer') : { neige: 'Lancer', pied: 'Démonter', passe: 'Échanger', avalanche: 'Déclencher', relance: 'Jouer', elan: 'Prendre l\'élan', deux: 'En avant', lanterne: 'Allumer', galerie: 'Ouvrir', sieste: 'Endormir', flair: 'Filer', vol: 'Voler', charge: 'Charger', cafe: 'Boire', menage: 'Tout jeter', double: 'Tenter' }[coup.carte] || 'Poser'; b.hidden = false; return; }
     if (choix) { if (choix.type === 'nain') { t.textContent = `${caseDe(G.e, choix.id) ? '' : 'Trois chemins possibles. '}Où va ${NOMS[choix.id]} ? Touche une case.${options().some(c => c.glisse || c.pousse >= 0) ? ' En rouge, ça glisse ou ça bouscule.' : ''}`; return; } const k = C[choix.n], O = options(); if (k === 'pipe' && O.length) { t.textContent = 'Quel chiffre veux-tu ?'; c6.hidden = false; return; }
@@ -131,7 +131,7 @@ function demarrer() {
       if (choix.moi >= 0 && O.length) { const n = etage(caseDe(G.e, choix.moi)); t.textContent = n ? `Étage ${n}. Touche l'adversaire à échanger.` : 'En forêt. Touche l\'adversaire à échanger.'; return; }
       t.textContent = CARTES[k][1] + (enAttenteMoi() && O.length ? ' Touche d\'abord ton nain.' : O.length ? ' Touche un cercle.' : k === 'casque' ? '' : APRES_DE.includes(k) && !e.de && !e.joueDe ? ' Lance d’abord le dé.' : (APRES_DE.includes(k) ? e.joueDe : e.de || e.joue) ? ' Attends ton prochain tour.' : ' Aucune cible disponible.'); return; }
     if (!e.de) {
-      t.textContent = cartes ? 'Joue une carte avant de lancer le dé.' : deDispo(e) ? 'Lance le dé. Ta carte dé se joue après.' : e.joue ? 'Lance le dé.' : 'Aucune carte jouable. Lance le dé.';
+      t.textContent = cartes ? (e.pioche ? 'Joue une carte si tu veux, puis lance le dé.' : 'Main pleine, tu ne pioches pas. Joue une carte ou lance le dé.') : deDispo(e) ? 'Lance le dé. Ta carte dé se joue après.' : e.joue ? 'Lance le dé.' : 'Aucune carte jouable. Lance le dé.';
       return;
     }
     f.hidden = bouge && !e.mu.length;

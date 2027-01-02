@@ -1,5 +1,5 @@
 /* RÈGLES de La Courte Échelle. Aucune dépendance à l'affichage.
-   Un tour : on pioche, on joue une carte si possible, on lance le dé (ou l'inverse pour les cartes APRES_DE, qui modifient le dé), on avance un nain d'exactement ce nombre, toujours vers la mine.
+   Un tour : on pioche (sauf main pleine, MAIN cartes), on joue une carte si on veut, on lance le dé (ou l'inverse pour les cartes APRES_DE, qui modifient le dé), on avance un nain d'exactement ce nombre, toujours vers la mine.
    Une seule punition partout : retour au dernier abri (glace, bousculade, trappe, boule de neige, avalanche).
    État e : t = nains par case ; glace, corde, roc, ronce = cases ; rocJ = qui a posé chaque rocher ; piege = [{k, j}] trappes secrètes ; ech, gal = raccourcis ouverts ;
    garde = nains sous lanterne ; m = mains ; p = pioches par clan ; d = défausse ; j = joueur ; de = résultat (0 = pas lancé) ; joue = carte jouée ; reste = nains à bouger ; mu = nains déjà bougés. */
@@ -150,7 +150,7 @@ function trajetValide(e, c) {
   return trajets(e, c.id).find(x => x.a === c.a);
 }
 function peutLancer(e) {
-  return e.de ? !!e.relance && !e.mu.length : e.joue || !actions(e).length;
+  return !e.de || (!!e.relance && !e.mu.length);
 }
 function jouerCoup(e0, c) {
   const e = copier(e0), E = [], j = e.j;
@@ -198,13 +198,16 @@ function note(e, j) {
   for (const q of e.piege) v += (q.j === j ? 1 : -1) * 1.1; for (const i of e.dodo) v += clanDe(i) === j ? -2 : 2; return v + e.m[j].length * 0.9 - e.m.reduce((n, m, i) => i === j ? n : n + m.length, 0) * 0.6 * part + (e.rejoue ? 4.5 : 0) + (e.menage ? 0.95 : 0);
 }
 const sansSecret = (e, j) => { const x = copier(e); x.piege = x.piege.filter(q => q.j === j); x.m = x.m.map((m, i) => i === j ? m : m.map(c => c === 'casque' ? 'elan' : c)); return x; };
-// Le bot choisit sans connaître le futur résultat du dé.
+// Le bot choisit sans connaître le futur résultat du dé. Mado et Nino gardent une carte qui les desservirait, Marcel joue toujours.
+// Main pleine, garder coûte la pioche suivante (0.9, le prix d'une carte dans note).
 function carteBot(e0, niveau) {
   const e = sansSecret(e0, e0.j), flou = [9,3.6,.05][niveau];
+  const garder = niveau ? note(e,e.j) - (e.m[e.j].length >= MAIN ? .9 : 0) : -Infinity;
   let meilleur = -Infinity, choix;
   for (const c of actions(e)) {
     const bonus = { deux:3, pipe:c.v, charge:1 }[c.carte] || 0;
-    const v = note(jouerCoup(e,c).e,e.j) + bonus + Math.random()*flou;
+    const sur = note(jouerCoup(e,c).e,e.j) + bonus, v = sur + Math.random()*flou;
+    if (sur < garder) continue;
     if (v > meilleur) { meilleur = v; choix = c; }
   }
   return choix;

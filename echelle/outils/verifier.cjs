@@ -17,8 +17,13 @@ function verifier() {
     assert.equal(z.de,6); assert.equal(z.reste,2);
     assert.equal(actions(z).length,0); // une seule carte dé par tour
     assert(!finTour(z).joueDe);
-    // avoir une carte dé ne dispense pas de jouer sa carte normale
-    e.m[0] = ['deux','elan']; assert(!peutLancer(e));
+    // jouer une carte n'est jamais obligatoire, et la carte gardée reste en main
+    e.m[0] = ['deux','elan']; assert(peutLancer(e));
+    assert.deepEqual(jouerCoup(e,de).e.m[0],['deux','elan']);
+    // après le dé, la carte normale gardée n'est plus jouable
+    assert(!actions(jouerCoup(e,de).e).some(c => c.carte === 'deux'));
+    // main pleine : pas de pioche ; sinon une carte
+    for (const [n,apres] of [[5,5],[4,5]]) { const f = nouvellePartie(0); f.j = 1; f.m[0] = Array(n).fill('casque'); const g = finTour(f); assert.equal(g.j,0); assert.equal(g.m[0].length,apres); assert.equal(!g.pioche,n === 5); }
   }
   for (const n of [2,3,4]) {
     const e = nouvellePartie(0,n), de = { type:'de', v:4, des:[4] };
@@ -27,8 +32,7 @@ function verifier() {
     assert.equal(actions(jouerCoup(e,de).e).length,0);
     for (const k of ['deux','pipe','charge']) {
       e.m[0] = [k,'casque'];
-      assert(!arbitrer(e,de));
-      assert.equal(jouerCoup(e,de).e.de,0);
+      assert.equal(arbitrer(e,de)?.e.m[0].length,2);
       assert(!arbitrer(e,{type:'fin'}));
       const [c] = actions(e);
       if (n === 2) assert.equal(carteBot(e,1).carte,k);
