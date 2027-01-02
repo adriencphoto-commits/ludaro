@@ -139,7 +139,11 @@
   "Clique pour poser, le domino se tourne seul. A et E pour le tourner autrement, Espace pour lancer.": "Click to place, the domino turns by itself. A and E to turn it another way, Space to launch.",
   "Plus tes dominos sont espacés, moins il en faut. Trop loin, la chaîne s’arrête.": "The wider the spacing, the fewer dominoes you need. Too far apart, the chain stops.",
   "Arrivée, la chaîne doit le renverser, ou faire sonner la cloche": "Finish, the chain must knock it over, or ring the bell",
-  "Relie le domino vert au rouge avec les tiens, puis appuie sur Lancer. Prends un domino dans la réserve avec la gâchette, et relâche-le où tu veux. Il est vert si la place est bonne. Approche la main d’un domino posé pour le reprendre. Trois étoiles par niveau : réussir, garder des dominos, tout faire tomber.": "Link the green domino to the red one with yours, then press Launch. Take a domino from the reserve with the trigger and release it where you want. It is green if the spot is good. Bring your hand to a placed domino to take it back. Three stars per level: succeed, keep some dominoes, knock everything down."
+  "Relie le domino vert au rouge avec les tiens, puis appuie sur Lancer. Prends un domino dans la réserve avec la gâchette, et relâche-le où tu veux. Il est vert si la place est bonne. Approche la main d’un domino posé pour le reprendre. Trois étoiles par niveau : réussir, garder des dominos, tout faire tomber.": "Link the green domino to the red one with yours, then press Launch. Take a domino from the reserve with the trigger and release it where you want. It is green if the spot is good. Bring your hand to a placed domino to take it back. Three stars per level: succeed, keep some dominoes, knock everything down.",
+  "Place la table": "Place the table",
+  "Déplacer la table": "Move the table",
+  "Vise la table, garde la gâchette appuyée, elle suit ta main.": "Aim at the table, hold the trigger, it follows your hand.",
+  "Tes pas sont dessinés au sol. Garde assez de place pour tourner autour de la table.": "Your footprints are drawn on the floor. Keep enough room to walk around the table."
  },
  "page": {}
 }
