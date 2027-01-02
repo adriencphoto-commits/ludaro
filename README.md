@@ -43,6 +43,6 @@ L’interface suit La Courte Échelle. La plaque des menus vient de `commun/inte
 
 Chaque jeu ne règle que ses couleurs (`--ui-*`) dans son `index.html`, le casque les reprend. Augmenter les `?v=` après un changement.
 
-Chamboule-tout : niveaux et allées dans `levels.js`, décor dans `decor.js`, confettis, verre, pétards et ralenti dans `effets.js`, peluches dans `lots.js`. Les réactions de la salle viennent de `flechettes/sons/`.
+Chamboule-tout : niveaux et allées dans `levels.js`, décor dans `decor.js`, confettis, verre, pétards et ralenti dans `effets.js`, peluches dans `lots.js`. Les réactions de la salle viennent de `flechettes/sons/`. Mode à plusieurs dans `multi.js` (ticket 0163), avec `shared/reseau.js`, fabriqué par `python3 commun/reseau.py` puis traduit par `langue-fichiers.py shared`.
 
 Placement de la scène en AR : `shared/ludaro-place.js`, le système du Babyfoot, commun au Labyrinthe, aux Dominos et au Chamboule-tout.
