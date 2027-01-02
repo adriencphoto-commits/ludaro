@@ -68,6 +68,7 @@ button svg,li svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor
 .haut b.vr{background:var(--vert)}
 .bas{flex:1;padding:16px 20px 20px}
 h3{font-family:Inter,system-ui,sans-serif;font-size:21px;line-height:1.3}
+.effectif{display:block;margin-top:5px;color:var(--vert);font-size:14px;font-weight:600}
 .bas p{margin:4px 0 0;font-size:15.5px}
 ul{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0 0;padding:0;list-style:none;font-size:14px;line-height:1.2;color:var(--doux)}
 li{display:flex;align-items:center;gap:6px}
@@ -1680,8 +1681,8 @@ dialog{inset:auto 0 0;transform:none;width:100%;max-width:100%;border-width:1px 
 <a href="chamboule-tout/" data-casque="ar vr" data-joueurs="solo" data-type="adresse" data-date="2027-01-02T14:01"><img src="img/chamboule-tout.webp" alt="" loading="lazy" width="960" height="540"><div><h3>Chamboule-tout</h3><p>Renverse les canettes en peu de balles</p></div></a>
 <a href="../echecs/navale/" data-casque="ar" data-joueurs="solo ligne ecran" data-type="plateau" data-date="2027-01-02T01:14"><img src="img/navale.webp?v=risographie2" alt="" loading="lazy" width="960" height="540"><div><h3>Bataille navale</h3><p>Repère et coule les cinq navires</p></div></a>
 <a href="../echecs/mot/" data-casque="ar" data-joueurs="solo ligne ecran" data-type="plateau" data-date="2027-01-01T21:55"><img src="img/mot.webp?v=risographie2" alt="" loading="lazy" width="960" height="540"><div><h3>Le Mot juste</h3><p>Croise les mots, marque des points</p></div></a>
-<a href="echelle/" data-casque="ar" data-joueurs="solo ligne ecran" data-type="plateau" data-date="2026-12-28T17:45"><img src="img/echelle.webp?v=risographie3" alt="" loading="lazy" width="960" height="540"><div><h3>La Courte Échelle</h3><p>C’est trois nains qui vont à la mine en passant par la grande forêt</p></div></a>
-<a href="flechettes/" data-casque="ar" data-joueurs="solo ligne ecran" data-type="adresse" data-date="2026-12-28T00:30"><img src="img/flechettes.webp?v=risographie2" alt="" loading="lazy" width="960" height="540"><div><h3>Fléchettes</h3><p>301 ou 501, sur ton vrai mur</p></div></a>
+<a href="echelle/" data-max="4" data-casque="ar" data-joueurs="solo ligne ecran" data-type="plateau" data-date="2026-12-28T17:45"><img src="img/echelle.webp?v=risographie3" alt="" loading="lazy" width="960" height="540"><div><h3>La Courte Échelle</h3><p>C’est trois nains qui vont à la mine en passant par la grande forêt</p></div></a>
+<a href="flechettes/" data-max="4" data-casque="ar" data-joueurs="solo ligne ecran" data-type="adresse" data-date="2026-12-28T00:30"><img src="img/flechettes.webp?v=risographie2" alt="" loading="lazy" width="960" height="540"><div><h3>Fléchettes</h3><p>301 ou 501, sur ton vrai mur</p></div></a>
 <a href="pilote/" data-casque="vr" data-joueurs="piece" data-type="coop" data-date="2026-12-27T18:00"><img src="img/pilote.webp?v=risographie" alt="" loading="lazy" width="960" height="540"><div><h3>Le pilote a disparu</h3><p>L’un pilote, l’autre voit</p></div></a>
 <a href="casse/" data-casque="vr" data-joueurs="piece" data-type="coop" data-date="2026-12-27T11:33"><img src="img/casse.webp?v=risographie2" alt="" loading="lazy" width="960" height="540"><div><h3>Le Casse du Capybara</h3><p>L’un agit, l’autre sait</p></div></a>
 <a href="../babyfoot/#babyfoot" data-casque="ar" data-joueurs="solo ligne" data-type="adresse" data-date="2026-12-25T09:27"><img src="img/babyfoot.webp?v=risographie2" alt="" loading="lazy" width="960" height="540"><div><h3>Babyfoot</h3><p>Contre un bot, à deux ou en tournoi</p></div></a>
@@ -1775,11 +1776,21 @@ dialog{inset:auto 0 0;transform:none;width:100%;max-width:100%;border-width:1px 
     croix: '<path d="M4 4l10 10M14 4L4 14"/>'
   };
   const svg = k => `<svg viewBox="0 0 18 18" aria-hidden="true">${DESSIN[k]}</svg>`;
+  function effectif({ joueurs, max = '2' }) {
+    const [seul, plusieurs, liaison] = {
+      fr: ['joueur', 'joueurs', ' à '], en: ['player', 'players', '–'],
+      es: ['jugador', 'jugadores', ' a '], eo: ['ludanto', 'ludantoj', ' ĝis ']
+    }[LANGUE];
+    if (joueurs === 'solo') return '1 ' + seul;
+    if (joueurs === 'piece') return '2 ' + plusieurs;
+    return '1' + liaison + max + ' ' + plusieurs;
+  }
   for (const c of cartes) {
     const { casque, joueurs, type, date } = c.dataset, d = new Date(date), jour = { day: 'numeric', month: 'short' };
     if (d.getFullYear() !== new Date().getFullYear()) jour.year = 'numeric';
     const bas = c.querySelector('div'); bas.className = 'bas';
     bas.insertAdjacentHTML('beforebegin', `<div class="haut"><span>${nom[type]}<br>${(window.LANGUE==='eo'?d.getDate()+' '+'jan feb mar apr maj jun jul aŭg sep okt nov dec'.split(' ')[d.getMonth()]:d.toLocaleDateString((LANGUE==="en"?'en-GB':LANGUE==="es"?'es-ES':LANGUE==="eo"?'eo':'fr-FR'), jour))}</span>${casque.split(' ').filter(Boolean).map(m => `<b class="${m}">${nom[m]}</b>`).join('')}</div>`);
+    bas.querySelector('h3').insertAdjacentHTML('afterend', `<span class="effectif">${effectif(c.dataset)}</span>`);
     bas.insertAdjacentHTML('beforeend', `<ul>${joueurs.split(' ').map(j => `<li>${svg(j)}${nom[j]}</li>`).join('')}</ul>`);
   }
 
