@@ -27,10 +27,12 @@ case('v','palier',.236,.100,.086); case('k','palier',-.190,.182,.158); case('p',
 for i,(x,z) in enumerate([(-.1644,-.3628),(-.1251,-.3466),(-.0822,-.3366),(-.04,-.3404)],1):
   case('m'+str(i),'sente',x,z,F)
   SUITE['m'+str(i)].append('m'+str(i+1) if i<4 else 'mj')
-for i,(x,z) in enumerate([(-.06,-.459),(-.102,-.449),(-.143,-.437),(-.171,-.405),
-                           (0,-.433),(0,-.392),(.06,-.459),(.104,-.45),(.147,-.44),(.191,-.425),(.228,-.391)],1):
-  case('s'+str(i),'sente',x,z,F)
-  SUITE['s'+str(i)].append({4:'m1',6:'mj',11:'sb'}.get(i,'s'+str(i+1)))
+# Départs équilibrés : le milieu fait un lacet (s12, s13), la droite compte deux cases de moins.
+for n,x,z,suite in [('s1',-.06,-.459,'s2'),('s2',-.102,-.449,'s3'),('s3',-.143,-.437,'s4'),('s4',-.171,-.405,'m1'),
+                    ('s5',.004,-.442,'s6'),('s6',-.042,-.418,'s12'),('s12',-.002,-.394,'s13'),('s13',.043,-.383,'mj'),
+                    ('s7',.064,-.46,'s9'),('s9',.139,-.444,'s11'),('s11',.211,-.406,'sb')]:
+  case(n,'sente',x,z,F)
+  SUITE[n].append(suite)
 SUITE['camp']=['s1','s5','s7']
 SUITE['s2'].append('m3')
 SUITE['s9'].append('o3')
@@ -59,7 +61,7 @@ while L:
     if not deg[m]: L.insert(0,m)
 assert len(O)==len(ORD)
 # Ordonner les données sérialisées comme le plateau initial.
-ordre = 'camp m1 m2 m3 m4 mj u1 u2 u3 o1 o2 o3 o4 o5 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 sb t1 t2 nd x1 x2 x3 x4 x5 d1 cab e1 e2 e3 nc g'.split()
+ordre = 'camp m1 m2 m3 m4 mj u1 u2 u3 o1 o2 o3 o4 o5 s1 s2 s3 s4 s5 s6 s12 s13 s7 s9 s11 sb t1 t2 nd x1 x2 x3 x4 x5 d1 cab e1 e2 e3 nc g'.split()
 O = ordre + [n for n in O if n not in ordre]
 R=lambda n:{'camp':46,'palier':20.5,'mine':24}.get(TYPE[n],15.8)
 for i,a in enumerate(O):

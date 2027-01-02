@@ -8,7 +8,7 @@ const NB = 3, MAIN = 5, DEPART = 3;
 const PLAN = [
   ['camp', 'camp', 's1 s5 s7'], ['m1', 'sente', 'm2'], ['m2', 'sente', 'm3'], ['m3', 'sente', 'm4'], ['m4', 'sente', 'mj'], ['mj', 'sente', 'o1 u1'], ['u1', 'tronc', 'u2'], ['u2', 'tronc', 'u3'],
   ['u3', 'tronc', 'nc'], ['o1', 'sente', 'o2'], ['o2', 'sente', 'o3'], ['o3', 'sente', 'o4'], ['o4', 'sente', 'o5'], ['o5', 'sente', 'sb'], ['s1', 'sente', 's2'], ['s2', 'sente', 's3 m3'],
-  ['s3', 'sente', 's4'], ['s4', 'sente', 'm1'], ['s5', 'sente', 's6'], ['s6', 'sente', 'mj'], ['s7', 'sente', 's8'], ['s8', 'sente', 's9'], ['s9', 'sente', 's10 o3'], ['s10', 'sente', 's11'],
+  ['s3', 'sente', 's4'], ['s4', 'sente', 'm1'], ['s5', 'sente', 's6'], ['s6', 'sente', 's12'], ['s12', 'sente', 's13'], ['s13', 'sente', 'mj'], ['s7', 'sente', 's9'], ['s9', 'sente', 's11 o3'],
   ['s11', 'sente', 'sb'], ['sb', 'sente', 't1'], ['t1', 'tronc', 't2'], ['t2', 'tronc', 'nd'], ['nd', 'sente', 'd1 x1'], ['x1', 'marais', 'x2'], ['x2', 'marais', 'x3'], ['x3', 'marais', 'x4'],
   ['x4', 'marais', 'x5'], ['x5', 'marais', 'v'], ['d1', 'sente', 'cab'], ['cab', 'palier', 'e1'], ['e1', 'sente', 'e2'], ['e2', 'sente', 'e3'], ['e3', 'sente', 'nc'], ['nc', 'sente', 'w1 g'],
   ['g', 'palier', 'h1 l1'], ['l1', 'sente', 'l2'], ['l2', 'sente', 'l3'], ['l3', 'sente', 'l4'], ['l4', 'sente', 'l5'], ['l5', 'sente', 'l6'], ['l6', 'sente', 'l7'], ['l7', 'sente', 'l8'],

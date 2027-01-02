@@ -111,7 +111,7 @@ function verifier() {
     }
     assert.equal(trajets(e,0,1).length,3);
     const distance = k => k === MINE ? 0 : 1 + Math.min(...CASES[k].suite.map(distance));
-    assert.equal(distance(0),47);
+    assert.equal(distance(0),45);
   }
   // Aucun dé ne doit permettre de franchir une paroi sans passage.
   const e = nouvellePartie(0,4);
