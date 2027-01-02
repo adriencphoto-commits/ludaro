@@ -29,6 +29,7 @@ const TOT = NC + SITES.length, estEch = s => s < NE;
 const PEUT_GELER = 'a2 a3 a4 a5 a6 a7 b2 b3 b4 b5 b6 b7 b8 b9 q2 q3 q4 q5 q6 q7 q8 q9 r2 r3 r4 r5 r6 r7 r8'.split(' ').map(n => ID[n]);
 const TERRASSES = ['a1 a2 a3 a4 a5 a6 a7 a8', 'b1 b2 b3 b4 b5 b6 b7 b8 b9 b10', 'q1 q2 q3 q4 q5 q6 q7 q8 q9 q10', 'r1 r2 r3 r4 r5 r6 r7 r8 r9'].map(ids);
 const AVANT = Array(TOT).fill(-1); CASES.forEach(c => c.suite.forEach(s => { if (AVANT[s] < 0) AVANT[s] = c.i; })); SITES.forEach(([a], n) => { AVANT[NC + n] = a; }); // les cases sont rangées pour que le repli recule toujours
+AVANT[ID.a3] = ID.a2; // le sentier des grottes rejoint a3 : sans ça, on tomberait du premier étage jusqu'à la clairière
 const estSur = k => k < NC && CASES[k].sur, REPLI = k => { do k = AVANT[k]; while (!estSur(k)); return k; }, enMontagne = k => k < NC ? CASES[k].mont : k - NC < NE;
 const CARTES = {
   echelle: ['Échelle', 'Monte à l\'étage du dessus en un seul pas.', 4, 'pas', 'Montée sans notice. Il reste trois vis.'], pont: ['Pont', 'Passe au-dessus de la rivière en un seul pas.', 2, 'pas', 'Poids maximal, deux nains à jeun.'],

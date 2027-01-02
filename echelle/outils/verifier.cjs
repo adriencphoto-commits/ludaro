@@ -126,6 +126,8 @@ function verifier() {
     const distance = k => k === MINE ? 0 : 1 + Math.min(...CASES[k].suite.map(distance));
     assert.equal(distance(0),45);
   }
+  // D'un étage, on retombe toujours à l'abri qui est à son pied.
+  TERRASSES.forEach((T,i) => T.forEach(k => assert.equal(REPLI(k), ID['fvkp'[i]])));
   // Aucun dé ne doit permettre de franchir une paroi sans passage.
   const e = nouvellePartie(0,4);
   for (let k=0;k<MINE;k++) {
