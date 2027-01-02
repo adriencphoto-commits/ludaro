@@ -6,7 +6,7 @@ Page d'accueil des jeux AR et VR de Ludaro, à ouvrir dans le navigateur du Ques
 
 Chaque jeu a son propre dépôt : `babyfoot` (avec l'air hockey), `echecs` (avec les dames, le quatre à la suite, la chicane et Le Mot juste), `shuffleboard`, `palet` (avec les quilles finlandaises), `flipper` et `joute` (le Triathlon médiéval). Les Fléchettes, Le Casse du Capybara, Le pilote a disparu et La Courte Échelle sont ici, dans `flechettes/`, `casse/`, `pilote/` et `echelle/`.
 
-Pour ajouter un jeu, copie une ligne `<a>` dans `index.html`, dépose son image dans `img/` (960 x 720, format webp) et remplis ses étiquettes. Les filtres, le tri et les étiquettes affichées en découlent.
+Pour ajouter un jeu, copie une ligne `<a>` dans `index.html`, dépose son image dans `img/` (16:9, format WebP, sujet à droite sur fond graphite) et remplis ses étiquettes. Les filtres, le tri et les étiquettes affichées en découlent.
 
 | Attribut | Valeurs |
 |---|---|

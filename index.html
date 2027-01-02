@@ -32,15 +32,15 @@ svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:
 #actifs button{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 16px;border-radius:22px;background:var(--vert);color:var(--fond)}
 #actifs svg{width:14px;height:14px;stroke-width:2.4}
 main{display:grid;gap:12px;padding:0 20px;grid-template-columns:repeat(auto-fill,minmax(285px,1fr))}
-main a{position:relative;overflow:hidden;min-height:min-content;aspect-ratio:1;border-radius:16px;background:var(--carte);color:inherit;text-decoration:none;display:flex;flex-direction:column;justify-content:space-between}
-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+main a{position:relative;overflow:hidden;min-height:min-content;border-radius:16px;background:var(--carte);color:inherit;text-decoration:none;display:flex;flex-direction:column}
+main img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 main a:hover{box-shadow:0 0 0 4px var(--vert)}
 main a:active img{opacity:.7}
-.haut{position:relative;display:flex;gap:6px;padding:12px;font-size:14px;line-height:1}
-.haut span{padding:8px 11px;border-radius:8px;background:#0a0a0fd9;margin-right:auto}
-.haut b{padding:8px 10px;border-radius:8px;background:#ffb74d;color:var(--fond)}
+.haut{position:absolute;inset:0 auto auto 0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:10px;font-size:13px;line-height:1.2}
+.haut span{padding:6px 8px;border-radius:8px;background:#0a0a0fd9}
+.haut b{padding:5px 8px;border-radius:8px;background:#ffb74d;color:var(--fond)}
 .haut b.vr{background:var(--vert)}
-.bas{position:relative;padding:60px 16px 16px;background:linear-gradient(transparent,#0a0a0fd1 56px,#0a0a0ff2)}
+.bas{position:relative;flex:1;margin-top:-28px;padding:32px 16px 16px;background:linear-gradient(transparent,var(--carte) 28px)}
 h2{margin:0;font-size:23px;line-height:1.15}
 .bas p{margin:4px 0 0;color:#dcdce8;font-size:15.5px}
 ul{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0 0;padding:0;list-style:none;font-size:14px;line-height:1.2}
@@ -59,7 +59,7 @@ legend{padding:0 0 10px;color:var(--doux);font-size:15px}
 @media(max-width:700px){
 header{padding:14px 12px 10px;gap:10px}h1{font-size:28px}#ouvrir{height:44px;padding:0 15px}
 #types{order:1;width:100%;gap:0;justify-content:space-between}#types button{height:44px;padding:0 clamp(8px,2.9vw,18px);font-size:15px}
-#actifs{padding:0 12px 10px}main{padding:0 12px;grid-template-columns:minmax(0,1fr)}main a{aspect-ratio:16/11}footer{padding:20px 12px 28px}
+#actifs{padding:0 12px 10px}main{padding:0 12px;grid-template-columns:minmax(0,1fr)}footer{padding:20px 12px 28px}
 dialog{inset:auto 0 0;width:100%;border-width:1px 0 0;border-radius:22px 22px 0 0;padding:22px 16px calc(18px + env(safe-area-inset-bottom))}}
 </style>
 <script data-goatcounter="https://ludaro.goatcounter.com/count"
@@ -73,22 +73,22 @@ dialog{inset:auto 0 0;width:100%;border-width:1px 0 0;border-radius:22px 22px 0 
 </header>
 <div id="actifs" role="group" aria-label="Filtres actifs, toucher pour retirer" hidden></div>
 <main>
-<a href="../echecs/mot/" data-casque="ar" data-joueurs="solo ligne ecran" data-type="plateau" data-date="2027-01-01T21:55"><img src="img/mot.webp" alt=""><div><h2>Le Mot juste</h2><p>Croise les mots, marque des points</p></div></a>
-<a href="echelle/" data-casque="ar" data-joueurs="solo ligne ecran" data-type="plateau" data-date="2026-12-28T17:45"><img src="img/echelle.webp" alt=""><div><h2>La Courte Échelle</h2><p>Jusqu’à douze nains, une mine, zéro scrupule</p></div></a>
-<a href="flechettes/" data-casque="ar" data-joueurs="solo ligne ecran" data-type="lancer" data-date="2026-12-28T00:30"><img src="img/flechettes.webp" alt=""><div><h2>Fléchettes</h2><p>301 ou 501, sur ton vrai mur</p></div></a>
-<a href="pilote/" data-casque="vr" data-joueurs="piece" data-type="arcade" data-date="2026-12-27T18:00"><img src="img/pilote.webp" alt=""><div><h2>Le pilote a disparu</h2><p>L’un pilote, l’autre voit</p></div></a>
-<a href="casse/" data-casque="vr" data-joueurs="piece" data-type="arcade" data-date="2026-12-27T11:33"><img src="img/casse.webp" alt=""><div><h2>Le Casse du Capybara</h2><p>L’un agit, l’autre sait</p></div></a>
-<a href="../babyfoot/#babyfoot" data-casque="ar" data-joueurs="solo ligne" data-type="arcade" data-date="2026-12-25T09:27"><img src="img/babyfoot.webp" alt=""><div><h2>Babyfoot</h2><p>Contre un bot, à deux ou en tournoi</p></div></a>
-<a href="../babyfoot/air-hockey/" data-casque="ar" data-joueurs="solo ligne" data-type="arcade" data-date="2026-12-26T22:36"><img src="img/air-hockey.webp" alt=""><div><h2>Air Hockey</h2><p>Contre un bot ou à deux en ligne</p></div></a>
-<a href="../echecs/#echecs" data-casque="ar" data-joueurs="solo ligne ecran" data-type="plateau" data-date="2026-12-25T19:21"><img src="img/echecs.webp" alt=""><div><h2>Échecs</h2><p>Pièces classiques ou animaux</p></div></a>
-<a href="../echecs/#dames" data-casque="ar" data-joueurs="solo ligne ecran" data-type="plateau" data-date="2026-12-26T07:46"><img src="img/dames.webp" alt=""><div><h2>Dames</h2><p>Cent cases, règles françaises</p></div></a>
-<a href="../echecs/#quatre" data-casque="ar" data-joueurs="solo ligne ecran" data-type="plateau" data-date="2026-12-25T20:09"><img src="img/quatre.webp" alt=""><div><h2>Quatre à la suite</h2><p>Aligne tes jetons le premier</p></div></a>
-<a href="../echecs/#chicane" data-casque="ar" data-joueurs="solo ligne ecran" data-type="plateau" data-date="2026-12-27T11:36"><img src="img/chicane.webp" alt=""><div><h2>Chicane</h2><p>Traverse, ou barre la route</p></div></a>
-<a href="../shuffleboard/" data-casque="ar" data-joueurs="solo ligne" data-type="lancer" data-date="2026-12-25T22:18"><img src="img/shuffleboard.webp" alt=""><div><h2>Shuffleboard</h2><p>Seul, à deux ou pour ton record</p></div></a>
-<a href="../palet/#palet" data-casque="ar vr" data-joueurs="solo ligne ecran" data-type="lancer" data-date="2026-12-26T06:37"><img src="img/palet.webp" alt=""><div><h2>Palet breton</h2><p>Quatre habitués à battre</p></div></a>
-<a href="../palet/#quilles" data-casque="ar" data-joueurs="solo ligne" data-type="lancer" data-date="2026-12-26T07:48"><img src="img/quilles.webp" alt=""><div><h2>Quilles</h2><p>Finlandaises, 50 points pile</p></div></a>
-<a href="../flipper/" data-casque="ar" data-joueurs="solo" data-type="arcade" data-date="2026-12-26T07:09"><img src="img/flipper.webp" alt=""><div><h2>Flipper</h2><p>Dix tables des Leblond Bros</p></div></a>
-<a href="../joute/" data-casque="vr" data-joueurs="solo ligne" data-type="combat" data-date="2026-12-25T20:48"><img src="img/joute.webp" alt=""><div><h2>Triathlon médiéval</h2><p>Trébuchet, épée et joute</p></div></a>
+<a href="../echecs/mot/" data-casque="ar" data-joueurs="solo ligne ecran" data-type="plateau" data-date="2027-01-01T21:55"><img src="img/mot.webp?v=risographie" alt=""><div><h2>Le Mot juste</h2><p>Croise les mots, marque des points</p></div></a>
+<a href="echelle/" data-casque="ar" data-joueurs="solo ligne ecran" data-type="plateau" data-date="2026-12-28T17:45"><img src="img/echelle.webp?v=risographie" alt=""><div><h2>La Courte Échelle</h2><p>Jusqu’à douze nains, une mine, zéro scrupule</p></div></a>
+<a href="flechettes/" data-casque="ar" data-joueurs="solo ligne ecran" data-type="lancer" data-date="2026-12-28T00:30"><img src="img/flechettes.webp?v=risographie" alt=""><div><h2>Fléchettes</h2><p>301 ou 501, sur ton vrai mur</p></div></a>
+<a href="pilote/" data-casque="vr" data-joueurs="piece" data-type="arcade" data-date="2026-12-27T18:00"><img src="img/pilote.webp?v=risographie" alt=""><div><h2>Le pilote a disparu</h2><p>L’un pilote, l’autre voit</p></div></a>
+<a href="casse/" data-casque="vr" data-joueurs="piece" data-type="arcade" data-date="2026-12-27T11:33"><img src="img/casse.webp?v=risographie" alt=""><div><h2>Le Casse du Capybara</h2><p>L’un agit, l’autre sait</p></div></a>
+<a href="../babyfoot/#babyfoot" data-casque="ar" data-joueurs="solo ligne" data-type="arcade" data-date="2026-12-25T09:27"><img src="img/babyfoot.webp?v=risographie" alt=""><div><h2>Babyfoot</h2><p>Contre un bot, à deux ou en tournoi</p></div></a>
+<a href="../babyfoot/air-hockey/" data-casque="ar" data-joueurs="solo ligne" data-type="arcade" data-date="2026-12-26T22:36"><img src="img/air-hockey.webp?v=risographie" alt=""><div><h2>Air Hockey</h2><p>Contre un bot ou à deux en ligne</p></div></a>
+<a href="../echecs/#echecs" data-casque="ar" data-joueurs="solo ligne ecran" data-type="plateau" data-date="2026-12-25T19:21"><img src="img/echecs.webp?v=risographie" alt=""><div><h2>Échecs</h2><p>Pièces classiques ou animaux</p></div></a>
+<a href="../echecs/#dames" data-casque="ar" data-joueurs="solo ligne ecran" data-type="plateau" data-date="2026-12-26T07:46"><img src="img/dames.webp?v=risographie" alt=""><div><h2>Dames</h2><p>Cent cases, règles françaises</p></div></a>
+<a href="../echecs/#quatre" data-casque="ar" data-joueurs="solo ligne ecran" data-type="plateau" data-date="2026-12-25T20:09"><img src="img/quatre.webp?v=risographie" alt=""><div><h2>Quatre à la suite</h2><p>Aligne tes jetons le premier</p></div></a>
+<a href="../echecs/#chicane" data-casque="ar" data-joueurs="solo ligne ecran" data-type="plateau" data-date="2026-12-27T11:36"><img src="img/chicane.webp?v=risographie" alt=""><div><h2>Chicane</h2><p>Traverse, ou barre la route</p></div></a>
+<a href="../shuffleboard/" data-casque="ar" data-joueurs="solo ligne" data-type="lancer" data-date="2026-12-25T22:18"><img src="img/shuffleboard.webp?v=risographie" alt=""><div><h2>Shuffleboard</h2><p>Seul, à deux ou pour ton record</p></div></a>
+<a href="../palet/#palet" data-casque="ar vr" data-joueurs="solo ligne ecran" data-type="lancer" data-date="2026-12-26T06:37"><img src="img/palet.webp?v=risographie" alt=""><div><h2>Palet breton</h2><p>Quatre habitués à battre</p></div></a>
+<a href="../palet/#quilles" data-casque="ar" data-joueurs="solo ligne" data-type="lancer" data-date="2026-12-26T07:48"><img src="img/quilles.webp?v=risographie" alt=""><div><h2>Quilles</h2><p>Finlandaises, 50 points pile</p></div></a>
+<a href="../flipper/" data-casque="ar" data-joueurs="solo" data-type="arcade" data-date="2026-12-26T07:09"><img src="img/flipper.webp?v=risographie" alt=""><div><h2>Flipper</h2><p>Dix tables des Leblond Bros</p></div></a>
+<a href="../joute/" data-casque="vr" data-joueurs="solo ligne" data-type="combat" data-date="2026-12-25T20:48"><img src="img/joute.webp?v=risographie" alt=""><div><h2>Triathlon médiéval</h2><p>Trébuchet, épée et joute</p></div></a>
 </main>
 <footer id="aide">Choisis un jeu, puis « Jouer en AR » ou « Entrer en VR ».</footer>
 <dialog aria-label="Filtrer et trier">
@@ -145,7 +145,7 @@ dialog{inset:auto 0 0;width:100%;border-width:1px 0 0;border-radius:22px 22px 0 
     const { casque, joueurs, type, date } = c.dataset, d = new Date(date), jour = { day: 'numeric', month: 'short' };
     if (d.getFullYear() !== new Date().getFullYear()) jour.year = 'numeric';
     const bas = c.querySelector('div'); bas.className = 'bas';
-    bas.insertAdjacentHTML('beforebegin', `<div class="haut"><span>${nom[type]} · ${d.toLocaleDateString((EN_ESPAGNOL?'es-ES':'fr-FR'), jour)}</span>${casque.split(' ').filter(Boolean).map(m => `<b class="${m}">${nom[m]}</b>`).join('')}</div>`);
+    bas.insertAdjacentHTML('beforebegin', `<div class="haut"><span>${nom[type]}<br>${d.toLocaleDateString((EN_ESPAGNOL?'es-ES':'fr-FR'), jour)}</span>${casque.split(' ').filter(Boolean).map(m => `<b class="${m}">${nom[m]}</b>`).join('')}</div>`);
     bas.insertAdjacentHTML('beforeend', `<ul>${joueurs.split(' ').map(j => `<li>${svg(j)}${nom[j]}</li>`).join('')}</ul>`);
   }
 
