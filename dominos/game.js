@@ -1,10 +1,11 @@
 /* =====================================================================
-   DOMINOS  (v0.3), Ludaro Lab
+   DOMINOS  (v0.4), Ludaro Lab
    Structure séparée : config.js, levels.js, game.js.
-   - Placement libre de dominos pour compléter une chaîne (souris, doigt ou VR)
-   - 8 niveaux : ligne droite, virage, slalom, étage, descente, fourche
-     (deux arrivées), la bille (rampe + bille), la falaise (chute depuis une
-     terrasse haute + rampe + bille). Records rangés par identifiant
+   - Placement libre de dominos pour compléter une chaîne (souris, doigt ou main)
+   - 16 niveaux en 4 mondes (levels.js), trois étoiles par niveau : réussir,
+     garder des dominos, tout faire tomber
+   - Le domino à poser s'oriente seul dans la suite de la chaîne, les flèches
+     le tournent si on veut autre chose
    - Chaîne vivante : la caméra d'écran suit le front de chute, le clac monte
      dans les aigus à l'approche de l'arrivée, confettis sur le rouge
    - En casque, fantôme vert/rouge sous le domino tenu avant de le lâcher
@@ -36,11 +37,13 @@ const MARGE_TABLE = 0.05;          // marge de placement au bord du plateau
 const etat = {
   niveau: 0,
   stock: 0,
-  score: 0,
   dominos: [],          // { mesh, agg, init:{pos,rot}, type, tombe }
   billes: [],           // { mesh, agg, init } (niveau à bille)
+  pieces: [],           // { mesh, agg, init, masse } (pont, planches, poids, bascule)
+  cloches: [],          // { pivot, corps, agg, tombe }
   tombes: 0,
-  phase: 'chargement',  // placement | chaine | finiOk | finiEchec | termine
+  etoiles: null,        // résultat du dernier lancer : [réussi, économe, tout tombé]
+  phase: 'chargement',  // placement | chaine | arrivee | finiOk | finiEchec
   calmeDepuis: 0,
   enXR: false,
   modeAR: false,
@@ -51,7 +54,8 @@ const etat = {
 const canvas = document.getElementById('vue');
 const engine = new BABYLON.Engine(canvas, true, { stencil: true });
 const scene = new BABYLON.Scene(engine);
-scene.clearColor = BABYLON.Color4.FromHexString('#0a0a0fff');
+const FOND = '#16233aff';   // bleu nuit, comme les menus
+scene.clearColor = BABYLON.Color4.FromHexString(FOND);
 
 /* alpha = -PI/2 : la caméra est placée derrière la ligne de départ et regarde
    vers l'avant de la table, pour que la scène se lise de gauche à droite
@@ -74,7 +78,7 @@ camera.inputs.removeByType('ArcRotateCameraKeyboardMoveInput');
 /* éclairage généreux, pointe dorée (même recette que le labyrinthe) */
 const hemi = new BABYLON.HemisphericLight('hemi', new BABYLON.Vector3(0.2, 1, 0.3), scene);
 hemi.intensity = 0.75;
-hemi.groundColor = BABYLON.Color3.FromHexString('#3a2c1e');
+hemi.groundColor = BABYLON.Color3.FromHexString('#6a6c7c');
 const dir = new BABYLON.DirectionalLight('dir', new BABYLON.Vector3(-0.35, -1, -0.45), scene);
 dir.position = new BABYLON.Vector3(1.3, 3.2, 0.6);
 dir.intensity = 1.15;
@@ -120,101 +124,167 @@ function texBois(nom, base) {
   return dt;
 }
 
-/* domino classique : face avec liseré, ligne médiane et points (3 en haut,
-   5 en bas), dos et tranches unis. Atlas 512x512 : moitié gauche = face
-   (ratio 1:2), moitié droite = matière unie pour les tranches. */
+/* Domino : sept faces différentes (comme un vrai jeu) et une matière unie pour
+   les tranches, dans une seule image de huit cases. */
+const VALEURS = [[3, 5], [6, 1], [2, 4], [5, 5], [4, 0], [1, 2], [6, 3]];
+const PIPS = {
+  0: [], 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]],
+  4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]],
+  6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]],
+};
 function texDomino(nom, corps, encre) {
-  const dt = new BABYLON.DynamicTexture(nom, { width: 512, height: 512 }, scene, true);
+  const dt = new BABYLON.DynamicTexture(nom, { width: 2048, height: 512 }, scene, true);
   const ctx = dt.getContext();
   ctx.fillStyle = corps;
-  ctx.fillRect(0, 0, 512, 512);
+  ctx.fillRect(0, 0, 2048, 512);
   /* léger grain sur toute la matière */
-  for (let i = 0; i < 500; i++) {
-    const v = Math.random();
-    ctx.fillStyle = v < 0.5
+  for (let i = 0; i < 2000; i++) {
+    ctx.fillStyle = Math.random() < 0.5
       ? 'rgba(255,255,255,' + (0.05 * Math.random()).toFixed(3) + ')'
-      : 'rgba(40,25,10,' + (0.06 * Math.random()).toFixed(3) + ')';
-    ctx.fillRect(Math.random() * 512, Math.random() * 512, 1.5, 1.5);
+      : 'rgba(40,25,10,' + (0.05 * Math.random()).toFixed(3) + ')';
+    ctx.fillRect(Math.random() * 2048, Math.random() * 512, 1.5, 1.5);
   }
-  /* face (moitié gauche) : liseré fin */
-  ctx.globalAlpha = 0.5;
-  ctx.strokeStyle = encre;
-  ctx.lineWidth = 4;
-  ctx.strokeRect(14, 14, 228, 484);
-  ctx.globalAlpha = 1;
-  /* ligne médiane */
-  ctx.fillStyle = encre;
-  ctx.fillRect(26, 250, 204, 12);
-  /* points : 3 en diagonale en haut, 5 en quinconce en bas */
-  const pip = (cx, cy) => {
-    ctx.beginPath();
-    ctx.arc(cx, cy, 16, 0, Math.PI * 2);
-    ctx.fill();
-  };
-  pip(78, 72); pip(128, 131); pip(178, 190);
-  pip(78, 318); pip(178, 318); pip(128, 381); pip(78, 444); pip(178, 444);
+  VALEURS.forEach((v, k) => {
+    const x0 = k * 256;
+    ctx.fillStyle = encre;
+    ctx.fillRect(x0 + 44, 251, 168, 9);
+    v.forEach((n, bas) => {
+      for (const [px, py] of PIPS[n]) {
+        ctx.beginPath();
+        ctx.arc(x0 + 128 + px * 56, (bas ? 378 : 134) + py * 66, 19, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+  });
   dt.update();
+  dt.anisotropicFilteringLevel = 8;
   return dt;
 }
 
 function matDomino(nom, corps, encre) {
   const m = new BABYLON.StandardMaterial(nom, scene);
   m.diffuseTexture = texDomino('t_' + nom, corps, encre);
-  m.specularColor = new BABYLON.Color3(0.22, 0.2, 0.18);
-  m.specularPower = 48;
+  m.specularColor = new BABYLON.Color3(0.3, 0.28, 0.25);
+  m.specularPower = 70;
   return m;
 }
 
-/* la face des dominos (avant/arrière) prend la moitié gauche de l'atlas,
-   les tranches la moitié droite (matière unie) */
-const FACEUV_DOMINO = [];
-for (let i = 0; i < 6; i++) {
-  FACEUV_DOMINO.push(i < 2
-    ? new BABYLON.Vector4(0, 0, 0.5, 1)
-    : new BABYLON.Vector4(0.5, 0, 1, 1));
+/* Boîte aux arêtes arrondies. `uvFace(u, v)` place l'image des deux grandes
+   faces (u et v de 0 à 1), `uvCote` celle des tranches. */
+function boiteArrondie(nom, w, h, d, r, uvFace, uvCote) {
+  const pos = [], nor = [], uvs = [], ind = [];
+  const demi = [w / 2, h / 2, d / 2];
+  const coupes = a => {
+    const c = demi[a] - r;
+    return [-demi[a], -c - r * 0.38, -c, c, c + r * 0.38, demi[a]];
+  };
+  for (let a = 0; a < 3; a++) {
+    const u = (a + 1) % 3, v = (a + 2) % 3;
+    for (const sens of [-1, 1]) {
+      const base = pos.length / 3, U = coupes(u), W = coupes(v);
+      for (const cu of U) for (const cv of W) {
+        const p = [0, 0, 0];
+        p[a] = sens * demi[a]; p[u] = cu; p[v] = cv;
+        const int = p.map((x, i) => Math.max(-(demi[i] - r), Math.min(demi[i] - r, x)));
+        const n = p.map((x, i) => x - int[i]);
+        const l = Math.hypot(n[0], n[1], n[2]) || 1;
+        for (let i = 0; i < 3; i++) { nor.push(n[i] / l); pos.push(int[i] + n[i] / l * r); }
+        const q = a === 2 ? uvFace(0.5 - sens * p[0] / w, p[1] / h + 0.5)
+          : uvCote(p[a === 0 ? 2 : 0] / (a === 0 ? d : w) + 0.5, p[a === 1 ? 2 : 1] / (a === 1 ? d : h) + 0.5);
+        uvs.push(q[0], q[1]);
+      }
+      const n = W.length;
+      for (let i = 0; i < U.length - 1; i++) for (let j = 0; j < n - 1; j++) {
+        const A = base + i * n + j, B = A + 1, C = A + n, D = C + 1;
+        if (sens > 0) ind.push(A, B, C, B, D, C); else ind.push(A, C, B, B, C, D);
+      }
+    }
+  }
+  const m = new BABYLON.Mesh(nom, scene), vd = new BABYLON.VertexData();
+  vd.positions = pos; vd.normals = nor; vd.uvs = uvs; vd.indices = ind;
+  vd.applyToMesh(m);
+  return m;
 }
+const MODELES = VALEURS.map((_, k) => {
+  const m = boiteArrondie('modele' + k, DOM_W, DOM_H, DOM_T, 0.0032,
+    (u, v) => [(k + 0.02 + u * 0.96) / 8, v], (u, v) => [(7.2 + u * 0.6) / 8, 0.1 + v * 0.8]);
+  m.setEnabled(false);
+  return m;
+});
 
-/* palette : ivoire chaud (fixes), vert pâle (joueur),
-   vert Ludaro profond (départ), rouge (arrivée) */
-const matDomFixe = matDomino('domFixe', '#efe4cb', '#463726');
+/* palette : ivoire (déjà posés), menthe (joueur), vert (départ), rouge (arrivée) */
+const matDomFixe = matDomino('domFixe', '#f0e6cf', '#2b2f3a');
 const matDomJoueur = matDomino('domJoueur', '#7ed6a4', '#12643a');
-/* halo vert : on distingue tout de suite ses propres dominos des fixes */
-matDomJoueur.emissiveColor = BABYLON.Color3.FromHexString('#1c5c38');
+matDomJoueur.emissiveColor = BABYLON.Color3.FromHexString('#123d26');
 const matDomStarter = matDomino('domStarter', '#2f9e57', '#eaf6ee');
 const matDomCible = matDomino('domCible', '#d24438', '#f6e9e0');
+/* les faces à l'ombre gardent leur couleur */
+matDomFixe.emissiveColor = BABYLON.Color3.FromHexString('#2b2822');
+matDomCible.emissiveColor = BABYLON.Color3.FromHexString('#4a120d');
 
 const matFantomeOk = new BABYLON.StandardMaterial('fantomeOk', scene);
 matFantomeOk.diffuseColor = BABYLON.Color3.FromHexString('#4ade80');
-matFantomeOk.emissiveColor = BABYLON.Color3.FromHexString('#14532d');
-matFantomeOk.alpha = 0.5;
+matFantomeOk.emissiveColor = BABYLON.Color3.FromHexString('#1d7a43');
+matFantomeOk.alpha = 0.6;
 const matFantomeKo = new BABYLON.StandardMaterial('fantomeKo', scene);
 matFantomeKo.diffuseColor = BABYLON.Color3.FromHexString('#ff6b6b');
-matFantomeKo.emissiveColor = BABYLON.Color3.FromHexString('#5c1f1f');
-matFantomeKo.alpha = 0.5;
+matFantomeKo.emissiveColor = BABYLON.Color3.FromHexString('#8a2a2a');
+matFantomeKo.alpha = 0.6;
 
-/* table en noyer moyen chaud ; marches en noyer clair (même essence, à peine
-   plus claire que le plateau) avec vrai grain de bois pour lire le relief sans
-   couleur criarde */
+/* tapis bleu nuit dans un cadre de noyer, marches et rampes en chêne clair */
 const matPlateau = new BABYLON.StandardMaterial('plateau', scene);
 matPlateau.diffuseTexture = texBois('tPlateau', '#6e4c2c');
 matPlateau.specularColor = new BABYLON.Color3(0.12, 0.1, 0.08);
+const matTapis = new BABYLON.StandardMaterial('tapis', scene);
+{
+  const L = 1500, P = 900;   // un millimètre par point
+  const dt = new BABYLON.DynamicTexture('tTapis', { width: L, height: P }, scene, true);
+  const ctx = dt.getContext();
+  ctx.fillStyle = '#2c4a72';
+  ctx.fillRect(0, 0, L, P);
+  for (let i = 0; i < 26000; i++) {
+    ctx.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,.035)' : 'rgba(5,12,28,.07)';
+    ctx.fillRect(Math.random() * L, Math.random() * P, 2, 2);
+  }
+  ctx.strokeStyle = '#d9b35c';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(14, 14, L - 28, P - 28);
+  dt.update();
+  dt.anisotropicFilteringLevel = 8;
+  matTapis.diffuseTexture = dt;
+}
+matTapis.specularColor = BABYLON.Color3.Black();
 const matMarche = new BABYLON.StandardMaterial('marche', scene);
-matMarche.diffuseTexture = texBois('tMarche', '#7d5730');
+matMarche.diffuseTexture = texBois('tMarche', '#a87b47');
 matMarche.specularColor = new BABYLON.Color3(0.1, 0.08, 0.06);
 const matChene = new BABYLON.StandardMaterial('chene', scene);
-matChene.diffuseColor = BABYLON.Color3.FromHexString('#8a6134');
+matChene.diffuseTexture = texBois('tChene', '#c2955c');
 matChene.specularColor = new BABYLON.Color3(0.12, 0.1, 0.07);
 const matNoyer = new BABYLON.StandardMaterial('noyer', scene);
 matNoyer.diffuseColor = BABYLON.Color3.FromHexString('#54371f');
 matNoyer.specularColor = new BABYLON.Color3(0.1, 0.08, 0.06);
-const matSol = new BABYLON.StandardMaterial('sol', scene);
-matSol.diffuseTexture = texBois('tSol', '#3a2818');
-matSol.specularColor = BABYLON.Color3.Black();
+const matLaiton = new BABYLON.StandardMaterial('laiton', scene);
+matLaiton.diffuseColor = BABYLON.Color3.FromHexString('#c99a3c');
+matLaiton.specularColor = new BABYLON.Color3(0.95, 0.8, 0.5);
+matLaiton.specularPower = 60;
+matLaiton.emissiveColor = BABYLON.Color3.FromHexString('#2e2006');
+matLaiton.backFaceCulling = false;
 /* bille acier poli */
 const matBille = new BABYLON.StandardMaterial('bille', scene);
 matBille.diffuseColor = BABYLON.Color3.FromHexString('#b9c0c8');
 matBille.specularColor = new BABYLON.Color3(0.9, 0.9, 0.95);
 matBille.specularPower = 96;
+const uni = (nom, hex, brillant) => {
+  const m = new BABYLON.StandardMaterial(nom, scene);
+  m.diffuseColor = BABYLON.Color3.FromHexString(hex);
+  m.specularColor = brillant ? new BABYLON.Color3(0.5, 0.5, 0.5) : new BABYLON.Color3(0.05, 0.05, 0.05);
+  m.specularPower = 80;
+  return m;
+};
+const matFaience = uni('faience', '#f4efe4', true);
+const matCafe = uni('cafe', '#2a170d', true);
+const matPages = uni('pages', '#e9dfc8');
+const COUVERTURES = ['#a33b32', '#2f6f63', '#c58a2e'].map((c, i) => uni('couv' + i, c));
 
 /* ---------- Décor : table, sol ---------- */
 const decor = [];
@@ -235,6 +305,14 @@ cadre.position.set(0, TABLE_H - PLATEAU_EP - 0.015, TABLE_Z);
 cadre.material = matNoyer;
 decor.push(cadre);
 
+/* le tapis est une image posée sur le plateau, la physique reste celle du bois */
+const tapis = BABYLON.MeshBuilder.CreateGround('tapis', { width: TABLE_L - 0.03, height: TABLE_P - 0.03 }, scene);
+tapis.position.set(0, TABLE_H + 0.0008, TABLE_Z);
+tapis.material = matTapis;
+tapis.receiveShadows = true;
+tapis.isPickable = false;
+decor.push(tapis);
+
 for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
   const pied = BABYLON.MeshBuilder.CreateCylinder('pied',
     { height: TABLE_H - PLATEAU_EP, diameter: 0.05, tessellation: 14 }, scene);
@@ -243,20 +321,43 @@ for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
   decor.push(pied);
 }
 
-const sol = BABYLON.MeshBuilder.CreateBox('sol', { width: 9, height: 0.05, depth: 9 }, scene);
-sol.position.y = -0.025;
-sol.material = matSol;
-sol.receiveShadows = true;
+/* sol d'écran : un rond de lumière qui se fond dans la nuit */
+const sol = BABYLON.MeshBuilder.CreateDisc('sol', { radius: 4.5, tessellation: 48 }, scene);
+sol.rotation.x = Math.PI / 2;
+sol.position.set(0, 0, TABLE_Z);
+{
+  const dt = new BABYLON.DynamicTexture('tSol', 512, scene, true), ctx = dt.getContext();
+  const g = ctx.createRadialGradient(256, 256, 0, 256, 256, 256);
+  g.addColorStop(0, '#41597f'); g.addColorStop(0.45, '#25375a'); g.addColorStop(1, FOND.slice(0, 7));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 512); dt.update();
+  const m = new BABYLON.StandardMaterial('sol', scene);
+  m.disableLighting = true; m.emissiveTexture = dt; m.diffuseColor = m.specularColor = BABYLON.Color3.Black();
+  sol.material = m;
+}
+sol.isPickable = false;
 decor.push(sol);
+/* la nuit autour : même matière que le sol, donc même couleur à l'image */
+const ciel = BABYLON.MeshBuilder.CreateSphere('ciel', { diameter: 24, segments: 8, sideOrientation: BABYLON.Mesh.BACKSIDE }, scene);
+ciel.isPickable = false;
+ciel.material = new BABYLON.StandardMaterial('ciel', scene);
+ciel.material.disableLighting = true;
+ciel.material.emissiveColor = BABYLON.Color3.FromHexString(FOND.slice(0, 7));
+ciel.material.diffuseColor = ciel.material.specularColor = BABYLON.Color3.Black();
 
 /* ---------- Physique ---------- */
 let statiquesNiveau = [];
+let plateauAgg = null;   // les axes (bascule, cloche) y sont fixés
 async function initPhysique() {
   const hk = await HavokPhysics();
   const plugin = new BABYLON.HavokPlugin(true, hk);
   scene.enablePhysics(new BABYLON.Vector3(0, -9.81, 0), plugin);
   const pe = scene.getPhysicsEngine();
-  if (pe && pe.setSubTimeStep) pe.setSubTimeStep(1000 / 240);
+  pe.setSubTimeStep(1000 / 240);
+  /* le réveil des dominos suit la physique et non l'image : sur un téléphone
+     lent, la chaîne avancerait sinon plus vite qu'on ne les libère */
+  const pasPhysique = pe._step.bind(pe);
+  let n = 0;
+  pe._step = d => { if (n++ % 3 === 0) reveiller(); pasPhysique(d); };
   // Havok est prêt : c'est la plus longue attente sur Quest (compilation du
   // WASM), on la matérialise par un vrai palier sur la barre de chargement.
   if (window.LudaroLoader) LudaroLoader.jalon(76);
@@ -264,7 +365,7 @@ async function initPhysique() {
   /* statiques permanents : plateau (boîte fine) + sol invisible (boîte, pas
      de CreateGround : boîte dégénérée côté Havok) */
   plateau.computeWorldMatrix(true);
-  new BABYLON.PhysicsAggregate(plateau, BABYLON.PhysicsShapeType.BOX,
+  plateauAgg = new BABYLON.PhysicsAggregate(plateau, BABYLON.PhysicsShapeType.BOX,
     { mass: 0, friction: 0.55, restitution: 0.02 }, scene);
   const solPhys = BABYLON.MeshBuilder.CreateBox('solPhys', { width: 16, height: 0.1, depth: 16 }, scene);
   solPhys.position.y = -0.05;
@@ -322,11 +423,18 @@ function sonClac(progression) {
   g.connect(a.destination);
   src.start();
 }
+/* la cloche : quelques partiels inharmoniques qui s'éteignent */
+function sonCloche() {
+  [[1, 0.2, 2.6], [2.01, 0.11, 1.9], [2.76, 0.08, 1.3], [5.4, 0.04, 0.6]].forEach(([k, v, d]) => bip(880 * k, d, 'sine', v));
+}
+/* bois sourd : pont qui s'abat, bascule qui cogne */
+function sonBois(force) { bip(120, 0.16, 'triangle', 0.3 * force); bip(74, 0.22, 'sine', 0.35 * force); }
+function sonEtoile(i) { bip([784, 988, 1319][i], 0.3, 'triangle', 0.13); bip([1568, 1976, 2637][i], 0.2, 'sine', 0.05); }
 function sonPose() { bip(1250, 0.05, 'sine', 0.08); }
 function sonReprise() { bip(700, 0.06, 'sine', 0.07); }
 function sonLancer() { bip(330, 0.1, 'triangle', 0.1); bip(494, 0.12, 'triangle', 0.07, 0.05); }
 function sonVictoire() { [659, 830, 988, 1319].forEach((f, i) => bip(f, 0.22, 'triangle', 0.14, i * 0.11)); }
-function sonDefaite() { [392, 330, 262].forEach((f, i) => bip(f, 0.28, 'sawtooth', 0.07, i * 0.17)); }
+function sonDefaite() { [330, 262].forEach((f, i) => bip(f, 0.24, 'triangle', 0.1, i * 0.16)); }
 /* pose refusée en casque : le domino retourne à la réserve, on l'entend */
 function sonRefus() { bip(240, 0.08, 'triangle', 0.09); bip(180, 0.1, 'triangle', 0.07, 0.07); }
 
@@ -334,7 +442,9 @@ function sonRefus() { bip(240, 0.08, 'triangle', 0.09); bip(180, 0.1, 'triangle'
 const elNiveau = document.getElementById('nomNiveau');
 const elStock = document.getElementById('stock');
 const elChaine = document.getElementById('chaine');
-const elScore = document.getElementById('valScore');
+const elEtoiles = document.getElementById('valEtoiles');
+const elConseil = document.getElementById('conseil');
+const btnRefaire = document.getElementById('btnRefaire');
 const elMsg = document.getElementById('msg');
 const elMsgGrand = document.getElementById('msgGrand');
 const elMsgPetit = document.getElementById('msgPetit');
@@ -363,11 +473,14 @@ function majHUD() {
   elNiveau.textContent = (etat.niveau + 1) + '. ' + niv.nom;
   let s = '';
   for (let i = 0; i < niv.stock; i++) {
-    s += '<span' + (i < etat.stock ? '' : ' class="off"') + '>▮</span>';
+    /* les dominos à garder pour l'étoile sont les derniers, en menthe */
+    s += '<span class="' + (i < etat.stock ? '' : 'off ') + (i < niv.garde ? 'garde' : '') + '">▮</span>';
   }
   elStock.innerHTML = s;
   elChaine.textContent = etat.tombes + '/' + etat.dominos.length;
-  elScore.textContent = etat.score;
+  elEtoiles.textContent = totalEtoiles() + '/' + NIVEAUX.length * 3;
+  majObjectifs();
+  btnRefaire.style.display = (etat.phase === 'finiOk' && !etat.enXR) ? 'block' : 'none';
   btnLancer.style.display = (etat.phase === 'placement' && !etat.enXR) ? 'block' : 'none';
   elCtrl.style.display = (etat.phase === 'placement' && !etat.enXR) ? 'flex' : 'none';
   const aDesPoses = etat.dominos.some(d => d.type === 'joueur');
@@ -377,10 +490,28 @@ function majHUD() {
   majUIXR();
 }
 
+/* Les trois étoiles, rappelées en bas pendant la pose. Celles déjà gagnées
+   sont pleines. */
+function textesObjectifs(niv) {
+  return [(LANGUE==="en"?"Succeed":LANGUE==="es"?"Lograrlo":LANGUE==="eo"?"Sukcesi":'Réussir'), niv.garde > 1 ? (LANGUE==="en"?"Keep {0} dominoes":LANGUE==="es"?"Guardar {0} fichas":LANGUE==="eo"?"Konservi {0} domenojn":'Garder {0} dominos').replace('{0}', niv.garde) : (LANGUE==="en"?"Keep 1 domino":LANGUE==="es"?"Guardar 1 ficha":LANGUE==="eo"?"Konservi 1 domenon":'Garder 1 domino'), (LANGUE==="en"?"Knock everything down":LANGUE==="es"?"Tirarlo todo":LANGUE==="eo"?"Faligi ĉion":'Tout faire tomber')];
+}
+function majObjectifs() {
+  elConseil.textContent = '';
+  if (etat.phase !== 'placement' || etat.enXR) return;
+  const niv = NIVEAUX[etat.niveau], eu = chargerEtoiles()[niv.id] || [0, 0, 0];
+  textesObjectifs(niv).forEach((t, i) => {
+    const e = document.createElement('span');
+    e.className = 'but' + (eu[i] ? ' eu' : '');
+    e.textContent = (eu[i] ? '★ ' : '☆ ') + t;
+    elConseil.append(e);
+  });
+}
+
 /* ---------- Dominos ---------- */
+let tirage = 0;
 function creerDominoMesh(type) {
-  const m = BABYLON.MeshBuilder.CreateBox('dom',
-    { width: DOM_W, height: DOM_H, depth: DOM_T, faceUV: FACEUV_DOMINO }, scene);
+  const m = MODELES[tirage++ % MODELES.length].clone('dom');
+  m.setEnabled(true);
   m.material = type === 'cible' ? matDomCible
     : type === 'joueur' ? matDomJoueur
     : type === 'starter' ? matDomStarter
@@ -394,7 +525,7 @@ function hauteurSupport(lx, lz) {
   const niv = NIVEAUX[etat.niveau];
   let h = 0;
   for (const ma of niv.marches) {
-    if (lx >= ma.x0 && lx <= ma.x1 && Math.abs(lz) <= ma.zw / 2) h = Math.max(h, ma.h);
+    if (lx >= ma.x0 && lx <= ma.x1 && Math.abs(lz - (ma.z || 0)) <= ma.zw / 2) h = Math.max(h, ma.h);
   }
   return h;
 }
@@ -425,9 +556,9 @@ function infoPose(lx, lz, rot) {
    toute l'île de contacts, y compris ceux posés à 90 cm de là, donc le plus
    instable tombait alors que rien ne l'avait touché — le virage du niveau 2
    mourait ainsi sur son avant-dernier domino. 0,3 mm ne se voit pas. */
-function ajouterDomino(lx, lz, rot, type) {
+function ajouterDomino(lx, lz, rot, type, etage) {
   const mesh = creerDominoMesh(type);
-  const y = TABLE_H + infoPose(lx, lz, rot).h + DOM_H / 2 - CONFIG.ENFONCEMENT;
+  const y = TABLE_H + (etage === undefined ? infoPose(lx, lz, rot).h : etage) + DOM_H / 2 - CONFIG.ENFONCEMENT;
   mesh.position.set(lx, y, TABLE_Z + lz);
   mesh.rotationQuaternion = BABYLON.Quaternion.FromEulerAngles(0, rot, 0);
   const d = {
@@ -439,6 +570,7 @@ function ajouterDomino(lx, lz, rot, type) {
   };
   mesh.computeWorldMatrix(true);
   d.agg = creerAggDomino(mesh);
+  figer(d);
   etat.dominos.push(d);
   return d;
 }
@@ -474,7 +606,19 @@ function placementValide(lx, lz, rot) {
     const dz = d.mesh.position.z - (TABLE_Z + lz);
     if (dx * dx + dz * dz < CONFIG.DIST_MIN * CONFIG.DIST_MIN) return false;
   }
+  for (const o of niv.obstacles || []) if (toucheObstacle(o, lx, lz)) return false;
+  for (const p of niv.pieces || []) {
+    if (p.y < hauteurSupport(lx, lz) + DOM_H && Math.abs(lx - p.x) < p.w / 2 + 0.014 && Math.abs(lz - p.z) < p.d / 2 + 0.024) return false;
+  }
   return true;
+}
+
+/* objets posés sur la table : rectangle tourné ou rond, avec la place d'un domino */
+function toucheObstacle(o, lx, lz) {
+  const dx = lx - o.x, dz = lz - o.z;
+  if (o.r) return dx * dx + dz * dz < (o.r + 0.02) * (o.r + 0.02);
+  const c = Math.cos(o.rot || 0), s = Math.sin(o.rot || 0);
+  return Math.abs(dx * c - dz * s) < o.w / 2 + 0.018 && Math.abs(dx * s + dz * c) < o.d / 2 + 0.018;
 }
 
 /* ---------- Marches, pastilles d'aide, plateau de stock ---------- */
@@ -483,7 +627,7 @@ let indicesMeshes = [];
 let stockMeshes = [];
 
 function construireMarches(niv) {
-  for (const m of marcheMeshes) m.dispose();
+  for (const m of marcheMeshes) { supports.splice(supports.indexOf(m), 1); m.dispose(); }
   marcheMeshes = [];
   for (const a of statiquesNiveau) a.dispose();
   statiquesNiveau = [];
@@ -491,7 +635,8 @@ function construireMarches(niv) {
     const w = ma.x1 - ma.x0;
     const b = BABYLON.MeshBuilder.CreateBox('marche',
       { width: w, height: ma.h, depth: ma.zw }, scene);
-    b.position.set(ma.x0 + w / 2, TABLE_H + ma.h / 2, TABLE_Z);
+    b.position.set(ma.x0 + w / 2, TABLE_H + ma.h / 2, TABLE_Z + (ma.z || 0));
+    shadow.addShadowCaster(b);
     b.material = matMarche;
     b.receiveShadows = true;
     b.metadata = { support: true };
@@ -522,6 +667,152 @@ function construireRampes(niv) {
     statiquesNiveau.push(new BABYLON.PhysicsAggregate(b, BABYLON.PhysicsShapeType.BOX,
       { mass: 0, friction: 0.4, restitution: 0.05 }, scene));
     rampeMeshes.push(b);
+  }
+}
+
+/* ---------- Pont, poids, planches, bascule : des pièces de bois qui bougent ---------- */
+/* { x, y, z, w, h, d, m, genre } : y = dessous de la pièce au-dessus du tapis.
+   `pivot: { x, y }` la fait tourner autour d'un axe (bascule), `rz` l'incline. */
+function creerAggPiece(p) {
+  const def = p.def;
+  p.agg = new BABYLON.PhysicsAggregate(p.mesh, BABYLON.PhysicsShapeType.BOX,
+    { mass: def.m, friction: def.fr === undefined ? 0.5 : def.fr, restitution: 0.02, startAsleep: true }, scene);
+  if (def.pivot) {
+    const axe = new BABYLON.Vector3(0, 0, 1);
+    const monde = new BABYLON.Vector3(def.pivot.x, TABLE_H + def.pivot.y, TABLE_Z + def.z);
+    const local = BABYLON.Vector3.TransformCoordinates(monde, BABYLON.Matrix.Invert(p.mesh.computeWorldMatrix(true)));
+    p.lien = new BABYLON.HingeConstraint(monde.subtract(plateau.position), local, axe, axe, scene);
+    plateauAgg.body.addConstraint(p.agg.body, p.lien);
+    p.lien.isCollisionsEnabled = true;   // sinon la planche traverse la table
+  }
+}
+function viderPieces() {
+  for (const p of etat.pieces) { if (p.lien) p.lien.dispose(); p.agg.dispose(); p.mesh.dispose(); }
+  etat.pieces = [];
+}
+function construirePieces(niv) {
+  viderPieces();
+  for (const def of niv.pieces || []) {
+    const mesh = boiteArrondie('piece', def.w, def.h, def.d, Math.min(0.003, def.h / 3, def.w / 3), (u, v) => [u, v * 0.4], (u, v) => [u * 0.9, v * 0.4]);
+    mesh.material = def.genre === 'poids' ? matLaiton : matChene;
+    mesh.receiveShadows = true;
+    mesh.isPickable = false;
+    shadow.addShadowCaster(mesh);
+    mesh.position.set(def.x, TABLE_H + def.y + def.h / 2, TABLE_Z + def.z);
+    mesh.rotationQuaternion = BABYLON.Quaternion.FromEulerAngles(0, 0, def.rz || 0);
+    mesh.computeWorldMatrix(true);
+    if (def.charniere) {
+      const t = BABYLON.MeshBuilder.CreateCylinder('charniere', { height: def.d + 0.012, diameter: 0.012, tessellation: 16 }, scene);
+      t.rotation.x = Math.PI / 2; t.position.set(def.pivot.x - def.x, -def.h / 2 + (def.rz ? -0.004 : 0.003), 0); t.parent = mesh;
+      t.material = matLaiton; t.isPickable = false;
+    }
+    const p = { mesh, def, init: mesh.position.clone(), q0: mesh.rotationQuaternion.clone(), vy: 0 };
+    creerAggPiece(p);
+    etat.pieces.push(p);
+  }
+}
+function remettrePieces() {
+  for (const p of etat.pieces) {
+    if (p.lien) { p.lien.dispose(); p.lien = null; }
+    p.agg.dispose();
+    p.mesh.position.copyFrom(p.init);
+    p.mesh.rotationQuaternion = p.q0.clone();
+    p.mesh.computeWorldMatrix(true);
+    creerAggPiece(p);
+  }
+}
+
+/* ---------- Cloche : une arrivée qui sonne ---------- */
+/* Elle pend à une potence, et tourne autour de son attache. Elle sonne dès
+   qu'elle s'écarte de la verticale. */
+const CLOCHE_H = 0.062, CLOCHE_R = 0.034;
+function creerAggCloche(c) {
+  c.agg = new BABYLON.PhysicsAggregate(c.corps, BABYLON.PhysicsShapeType.CYLINDER,
+    { mass: 0.05, friction: 0.2, restitution: 0.1, startAsleep: true }, scene);
+  c.agg.body.setAngularDamping(0.9);
+  const axe = new BABYLON.Vector3(Math.cos(c.def.rot), 0, -Math.sin(c.def.rot));
+  c.lien = new BABYLON.HingeConstraint(c.attache.subtract(plateau.position), new BABYLON.Vector3(0, c.attache.y - c.init.y, 0), axe, axe, scene);
+  plateauAgg.body.addConstraint(c.agg.body, c.lien);
+}
+function construireCloches(niv) {
+  for (const c of etat.cloches) { c.lien.dispose(); c.agg.dispose(); c.racine.dispose(); c.corps.dispose(); }
+  etat.cloches = [];
+  for (const def of niv.cloches || []) {
+    const sol0 = TABLE_H + hauteurSupport(def.x, def.z), racine = new BABYLON.TransformNode('cloche', scene);
+    racine.position.set(def.x, sol0, TABLE_Z + def.z);
+    racine.rotation.y = def.rot;
+    /* la potence : deux montants de chaque côté du chemin et une traverse */
+    const haut = 0.165;
+    for (const cote of [-1, 1]) {
+      const m = BABYLON.MeshBuilder.CreateCylinder('montant', { height: haut, diameter: 0.011, tessellation: 14 }, scene);
+      m.parent = racine; m.position.set(cote * 0.062, haut / 2, 0); m.material = matNoyer; shadow.addShadowCaster(m);
+      const pied = BABYLON.MeshBuilder.CreateCylinder('pied', { height: 0.008, diameter: 0.034, tessellation: 20 }, scene);
+      pied.parent = racine; pied.position.set(cote * 0.062, 0.004, 0); pied.material = matNoyer;
+    }
+    const t = BABYLON.MeshBuilder.CreateCylinder('traverse', { height: 0.15, diameter: 0.011, tessellation: 14 }, scene);
+    t.parent = racine; t.rotation.z = Math.PI / 2; t.position.y = haut; t.material = matNoyer; shadow.addShadowCaster(t);
+    for (const m of racine.getChildMeshes()) m.isPickable = false;
+    const corps = BABYLON.MeshBuilder.CreateCylinder('corpsCloche', { height: CLOCHE_H, diameter: CLOCHE_R * 2, tessellation: 20 }, scene);
+    corps.isVisible = false; corps.isPickable = false;
+    corps.position.set(def.x, sol0 + 0.045 + CLOCHE_H / 2, TABLE_Z + def.z);
+    corps.rotationQuaternion = BABYLON.Quaternion.Identity();
+    corps.computeWorldMatrix(true);
+    const R = CLOCHE_R, H = CLOCHE_H, v = (x, y) => new BABYLON.Vector3(x, y, 0);
+    const peau = BABYLON.MeshBuilder.CreateLathe('peau', { tessellation: 32, sideOrientation: BABYLON.Mesh.DOUBLESIDE, shape: [
+      v(0, H * 0.5), v(R * 0.3, H * 0.49), v(R * 0.5, H * 0.4), v(R * 0.58, H * 0.2), v(R * 0.64, -H * 0.08), v(R * 0.78, -H * 0.32), v(R * 1.02, -H * 0.5), v(R * 0.9, -H * 0.48), v(R * 0.66, -H * 0.3)] }, scene);
+    const battant = BABYLON.MeshBuilder.CreateSphere('battant', { diameter: 0.013 }, scene), tige = BABYLON.MeshBuilder.CreateCylinder('tige', { height: 0.06, diameter: 0.003 }, scene);
+    battant.position.y = -H * 0.52; tige.position.y = haut - 0.045 - H / 2 - 0.03;
+    for (const m of [peau, battant, tige]) { m.parent = corps; m.material = matLaiton; m.isPickable = false; shadow.addShadowCaster(m); }
+    const c = { def, racine, corps, init: corps.position.clone(), attache: new BABYLON.Vector3(def.x, sol0 + haut, TABLE_Z + def.z), tombe: false, mesh: corps };
+    creerAggCloche(c);
+    etat.cloches.push(c);
+  }
+}
+function remettreCloches() {
+  for (const c of etat.cloches) {
+    c.lien.dispose(); c.agg.dispose();
+    c.corps.position.copyFrom(c.init); c.corps.rotationQuaternion = BABYLON.Quaternion.Identity(); c.corps.computeWorldMatrix(true);
+    c.tombe = false;
+    creerAggCloche(c);
+  }
+}
+
+/* ---------- Objets à contourner : tasse, livres ---------- */
+let obstacleMeshes = [];
+function construireObstacles(niv) {
+  for (const m of obstacleMeshes) m.dispose();
+  obstacleMeshes = [];
+  const suivre = (m, mat) => { m.material = mat; m.isPickable = false; m.receiveShadows = true; shadow.addShadowCaster(m); obstacleMeshes.push(m); return m; };
+  for (const o of niv.obstacles || []) {
+    const X = o.x, Z = TABLE_Z + o.z;
+    if (o.t === 'tasse') {
+      const v = (x, y) => new BABYLON.Vector3(x, y, 0);
+      const tourner = (nom, shape, mat) => { const m = suivre(BABYLON.MeshBuilder.CreateLathe(nom, { shape, tessellation: 40, sideOrientation: BABYLON.Mesh.DOUBLESIDE }, scene), mat); m.position.set(X, TABLE_H, Z); return m; };
+      tourner('soucoupe', [v(0, 0.004), v(0.03, 0.003), v(0.045, 0.006), v(0.068, 0.014), v(0.07, 0.012), v(0.046, 0.001), v(0, 0.001)], matFaience);
+      tourner('tasse', [v(0, 0.012), v(0.02, 0.012), v(0.034, 0.026), v(0.041, 0.05), v(0.043, 0.072), v(0.0405, 0.072), v(0.038, 0.05), v(0.03, 0.028), v(0, 0.02)], matFaience);
+      const cafe = suivre(BABYLON.MeshBuilder.CreateDisc('cafe', { radius: 0.0395, tessellation: 32 }, scene), matCafe);
+      cafe.rotation.x = Math.PI / 2; cafe.position.set(X, TABLE_H + 0.062, Z);
+      const anse = suivre(BABYLON.MeshBuilder.CreateTorus('anse', { diameter: 0.036, thickness: 0.008, tessellation: 28 }, scene), matFaience);
+      const a = o.rot || 0; anse.rotation.set(Math.PI / 2, a, 0, 0); anse.position.set(X + Math.cos(a) * 0.052, TABLE_H + 0.046, Z - Math.sin(a) * 0.052);
+    } else {
+      /* une pile de livres, un peu de travers comme dans la vraie vie */
+      let y = 0;
+      for (let i = 0; i < (o.n || 2); i++) {
+        const e = 0.026 + (i % 2) * 0.008, k = 1 - i * 0.08, tour = (o.rot || 0) + (i % 2 ? 0.09 : 0);
+        const noeud = new BABYLON.TransformNode('livre', scene); noeud.position.set(X, TABLE_H + y, Z); noeud.rotation.y = tour; obstacleMeshes.push(noeud);
+        const boite = (w, h, d, px, py, mat) => { const m = suivre(BABYLON.MeshBuilder.CreateBox('livre', { width: w, height: h, depth: d }, scene), mat); m.parent = noeud; m.position.set(px, py, 0); };
+        const w = o.w * k, d = o.d * k, couv = COUVERTURES[(i + (o.c || 0)) % 3];
+        boite(w, 0.003, d, 0, 0.0015, couv); boite(w, 0.003, d, 0, e - 0.0015, couv); boite(0.004, e, d, -w / 2 + 0.002, e / 2, couv);
+        boite(w - 0.01, e - 0.006, d - 0.008, -0.001, e / 2, matPages);
+        y += e;
+      }
+    }
+    /* la physique : une simple boîte ou un cylindre invisible */
+    const b = o.r ? BABYLON.MeshBuilder.CreateCylinder('butee', { diameter: o.r * 2, height: 0.07 }, scene)
+      : BABYLON.MeshBuilder.CreateBox('butee', { width: o.w, height: 0.07, depth: o.d }, scene);
+    b.position.set(X, TABLE_H + 0.035, Z); b.rotation.y = o.rot || 0; b.isVisible = false; b.isPickable = false; b.computeWorldMatrix(true);
+    statiquesNiveau.push(new BABYLON.PhysicsAggregate(b, o.r ? BABYLON.PhysicsShapeType.CYLINDER : BABYLON.PhysicsShapeType.BOX, { mass: 0, friction: 0.5 }, scene));
+    obstacleMeshes.push(b);
   }
 }
 
@@ -574,26 +865,36 @@ function montrerIndices(v) {
   for (const m of indicesMeshes) m.setEnabled(v);
 }
 
-/* ligne-guide pointillée : montre le trajet à combler du vert au rouge, en
-   suivant la hauteur des marches. Sert de repère pour savoir où poser.
-   Une fourche en a deux (guide + guide2). */
+/* chemin conseillé : des points de laiton du vert au rouge, à la hauteur des
+   marches. Une fourche en a deux (guide + guide2). Les derniers mondes n'en
+   ont pas : le chemin est à inventer. */
 let guideMeshes = [];
+const pointGuide = BABYLON.MeshBuilder.CreateDisc('pointGuide', { radius: 0.0038, tessellation: 12 }, scene);
+pointGuide.rotation.x = Math.PI / 2;
+pointGuide.bakeCurrentTransformIntoVertices();
+pointGuide.material = new BABYLON.StandardMaterial('pointGuide', scene);
+pointGuide.material.emissiveColor = BABYLON.Color3.FromHexString('#d9b35c');
+pointGuide.material.disableLighting = true;
+pointGuide.isPickable = false;
+pointGuide.setEnabled(false);
 function construireGuide(niv) {
   for (const g of guideMeshes) g.dispose();
   guideMeshes = [];
   for (const trace of [niv.guide, niv.guide2]) {
-    if (!trace || trace.length < 2) continue;
-    const pts = trace.map(p =>
-      new BABYLON.Vector3(p[0], TABLE_H + hauteurSupport(p[0], p[1]) + 0.004, TABLE_Z + p[1]));
-    /* nombre de tirets proportionnel à la longueur : même rythme partout */
-    let long = 0;
-    for (let i = 1; i < pts.length; i++) long += BABYLON.Vector3.Distance(pts[i - 1], pts[i]);
-    const g = BABYLON.MeshBuilder.CreateDashedLines('guide',
-      { points: pts, dashSize: 5, gapSize: 5, dashNb: Math.max(20, Math.round(long * 110)) }, scene);
-    g.color = BABYLON.Color3.FromHexString('#4ade80');
-    g.alpha = 0.55;
-    g.isPickable = false;
-    guideMeshes.push(g);
+    if (!trace) continue;
+    const PAS = 0.0275;
+    let reste = 0;
+    for (let i = 1; i < trace.length; i++) {
+      const [ax, az] = trace[i - 1], [bx, bz] = trace[i], l = Math.hypot(bx - ax, bz - az);
+      let t = reste;
+      for (; t < l; t += PAS) {
+        const x = ax + (bx - ax) * t / l, z = az + (bz - az) * t / l, g = pointGuide.createInstance('guide');
+        g.position.set(x, TABLE_H + hauteurSupport(x, z) + 0.0025, TABLE_Z + z);
+        g.isPickable = false;
+        guideMeshes.push(g);
+      }
+      reste = t - l;
+    }
   }
 }
 function montrerGuide(v) {
@@ -606,7 +907,7 @@ function construireStock(niv) {
   stockMeshes = [];
   for (let i = 0; i < niv.stock; i++) {
     const m = creerDominoMesh('joueur');
-    m.position.set(TABLE_L / 2 - 0.08, TABLE_H + DOM_H / 2, TABLE_Z - 0.3 + i * 0.055);
+    m.position.set(TABLE_L / 2 - 0.035 - 0.05 * Math.floor(i / 12), TABLE_H + DOM_H / 2, TABLE_Z - 0.36 + (i % 12) * 0.05);
     m.rotationQuaternion = BABYLON.Quaternion.FromEulerAngles(0, 0, 0);
     m.metadata.stockIndex = i;
     stockMeshes.push(m);
@@ -630,6 +931,7 @@ function viderDominos() {
 }
 
 function construireNiveau(i) {
+  hesitant = null;
   etat.niveau = i;
   const niv = NIVEAUX[i];
   viderDominos();
@@ -637,22 +939,29 @@ function construireNiveau(i) {
   construireRampes(niv);
   construireBilles(niv);
   etat.stock = niv.stock;
+  construirePieces(niv);
+  construireCloches(niv);
+  construireObstacles(niv);
   etat.tombes = 0;
   etat.phase = 'placement';
-  for (const p of niv.fixes) ajouterDomino(p.x, p.z, p.rot, 'fixe');
+  tirage = 0;
+  for (const p of niv.fixes) ajouterDomino(p.x, p.z, p.rot, 'fixe', p.h);
   starterD = ajouterDomino(niv.starter.x, niv.starter.z, niv.starter.rot, 'starter');
-  ciblesD = (niv.cibles || [niv.cible]).map(c => ajouterDomino(c.x, c.z, c.rot, 'cible'));
+  ciblesD = (niv.cibles || (niv.cible ? [niv.cible] : [])).map(c => ajouterDomino(c.x, c.z, c.rot, 'cible', c.h)).concat(etat.cloches);
+  rotManuelle = 0;
   construireIndices(niv);
   construireGuide(niv);
   construireStock(niv);
   btnAction.style.display = 'none';
-  message(niv.nom, niv.aide || (LANGUE==="en"?"Link the green start domino to the red one with your dominoes":LANGUE==="es"?"Une el dominó verde de salida con el rojo usando tus fichas":LANGUE==="eo"?"Ligu la verdan startan domenon al la ruĝa per viaj domenoj":'Relie le domino vert de départ au domino rouge avec tes dominos'), 4200);
+  message(niv.nom, niv.aide, 5200);
+  for (const o of corpsDuNiveau()) figer(o);
   cadrerVue(true);
   majHUD();
 }
 
 /* remet tous les dominos debout (placements du joueur conservés) */
 function reinitialiserChaine() {
+  hesitant = null;
   for (const d of etat.dominos) {
     if (d.agg) d.agg.dispose();
     d.mesh.position.copyFrom(d.init.pos);
@@ -661,6 +970,8 @@ function reinitialiserChaine() {
     d.agg = creerAggDomino(d.mesh);
     d.tombe = false;
   }
+  remettrePieces();
+  remettreCloches();
   for (const b of etat.billes) {
     if (b.agg) b.agg.dispose();
     b.mesh.position.copyFrom(b.init);
@@ -668,6 +979,7 @@ function reinitialiserChaine() {
     b.mesh.computeWorldMatrix(true);
     b.agg = creerAggBille(b.mesh);
   }
+  for (const o of corpsDuNiveau()) figer(o);
   etat.tombes = 0;
   etat.phase = 'placement';
   montrerIndices(true);
@@ -675,6 +987,56 @@ function reinitialiserChaine() {
   btnAction.style.display = 'none';
   cacherMessage();
   majHUD();
+}
+
+/* ---------- Ce qui n'a pas encore été touché ne bouge pas ---------- */
+/* Un domino posé de travers vibre sur sa base dès qu'il est réveillé, et finit
+   par tomber tout seul à l'autre bout de la table. Tout reste donc figé, et
+   n'est rendu à la physique que quand quelque chose qui bouge s'approche à
+   moins de 13 cm : bien avant le choc, et beaucoup moins de calcul au casque. */
+const REVEIL = 0.13;
+const figer = o => { o.fige = true; o.seul = 0; o.agg.body.setMotionType(BABYLON.PhysicsMotionType.STATIC); };
+/* redressement d'un objet, 1 = debout. Lu sur le quaternion : juste même entre
+   deux images, pendant les petits pas de la physique */
+const hautDe = o => { const q = o.mesh.rotationQuaternion; return 1 - 2 * (q.x * q.x + q.z * q.z); };
+const liberer = o => { o.fige = false; o.agg.body.setMotionType(BABYLON.PhysicsMotionType.DYNAMIC); };
+const corpsDuNiveau = () => [...etat.dominos, ...etat.pieces, ...etat.billes, ...etat.cloches];
+const vAxe = new BABYLON.Vector3(), vEcart = new BABYLON.Vector3(), vBout = new BABYLON.Vector3();
+/* point de l'objet le plus proche de p, le long de son grand axe */
+function prochePoint(o, p, sortie) {
+  const c = o.mesh.position, d = o.def && o.def.w ? o.def : null;
+  const demi = d ? Math.max(d.w, d.h) / 2 : o.type ? DOM_H / 2 : 0;
+  if (!demi) return sortie.copyFrom(c);
+  (d && d.w > d.h ? BABYLON.Axis.X : BABYLON.Axis.Y).rotateByQuaternionToRef(o.mesh.rotationQuaternion, vAxe);
+  p.subtractToRef(c, vEcart);
+  const t = Math.max(-demi, Math.min(demi, BABYLON.Vector3.Dot(vEcart, vAxe)));
+  return sortie.set(c.x + vAxe.x * t, c.y + vAxe.y * t, c.z + vAxe.z * t);
+}
+function reveiller() {
+  if (etat.phase !== 'chaine' && etat.phase !== 'arrivee') return;
+  const tous = corpsDuNiveau();
+  /* un domino encore bien droit ne compte pas comme un mouvement, et on le
+     refige si plus rien ne bouge autour de lui : la chaîne l'a manqué */
+  const droit = d => d.type && hautDe(d) > 0.9995;
+  const calmes = tous.filter(o => o.fige || droit(o));
+  const proches = new Set();
+  for (const o of tous) {
+    if (o.fige || droit(o)) continue;
+    o.agg.body.getLinearVelocityToRef(vEcart);
+    if (vEcart.length() < 0.03) continue;
+    for (const f of calmes) {
+      if (proches.has(f)) continue;
+      prochePoint(o, f.mesh.position, vBout);
+      prochePoint(f, vBout, vTmp);
+      prochePoint(o, vTmp, vBout);
+      if (BABYLON.Vector3.DistanceSquared(vBout, vTmp) < REVEIL * REVEIL) { proches.add(f); if (f.fige) liberer(f); }
+    }
+  }
+  for (const f of calmes) {
+    if (f.fige || f === starterD) continue;
+    f.seul = proches.has(f) ? 0 : (f.seul || 0) + 1;
+    if (f.seul > 30) figer(f);   // environ 0,4 s sans rien autour
+  }
 }
 
 /* ---------- Lancement et suivi de la chaîne ---------- */
@@ -687,6 +1049,7 @@ function lancer() {
   fantome.setEnabled(false);
   cacherMessage();
   sonLancer();
+  for (const o of corpsDuNiveau()) if (BABYLON.Vector3.Distance(o.mesh.position, starterD.mesh.position) < REVEIL) liberer(o);
   dernierTombe = starterD;
   const dir = new BABYLON.Vector3(Math.sin(starterD.init.rot), 0, Math.cos(starterD.init.rot));
   const pointe = starterD.mesh.absolutePosition.add(new BABYLON.Vector3(0, DOM_H * 0.42, 0));
@@ -695,13 +1058,19 @@ function lancer() {
 }
 
 const vTmp = new BABYLON.Vector3();
+let depuisArrivee = 0;
 function suivreChaine(dt) {
-  if (etat.phase !== 'chaine') return;
+  if (etat.phase !== 'chaine' && etat.phase !== 'arrivee') return;
   let vitesseMax = 0;
   let nouveaux = 0;
+  const mesurer = b => {
+    b.getLinearVelocityToRef(vTmp);
+    const v = vTmp.length();
+    if (v > vitesseMax) vitesseMax = v;
+    return vTmp.y;
+  };
   /* on compte TOUT le tour avant de conclure : les dominos du joueur sont
-     rangés après le rouge dans etat.dominos, conclure dès le rouge les
-     oubliait (chaîne affichée 23/30 et points de chute perdus) */
+     rangés après le rouge dans etat.dominos */
   for (const d of etat.dominos) {
     if (!d.tombe && d.mesh.getDirection(BABYLON.Axis.Y).y < CONFIG.SEUIL_CHUTE) {
       d.tombe = true;
@@ -710,28 +1079,35 @@ function suivreChaine(dt) {
       sonClac(etat.tombes / etat.dominos.length);
       dernierTombe = d;
     }
-    if (d.agg && d.agg.body) {
-      d.agg.body.getLinearVelocityToRef(vTmp);
-      const v = vTmp.length();
-      if (v > vitesseMax) vitesseMax = v;
-    }
+    mesurer(d.agg.body);
   }
-  if (ciblesD.length && ciblesD.every(c => c.tombe)) { victoire(); return; }
-  if (nouveaux) majHUD();
-  /* une bille qui roule maintient la chaîne « vivante » */
+  /* une bille qui roule, un pont qui tombe : la chaîne est encore vivante */
   for (const b of etat.billes) {
-    if (b.agg && b.agg.body) {
-      b.agg.body.getLinearVelocityToRef(vTmp);
-      const v = vTmp.length();
-      if (v > vitesseMax) vitesseMax = v;
-    }
+    if (b.mesh.position.y < TABLE_H - 0.1) continue;   // tombée de la table : elle ne compte plus
+    mesurer(b.agg.body);
+    if (vTmp.length() > 0.12) dernierTombe = b;
   }
-  if (vitesseMax < 0.02) {
-    etat.calmeDepuis += dt;
-    if (etat.calmeDepuis > CONFIG.CALME_S) defaite();
-  } else {
-    etat.calmeDepuis = 0;
+  for (const p of etat.pieces) {
+    const vy = mesurer(p.agg.body);
+    if (p.vy < -0.25 && vy > p.vy * 0.4) sonBois(Math.min(1, -p.vy));   // elle vient de cogner
+    p.vy = vy;
   }
+  for (const c of etat.cloches) {
+    if (!c.tombe && c.corps.getDirection(BABYLON.Axis.Y).y < 0.9985) { c.tombe = true; dernierTombe = c; sonCloche(); }
+  }
+  if (nouveaux) majHUD();
+  if (etat.phase === 'chaine' && ciblesD.every(c => c.tombe)) {
+    etat.phase = 'arrivee';
+    depuisArrivee = 0;
+    sonVictoire();
+    feterArrivee();
+  }
+  etat.calmeDepuis = vitesseMax < 0.02 ? etat.calmeDepuis + dt : 0;
+  if (etat.phase === 'arrivee') {
+    /* on laisse finir ce qui tombe encore avant de compter les étoiles */
+    depuisArrivee += dt;
+    if (depuisArrivee > 0.7 && (etat.calmeDepuis > 0.3 || depuisArrivee > 4)) victoire();
+  } else if (etat.calmeDepuis > CONFIG.CALME_S) defaite();
 }
 
 /* ---------- Caméra d'écran : cadrage et suivi de la chaîne ---------- */
@@ -746,16 +1122,21 @@ const viseeCam = CENTRE_TABLE.clone();
 const mouvementReduit = window.matchMedia &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* En portrait (téléphone), la table de 1,5 m ne tenait pas en largeur à
-   1,7 m : on recule juste ce qu'il faut pour la voir d'un bord à l'autre. */
-function rayonIdeal() {
-  const asp = engine.getAspectRatio(camera) || 1;
-  return Math.max(1.7, 0.82 / (Math.tan(camera.fov / 2) * asp));
-}
+/* En portrait (téléphone), on se place au bout de la table : le départ est en
+   bas, l'arrivée en haut, et le parcours remplit l'écran au lieu d'y tenir
+   dans une bande. */
+let portrait = null;
 function ajusterCadrage() {
-  const r = rayonIdeal();
+  const asp = engine.getAspectRatio(camera) || 1, p = asp < 0.8;
+  const t = Math.tan(camera.fov / 2);
+  const r = p ? Math.max(1.75, 0.56 / (t * asp) + 0.35) : Math.max(1.5, 0.8 / (t * asp));
   camera.upperRadiusLimit = Math.max(3.2, r + 0.6);
-  if (camera.radius < r) camera.radius = r;
+  if (p !== portrait) {
+    portrait = p;
+    camera.alpha = p ? -Math.PI + 0.001 : -Math.PI / 2;
+    camera.beta = p ? 0.62 : 0.86;
+    camera.radius = r;
+  } else if (camera.radius < r) camera.radius = r;
 }
 function cadrerVue(immediat) {
   dernierTombe = null;
@@ -767,7 +1148,8 @@ function suivreCamera(dt) {
   if (etat.enXR) return;
   if (etat.phase === 'chaine' && dernierTombe && !mouvementReduit) {
     const p = dernierTombe.mesh.position;
-    viseeCam.set(p.x * 0.55, TABLE_H, TABLE_Z + (p.z - TABLE_Z) * 0.55);
+    const k = portrait ? 0.25 : 0.5;
+    viseeCam.set(p.x * k, TABLE_H, TABLE_Z + (p.z - TABLE_Z) * k);
   } else if (etat.phase === 'placement') {
     viseeCam.copyFrom(CENTRE_TABLE);
   }
@@ -819,96 +1201,107 @@ function feterArrivee() {
   });
 }
 
-/* ---------- Records par niveau (menu de sélection) ---------- */
-/* Records rangés par identifiant de niveau (NIVEAUX[i].id) et non par rang :
-   l'ordre des niveaux peut changer sans attribuer un record au mauvais
-   niveau. Les anciens records, rangés par rang (0 à 4), sont repris une fois. */
+/* ---------- Étoiles par niveau ---------- */
+/* Rangées par identifiant de niveau : { ligne: [1, 0, 1], ... }. Chaque étoile
+   gagnée reste acquise, même si on ne les a pas toutes du même coup. Les
+   anciens records en points valent la première étoile. */
 const ANCIENS_RANGS = ['ligne', 'virage', 'etage', 'bille', 'falaise'];
-function chargerScores() {
-  let s = {};
-  try { s = JSON.parse(localStorage.getItem(CONFIG.SCORES_KEY)) || {}; }
-  catch (e) { return {}; }
-  if (typeof s !== 'object' || Array.isArray(s)) return {};
-  let migre = false;
-  for (let i = 0; i < ANCIENS_RANGS.length; i++) {
-    if (s[i] != null) {
-      const id = ANCIENS_RANGS[i];
-      if (s[id] == null || s[i] > s[id]) s[id] = s[i];
-      delete s[i];
-      migre = true;
-    }
-  }
-  if (migre) {
-    try { localStorage.setItem(CONFIG.SCORES_KEY, JSON.stringify(s)); } catch (e) {}
-  }
-  return s;
-}
-/* On garde le meilleur gain obtenu sur le niveau, pas le score cumulé :
-   c'est la seule valeur comparable d'une partie à l'autre.
-   Renvoie vrai si c'est un nouveau record (et non le premier passage). */
-function sauverScore(id, points) {
+let etoiles = null;
+function chargerEtoiles() {
+  if (etoiles) return etoiles;
+  etoiles = {};
   try {
-    const s = chargerScores();
-    const ancien = s[id];
-    if (ancien == null || points > ancien) {
-      s[id] = points;
-      localStorage.setItem(CONFIG.SCORES_KEY, JSON.stringify(s));
-      return ancien != null;
-    }
-  } catch (e) {}
-  return false;
+    const s = JSON.parse(localStorage.getItem(CONFIG.ETOILES_KEY));
+    if (s) return etoiles = s;
+    const vieux = JSON.parse(localStorage.getItem(CONFIG.SCORES_KEY)) || {};
+    for (const k of Object.keys(vieux)) etoiles[ANCIENS_RANGS[k] || k] = [1, 0, 0];
+  } catch (e) { /* stockage refusé : la partie se joue quand même */ }
+  return etoiles;
 }
+function garderEtoiles(id, gain) {
+  const e = chargerEtoiles(), avant = e[id] || [0, 0, 0];
+  e[id] = avant.map((v, i) => (v || gain[i] ? 1 : 0));
+  try { localStorage.setItem(CONFIG.ETOILES_KEY, JSON.stringify(e)); } catch (err) { /* rien */ }
+}
+const nbEtoiles = id => (chargerEtoiles()[id] || []).reduce((a, b) => a + b, 0);
+const totalEtoiles = () => NIVEAUX.reduce((a, n) => a + nbEtoiles(n.id), 0);
+const dessinEtoiles = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 
 function victoire() {
   etat.phase = 'finiOk';
-  /* dans un virage, des dominos penchent encore (appuyés sur le voisin)
-     quand le rouge tombe : ils ont été touchés, on les compte */
+  /* dans un virage, des dominos penchent encore (appuyés sur le voisin) :
+     ils ont été touchés, on les compte */
   for (const d of etat.dominos) {
     if (!d.tombe && d.mesh.getDirection(BABYLON.Axis.Y).y < 0.95) {
       d.tombe = true;
       etat.tombes++;
     }
   }
-  const bonus = 30 * etat.stock;
-  const gain = 100 + 5 * etat.tombes + bonus;
-  etat.score += gain;
-  const record = sauverScore(NIVEAUX[etat.niveau].id, gain);
-  sonVictoire();
-  feterArrivee();
-  const dernier = etat.niveau >= NIVEAUX.length - 1;
-  message(record ? (LANGUE==="en"?"New record!":LANGUE==="es"?"¡Nuevo récord!":LANGUE==="eo"?"Nova rekordo!":'Nouveau record !') : (LANGUE==="en"?"Chain complete!":LANGUE==="es"?"¡Cadena completa!":LANGUE==="eo"?"Ĉeno kompleta!":'Chaîne complète !'),
-    '+' + gain + (LANGUE==="en"?" pts":LANGUE==="es"?" pts":LANGUE==="eo"?" poentoj":' pts') + (bonus ? (LANGUE==="en"?" (incl. ":LANGUE==="es"?" (incl. ":LANGUE==="eo"?" (inkluzive de ":' (dont ') + bonus + (LANGUE==="en"?" in stock)":LANGUE==="es"?" en reserva)":LANGUE==="eo"?" en rezervo)":' de stock)') : ''), 0);
-  btnAction.textContent = (LANGUE==="en"?"Next level":LANGUE==="es"?"Siguiente nivel":LANGUE==="eo"?"Sekva nivelo":'Niveau suivant');
-  btnAction.style.display = dernier ? 'none' : 'block';
-  if (dernier) {
-    etat.phase = 'termine';
-    if (!etat.enXR) ecran.info({ titre: (LANGUE==="en"?"Everything is down!":LANGUE==="es"?"¡Todo al suelo!":LANGUE==="eo"?"Ĉio falis!":'Tout est tombé !'), texte: (LANGUE==="en"?"Final score: ":LANGUE==="es"?"Puntuación final: ":LANGUE==="eo"?"Fina poentaro: ":'Score final : ') + etat.score, boutons: [
-      { t: (LANGUE==="en"?"Play again":LANGUE==="es"?"Jugar otra vez":LANGUE==="eo"?"Reludi":'Rejouer'), f: () => { ecran.fermer(); actionCourante(); } },
-      { t: (LANGUE==="en"?"Choose a level":LANGUE==="es"?"Elegir un nivel":LANGUE==="eo"?"Elekti nivelon":'Choisir un niveau'), f: () => ecran.aller('niveaux') },
-      { t: (LANGUE==="en"?"Back to home":LANGUE==="es"?"Volver al inicio":LANGUE==="eo"?"Reen al la hejmpaĝo":'Retour à l’accueil'), f: accueillir }] });
-  }
+  const niv = NIVEAUX[etat.niveau];
+  const gain = [1, etat.stock >= niv.garde ? 1 : 0, etat.tombes === etat.dominos.length ? 1 : 0];
+  etat.etoiles = gain;
+  garderEtoiles(niv.id, gain);
+  const n = gain[0] + gain[1] + gain[2];
+  for (let i = 0; i < n; i++) setTimeout(() => sonEtoile(i), 150 + i * 190);
+  const debout = etat.dominos.length - etat.tombes;
+  const manque = [];
+  if (!gain[1]) manque.push(niv.garde > 1 ? (LANGUE==="en"?"Keep {0} dominoes for the star":LANGUE==="es"?"Guarda {0} fichas para la estrella":LANGUE==="eo"?"Konservu {0} domenojn por la stelo":'Garde {0} dominos pour l’étoile').replace('{0}', niv.garde) : (LANGUE==="en"?"Keep 1 domino for the star":LANGUE==="es"?"Guarda 1 ficha para la estrella":LANGUE==="eo"?"Konservu 1 domenon por la stelo":'Garde 1 domino pour l’étoile'));
+  if (!gain[2]) manque.push(debout > 1 ? (LANGUE==="en"?"{0} dominoes still standing":LANGUE==="es"?"{0} fichas siguen en pie":LANGUE==="eo"?"{0} domenoj ankoraŭ staras":'{0} dominos encore debout').replace('{0}', debout) : (LANGUE==="en"?"1 domino still standing":LANGUE==="es"?"1 ficha sigue en pie":LANGUE==="eo"?"1 domeno ankoraŭ staras":'1 domino encore debout'));
+  const fini = etat.niveau >= NIVEAUX.length - 1;
+  message(dessinEtoiles(n), manque.join(' · ') || (LANGUE==="en"?"Perfect, everything fell!":LANGUE==="es"?"¡Perfecto, todo ha caído!":LANGUE==="eo"?"Perfekte, ĉio falis!":'Parfait, tout est tombé !'), 0);
+  btnAction.textContent = fini ? (LANGUE==="en"?"Choose a level":LANGUE==="es"?"Elegir un nivel":LANGUE==="eo"?"Elekti nivelon":'Choisir un niveau') : (LANGUE==="en"?"Next level":LANGUE==="es"?"Siguiente nivel":LANGUE==="eo"?"Sekva nivelo":'Niveau suivant');
+  btnAction.style.display = 'block';
+  if (totalEtoiles() === NIVEAUX.length * 3 && !etat.enXR) ecran.info({ titre: (LANGUE==="en"?"Everything is down!":LANGUE==="es"?"¡Todo al suelo!":LANGUE==="eo"?"Ĉio falis!":'Tout est tombé !'), texte: (LANGUE==="en"?"You have every star in the game.":LANGUE==="es"?"Tienes todas las estrellas del juego.":LANGUE==="eo"?"Vi havas ĉiujn stelojn de la ludo.":'Tu as toutes les étoiles du jeu.'), boutons: [
+    { t: (LANGUE==="en"?"Choose a level":LANGUE==="es"?"Elegir un nivel":LANGUE==="eo"?"Elekti nivelon":'Choisir un niveau'), f: () => ecran.aller('niveaux') },
+    { t: (LANGUE==="en"?"Back to home":LANGUE==="es"?"Volver al inicio":LANGUE==="eo"?"Reen al la hejmpaĝo":'Retour à l’accueil'), f: accueillir }] });
   majHUD();
+}
+
+/* Chaîne arrêtée : le domino qu'elle n'a pas su renverser dit non de la tête.
+   On voit tout de suite où ça coince. */
+let hesitant = null;
+function chercherHesitant() {
+  const d0 = dernierTombe && dernierTombe.init.pos ? dernierTombe : null;
+  const ref = d0 ? d0.init.pos : (dernierTombe || starterD).mesh.absolutePosition;
+  let mieux = null, dMin = 0.3;
+  for (const d of etat.dominos) {
+    if (d.tombe || d.mesh.getDirection(BABYLON.Axis.Y).y < 0.98) continue;
+    const l = BABYLON.Vector3.Distance(ref, d.mesh.position);
+    if (l < dMin) { dMin = l; mieux = d; }
+  }
+  if (!mieux) return;
+  mieux.agg.body.setMotionType(BABYLON.PhysicsMotionType.ANIMATED);
+  mieux.agg.body.disablePreStep = false;
+  hesitant = { d: mieux, t: 0, q: mieux.mesh.rotationQuaternion.clone() };
+}
+function animerHesitant(dt) {
+  if (!hesitant) return;
+  hesitant.t += dt;
+  const t = hesitant.t % 2.6, a = t < 1.1 ? Math.sin(t * 17) * 0.3 * Math.sin(Math.PI * t / 1.1) : 0;
+  hesitant.d.mesh.rotationQuaternion = BABYLON.Quaternion.RotationAxis(BABYLON.Axis.Y, mouvementReduit ? 0 : a).multiply(hesitant.q);
 }
 
 function defaite() {
   etat.phase = 'finiEchec';
   sonDefaite();
-  message((LANGUE==="en"?"The chain stopped…":LANGUE==="es"?"La cadena se ha parado…":LANGUE==="eo"?"La ĉeno haltis…":'La chaîne s\u2019est arrêtée…'), (LANGUE==="en"?"Try again or move your dominoes":LANGUE==="es"?"Reinténtalo o recoloca tus fichas":LANGUE==="eo"?"Reprovu aŭ remetu viajn domenojn":'Réessaie ou replace tes dominos'), 0);
+  chercherHesitant();
+  message((LANGUE==="en"?"The chain stopped…":LANGUE==="es"?"La cadena se ha parado…":LANGUE==="eo"?"La ĉeno haltis…":'La chaîne s\u2019est arrêtée…'), hesitant ? (LANGUE==="en"?"The domino shaking its head was not hit hard enough":LANGUE==="es"?"La ficha que dice que no no recibió un golpe lo bastante fuerte":LANGUE==="eo"?"La domeno, kiu neas, ne estis sufiĉe forte trafita":'Le domino qui dit non n’a pas été touché assez fort') : (LANGUE==="en"?"Try again or move your dominoes":LANGUE==="es"?"Reinténtalo o recoloca tus fichas":LANGUE==="eo"?"Reprovu aŭ remetu viajn domenojn":'Réessaie ou replace tes dominos'), 0);
   btnAction.textContent = (LANGUE==="en"?"Try again":LANGUE==="es"?"Reintentar":LANGUE==="eo"?"Reprovi":'Réessayer');
   btnAction.style.display = 'block';
   majHUD();
 }
 
 function actionCourante() {
-  if (etat.phase === 'finiEchec') {
-    reinitialiserChaine();
-  } else if (etat.phase === 'finiOk') {
-    construireNiveau(etat.niveau + 1);
-  } else if (etat.phase === 'termine') {
-    etat.score = 0;
-    construireNiveau(0);
+  if (etat.phase === 'finiEchec') reinitialiserChaine();
+  else if (etat.phase === 'finiOk') {
+    if (etat.niveau < NIVEAUX.length - 1) construireNiveau(etat.niveau + 1);
+    else if (etat.enXR) { majMenuXR(); uiXR.ouvrirMenu(); }
+    else ecran.aller('niveaux');
   }
 }
+/* refaire le niveau en gardant ses dominos, pour aller chercher une étoile */
+function refaire() { if (etat.phase === 'finiOk' || etat.phase === 'finiEchec') reinitialiserChaine(); }
+btnRefaire.addEventListener('click', refaire);
 btnAction.addEventListener('click', actionCourante);
 btnLancer.addEventListener('click', lancer);
 /* Un seul basculement, appelé par le bouton HTML comme par la barre 3D :
@@ -920,15 +1313,20 @@ function basculerSon() {
 
 /* ---------- Menus à l'écran (shared/ludaro-ecran.js) ---------- */
 const nomNiveau = i => (i + 1) + '. ' + NIVEAUX[i].nom;
-function choisirNiveau(i) { etat.score = 0; construireNiveau(i); }
+function choisirNiveau(i) { construireNiveau(i); }
 function itemsNiveaux() {
-  const scores = chargerScores();
   return NIVEAUX.map((niv, i) => ({
     label: nomNiveau(i),
-    temps: scores[niv.id] != null ? scores[niv.id] + (LANGUE==="en"?" pts":LANGUE==="es"?" pts":LANGUE==="eo"?" poentoj":' pts') : '',
+    temps: dessinEtoiles(nbEtoiles(niv.id)),
+    couleurTemps: nbEtoiles(niv.id) ? LudaroTokens.color.accent : undefined,
     accent: i === etat.niveau,
     action: () => choisirNiveau(i),
   }));
+}
+/* à l'écran, un titre par monde avec ses étoiles */
+function niveauxParMonde() {
+  return itemsNiveaux().flatMap((it, i) => i % 4 ? [it] : [
+    { titre: MONDES[i / 4], temps: NIVEAUX.slice(i, i + 4).reduce((a, n) => a + nbEtoiles(n.id), 0) + '/12' }, it]);
 }
 function accueillir() { choisirNiveau(etat.niveau); ecran.aller('accueil'); }
 const ecran = LudaroEcran({
@@ -936,8 +1334,8 @@ const ecran = LudaroEcran({
   recommencer: () => choisirNiveau(etat.niveau),
   quitter: () => choisirNiveau(etat.niveau),
   niveau: () => nomNiveau(etat.niveau),
-  niveaux: itemsNiveaux,
-  msgNiveaux: () => (LANGUE==="en"?"The score starts again from zero.":LANGUE==="es"?"La puntuación vuelve a cero.":LANGUE==="eo"?"La poentaro rekomenciĝas de nulo.":'Le score repart de zéro.'),
+  niveaux: niveauxParMonde,
+  msgNiveaux: () => (LANGUE==="en"?"{0} stars out of {1}":LANGUE==="es"?"{0} estrellas de {1}":LANGUE==="eo"?"{0} steloj el {1}":'{0} étoiles sur {1}').replace('{0}', totalEtoiles()).replace('{1}', NIVEAUX.length * 3),
   son: () => etat.sonActif, basculerSon,
   entrerAR,
   change: p => { if (p) { fantome.setEnabled(false); surligner(null); } },
@@ -953,10 +1351,28 @@ fantome.material = matFantomeOk;
 fantome.isPickable = false;
 fantome.setEnabled(false);
 let rotFantome = Math.PI / 2;
+let rotManuelle = 0;      // ce que le joueur ajoute avec les flèches, remis à zéro après la pose
 let fantomeValide = false;
 /* dernière position du pointeur sur le canvas : sert à rejouer la validation
    de la pose quand on pivote le domino sans bouger la souris */
 const souris = { x: 0, y: 0 };
+
+/* Le domino se tourne seul pour prolonger la chaîne. Près d'un voisin orienté
+   `a`, dans la direction `v`, l'arc qui part de ce voisin arrive avec l'angle
+   2v - a : en posant des points le long d'une courbe, on obtient la courbe. */
+function rotationNaturelle(lx, lz) {
+  let mieux = null, dMin = 0.125;
+  for (const d of etat.dominos) {
+    const l = Math.hypot(lx - d.init.pos.x, lz - (d.init.pos.z - TABLE_Z));
+    if (l > 0.012 && l < dMin) { dMin = l; mieux = d; }
+  }
+  if (!mieux) return Math.PI / 2;
+  const v = Math.atan2(lx - mieux.init.pos.x, lz - (mieux.init.pos.z - TABLE_Z));
+  let e = v - mieux.init.rot;
+  e -= Math.PI * Math.round(e / Math.PI);           // un domino se lit dans les deux sens
+  if (Math.abs(e) > Math.PI / 4) return mieux.init.rot;   // à côté du voisin, pas devant
+  return v + Math.max(-0.45, Math.min(0.45, e));
+}
 
 function majFantome(px, py) {
   if (etat.phase !== 'placement' || etat.stock <= 0 || etat.enXR) {
@@ -970,6 +1386,7 @@ function majFantome(px, py) {
   }
   const lx = pick.pickedPoint.x;
   const lz = pick.pickedPoint.z - TABLE_Z;
+  rotFantome = rotationNaturelle(lx, lz) + rotManuelle;
   fantomeValide = placementValide(lx, lz, rotFantome);
   fantome.setEnabled(true);
   fantome.position.set(lx, TABLE_H + infoPose(lx, lz, rotFantome).h + DOM_H / 2, TABLE_Z + lz);
@@ -996,6 +1413,7 @@ function clic(px, py) {
   if (etat.stock > 0 && fantome.isEnabled() && fantomeValide) {
     ajouterDomino(fantome.position.x, fantome.position.z - TABLE_Z, rotFantome, 'joueur');
     etat.stock--;
+    rotManuelle = 0;
     sonPose();
     majHUD();
     return;
@@ -1040,7 +1458,7 @@ function majSurvol(px, py) {
    clic posait un domino en porte-à-faux au bord d'une marche, qui basculait
    dès qu'il était réveillé. */
 function tournerFantome(sens) {
-  rotFantome += sens * ROT_PAS;
+  rotManuelle += sens * ROT_PAS;
   majFantome(souris.x, souris.y);
   majSurvol(souris.x, souris.y);
 }
@@ -1124,7 +1542,7 @@ lierBouton('btnVider', toutRetirer);
 
 /* ---------- WebXR : passthrough AR + placement à la main ---------- */
 let xr = null;
-let mainQuiTient = null; // { ctrl, mesh, origine:'stock'|'pose' }
+let mainQuiTient = null; // { ctrl, mesh, origine:'stock'|'pose', yaw0 }
 
 /* Interface immersive : mobilier de la table, partagé par tous les jeux
    (voir shared/ludaro-xrui.js). Elle n'existe qu'en casque, où le HTML
@@ -1165,6 +1583,9 @@ const uiXR = LudaroXRUI.creer(scene, {
   onAction: actionXR,
   onMenu: () => casque && casque.ouvrir(),
   onSon: basculerSon,
+  onAction2: action2XR,
+  action2Label: (LANGUE==="en"?"Clear":LANGUE==="es"?"Vaciar":LANGUE==="eo"?"Malplenigi":'Vider'),
+  action2Width: 0.1,
 });
 
 /* La légende ne dépend que des règles du jeu : elle est identique à celle
@@ -1180,18 +1601,19 @@ function majUIXR() {
   let kind = 'go';
   if (etat.phase === 'finiEchec') { lib = (LANGUE==="en"?"Try again":LANGUE==="es"?"Reintentar":LANGUE==="eo"?"Reprovi":'Réessayer'); kind = 'retry'; }
   else if (etat.phase === 'finiOk') { lib = (LANGUE==="en"?"Next":LANGUE==="es"?"Siguiente":LANGUE==="eo"?"Sekva":'Suivant'); kind = 'next'; }
-  else if (etat.phase === 'termine') { lib = (LANGUE==="en"?"Play again":LANGUE==="es"?"Jugar otra vez":LANGUE==="eo"?"Reludi":'Rejouer'); kind = 'next'; }
-  else if (etat.phase === 'chaine') { lib = '…'; kind = 'wait'; }
+  else if (etat.phase === 'chaine' || etat.phase === 'arrivee') { lib = '…'; kind = 'wait'; }
   uiXR.setAction({ label: lib, kind: kind });
+  uiXR.setAction2(etat.phase === 'finiOk' ? (LANGUE==="en"?"Replay":LANGUE==="es"?"Repetir":LANGUE==="eo"?"Refari":'Refaire') : (LANGUE==="en"?"Clear":LANGUE==="es"?"Vaciar":LANGUE==="eo"?"Malplenigi":'Vider'));
 
   const niv = NIVEAUX[etat.niveau];
   uiXR.setTitre((etat.niveau + 1) + '. ' + niv.nom);
   uiXR.setHUD([
     { k: (LANGUE==="en"?"Stock":LANGUE==="es"?"Reserva":LANGUE==="eo"?"Rezervo":'Stock'), pips: { n: niv.stock, on: etat.stock } },
     { k: (LANGUE==="en"?"Chain":LANGUE==="es"?"Cadena":LANGUE==="eo"?"Ĉeno":'Chaîne'), v: etat.tombes + '/' + etat.dominos.length },
-    { k: (LANGUE==="en"?"Score":LANGUE==="es"?"Puntuación":LANGUE==="eo"?"Poentaro":'Score'), v: etat.score },
+    { k: (LANGUE==="en"?"Stars":LANGUE==="es"?"Estrellas":LANGUE==="eo"?"Steloj":'Étoiles'), v: totalEtoiles() + '/' + NIVEAUX.length * 3 },
   ]);
   uiXR.setLegende(LEGENDE_XR);
+  uiXR.setAide(etat.niveau ? '★ ' + textesObjectifs(niv).join(' · ') : (LANGUE==="en"?"Bring your hand to a domino in the reserve and squeeze the trigger":LANGUE==="es"?"Acerca la mano a una ficha de la reserva y aprieta el gatillo":LANGUE==="eo"?"Alproksimigu la manon al domeno en la rezervo kaj premu la ellasilon":'Approche la main d’un domino de la réserve et serre la gâchette'));
   uiXR.setSon(etat.sonActif);
 }
 
@@ -1200,11 +1622,15 @@ function majUIXR() {
 function majMenuXR() {
   uiXR.setMenu({
     titre: (LANGUE==="en"?"Levels":LANGUE==="es"?"Niveles":LANGUE==="eo"?"Niveloj":'Niveaux'),
-    msg: (LANGUE==="en"?"The score starts again from zero.":LANGUE==="es"?"La puntuación vuelve a cero.":LANGUE==="eo"?"La poentaro rekomenciĝas de nulo.":'Le score repart de zéro.'),
+    msg: (LANGUE==="en"?"{0} stars out of {1}":LANGUE==="es"?"{0} estrellas de {1}":LANGUE==="eo"?"{0} steloj el {1}":'{0} étoiles sur {1}').replace('{0}', totalEtoiles()).replace('{1}', NIVEAUX.length * 3),
     items: itemsNiveaux(),
+    parPage: 4,   // un monde par page
+    titrePage: i => MONDES[i],
   });
 }
 
+/* à gauche de Lancer : reprendre tous ses dominos, ou refaire le niveau */
+function action2XR() { if (etat.phase === 'placement') toutRetirer(); else refaire(); }
 function actionXR() {
   sonPose();
   if (etat.phase === 'placement') lancer();
@@ -1231,8 +1657,8 @@ async function initXR() {
   ecran.arPrete();
   casque = LudaroCasque({
     scene, xr, ui: uiXR, enXR: () => etat.enXR,
-    infos: () => nomNiveau(etat.niveau) + (LANGUE==="en"?". Score ":LANGUE==="es"?". Puntuación ":LANGUE==="eo"?". Poentaro ":'. Score ') + etat.score + '.',
-    regles: (LANGUE==="en"?"Link the green domino to the red one with yours, then press Launch. Take a domino from the reserve with the trigger and release it where you want. It is green if the spot is good. Bring your hand to a placed domino to take it back.":LANGUE==="es"?"Une la ficha verde con la roja usando las tuyas y pulsa Lanzar. Coge una ficha de la reserva con el gatillo y suéltala donde quieras. Está verde si el sitio es bueno. Acerca la mano a una ficha colocada para recuperarla.":LANGUE==="eo"?"Ligu la verdan domenon al la ruĝa per la viaj, poste premu Lanĉi. Prenu domenon el la rezervo per la ellasilo kaj lasu ĝin kie vi volas. Ĝi estas verda se la loko taŭgas. Alproksimigu la manon al metita domeno por repreni ĝin.":'Relie le domino vert au rouge avec les tiens, puis appuie sur Lancer. Prends un domino dans la réserve avec la gâchette, et relâche-le où tu veux. Il est vert si la place est bonne. Approche la main d’un domino posé pour le reprendre.'),
+    infos: () => nomNiveau(etat.niveau) + ' · ' + textesObjectifs(NIVEAUX[etat.niveau]).join(', '),
+    regles: (LANGUE==="en"?"Link the green domino to the red one with yours, then press Launch. Take a domino from the reserve with the trigger and release it where you want. It is green if the spot is good. Bring your hand to a placed domino to take it back. Three stars per level: succeed, keep some dominoes, knock everything down.":LANGUE==="es"?"Une la ficha verde con la roja usando las tuyas y pulsa Lanzar. Coge una ficha de la reserva con el gatillo y suéltala donde quieras. Está verde si el sitio es bueno. Acerca la mano a una ficha colocada para recuperarla. Tres estrellas por nivel: lograrlo, guardar fichas y tirarlo todo.":LANGUE==="eo"?"Ligu la verdan domenon al la ruĝa per la viaj, poste premu Lanĉi. Prenu domenon el la rezervo per la ellasilo kaj lasu ĝin kie vi volas. Ĝi estas verda se la loko taŭgas. Alproksimigu la manon al metita domeno por repreni ĝin. Tri steloj por nivelo: sukcesi, konservi domenojn, faligi ĉion.":'Relie le domino vert au rouge avec les tiens, puis appuie sur Lancer. Prends un domino dans la réserve avec la gâchette, et relâche-le où tu veux. Il est vert si la place est bonne. Approche la main d’un domino posé pour le reprendre. Trois étoiles par niveau : réussir, garder des dominos, tout faire tomber.'),
     niveaux: () => { majMenuXR(); uiXR.ouvrirMenu(); },
     recommencer: () => choisirNiveau(etat.niveau),
     son: () => etat.sonActif, basculerSon,
@@ -1288,9 +1714,13 @@ async function initXR() {
       etat.modeAR = blend === 'additive' || blend === 'alpha-blend';
       espaceEcoute = null;
       recentrageFrames = 10;
+      /* le rendu d'écran passe par une image finale que le casque n'a pas : les
+         matières font alors elles-mêmes la conversion, sinon tout est sombre */
+      scene.imageProcessingConfiguration.applyByPostProcess = false;
       if (etat.modeAR) {
         scene.clearColor = new BABYLON.Color4(0, 0, 0, 0);
         sol.setEnabled(false);
+        ciel.setEnabled(false);
       }
       uiXR.fermerMenu();
       uiXR.setEnabled(true);
@@ -1298,17 +1728,18 @@ async function initXR() {
       ecran.fermer();
       majMenuXR();
       majHUD();
-      uiXR.setAide((LANGUE==="en"?"Bring your hand to a domino in the reserve and squeeze the trigger":LANGUE==="es"?"Acerca la mano a una ficha de la reserva y aprieta el gatillo":LANGUE==="eo"?"Alproksimigu la manon al domeno en la rezervo kaj premu la ellasilon":'Approche la main d’un domino de la réserve et serre la gâchette'));
     } else if (s === BABYLON.WebXRState.NOT_IN_XR) {
       etat.enXR = false;
       etat.modeAR = false;
-      scene.clearColor = BABYLON.Color4.FromHexString('#0a0a0fff');
+      scene.imageProcessingConfiguration.applyByPostProcess = true;
+      scene.clearColor = BABYLON.Color4.FromHexString(FOND);
       sol.setEnabled(true);
+      ciel.setEnabled(true);
       uiXR.setEnabled(false);
       if (mainQuiTient) lacherVR(mainQuiTient.ctrl, true);
       casque.ranger();
       majHUD();
-      ecran.aller(etat.phase === 'termine' ? 'accueil' : 'pause');
+      ecran.aller('pause');
     }
   });
 
@@ -1350,7 +1781,7 @@ function saisirVR(ctrl) {
     if (m.isEnabled() && BABYLON.Vector3.Distance(p, m.absolutePosition) < VR_GRAB_DIST) {
       const tenu = creerDominoMesh('joueur');
       tenu.isPickable = false;
-      mainQuiTient = { ctrl: ctrl, mesh: tenu, origine: 'stock' };
+      mainQuiTient = { ctrl: ctrl, mesh: tenu, origine: 'stock', yaw0: yawDe(ctrl) };
       etat.stock--;
       sonReprise();
       majHUD();
@@ -1363,7 +1794,7 @@ function saisirVR(ctrl) {
       retirerDomino(d);
       const tenu = creerDominoMesh('joueur');
       tenu.isPickable = false;
-      mainQuiTient = { ctrl: ctrl, mesh: tenu, origine: 'pose' };
+      mainQuiTient = { ctrl: ctrl, mesh: tenu, origine: 'pose', yaw0: yawDe(ctrl) };
       sonReprise();
       majHUD();
       return;
@@ -1376,7 +1807,7 @@ function lacherVR(ctrl, forcerRetour) {
   const mesh = mainQuiTient.mesh;
   const lx = mesh.position.x;
   const lz = mesh.position.z - TABLE_Z;
-  const yaw = yawDe(ctrl);
+  const yaw = yawPose(mainQuiTient);
   mesh.dispose();
   mainQuiTient = null;
   fantome.setEnabled(false);
@@ -1404,7 +1835,7 @@ function majFantomeVR() {
     fantome.setEnabled(false);
     return;
   }
-  const yaw = yawDe(mainQuiTient.ctrl);
+  const yaw = yawPose(mainQuiTient);
   const ok = placementValide(lx, lz, yaw);
   fantome.setEnabled(true);
   fantome.position.set(lx, TABLE_H + infoPose(lx, lz, yaw).h + DOM_H / 2, m.position.z);
@@ -1412,6 +1843,14 @@ function majFantomeVR() {
   fantome.material = ok ? matFantomeOk : matFantomeKo;
 }
 
+/* Au casque aussi, le domino se tourne seul dans la suite de la chaîne. Le
+   poignet ne compte qu'au-delà de 20° depuis la prise, pour corriger. */
+function yawPose(tenu) {
+  let e = yawDe(tenu.ctrl) - tenu.yaw0;
+  e = Math.atan2(Math.sin(e), Math.cos(e));
+  const mou = 0.35, plus = Math.abs(e) < mou ? 0 : e - Math.sign(e) * mou;
+  return rotationNaturelle(tenu.mesh.position.x, tenu.mesh.position.z - TABLE_Z) + plus;
+}
 function yawDe(ctrl) {
   const grip = gripDe(ctrl);
   if (!grip) return 0;
@@ -1435,11 +1874,12 @@ scene.onBeforeRenderObservable.add(() => {
       mainQuiTient.mesh.position.copyFrom(grip.absolutePosition);
       mainQuiTient.mesh.position.y -= 0.03;
       mainQuiTient.mesh.rotationQuaternion = null;
-      mainQuiTient.mesh.rotation.set(0, yawDe(mainQuiTient.ctrl), 0);
+      mainQuiTient.mesh.rotation.set(0, yawPose(mainQuiTient), 0);
     }
     majFantomeVR();
   }
   suivreCamera(dt);
+  if (!pause) animerHesitant(dt);
 
   /* retour visuel du pupitre : la touche d'action s'éclaircit sous la main,
      et chaque touche remonte de son enfoncement */

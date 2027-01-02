@@ -678,8 +678,10 @@
     var MENU_MAX_SANS_PAGE = 8, MENU_PAR_PAGE = 7;
     var menuListe = [];
     var menuPageN = 0;
+    var menuParPage = 0, menuTitrePage = null;   // facultatifs, voir setMenu
 
     function nbPagesMenu() {
+      if (menuParPage) return Math.ceil(menuListe.length / menuParPage);
       return menuListe.length <= MENU_MAX_SANS_PAGE
         ? 1 : Math.ceil(menuListe.length / MENU_PAR_PAGE);
     }
@@ -687,7 +689,8 @@
     function afficherPageMenu(p) {
       var nb = nbPagesMenu();
       menuPageN = Math.max(0, Math.min(p, nb - 1));
-      var parPage = nb > 1 ? MENU_PAR_PAGE : MENU_MAX_SANS_PAGE;
+      var parPage = menuParPage || (nb > 1 ? MENU_PAR_PAGE : MENU_MAX_SANS_PAGE);
+      if (menuTitrePage) menTitre.text = menuTitrePage(menuPageN);
       var debut = menuPageN * parPage;
       menItems.clearControls();
       menuListe.slice(debut, debut + parPage).forEach(function (it, k) {
@@ -911,7 +914,8 @@
         return api;
       },
 
-      /* Menu : { titre, msg, items:[{ label, temps, couleurTemps?, accent, action }] } */
+      /* Menu : { titre, msg, items:[{ label, temps, couleurTemps?, accent, action }] }
+         et, au choix, parPage (lignes par page) et titrePage(i). */
       setMenu: function (m) {
         m = m || {};
         if (m.titre != null) menTitre.text = m.titre;
@@ -920,7 +924,9 @@
         /* On ouvre sur la page du niveau en cours (l'élément accentué). */
         var courant = -1;
         menuListe.forEach(function (it, i) { if (it.accent) courant = i; });
-        var parPage = nbPagesMenu() > 1 ? MENU_PAR_PAGE : MENU_MAX_SANS_PAGE;
+        menuParPage = m.parPage || 0;
+        menuTitrePage = m.titrePage || null;
+        var parPage = menuParPage || (nbPagesMenu() > 1 ? MENU_PAR_PAGE : MENU_MAX_SANS_PAGE);
         afficherPageMenu(courant >= 0 ? Math.floor(courant / parPage) : 0);
         return api;
       },
@@ -966,7 +972,7 @@
         if (id === 'action') { actionner(); return api; }
         for (var i = 0; i < touches.length; i++) {
           if (touches[i].id !== id) continue;
-          var fn = { menu: opts.onMenu, son: opts.onSon }[id];
+          var fn = { menu: opts.onMenu, son: opts.onSon, action2: opts.onAction2 }[id];
           var t = touches[i];
           declencher(function () {
             t.enfoncer();

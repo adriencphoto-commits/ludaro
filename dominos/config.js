@@ -29,6 +29,7 @@ const CONFIG = {
   SEUIL_CHUTE: 0.7,    // up.y sous ce seuil = domino tombé
   CALME_S: 1.4,        // durée de calme avant de conclure la chaîne
 
-  /* Records par niveau (menu de sélection) */
+  /* Étoiles par niveau, et l'ancienne clé des records en points */
+  ETOILES_KEY: 'ludaroDominosEtoiles',
   SCORES_KEY: 'ludaroDominosScores',
 };
