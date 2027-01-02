@@ -441,8 +441,11 @@ const createScene = () => {
      il grossit d'autant (0,87 m au lieu de 0,775 avec le plateau de 0,40 m)
      pour se lire sous le même angle. Son bas reste à la même hauteur, juste
      au-dessus du dosseret. */
-  const K_TABLEAU = 1 + 0.5 * (BOARD_SIZE / 0.40 - 1);
-  const REMONTE_TABLEAU = 0.100 * (K_TABLEAU - 1);
+  const K_BASE = 1 + 0.5 * (BOARD_SIZE / 0.40 - 1);
+  /* Presque toute la largeur du plateau, et des lettres plus grosses (`texte`) :
+     les petites lignes doublent de taille (ticket 0044). */
+  const K_TABLEAU = Math.min(1.45 * K_BASE, (BOARD_SIZE + WALL_T * 2 - 0.01) / ((0.44 + 0.036) * ECH_UI));
+  const REMONTE_TABLEAU = 0.100 * (K_BASE - 1) + 0.168 * ECH_UI * (K_TABLEAU - K_BASE);
 
   /* Plan du tableau, partagé avec le dosseret construit plus bas : les deux
      DOIVENT vivre dans le même repère, sinon la plaque ressort de travers du
@@ -462,7 +465,7 @@ const createScene = () => {
     /* Tableau sans montants (`poseSur` omis, le cas que le module prévoit pour
        un jeu qui porte son propre mobilier) : ici c'est le dosseret construit
        juste après qui le porte. */
-    tableau: { position: TAB_POS, pitch: TAB_PITCH, echelle: ECH_UI * K_TABLEAU },
+    tableau: { position: TAB_POS, pitch: TAB_PITCH, echelle: ECH_UI * K_TABLEAU, texte: 1.4 },
     /* Le socle du pupitre déborde de moitié en avant du pivot (0,101 m de
        profondeur une fois à l'échelle). Posé à +0,026 du rebord il mordait de
        16 mm DANS l'aire de jeu et ressortait 5 mm au-dessus du plancher, un
@@ -471,7 +474,7 @@ const createScene = () => {
        commandes est accrochée au flanc de la boîte, plus rien ne dépasse à
        l'intérieur. */
     pupitre: { position: new BABYLON.Vector3(0, -0.012, BORD_PLATEAU + 0.058), echelle: ECH_UI },
-    menu: { position: new BABYLON.Vector3(0, 0.24, 0.04), pitch: -0.35, echelle: ECH_UI },
+    menu: { position: new BABYLON.Vector3(0, 0.30, 0), pitch: -0.25, echelle: ECH_UI * 1.3 },
     onAction: () => actionXR(),
     onMenu: () => casque && casque.ouvrir(),
     onSon: () => basculerSon(),
@@ -834,12 +837,18 @@ const createScene = () => {
   }
   function hidePanel() {
     panelArgs = null;
-    if (inXR) { uiXR.fermerMenu(); majUIXR(); } else ecran.fermer();
+    if (inXR) { uiXR.fermerMenu(); majUIXR(); } else if (ecran.ouvert) ecran.fermer();
   }
-  function setPanelMsg(t) {
-    if (panelArgs) panelArgs.msg = t;
-    document.getElementById("infoP").textContent = t;
-    if (inXR) majUIXR();
+  /* Annonce sans bouton : elle s'efface seule, le jeu continue */
+  let annonce = null; // { titre, texte, fin }
+  function annoncer(titre, texte, ms) {
+    annonce = titre ? { titre, texte, fin: performance.now() + ms } : null;
+    document.getElementById("msg").classList.toggle("on", !!annonce);
+    if (annonce) {
+      document.getElementById("msgGrand").textContent = titre;
+      document.getElementById("msgPetit").textContent = texte;
+    }
+    majUIXR();
   }
   function refreshPanelMedium() {
     if (panelArgs) showPanel(panelArgs.title, panelArgs.msg, panelArgs.buttons);
@@ -854,6 +863,7 @@ const createScene = () => {
 
     const record = Progression.records()[currentLevel];
     const lignes = [];
+    if (state === "intro") lignes.push({ k: (LANGUE==="en"?"Timer":LANGUE==="es"?"Crono":LANGUE==="eo"?"Tempo":"Chrono"), v: fmtTime(0) });
     if (state === "playing" || state === "falling") {
       lignes.push({ k: (LANGUE==="en"?"Timer":LANGUE==="es"?"Crono":LANGUE==="eo"?"Tempo":"Chrono"), v: timerHud.textContent });
     } else if (state === "won") {
@@ -868,40 +878,34 @@ const createScene = () => {
     if (modeAide) lignes.push({ k: (LANGUE==="es"?"Modo":LANGUE==="eo"?"Reĝimo":"Mode"), v: "aide" });
     uiXR.setHUD(lignes);
 
+    const dit = annonce ? [annonce.titre, annonce.texte] : [""];
     if (state === "intro") {
       uiXR.setMessage(panelArgs ? panelArgs.title : "", panelArgs ? panelArgs.msg : "");
       uiXR.setAction({ label: introFile.length > 1 ? (LANGUE==="en"?"Next":LANGUE==="es"?"Siguiente":LANGUE==="eo"?"Sekva":"Suivant") : (LANGUE==="en"?"Play":LANGUE==="es"?"Jugar":LANGUE==="eo"?"Ludi":"Jouer"), kind: "go" });
-    } else if (state === "lost") {
-      uiXR.setMessage((LANGUE==="en"?"Lost!":LANGUE==="es"?"¡Perdido!":LANGUE==="eo"?"Malgajnite!":"Perdu !"), panelArgs ? panelArgs.msg : (LANGUE==="en"?"The ball fell into a hole.":LANGUE==="es"?"La bola ha caído en un agujero.":LANGUE==="eo"?"La globeto falis en truon.":"La bille est tombée dans un trou."));
-      uiXR.setAction({ label: (LANGUE==="en"?"Play again":LANGUE==="es"?"Jugar otra vez":LANGUE==="eo"?"Reludi":"Rejouer"), kind: "retry" });
     } else if (state === "won") {
-      uiXR.setMessage((LANGUE==="en"?"You won!":LANGUE==="es"?"¡Ganaste!":LANGUE==="eo"?"Gajnite!":"Gagné !"), panelArgs ? panelArgs.msg : "");
-      uiXR.setAction(currentLevel + 1 < LEVELS.length
-        ? { label: (LANGUE==="en"?"Next":LANGUE==="es"?"Siguiente":LANGUE==="eo"?"Sekva":"Suivant"), kind: "next" }
-        : { label: (LANGUE==="en"?"Play again":LANGUE==="es"?"Jugar otra vez":LANGUE==="eo"?"Reludi":"Rejouer"), kind: "next" });
+      if (panelArgs) uiXR.setMessage(panelArgs.title, panelArgs.msg); else uiXR.setMessage(...dit);
+      uiXR.setAction({ label: currentLevel + 1 < LEVELS.length ? (LANGUE==="en"?"Next":LANGUE==="es"?"Siguiente":LANGUE==="eo"?"Sekva":"Suivant") : (LANGUE==="en"?"Play again":LANGUE==="es"?"Jugar otra vez":LANGUE==="eo"?"Reludi":"Rejouer"), kind: "next" });
     } else if (state === "menu") {
       uiXR.setMessage("");
       uiXR.setAction({ label: (LANGUE==="en"?"Play":LANGUE==="es"?"Jugar":LANGUE==="eo"?"Ludi":"Jouer"), kind: "go" });
     } else {
-      uiXR.setMessage("");
+      uiXR.setMessage(...dit);
       uiXR.setAction({ label: "…", kind: "wait" });
     }
 
-    // Le plateau ne bouge qu'à deux mains (voir updateGrab) : l'aide guide
-    // vers la deuxième poignée tant que la première seule est tenue.
-    if (grabs.length === 2) {
-      uiXR.setAide((LANGUE==="en"?"Raise a hand to tip it, turn your wrists to rock it.":LANGUE==="es"?"Levanta una mano para inclinar, gira las muñecas para bascular.":LANGUE==="eo"?"Levu manon por klini, turnu la manradikojn por balanci.":"Lève une main pour pencher, tourne les poignets pour basculer."));
-    } else if (grabs.length === 1) {
-      uiXR.setAide((LANGUE==="en"?"Handle grabbed! Take the other handle too (it is blinking) to tilt the board.":LANGUE==="es"?"¡Asa agarrada! Coge también la otra (parpadea) para inclinar el tablero.":LANGUE==="eo"?"Tenilo kaptita! Prenu ankaŭ la alian (ĝi palpebrumas) por klini la tabulon.":"Poignée saisie ! Prends aussi l’autre poignée (elle clignote) pour incliner le plateau."));
-    } else {
-      uiXR.setAide((LANGUE==="en"?"Bring a hand near a handle (it lights up) and squeeze the grip. You need both hands to tilt the board.":LANGUE==="es"?"Acerca una mano a un asa (se ilumina) y aprieta el grip. Hacen falta las dos manos para inclinar el tablero.":LANGUE==="eo"?"Alproksimigu manon al tenilo (ĝi lumiĝas) kaj premu la tenbutonon. Necesas ambaŭ manoj por klini la tabulon.":"Approche une main d’une poignée (elle s’illumine) et serre le grip. Il faut les deux mains pour incliner le plateau."));
-    }
+    /* Une consigne à la fois, et seulement quand elle sert : le tableau doit
+       se lire d'un coup d'oeil (ticket 0044). Le plateau ne bouge qu'à deux
+       mains (voir updateGrab). */
+    uiXR.setAide(annonce || panelArgs ? ""
+      : grabs.length === 1 ? (LANGUE==="en"?"Take the other handle too, it is blinking.":LANGUE==="es"?"Coge también la otra asa, está parpadeando.":LANGUE==="eo"?"Prenu ankaŭ la alian tenilon, ĝi palpebrumas.":"Prends aussi l’autre poignée, elle clignote.")
+      : !grabs.length ? (LANGUE==="en"?"Grab both handles with the side button of the controllers.":LANGUE==="es"?"Agarra las dos asas con el botón lateral de los mandos.":LANGUE==="eo"?"Kaptu ambaŭ tenilojn per la flanka butono de la regiloj.":"Attrape les deux poignées avec le bouton de côté des manettes.")
+      : aPlat() ? "" : PLAT);
   }
 
   /* Le bouton d'action rejoue ce que propose le message courant. */
   function actionXR() {
     if (state === "intro") avancerIntro();
-    else if (state === "won" && currentLevel + 1 < LEVELS.length) startLevel(currentLevel + 1);
+    else if (state === "won" && currentLevel + 1 < LEVELS.length) suivant();
     else startLevel(currentLevel);
   }
 
@@ -940,6 +944,13 @@ const createScene = () => {
   /* La bille telle que la physique la voit (physique.js) : position,
      vitesses, turbo, verrous. Le maillage `ball` ne fait que la recopier. */
   let bille = Physique.creerEtat(LV, CONFIG);
+  /* Départ (tickets 0039 et 0040). La bille attend que le plateau soit revenu
+     à plat : sans ça, elle repartirait dans le trou où elle vient de tomber.
+     Le chrono ne part que quand elle bouge. */
+  const ANGLE_PLAT = 0.045, PLAT_MS = 200, BOUGE = 0.002; // rad, ms, m
+  const PLAT = (LANGUE==="en"?"Level the board to start again.":LANGUE==="es"?"Pon el tablero plano para volver a empezar.":LANGUE==="eo"?"Remetu la tabulon ebena por rekomenci.":"Remets le plateau à plat pour repartir.");
+  let bloquee = false, platDepuis = 0, attenteDepuis = 0, partie = false;
+  const aPlat = () => state !== "playing" || !bloquee || performance.now() - attenteDepuis < 900;
   const evenements = [];  // ce qui arrive à la bille pendant une frame
   let tiltX = 0, tiltZ = 0, targetX = 0, targetZ = 0;
   let fallSpeed = 0, landedAt = 0;
@@ -1011,6 +1022,7 @@ const createScene = () => {
   function quitterPartie() {
     state = "menu";
     panelArgs = null;
+    annoncer(null);
     ghost.setEnabled(false);
     retirerReperes();
     updateTimerVisibility();
@@ -1020,9 +1032,12 @@ const createScene = () => {
 
   /* Entrer dans un niveau : le construire, puis présenter ses mécaniques
      nouvelles s'il en a, et seulement ensuite lancer le chrono. */
-  function startLevel(i) {
+  function startLevel(i, enchaine) {
     requestGyro();        // mobile : demande d'accès au gyroscope (profite du geste utilisateur)
-    gyroNeedCalib = true; // la position actuelle du téléphone devient la position neutre
+    // la position actuelle du téléphone devient la position neutre, sauf quand le
+    // niveau s'enchaîne tout seul : le téléphone est alors encore penché
+    if (!enchaine) gyroNeedCalib = true;
+    annoncer(null);
     buildLevel(i);
     document.getElementById("nomNiveau").textContent = nomNiveau(i);
     resetBall();
@@ -1058,44 +1073,48 @@ const createScene = () => {
     fantomeCurseur = 0;
     enregistrement = [];
     prochainEchantillon = 0;
-    runStart = performance.now();
-    timerHud.textContent = "0,0 s";
+    runStart = attenteDepuis = performance.now();
+    bloquee = true;
+    partie = false;
+    platDepuis = 0;
+    timerHud.textContent = fmtTime(0);
     state = "playing";
     hidePanel();      // après le changement d'état : l'interface XR le lit
     updateTimerVisibility();
   }
 
+  /* Le dernier score, à partager depuis la pause ou la fin du parcours */
+  let dernier = null; // { nom, temps, medaille }
+  const btnPartager = document.getElementById("partager");
   function shareScore() {
-    const m = runAvecAide ? null : Progression.medaille(currentLevel, finalTime);
-    const text = (LANGUE==="en"?`I finished level “${LV.name}” of Labyrinth in ${fmtTime(finalTime)}`:LANGUE==="es"?`He terminado el nivel «${LV.name}» de Laberinto en ${fmtTime(finalTime)}`:LANGUE==="eo"?`Mi finis la nivelon « ${LV.name} » de Labirinto en ${fmtTime(finalTime)}`:`J'ai terminé le niveau « ${LV.name} » du Labyrinthe en ${fmtTime(finalTime)}`) +
+    const { nom, temps, medaille: m } = dernier;
+    const text = (LANGUE==="en"?`I finished level “${nom}” of Labyrinth in ${fmtTime(temps)}`:LANGUE==="es"?`He terminado el nivel «${nom}» de Laberinto en ${fmtTime(temps)}`:LANGUE==="eo"?`Mi finis la nivelon « ${nom} » de Labirinto en ${fmtTime(temps)}`:`J'ai terminé le niveau « ${nom} » du Labyrinthe en ${fmtTime(temps)}`) +
       (m ? (LANGUE==="en"?`, ${m.de} medal`:LANGUE==="es"?`, medalla ${m.de}`:LANGUE==="eo"?`, ${m.de} medalo`:`, médaille ${m.de}`) : "") + (LANGUE==="en"?`! Your turn: ${location.href}`:LANGUE==="es"?`! Te toca: ${location.href}`:LANGUE==="eo"?`! Via vico: ${location.href}`:` ! À toi de jouer : ${location.href}`);
     const fallbackCopy = () => {
-      navigator.clipboard?.writeText(text)
-        .then(() => { setPanelMsg((LANGUE==="en"?"Score and link copied, paste them wherever you like!":LANGUE==="es"?"¡Puntuación y enlace copiados, pégalos donde quieras!":LANGUE==="eo"?"Poentaro kaj ligilo kopiitaj, algluu ilin kie vi volas!":"Score et lien copiés, colle-les où tu veux !")); })
-        .catch(() => { setPanelMsg(text); });
+      navigator.clipboard?.writeText(text).then(() => { btnPartager.textContent = (LANGUE==="en"?"Score and link copied":LANGUE==="es"?"Puntuación y enlace copiados":LANGUE==="eo"?"Poentaro kaj ligilo kopiitaj":"Score et lien copiés"); }).catch(() => {});
     };
     if (navigator.share) {
-      navigator.share({ title: (LANGUE==="en"?"Labyrinth · Ludaro Lab":LANGUE==="es"?"Laberinto · Ludaro Lab":LANGUE==="eo"?"Labirinto · Ludaro Lab":"Labyrinthe · Ludaro Lab"), text, url: location.href }).catch(fallbackCopy);
+      navigator.share({ title: (LANGUE==="en"?"Labyrinth · Ludaro":LANGUE==="es"?"Laberinto · Ludaro":LANGUE==="eo"?"Labirinto · Ludaro":"Labyrinthe · Ludaro"), text, url: location.href }).catch(e => { if (e.name !== "AbortError") fallbackCopy(); });
     } else {
       fallbackCopy();
     }
   }
+  btnPartager.onclick = shareScore;
+  /* Bille tombée : elle est reposée au départ et la manche repart toute seule,
+     sans bouton (ticket 0040) */
   function onLost() {
-    state = "lost";
     dragging = false;
     Retours.defaite();
     ghost.setEnabled(false);
     // Les statistiques retiennent quel trou a eu la bille : on le dit s'il récidive
     const piege = fallHole && fallHole.index >= 0
       ? Progression.compterChute(currentLevel, fallHole.index) : 0;
-    replacerBille();   // sinon elle reste au fond de la boîte, invisible
-    updateTimerVisibility();
-    const msg = (LANGUE==="en"?"The ball fell into a hole.":LANGUE==="es"?"La bola ha caído en un agujero.":LANGUE==="eo"?"La globeto falis en truon.":"La bille est tombée dans un trou.") +
+    replacerBille();
+    targetX = targetZ = 0;
+    const msg = (LANGUE==="en"?"The ball goes back to the start.":LANGUE==="es"?"La bola vuelve al principio.":LANGUE==="eo"?"La globeto rekomencas de la starto.":"La bille repart du début.") +
       (piege >= 2 ? (LANGUE==="en"?` This hole has already trapped your ball ${piege} times.`:LANGUE==="es"?` Este agujero ya ha atrapado tu bola ${piege} veces.`:LANGUE==="eo"?` Ĉi tiu truo jam kaptis vian globeton ${piege} fojojn.`:` Ce trou a déjà piégé ta bille ${piege} fois.`) : "");
-    showPanel((LANGUE==="en"?"Lost!":LANGUE==="es"?"¡Perdido!":LANGUE==="eo"?"Malgajnite!":"Perdu !"), msg, [
-      { label: (LANGUE==="en"?"Play again":LANGUE==="es"?"Jugar otra vez":LANGUE==="eo"?"Reludi":"Rejouer"), accent: true, action: () => startLevel(currentLevel) },
-      { label: (LANGUE==="en"?"Levels":LANGUE==="es"?"Niveles":LANGUE==="eo"?"Niveloj":"Niveaux"), action: () => ecran.aller("niveaux") },
-    ]);
+    lancerPartie();
+    annoncer((LANGUE==="en"?"Lost!":LANGUE==="es"?"¡Perdido!":LANGUE==="eo"?"Malgajnite!":"Perdu !"), msg, piege >= 2 ? 2600 : 1600);
   }
   function onWon() {
     /* Le son de victoire et les particules sont partis à la bascule dans le
@@ -1107,6 +1126,9 @@ const createScene = () => {
     updateTimerVisibility();
     const stats = Progression.compterVictoire(currentLevel);
     const phrases = [];
+    dernier = { nom: LV.name, temps: finalTime, medaille: runAvecAide ? null : Progression.medaille(currentLevel, finalTime) };
+    btnPartager.hidden = false;
+    btnPartager.textContent = (LANGUE==="en"?"Share my last score":LANGUE==="es"?"Compartir mi última puntuación":LANGUE==="eo"?"Kunhavigi mian lastan poentaron":"Partager mon dernier score");
     if (runAvecAide) {
       phrases.push((LANGUE==="en"?`Finished in ${fmtTime(finalTime)} with help mode: this time does not count for records.`:LANGUE==="es"?`Terminado en ${fmtTime(finalTime)} con modo ayuda: este tiempo no cuenta para los récords.`:LANGUE==="eo"?`Finite en ${fmtTime(finalTime)} kun helpa reĝimo: ĉi tiu tempo ne validas por rekordoj.`:`Terminé en ${fmtTime(finalTime)} avec le mode aide : ce temps ne compte pas pour les records.`));
     } else {
@@ -1128,16 +1150,18 @@ const createScene = () => {
     }
     if (stats.victoires === 1 && stats.essais > 1) phrases.push((LANGUE==="en"?`Done after ${stats.essais} tries.`:LANGUE==="es"?`Conseguido tras ${stats.essais} intentos.`:LANGUE==="eo"?`Sukceso post ${stats.essais} provoj.`:`Réussi au bout de ${stats.essais} essais.`));
     signalerProgressionAuParent();
-    const next = currentLevel + 1 < LEVELS.length
-      ? [{ label: (LANGUE==="en"?"Next level":LANGUE==="es"?"Siguiente nivel":LANGUE==="eo"?"Sekva nivelo":"Niveau suivant"), accent: true, action: () => startLevel(currentLevel + 1) }]
-      : [];
+    if (currentLevel + 1 < LEVELS.length) {
+      annoncer((LANGUE==="en"?"You won!":LANGUE==="es"?"¡Ganaste!":LANGUE==="eo"?"Gajnite!":"Gagné !"), phrases.slice(0, 2).join(" "), SUITE_MS);   // puis le niveau suivant, voir la boucle
+      return;
+    }
     showPanel((LANGUE==="en"?"You won!":LANGUE==="es"?"¡Ganaste!":LANGUE==="eo"?"Gajnite!":"Gagné !"), phrases.join(" "), [
-      ...next,
+      { label: (LANGUE==="en"?"Play again":LANGUE==="es"?"Jugar otra vez":LANGUE==="eo"?"Reludi":"Rejouer"), accent: true, action: () => startLevel(currentLevel) },
       { label: (LANGUE==="en"?"Share my score":LANGUE==="es"?"Compartir mi puntuación":LANGUE==="eo"?"Konigi mian poentaron":"Partager mon score"), action: shareScore },
-      { label: (LANGUE==="en"?"Play again":LANGUE==="es"?"Jugar otra vez":LANGUE==="eo"?"Reludi":"Rejouer"), accent: next.length === 0, action: () => startLevel(currentLevel) },
       { label: (LANGUE==="en"?"Levels":LANGUE==="es"?"Niveles":LANGUE==="eo"?"Niveloj":"Niveaux"), action: () => ecran.aller("niveaux") },
     ]);
   }
+  const SUITE_MS = 2800;  // le temps de lire son temps et sa médaille
+  const suivant = () => startLevel(currentLevel + 1, true);
 
   buildLevel(0);
   resetBall();
@@ -1145,6 +1169,8 @@ const createScene = () => {
 
   // ---------- Repli tactile (mobile, quand le gyroscope n'est pas disponible) ----------
   scene.onPointerObservable.add((p) => {
+    // toucher l'écran passe l'annonce de victoire
+    if (state === "won" && annonce && !ecran.ouvert && p.type === BABYLON.PointerEventTypes.POINTERDOWN) { suivant(); return; }
     if (state !== "playing" || ecran.ouvert) return;
     if (p.type === BABYLON.PointerEventTypes.POINTERDOWN && p.event.button === 0) {
       if (gyroActive()) return; // gyroscope actif : tout passe par l'inclinaison du téléphone
@@ -1566,11 +1592,17 @@ const createScene = () => {
     if (enPause()) {
       if (state === "playing" || state === "falling") runStart += engine.getDeltaTime();   // le chrono ne tourne pas
       if (landedAt) landedAt += engine.getDeltaTime();
+      if (annonce) annonce.fin += engine.getDeltaTime();
       Retours.roulement(0, false);
       applyBoardRotation();
       return;
     }
 
+    if (annonce && performance.now() > annonce.fin) {
+      annoncer(null);
+      if (state === "won") { suivant(); return; }
+    }
+    if (state === "playing" && !partie) runStart = performance.now();   // la bille n'a pas encore bougé
     const chrono = performance.now() - runStart;
     if (state === "playing") {
       let t = fmtTime(chrono);
@@ -1587,7 +1619,7 @@ const createScene = () => {
       // rien à dire quand les capteurs répondent
       document.getElementById("conseil").textContent = performance.now() < calibMessageJusqua
         ? (LANGUE==="en"?"Neutral position reset":LANGUE==="es"?"Posición neutra fijada":LANGUE==="eo"?"Neŭtra pozicio reprenita":"Position neutre reprise")
-        : gyroActive() ? "" : (LANGUE==="en"?"Slide your finger to tilt the board":LANGUE==="es"?"Desliza el dedo para inclinar el tablero":LANGUE==="eo"?"Glitigu la fingron por klini la tabulon":"Glisse le doigt pour incliner le plateau");
+        : !aPlat() ? PLAT : gyroActive() ? "" : (LANGUE==="en"?"Slide your finger to tilt the board":LANGUE==="es"?"Desliza el dedo para inclinar el tablero":LANGUE==="eo"?"Glitigu la fingron por klini la tabulon":"Glisse le doigt pour incliner le plateau");
       btnCalib.hidden = !gyroActive();
     }
 
@@ -1688,10 +1720,18 @@ const createScene = () => {
     boardRot.invertToRef(invRot);
     BABYLON.Vector3.TransformNormalToRef(gWorld, invRot, gLocal);
 
+    if (bloquee) {
+      if (Math.abs(tiltX) > ANGLE_PLAT || Math.abs(tiltZ) > ANGLE_PLAT) platDepuis = 0;
+      else if (!platDepuis) platDepuis = performance.now();
+      else if (performance.now() - platDepuis > PLAT_MS) bloquee = false;
+      if (bloquee) return;
+    }
+
     // La bille avance d'un pas (physique.js), puis on traduit ce qui lui est arrivé
     evenements.length = 0;
     Physique.pas(bille, zones, gLocal, dt, CONFIG, evenements);
-    enregistrerPosition(chrono);
+    if (!partie && Math.hypot(bille.x - LV.start.x, bille.z - LV.start.z) > BOUGE) partie = true;
+    if (partie) enregistrerPosition(chrono);
 
     for (const ev of evenements) {
       if (ev.type === "impact") {

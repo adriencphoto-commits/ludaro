@@ -299,7 +299,7 @@
       ctx.font = etat.graisse + ' ' + Math.round(H * etat.taille) + 'px ' + etat.police;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(etat.label, W / 2, H / 2);
+      ctx.fillText(etat.label, W / 2, H / 2, W * 0.88);   // un libellé long se resserre
       /* Sans ce premier update(), la texture n'est jamais poussée au GPU :
          scene.isReady() reste faux et le chargement s'éternise. */
       dt.update();
@@ -415,6 +415,8 @@
       }
     }
 
+    var kT = oTab.texte || 1;   // grossit les lettres du tableau
+    function px(n) { return Math.round(n * kT) + 'px'; }
     var panFond = carte(pan.adt, 'tableauFond');
     /* Colonne centrée : le contenu varie (message présent ou non, 2 à 5
        lignes de HUD, légende ou pas). Centrée, elle garde des marges
@@ -425,8 +427,8 @@
     col.verticalAlignment = GUI.Control.VERTICAL_ALIGNMENT_CENTER;
     panFond.addControl(col);
 
-    var titreTxt = texte('titre', '', 46, T.color.texte);
-    titreTxt.height = '66px';
+    var titreTxt = texte('titre', '', 46 * kT, T.color.texte);
+    titreTxt.height = px(66);
     titreTxt.fontFamily = T.font.titre;
     col.addControl(titreTxt);
 
@@ -444,13 +446,14 @@
     zoneMsg.isVisible = false;
     col.addControl(zoneMsg);
 
-    var msgGrandTxt = texte('msgGrand', '', 48, T.color.texte);
-    msgGrandTxt.height = '62px';
+    var msgGrandTxt = texte('msgGrand', '', 48 * kT, T.color.texte);
+    msgGrandTxt.height = px(62);
     msgGrandTxt.fontFamily = T.font.titre;
     zoneMsg.addControl(msgGrandTxt);
 
-    var msgPetitTxt = texte('msgPetit', '', 30, T.color.accent, T.font.sans);
-    msgPetitTxt.height = '42px';
+    var msgPetitTxt = texte('msgPetit', '', 30 * kT, T.color.accent, T.font.sans);
+    msgPetitTxt.textWrapping = true;
+    msgPetitTxt.resizeToFit = true;
     zoneMsg.addControl(msgPetitTxt);
 
     var colLeg = new GUI.StackPanel('legende');
@@ -459,7 +462,7 @@
     colLeg.paddingTop = '12px';
     col.addControl(colLeg);
 
-    var aideTxt = texte('aide', '', 24, T.color.doux, T.font.sans);
+    var aideTxt = texte('aide', '', (kT > 1 ? 31 : 24) * kT, kT > 1 ? T.color.texte : T.color.doux, T.font.sans);
     aideTxt.textWrapping = true;
     aideTxt.resizeToFit = true;
     aideTxt.paddingTop = '14px';
@@ -748,14 +751,14 @@
       if (rows[cle]) return rows[cle];
       var l = new GUI.StackPanel('l_' + cle);
       l.isVertical = false;
-      l.height = '46px';
+      l.height = px(46);
       l.horizontalAlignment = GUI.Control.HORIZONTAL_ALIGNMENT_LEFT;
 
-      var k = texte('k_' + cle, cle, 28, T.color.doux);
-      k.width = '190px';
+      var k = texte('k_' + cle, cle, 28 * kT, T.color.doux);
+      k.width = px(190);
       l.addControl(k);
 
-      var v = texte('v_' + cle, '', 34, T.color.texte);
+      var v = texte('v_' + cle, '', 34 * kT, T.color.texte);
       v.resizeToFit = true;
       l.addControl(v);
 
@@ -884,6 +887,7 @@
       setAide: function (t) {
         t = t || '';
         if (aideTxt.text !== t) aideTxt.text = t;
+        aideTxt.isVisible = !!t;
         return api;
       },
 

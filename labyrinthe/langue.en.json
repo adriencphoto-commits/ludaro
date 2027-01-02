@@ -143,7 +143,14 @@
   "Le plateau penche moins. Les temps ne comptent pas pour les records.": "The board tilts less. Times do not count as records.",
   "Amène la bille dans le trou cerclé de vert, sans tomber dans les autres. Attrape les deux poignées avec le bouton de côté des manettes. Lève une main pour pencher, tourne les poignets pour basculer.": "Bring the ball to the hole ringed in green, without falling into the others. Grab both handles with the side button of the controllers. Raise a hand to tip the board, turn your wrists to rock it.",
   "Position neutre reprise": "Neutral position reset",
-  "Glisse le doigt pour incliner le plateau": "Slide your finger to tilt the board"
+  "Glisse le doigt pour incliner le plateau": "Slide your finger to tilt the board",
+  "Le chrono part quand la bille bouge. Plus tu vas vite, plus la médaille est belle. Ton meilleur parcours revient sous la forme d’une bille fantôme.": "The clock starts when the ball moves. The faster you are, the better the medal. Your best run comes back as a ghost ball.",
+  "Partager mon dernier score": "Share my last score",
+  "Score et lien copiés": "Score and link copied",
+  "La bille repart du début.": "The ball goes back to the start.",
+  "Remets le plateau à plat pour repartir.": "Level the board to start again.",
+  "Prends aussi l’autre poignée, elle clignote.": "Take the other handle too, it is blinking.",
+  "Attrape les deux poignées avec le bouton de côté des manettes.": "Grab both handles with the side button of the controllers."
  },
  "page": {}
 }

@@ -143,7 +143,14 @@
   "Le plateau penche moins. Les temps ne comptent pas pour les records.": "El tablero se inclina menos. Los tiempos no cuentan para los récords.",
   "Amène la bille dans le trou cerclé de vert, sans tomber dans les autres. Attrape les deux poignées avec le bouton de côté des manettes. Lève une main pour pencher, tourne les poignets pour basculer.": "Lleva la bola al agujero con borde verde, sin caer en los demás. Agarra las dos asas con el botón lateral de los mandos. Levanta una mano para inclinar, gira las muñecas para bascular.",
   "Position neutre reprise": "Posición neutra fijada",
-  "Glisse le doigt pour incliner le plateau": "Desliza el dedo para inclinar el tablero"
+  "Glisse le doigt pour incliner le plateau": "Desliza el dedo para inclinar el tablero",
+  "Le chrono part quand la bille bouge. Plus tu vas vite, plus la médaille est belle. Ton meilleur parcours revient sous la forme d’une bille fantôme.": "El crono empieza cuando la bola se mueve. Cuanto más rápido vas, mejor es la medalla. Tu mejor recorrido vuelve como una bola fantasma.",
+  "Partager mon dernier score": "Compartir mi última puntuación",
+  "Score et lien copiés": "Puntuación y enlace copiados",
+  "La bille repart du début.": "La bola vuelve al principio.",
+  "Remets le plateau à plat pour repartir.": "Pon el tablero plano para volver a empezar.",
+  "Prends aussi l’autre poignée, elle clignote.": "Coge también la otra asa, está parpadeando.",
+  "Attrape les deux poignées avec le bouton de côté des manettes.": "Agarra las dos asas con el botón lateral de los mandos."
  },
  "page": {}
 }
