@@ -102,10 +102,13 @@ function demarrer() {
   const routeRepli = (k, r) => { const c = [k]; while (c[c.length - 1] !== r && AVANT[c[c.length - 1]] >= 0) c.push(AVANT[c[c.length - 1]]); return c; };
   let neuve = -1, pensee = '', apercu = false, montree = '';
   function main() { const j = enLigne() ? ligne.moi() : estBot() ? 0 : G.e.j, inactif = occupe || estBot(), M = inactif ? null : possibles(), C = G.e.m[j], m = (C.length - 1) / 2; $('main').innerHTML = C.map((k, i) => { const vide = !inactif && k !== 'casque' && !M.A.some(c => c.carte === k); return `<button data-i="${i}" data-k="${k}" style="--r:${(i - m) * 4}deg;--y:${(i - m) * (i - m) * 3}px" class="${choix && choix.n === i ? 'prise' : ''}${vide ? ' vide' : ''}${neuve === i && !inactif ? ' neuve' : ''}" aria-label="${CARTES[k][0]}. ${CARTES[k][1]}">${htmlCarte(k)}</button>`; }).join(''); $('main').classList.toggle('attente', inactif); $('main').style.setProperty('--n', Math.max(4, C.length)); }
-  function phrase(c) { const N = NOMS[c.id];
+  function phrase(c) {
+    const noms = id => ciblesCarte(G.e, id, c.carte).map(i => NOMS[i]).join(', ');
+    const groupe = c.type === 'carte' && c.id >= 0 && ciblesCarte(G.e, c.id, c.carte).length > 1;
+    const N = groupe ? noms(c.id) : NOMS[c.id];
     if (c.type === 'carte') switch (c.carte) { case 'echelle': return 'L\'échelle servira à tout le monde.'; case 'pont': return 'Le pont servira à tout le monde.'; case 'galerie': return 'Les deux grottes seront reliées, pour tout le monde.'; case 'corde': return 'On pourra s\'arrêter ici sans glisser.'; case 'rocher': return 'Personne ne passera ici jusqu\'à ton prochain tour.'; case 'ronces': return 'Le prochain nain qui passe ici s\'arrêtera net.'; case 'trappe': return 'Toi seul verras la trappe. Ne t\'y arrête pas !';
-      case 'neige': return `${N} retourne ${VERS[REPLI(c.a)]}.`; case 'pied': return `Tu démontes ${UNE[c.quoi]}.`; case 'passe': return `${NOMS[c.moi]} et ${N} échangent leurs places.`;
-      case 'avalanche': { const L = TERRASSES[c.s].filter(k => !estSur(k)).flatMap(k => G.e.t[k]).filter(i => !G.e.garde.includes(i)); return `L'avalanche emporte ${L.map(i => NOMS[i]).join(', ')}.`; } case 'sieste': return `${N} va ronfler pendant tout son prochain tour.`; case 'flair': return `${N} file ${VERS[c.b]}.`; case 'lanterne': return `Personne ne pourra toucher ${N} jusqu'à ton prochain tour.`; default: return CARTES[c.carte][1]; }
+      case 'neige': return groupe ? `${N} retournent ${VERS[REPLI(c.a)]}.` : `${N} retourne ${VERS[REPLI(c.a)]}.`; case 'pied': return `Tu démontes ${UNE[c.quoi]}.`; case 'passe': return `${noms(c.moi)} et ${N} échangent leurs places.`;
+      case 'avalanche': { const L = TERRASSES[c.s].filter(k => !estSur(k)).flatMap(k => G.e.t[k]).filter(i => !G.e.garde.includes(i)); return `L'avalanche emporte ${L.map(i => NOMS[i]).join(', ')}.`; } case 'sieste': return groupe ? `${N} dormiront au prochain tour.` : `${N} va ronfler pendant tout son prochain tour.`; case 'flair': return groupe ? `${N} filent ${VERS[c.b]}.` : `${N} file ${VERS[c.b]}.`; case 'lanterne': return `Personne ne pourra toucher ${N} jusqu'à ton prochain tour.`; default: return CARTES[c.carte][1]; }
     const fin = VERS[REPLI(c.a)], tun = c.c.some((k, q) => q && k < NC && c.c[q - 1] < NC && !CASES[c.c[q - 1]].suite.includes(k)), par = c.hisse ? 'Courte échelle ! ' : tun ? 'Par le tunnel ! ' : ''; if (c.a === MINE) return `${par}${N} entre dans la mine !`; if (c.glisse) return `${par}Ça glisse ! ${N} retournera ${fin}.`; if (c.pousse >= 0) return `${par}${N} bouscule ${NOMS[c.pousse]}, qui retourne ${fin}.`; if (freine(G.e, c.a) && c.pas < G.e.de) return `${par}${N} s'arrête net ${CASES[c.a].type === 'marais' ? 'dans le marais' : 'dans les ronces'}.`; return estSur(c.a) ? `${par}${N} se met à l'abri.` : `${par}${N} avance jusqu'ici.`; }
   function conseil() { const t = $('conseil'), b = $('jouer'), l = $('lancer'), f = $('finir'), c6 = $('chiffres'), d = $('deJ'); b.hidden = l.hidden = f.hidden = c6.hidden = true; const e = G.e; d.hidden = !e.de; if (e.de) d.innerHTML = desHtml(e); if (occupe) return; if (estBot()) { t.textContent = !enLigne() ? pensee : ligne.coupure() ? 'Reconnexion…' : ligne.attente() ? 'En attente…' : 'Au tour du clan ' + COULEURS[e.j]; return; }
     const M = possibles(), bouge = miens().some(i => M.B[i].length), cartes = M.A.length > 0, C = e.m[e.j];
@@ -127,14 +130,44 @@ function demarrer() {
   function choisir(c) { if (!G || occupe || estBot()) return; const meme = choix && c && choix.type === c.type && choix.id === c.id && choix.n === c.n && c.moi === undefined; choix = meme ? null : c; coup = null; neuve = -1; if (choix && choix.type === 'carte') { if (c.moi === undefined) Sons.carte(); else Sons.clic(); const k = G.e.m[G.e.j][choix.n]; if (enAttenteMoi()) { const I = new Set(options().map(o => o.moi)); if (I.size === 1) choix.moi = [...I][0]; } if (!enAttenteMoi() && k !== 'pipe') { const O = options(); if (O.length === 1) coup = O[0]; } } else { Sons.clic(); if (choix) { const O = options(); if (O.length === 1) coup = O[0]; } } rafraichir(); if (choix) approcher(); else if (!touche) recadrer(320); }
   /* toucher le plateau : le repère le plus proche du doigt */
   const ecran = v => { const w = moteur.getRenderWidth(), h = moteur.getRenderHeight(), p = B.Vector3.Project(v, B.Matrix.Identity(), scene.getTransformMatrix(), cam.viewport.toGlobal(w, h)); return [p.x * toile.clientWidth / w, p.y * toile.clientHeight / h]; };
-  function candidats() { if (!G || occupe || estBot()) return []; const att = enAttenteMoi(), C = att ? [...new Set(options().map(c => c.moi))].map(i => ({ v: P.nains[i].position.add(V(0, 0.022, 0)), moi: i })) : options().filter(c => c.a >= 0).flatMap(c => pointsDe(c).map(v => ({ v: v.add(V(0, c.type === 'carte' && c.id >= 0 ? 0.020 : 0.005, 0)), c }))); const M = possibles(); if (!choix || choix.type === 'nain') for (const i of miens()) if (M.B[i].length && !(choix && choix.id === i)) C.push({ v: P.nains[i].position.add(V(0, 0.022, 0)), id: i }); return C; }
-  function prenables() { if (!G || occupe || estBot() || (choix && choix.type === 'carte')) return []; const M = possibles(); return miens().filter(i => M.B[i].length); }
-  function prendre(b) { if (b.moi !== undefined) return choisir({ ...choix, moi: b.moi }); if (!b.c) return choisir({ type: 'nain', id: b.id }); if (apercu || (coup && coup.a === b.c.a && coup.id === b.c.id)) { const c = b.c; apercu = false; return agir(c); } coup = b.c; Sons.clic(); rafraichir(); }
+  // Même volume de sélection au doigt, au rayon et en prise directe.
+  function zonesNains(ids, creer) {
+    const zones = [], vus = new Set();
+    for (const id of ids) {
+      if (vus.has(id)) continue;
+      const pile = pileDe(G.e, id), actifs = pile.filter(i => ids.includes(i));
+      for (const i of pile) {
+        vus.add(i);
+        const cible = actifs.includes(i) ? i : actifs[0];
+        const o = creer(cible);
+        for (const y of [.022, .006, .038]) zones.push({ ...o, v: P.nains[i].position.add(V(0,y,0)) });
+      }
+    }
+    return zones;
+  }
+  function prenables() {
+    if (!G || occupe || estBot() || choix?.type === 'carte') return [];
+    const M = possibles();
+    return zonesNains(miens().filter(i => M.B[i].length), id => ({ id }));
+  }
+  function candidats() {
+    if (!G || occupe || estBot()) return [];
+    const O = options();
+    if (enAttenteMoi()) return zonesNains(O.map(c => c.moi), moi => ({ moi }));
+    if (choix?.type === 'carte' && O[0]?.id >= 0) {
+      const zones = zonesNains(O.map(c => c.id), id => ({ c: O.find(c => c.id === id) }));
+      for (const c of O) if (c.carte === 'flair') zones.push({ c, v: dalle(c.b).add(V(0,.005,0)) });
+      return zones;
+    }
+    const C = O.filter(c => c.a >= 0).flatMap(c => pointsDe(c).map(v => ({ v: v.add(V(0,.005,0)), c })));
+    return C.concat(prenables().filter(o => o.id !== choix?.id));
+  }
+  function prendre(b) { if (b.moi !== undefined) return choisir({ ...choix, moi: b.moi }); if (!b.c) return choisir({ type: 'nain', id: b.id }); if (apercu || (coup && coup.a === b.c.a && (coup.id === b.c.id || (b.c.type === 'carte' && b.c.id >= 0 && pileDe(G.e, b.c.id).includes(coup.id))))) { const c = b.c; apercu = false; return agir(c); } coup = b.c; Sons.clic(); rafraichir(); }
   // en AR, la case visée montre tout de suite ce qui va se passer
   function survoler(b) { const c = b && b.c; if (c) { if (apercu && coup === c) return; if (coup && !apercu) return; coup = c; apercu = true; } else { if (!apercu) return; coup = null; apercu = false; } if (!occupe && G) { conseil(); reperes(); } }
   function toucherPlateau(x, y) { if (!G || occupe || estBot()) return; const C = candidats();
     let m = 40, b = null; for (const o of C) { const [X, Y] = ecran(o.v), d = Math.hypot(X - x, Y - y); if (d < m) { m = d; b = o; } } if (b) return prendre(b); if (choix && choix.type !== 'carte') { choix = coup = null; rafraichir(); if (!touche) recadrer(320); } else if (coup && options().length > 1) { coup = null; rafraichir(); } }
-  let bas = null; toile.addEventListener('pointerdown', e => { bas = bas ? { fini: 1 } : { x: e.clientX, y: e.clientY, t: performance.now() }; }); addEventListener('pointerup', e => { const b = bas; bas = null; if (!b || b.fini || e.target !== toile) return; if (Math.hypot(e.clientX - b.x, e.clientY - b.y) < 9 && performance.now() - b.t < 600) toucherPlateau(e.clientX, e.clientY); else if (!occupe && G) { touche = true; $('entier').hidden = false; } }); addEventListener('pointercancel', () => { bas = null; });
+  let bas = null; toile.addEventListener('pointerdown', e => { bas = bas ? { fini: 1 } : { x: e.clientX, y: e.clientY, t: e.timeStamp }; }); addEventListener('pointerup', e => { const b = bas; bas = null; if (!b || b.fini || e.target !== toile) return; if (Math.hypot(e.clientX - b.x, e.clientY - b.y) < (e.pointerType === 'touch' ? 14 : 9) && e.timeStamp - b.t < 600) toucherPlateau(e.clientX, e.clientY); else if (!occupe && G) { touche = true; $('entier').hidden = false; } }); addEventListener('pointercancel', () => { bas = null; });
   toile.addEventListener('wheel', () => { if (G && !occupe) { touche = true; $('entier').hidden = false; } }, { passive: true });
   /* ---------- mouvements ---------- */
   const placesDe = T => { const o = {}; T.forEach((x, k) => x.forEach((id, r) => { o[id] = P.lieu(k, r, x.length, id); })); return o; };
@@ -179,7 +212,20 @@ function demarrer() {
     const h = toile.clientHeight, mg = marges(), u0 = 2 * 0.62 * Math.tan(cam.fov / 2) / h, y0 = ((mg.bas - mg.haut) / 2) * u0, x0 = toile.clientWidth > h ? -($('basB').offsetWidth / 2) * u0 : 0; Sons.lance(); await anime(1200, u => { const w = 1 - Math.pow(1 - u, 2.2); { const y = Math.sin(Math.min(1, u * 1.15) * Math.PI) * 0.10; enAR() ? f.position.set(0, 0.30 + y, -0.42 * AR.k) : f.position.set(x0, y0 + y, 0.62); } f.rotation.set((ok ? 1 : -1) * Math.PI / 2 + (1 - w) * 31.416, 0, 0); }); f.rotation.x = (ok ? 1 : -1) * Math.PI / 2; Sons.mine(); await attendre(calme ? 250 : 800); f.dispose(); t.dispose(); m.dispose(); }
   async function avalanche(q, s) { const T = TERRASSES[q], A = POS[T[0]], Z = POS[T[T.length - 1]], g = P.boules.map(() => ({ x: Math.min(A[0], Z[0]) - 0.02 + Math.random() * (Math.abs(A[0] - Z[0]) + 0.04), d: Math.random() * 0.35, v: 0.8 + Math.random() * 0.4 })), z0 = Math.max(A[1], Z[1]) + 0.045; dire(Blague.dit('avalanche')); navigator.vibrate?.([80, 40, 120]); Sons.avalanche(); P.boules.forEach(b => b.setEnabled(true)); const c0 = lireCam();
     await anime(1300, u => { P.boules.forEach((b, i) => { const w = clamp((u - g[i].d) / 0.62, 0, 1) * g[i].v, z = z0 - w * 0.26; b.position.set(g[i].x, hauteur(g[i].x, z) + 0.006 + Math.abs(Math.sin(w * 13 + i)) * 0.012, z); b.scaling.setAll(u > 0.85 ? (1 - u) / 0.15 + 0.01 : 1); }); const k = Math.sin(u * Math.PI) * 0.004; cam.targetScreenOffset.set(-c0.ox + (Math.random() - 0.5) * k, c0.oy + (Math.random() - 0.5) * k); }); cam.targetScreenOffset.set(-c0.ox, c0.oy); P.boules.forEach(b => { b.setEnabled(false); b.scaling.setAll(1); }); }
-  async function echanger([a, b], T, s) { const A = P.nains[a], Z = P.nains[b], p = A.position.clone(), q = Z.position.clone(), ka = T.findIndex(x => x.includes(a)), kb = T.findIndex(x => x.includes(b)); T[ka] = T[ka].map(i => i === a ? b : i); T[kb] = T[kb].map(i => i === b ? a : i); Sons.lance(); await anime(780, u => { const w = doux(u); B.Vector3.LerpToRef(p, q, w, A.position); B.Vector3.LerpToRef(q, p, w, Z.position); A.position.y += Math.sin(u * Math.PI) * 0.10; Z.position.y += Math.sin(u * Math.PI) * 0.06; A.rotation.y = pivot(a) + u * 6.283; Z.rotation.y = pivot(b) - u * 6.283; }); Sons.poum(); dire(Blague.dit('passe'), b); }
+  async function echanger({ echange: [a,b], aller = [a], retour = [b] }, T) {
+    const ka = T.findIndex(x => x.includes(a)), kb = T.findIndex(x => x.includes(b));
+    T[ka] = T[ka].filter(i => !aller.includes(i)).concat(retour);
+    T[kb] = T[kb].filter(i => !retour.includes(i)).concat(aller);
+    const fin = placesDe(T), ids = aller.concat(retour), debut = ids.map(i => P.nains[i].position.clone());
+    Sons.lance();
+    await anime(780, u => ids.forEach((id, r) => {
+      const n = P.nains[id], sens = r < aller.length ? 1 : -1;
+      B.Vector3.LerpToRef(debut[r], fin[id], doux(u), n.position);
+      n.position.y += Math.sin(u * Math.PI) * (sens > 0 ? .14 : .06);
+      n.rotation.y = pivot(id) + sens * u * 6.283;
+    }));
+    Sons.poum(); dire(Blague.dit('passe'), b);
+  }
   async function boule(id, s) { const m = B.MeshBuilder.CreateSphere('neige', { diameter: 0.017, segments: 10 }, scene); m.material = P.mNain; m.parent = P.racine; const Z = P.nains[id].position.add(V(0, 0.03, -0.01)), A = V(Z.x + 0.16, Z.y + 0.02, Z.z - 0.30); Sons.lance(); await anime(520, u => { B.Vector3.LerpToRef(A, Z, u, m.position); m.position.y += Math.sin(u * Math.PI) * 0.09; m.rotation.x = u * 12; }); m.dispose(); Sons.poum(); if (s !== serie) return; await anime(260, u => { P.nains[id].rotation.x = Math.sin(u * Math.PI * 3) * 0.22 * (1 - u); }); }
   async function montrer(k, s) { montree = k; const d = $('montre'); d.innerHTML = htmlCarte(k); d.hidden = false; Sons.carte(); await attendre(calme ? 900 : 1250); if (s === serie) d.hidden = true; }
   /* ---------- déroulé d'un tour ---------- */
@@ -202,7 +248,7 @@ function demarrer() {
       if (E.dodo !== undefined) { dire(Blague.dit('sieste'), E.dodo); const N = P.nains[E.dodo]; Sons.poum(); await anime(500, u => { N.rotation.x = -1.45 * doux(u); }); continue; }
       if (E.vol !== undefined) { Sons.carte(); const moi = !bot && G.mode !== 'd'; if (bot || moi || G.mode === 'd') { await montrer(E.vol, s); if (s !== serie) return false; } dire(bot ? `${nomClan(j)} te vole ${CARTES[E.vol][0]} !` : `Tu voles ${CARTES[E.vol][0]} !`); continue; }
       if (E.double !== undefined) { await montrerPiece(E.double, s); if (s !== serie) return false; dire(E.double ? `Doublé ! ${E.total} cases !` : Blague.dit('perdu')); continue; }
-      if (E.nettoie !== undefined) { const m = P.pieceEn('ronces', E.nettoie); if (m) await anime(260, u => m.scaling.setAll(1 - u * 0.95)); if (s !== serie) return false; continue; } if (E.boule !== undefined) { await boule(E.boule, s); if (s === serie) dire(Blague.dit('neige', { n: NOMS[E.boule] }), E.boule); } else if (E.avalanche !== undefined) avalanche(E.avalanche, s).then(() => 0); else if (E.echange) await echanger(E.echange, T, s); else if (E.id === undefined) await piece(E, R.e, s); else {  if (E.hisse) dire(Blague.dit('hisse'), E.id); await mouvoir(T, E, s, false); } if (s !== serie) return false; }
+      if (E.nettoie !== undefined) { const m = P.pieceEn('ronces', E.nettoie); if (m) await anime(260, u => m.scaling.setAll(1 - u * 0.95)); if (s !== serie) return false; continue; } if (E.boule !== undefined) { await boule(E.boule, s); if (s === serie) dire(Blague.dit('neige', { n: NOMS[E.boule] }), E.boule); } else if (E.avalanche !== undefined) avalanche(E.avalanche, s).then(() => 0); else if (E.echange) await echanger(E, T); else if (E.id === undefined) await piece(E, R.e, s); else {  if (E.hisse) dire(Blague.dit('hisse'), E.id); await mouvoir(T, E, s, false); } if (s !== serie) return false; }
     G.e = R.e; P.placer(G.e, vueDe()); if (!touche && c.type !== 'de') voler(vueEntiere(), 380); await attendre(calme ? 60 : c.type === 'de' ? 60 : bot ? 400 : 180); if (s !== serie) return false; P.ombres(false); occupe = false; $('deJ').hidden = !G.e.de; if (G.e.de) $('deJ').innerHTML = desHtml(G.e); return true; }
   async function finir(v, s) { garder(null); scores(); $('main').classList.add('attente'); const moi = enLigne() ? v === ligne.moi() : G.mode === 'd' || v === 0, e = enLigne() ? 0 : NB - arrivees(G.e, autre(v)); Sons.fin(moi); occupe = true; await attendre(900); if (s !== serie) return; occupe = false;
     ecranMenu('fin'); if (enLigne()) {

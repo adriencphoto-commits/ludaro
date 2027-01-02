@@ -92,6 +92,18 @@ function trajets(e, id, n = e.de) {
 function versAbri(e, id) { const k0 = caseDe(e, id), D = { [k0]: [k0] }, Q = [k0]; for (const k of Q) for (const v of CASES[k].suite) { if (D[v] || v === MINE || e.roc.includes(v)) continue; D[v] = [...D[k], v]; if (estSur(v)) return D[v]; Q.push(v); } return null; }
 const posable = (e, k) => !estSur(k) && CASES[k].type !== 'marais' && !e.roc.includes(k) && !e.ronce.includes(k) && !e.t[k].length;
 const touchable = (e, i) => { const k = caseDe(e, i); return !estSur(k) && !e.garde.includes(i); };
+// Au camp et aux abris les figurines sont côte à côte, jamais empilées.
+function pileDe(e, id) {
+  const k = caseDe(e, id);
+  return estSur(k) ? [id] : e.t[k].filter(i => clanDe(i) === clanDe(id));
+}
+function ciblesCarte(e, id, carte) {
+  return pileDe(e, id).filter(i => {
+    if (carte === 'neige' || carte === 'passe') return touchable(e, i);
+    if (carte === 'sieste' || carte === 'flair') return !e.dodo.includes(i);
+    return !e.garde.includes(i);
+  });
+}
 function actions(e, kinds) { // ce qu'on peut faire des cartes en main
   const L = [], vu = {}, j = e.j; if (e.joue) return L; const tous = Array.from({ length: NB * e.m.length }, (_, i) => i), bouge = e.mu.length > 0;
   const stock = { echelle: e.ech.filter(estEch).length, pont: e.ech.filter(s => !estEch(s)).length,
@@ -140,17 +152,21 @@ function jouerCoup(e0, c) {
     case 'galerie': e.gal.push(c.s); E.push({ pose: k, quoi: 'galerie', s: c.s }); break; case 'corde': e.corde.push(k); E.push({ pose: k, quoi: 'corde' }); break;
     case 'rocher': e.roc.push(k); e.rocJ[k] = j; E.push({ pose: k, quoi: 'rocher' }); break; case 'ronces': e.ronce.push(k); E.push({ pose: k, quoi: 'ronces' }); break;
     case 'trappe': e.piege.push({ k, j }); E.push({ pose: k, quoi: 'trappe', j }); break;
-    case 'neige': E.push({ boule: c.id }); tomber(e, c.id, E, 'pousse'); break;
+    case 'neige': E.push({ boule: c.id }); for (const id of ciblesCarte(e, c.id, 'neige')) tomber(e, id, E, 'pousse'); break;
     case 'pied': E.push({ retire: k, quoi: c.quoi, s: c.s }); if (c.quoi === 'rocher') e.roc = e.roc.filter(x => x !== k); else if (c.quoi === 'ronces') e.ronce = e.ronce.filter(x => x !== k); else if (c.quoi === 'galerie') e.gal = e.gal.filter(x => x !== c.s); else { e.ech = e.ech.filter(x => x !== k - NC); for (const i of e.t[k].slice()) tomber(e, i, E, 'chute'); } e.d = [...e.d, c.quoi]; break;
-    case 'passe': { const a = caseDe(e, c.moi), b = caseDe(e, c.id); mettre(e, c.moi, b); mettre(e, c.id, a); E.push({ echange: [c.moi, c.id], de: undefined }); break; }
+    case 'passe': { const a = caseDe(e, c.moi), b = caseDe(e, c.id);
+      const aller = ciblesCarte(e, c.moi, 'passe'), retour = ciblesCarte(e, c.id, 'passe');
+      for (const id of aller) mettre(e, id, b);
+      for (const id of retour) mettre(e, id, a);
+      E.push({ echange: [c.moi, c.id], aller, retour }); break; }
     case 'avalanche': E.push({ avalanche: c.s }); for (const q of TERRASSES[c.s]) if (!estSur(q)) for (const i of e.t[q].slice()) if (!e.garde.includes(i)) tomber(e, i, E, 'avalanche'); break;
     case 'elan': e.elan = 2; if (e.de) e.de += 2; break; case 'relance': e.de = c.v + (e.elan || 0); e.des = c.des; E.push({ de: c.v, des: c.des }); break; case 'pipe': e.de = c.v; e.des = null; E.push({ choisi: c.v }); break;
     case 'vol': { const victimes = e.m.map((_, i) => i).filter(i => i !== j && e.m[i].length), victime = victimes.length === 1 ? victimes[0] : victimes[Math.floor(Math.random() * victimes.length)], M = e.m[victime], q = Math.random() * M.length | 0, v = M[q]; M.splice(q, 1); e.m[j].push(v); E.push({ vol: v, victime }); break; }
-    case 'sieste': e.dodo.push(c.id); E.push({ dodo: c.id }); break; case 'charge': e.charge = 1; break; case 'cafe': e.rejoue = 1; break;
-    case 'flair': { const P = versAbri(e, c.id), a = P[P.length - 1]; mettre(e, c.id, a); E.push({ id: c.id, c: P, raison: 'marche', flair: 1 }); break; }
+    case 'sieste': for (const id of ciblesCarte(e, c.id, 'sieste')) { e.dodo.push(id); E.push({ dodo: id }); } break; case 'charge': e.charge = 1; break; case 'cafe': e.rejoue = 1; break;
+    case 'flair': { const P = versAbri(e, c.id), a = P[P.length - 1]; for (const id of ciblesCarte(e, c.id, 'flair')) { mettre(e, id, a); E.push({ id, c: P, raison: 'marche', flair: 1 }); } break; }
     case 'menage': { const M = e.m[j]; e.d = [...e.d, ...M]; e.m[j] = []; M.forEach(() => tirer(e)); e.menage = 1; break; }
     case 'double': { const ok = c.ok === undefined ? Math.random() < 0.5 : c.ok; if (ok) e.de *= 2; else e.reste = 0; e.elan = 0; e.des = null; e.perdu = ok ? 0 : 1; E.push({ double: ok, total: e.de }); break; }
-    case 'deux': e.reste = 2; break; case 'lanterne': e.garde.push(c.id); E.push({ garde: c.id }); break;
+    case 'deux': e.reste = 2; break; case 'lanterne': for (const id of ciblesCarte(e, c.id, 'lanterne')) { e.garde.push(id); E.push({ garde: id }); } break;
   }
   return { e, E };
 }

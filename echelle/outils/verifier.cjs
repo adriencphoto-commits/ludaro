@@ -6,6 +6,39 @@ const lire = nom => fs.readFileSync(path.join(__dirname, '../source', nom + '.js
 const code = ['01-regles', '02-briques', '05d-ligne'].map(lire).join('\n')
   + '\n' + lire('04-plateau').split('function creerPlateau')[0];
 function verifier() {
+  // Une carte vise la pile, contrairement au déplacement du dé.
+  const [a,,,b] = CASES.map((_,k) => k).filter(k => !estSur(k) && !enMontagne(k) && k > 0);
+  for (const taille of [2,3]) {
+    const e = nouvellePartie(0,4);
+    e.glace = []; e.de = 1;
+    e.m = [['neige','sieste','lanterne','passe','flair'],[],[],[]];
+    const amis = [0,1,2].slice(0,taille), autres = [9,10,11].slice(0,taille);
+    amis.forEach(i => mettre(e,i,a));
+    autres.forEach(i => mettre(e,i,b));
+    function carte(carte,id) {
+      const c = actions(e).find(o => o.carte === carte && o.id === id);
+      assert(c,carte);
+      return jouerCoup(e,c);
+    }
+    for (const id of autres) {
+      const r = carte('neige',id);
+      assert.equal(r.E.filter(x => x.boule !== undefined).length,1);
+      assert(autres.every(i => caseDe(r.e,i) === REPLI(b)));
+      assert.deepEqual(carte('sieste',id).e.dodo,autres);
+      const x = carte('passe',id).e;
+      assert.deepEqual(x.t[a],autres);
+      assert.deepEqual(x.t[b],amis);
+    }
+    assert.deepEqual(carte('lanterne',1).e.garde,amis);
+    assert(amis.every(i => caseDe(carte('flair',0).e,i) === versAbri(e,0).at(-1)));
+    assert.deepEqual(jouerCoup(e,trajets(e,0)[0]).e.t[a],amis.slice(1));
+    e.m[3] = ['casque'];
+    assert.equal(carte('neige',9).e.t[b].length,1);
+    e.garde = [10]; e.m[3] = [];
+    assert.deepEqual(carte('neige',9).e.t[b],[10]);
+    autres.forEach(i => mettre(e,i,0));
+    assert.deepEqual(carte('sieste',9).e.dodo,[9]);
+  }
   const contenu = m => m.slice().sort();
   const modele = contenu(paquet());
   assert.equal(modele.length, 30);
