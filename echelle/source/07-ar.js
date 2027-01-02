@@ -101,6 +101,7 @@ function ModeAR(J) {
   scene.onBeforeRenderObservable.add(() => { if (!on) return; const now = performance.now(), dt = clamp((now - dernier) / 1000, 0.001, 0.1); dernier = now; const sm = xr.baseExperience.sessionManager; if (!sm.currentFrame || sm.session.visibilityState === 'hidden') return; casque.avant(); lireMains(sm.currentFrame, sm.referenceSpace);
     if (attendre > 0) { if (xr.baseExperience.camera.position.y > 0.3 && --attendre === 0) { devant(); hud.setEnabled(true); P.racine.setEnabled(true); mettre('placement'); } return; } if (attendre < 0 && ++attendre === 0) P.ombres(J.occupe);
     for (const h of hands) h.ray.isVisible = h.point.isVisible = false; casque.image(); hud.setEnabled(!casque.ouvert); if (casque.ouvert) { if (prise) rangerDe(); return; }
+    if (FINALE.on && FINALE.t > 0.6 && hands.some(h => h.ok && (h.aDown || h.trDown))) FINALE.passer();
     afficherPiles(); if (!saisirDe(dt)) jouer(dt); if (etat === 'placement') { placer(dt); T.computeWorldMatrix(true); eclairer(); if (hands.some(h => h.ok && h.aDown)) pose(); } majCartes(dt); majBulles();
     vu = contenu(); const s = [etat, page, vu.titre, vu.texte, vu.de, J.G && J.G.e.j, J.G && J.G.e.m.map((_,j) => arrivees(J.G.e,j)).join('-'), vu.boutons.map(b => b.t + (b.on ? 1 : 0)), hands.map(h => h.hot)].join('|'); if (s !== signature) { signature = s; dessiner(); } });
 

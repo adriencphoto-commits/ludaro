@@ -81,6 +81,7 @@ body #menu #regles li{margin:9px 0}body #menu #regles i{color:var(--ui-doux)}bod
 .multi .clan{flex-direction:column;gap:2px;justify-content:center;padding:2px;font-size:14px}
 .multi .clan i{width:8px;height:10px}
 .multi .clan span{max-width:100%}
+#basB{transition:opacity .25s}.finale #basB{opacity:0!important;pointer-events:none!important}
 </style><script data-goatcounter="https://ludaro.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 <style>
@@ -201,7 +202,7 @@ body #menu .public:has(#choix-multi:checked) ~ [data-public=solo]{display:none!i
 </script>
 <script src="https://cdn.jsdelivr.net/npm/babylonjs@9.38.1/babylon.js" integrity="sha384-XfXiVN6DZt3wb36Y5cmq7/BNklkkZPfLx6z/nsqk3MHwiB/bPdnEs6Yagwa9aaEq" crossorigin="anonymous"></script>
 <script>
-const VERSION = +'202701021343';
+const VERSION = +'202701021500';
 // Le sélecteur de langue commun est créé en fin de page.
 addEventListener('DOMContentLoaded', () => {
   const langue = document.getElementById('langue');
@@ -1519,6 +1520,44 @@ function partieEnLigne(ui) {
   return { moi, libre, demander, quitter, reprendre, salon, coupure, attente: () => attente };
 }
 
+/* FIN DE PARTIE, jouée par les nains du plateau. Gagné : ils ressortent de la mine et se font la courte échelle. Perdu : ils essaient au camp, et tout s'écroule.
+   Toucher l'écran, ou la gâchette au casque, passe à la suite. */
+const FINALE = { on: false, t: 0, passer() { this.on = false; } };
+function creerFinale({ P, B, V, scene, voler, dire, vif }) {
+  const H = 0.027, d = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, arc = k => k > 0 && k < 1 ? 4 * k * (1 - k) : 0;
+  const monter = (N, A, Z, k, h, tours = 1) => { B.Vector3.LerpToRef(A, Z, d(0, 1, k), N.position); N.position.y = A.y + (Z.y - A.y) * Math.min(1, k * 1.6) + h * arc(k); N.rotation.set(0, 6.2832 * tours * d(0, 1, k), 0); };
+  return (ids, gagne) => new Promise(ok => {
+    const N = ids.map(i => P.nains[i]), socle = (r, v) => { N[r].metadata.socle.isVisible = v; }, sons = new Set(), une = (c, f) => { if (!sons.has(c)) { sons.add(c); f(); } };
+    const M = P.lieu(MINE, 0, 1, ids[0]), C = ids.map((i, r) => P.lieu(ID.camp, r, 3, i)), S = gagne ? V(M.x, M.y, M.z - 0.008) : V((C[0].x + C[1].x + C[2].x) / 3 - 0.014, C[0].y, C[0].z + 0.004);
+    const A = N.map((n, r) => { const la = n.isEnabled() && !gagne; n.setEnabled(la); return { la, p: gagne ? V(M.x, M.y - 0.004, M.z + 0.030) : la ? n.position.clone() : V(S.x - 0.04 + r * 0.02, S.y, S.z - 0.03) }; }), haut = (r, dy = 0) => V(S.x, S.y + r * H + dy, S.z + r * 0.0066);
+    const T0 = gagne ? [0.25, 1.05, 1.85] : [0.15, 1.0, 1.85], D = gagne ? 0.6 : 0.65, duree = gagne ? 6.4 : 7.2, cible = V(S.x + (gagne ? 0 : 0.012), S.y + (gagne ? 0.046 : 0.038), S.z), vue = (a, r, b) => ({ a: -Math.PI / 2 + a, b, r, T: cible, ox: 0, oy: 0 }), chute = { ...vue(0.24, 0.47, 1.20), T: V(S.x + 0.038, S.y + 0.026, S.z) };
+    FINALE.on = true; FINALE.t = 0; document.body.classList.add('finale'); P.ombres(true); dire(''); voler(vue(-0.30, 0.50, 1.18), 900); let avant = performance.now(), suite = 0;
+    const bouger = (t, dt) => {
+      if (!suite && t > 0.95) { suite = 1; voler(vue(gagne ? 0.28 : 0.10, gagne ? 0.43 : 0.45, 1.24), gagne ? 5200 : 2700); } if (!gagne && suite === 1 && t > 3.75) { suite = 2; voler(chute, 900); }
+      let pen = 0, saut = 0; // la tour : penchée de pen vers la droite, et sautant d'un bloc
+      if (gagne) { const e = t - 2.7; pen = e > 0 ? 0.10 * Math.sin(e * 5.2) * d(0, 0.4, e) : 0; for (const s of [3.3, 4.3, 5.3]) { saut += 0.013 * arc((t - s) / 0.34); if (t > s + 0.34) une('saut' + s, () => Sons.poum()); } }
+      else pen = (0.05 + 0.17 * d(2.5, 3.9, t)) * Math.sin((t - 2.5) * 7.5) * d(2.5, 3, t) * (1 - d(3.7, 3.9, t));
+      N.forEach((n, r) => {
+        const k = (t - T0[r]) / D; if (k <= 0) return; n.setEnabled(true); if (k > 0) une('part' + r, () => { Sons.lance(); if (r) socle(r, false); });
+        if (k < 1) { monter(n, A[r].p, haut(r), k, gagne ? 0.016 + r * 0.008 : 0.035); n.scaling.setAll(A[r].la ? 1 : 0.06 + 0.94 * d(0, 0.5, k)); if (!r) socle(0, k > 0.2); return; }
+        n.scaling.setAll(1); une('la' + r, () => { Sons.pas(gagne ? 'roche' : 'terre'); navigator.vibrate?.(15); if (r === 2) { if (gagne) { Sons.mine(); dire((LANGUE==="en"?"“Look how tall we are!”":LANGUE==="es"?"«¡Así sí que somos altos!»":LANGUE==="eo"?"«Jen kiel altaj ni estas!»":'« On est grands, comme ça ! »'), ids[2], 3600); } } });
+        const tasse = 1 - 0.10 * N.reduce((s, _, q) => s + (q > r ? arc((t - T0[q] - D) / 0.28) : 0), 0), f = t - 3.9;
+        if (gagne || f < 0) { const q = r * H, tour = gagne && r === 2 ? 6.2832 * (d(3.3, 3.75, t) + d(4.3, 4.75, t) + d(5.3, 5.75, t)) : 0, plus = gagne ? r * 0.55 * saut : 0; n.position.set(S.x + Math.sin(pen) * q, S.y + Math.cos(pen) * q * tasse + saut + plus, S.z + r * 0.0066); n.rotation.set(0, tour, -pen * (1 + r * 0.25)); n.scaling.y = tasse; return; }
+        /* l'écroulement : le deuxième bascule, le troisième fait la culbute, celui du dessous s'assoit */
+        n.scaling.y = 1; const Tc = [0.55, 0.42, 0.62][r], e = Math.max(0, f - [0.30, 0, 0][r]), u = Math.min(1, e / Tc), X = [-0.010, 0.034, 0.078][r], Z = [0.004, -0.004, -0.016][r], y = r * H * (1 - u * u) + 0.012 * u + [0.006, 0.006, 0.045][r] * arc(u), w = e - Tc; if (w > 0) une('tombe' + r, () => { Sons.poum(); navigator.vibrate?.(25); if (r === 2) { Sons.pas('terre'); dire(Blague.dit('chute', { n: NOMS[ids[2]] }), ids[2], 2900); } });
+        const gigue = w > 0 ? 0.16 * Math.exp(-w * 5) * Math.sin(w * 30) + 0.05 * Math.sin(w * 9 + r * 2) * d(0.9, 1.3, w) * (1 - d(2.0, 2.4, w)) : 0, v = r ? d(0, 1, u) : u; n.position.set(S.x + X * v, S.y + y + (w > 0 ? 0.008 * Math.exp(-w * 6) * Math.abs(Math.sin(w * 13)) : 0), S.z + r * 0.0066 * (1 - u) + Z * v);
+        if (r) n.rotation.set(0, 0.35 * r * v, -(1.45 + (r === 2 ? 6.2832 : 0)) * v + gigue); else n.rotation.set(1.25 * v, 0.25 * v, gigue);
+      });
+    };
+    const o = scene.onBeforeRenderObservable.add(() => {
+      const t = performance.now(), dt = Math.min(0.1, Math.max(0.001, (t - avant) / 1000)); avant = t; FINALE.t += dt;
+      if (!FINALE.on || !vif() || FINALE.t > duree) { FINALE.on = false; scene.onBeforeRenderObservable.remove(o); document.body.classList.remove('finale'); if (vif()) dire(''); return ok(); }
+      bouger(FINALE.t, dt);
+    });
+  });
+}
+addEventListener('pointerdown', e => { if (FINALE.on && FINALE.t > 0.3 && e.target.id !== 'bPause') FINALE.passer(); }, true);
+
 /* PARTIE : on pioche, on joue une carte, on lance le dé puis on avance un nain. Choix sur le plateau, mouvements, caméra, menus. */
 const $ = i => document.getElementById(i), attendre = ms => new Promise(r => setTimeout(r, ms)), hasard = a => a[Math.random() * a.length | 0];
 const NOMS = ['Thorgnole', 'Brunehache', 'Grosbidon', 'Barbarouf', 'Enclumette', 'Chopine', 'Bûchefer', 'Mousse', 'Bock', 'Pépitor', 'Ambre', 'Brioche'], CLANS = [(LANGUE==="en"?"The Red Mugs":LANGUE==="es"?"Los Narizotas Rojas":LANGUE==="eo"?"La Ruĝaj Vizaĝoj":'Les Rouges-Trognes'), (LANGUE==="en"?"The Auvergne Blues":LANGUE==="es"?"Los Azules de Auvernia":LANGUE==="eo"?"La Bluoj de Aŭvernjo":'Les Bleus-d\'Auvergne')], COURT = [(LANGUE==="en"?"Red Mugs":LANGUE==="es"?"Narizotas Rojas":LANGUE==="eo"?"Ruĝaj Vizaĝoj":'Rouges-Trognes'), (LANGUE==="en"?"Auvergne Blues":LANGUE==="es"?"Azules de Auvernia":LANGUE==="eo"?"Bluoj de Aŭvernjo":'Bleus-d\'Auvergne')], BOTS = ['Marcel', 'Mado', 'Nino'];
@@ -1887,7 +1926,9 @@ function demarrer() {
     // le conteur : toujours à la mine, et une fois sur deux après un pépin (pas deux en moins de 40 s)
     if (R.E.some(E => E.id !== undefined && E.c && E.c[E.c.length - 1] === MINE)) conteur('mine'); else if ((fuite || R.E.some(E => E.boule !== undefined)) && performance.now() - dernier > 40000 && Math.random() < 0.5) conteur('evenement');
     $('deJ').hidden = !G.e.de; if (G.e.de) $('deJ').innerHTML = desHtml(G.e); return true; }
-  async function finir(v, s) { garder(null); scores(); $('main').classList.add('attente'); const moi = enLigne() ? v === ligne.moi() : G.mode === 'd' || v === 0, e = enLigne() ? 0 : NB - arrivees(G.e, autre(v)); Sons.fin(moi); occupe = true; await attendre(900); if (s !== serie) return; occupe = false;
+  const finale = creerFinale({ P, B, V, scene, voler, dire, vif: () => !!G && $('menu').hidden });
+  async function finir(v, s) { garder(null); scores(); $('main').classList.add('attente'); const moi = enLigne() ? v === ligne.moi() : G.mode === 'd' || v === 0, e = enLigne() ? 0 : NB - arrivees(G.e, autre(v)); Sons.fin(moi); occupe = true; await attendre(900); if (s !== serie) return;
+    if (!calme && $('menu').hidden) { const c = moi ? v : enLigne() ? ligne.moi() : 0; await finale([0, 1, 2].map(i => c * NB + i), moi); if (s !== serie) return; P.placer(G.e, vueDe()); P.ombres(false); touche = false; } occupe = false;
     ecranMenu('fin'); if (enLigne()) {
       $('finT').textContent = moi ? (LANGUE==="en"?"Victory!":LANGUE==="es"?"¡Victoria!":LANGUE==="eo"?"Venko!":'Victoire !') : (LANGUE==="en"?"Clan ":LANGUE==="es"?"¡Gana el clan ":LANGUE==="eo"?"La klano ":'Le clan ') + COULEURS[v] + (LANGUE==="en"?" wins!":LANGUE==="es"?"!":LANGUE==="eo"?" gajnas!":' gagne !');
       $('finP').textContent = COULEURS.map((c,i) => i < G.e.m.length ? c + ' ' + arrivees(G.e,i) + '/3' : '').filter(Boolean).join(' · ');
@@ -2040,6 +2081,7 @@ function ModeAR(J) {
   scene.onBeforeRenderObservable.add(() => { if (!on) return; const now = performance.now(), dt = clamp((now - dernier) / 1000, 0.001, 0.1); dernier = now; const sm = xr.baseExperience.sessionManager; if (!sm.currentFrame || sm.session.visibilityState === 'hidden') return; casque.avant(); lireMains(sm.currentFrame, sm.referenceSpace);
     if (attendre > 0) { if (xr.baseExperience.camera.position.y > 0.3 && --attendre === 0) { devant(); hud.setEnabled(true); P.racine.setEnabled(true); mettre('placement'); } return; } if (attendre < 0 && ++attendre === 0) P.ombres(J.occupe);
     for (const h of hands) h.ray.isVisible = h.point.isVisible = false; casque.image(); hud.setEnabled(!casque.ouvert); if (casque.ouvert) { if (prise) rangerDe(); return; }
+    if (FINALE.on && FINALE.t > 0.6 && hands.some(h => h.ok && (h.aDown || h.trDown))) FINALE.passer();
     afficherPiles(); if (!saisirDe(dt)) jouer(dt); if (etat === 'placement') { placer(dt); T.computeWorldMatrix(true); eclairer(); if (hands.some(h => h.ok && h.aDown)) pose(); } majCartes(dt); majBulles();
     vu = contenu(); const s = [etat, page, vu.titre, vu.texte, vu.de, J.G && J.G.e.j, J.G && J.G.e.m.map((_,j) => arrivees(J.G.e,j)).join('-'), vu.boutons.map(b => b.t + (b.on ? 1 : 0)), hands.map(h => h.hot)].join('|'); if (s !== signature) { signature = s; dessiner(); } });
 

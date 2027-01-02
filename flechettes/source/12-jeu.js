@@ -49,7 +49,7 @@ const aLancer = () => state === 'jeu' && P.phase === 'attente';
 const mondeV = (x, y, z) => V3.TransformCoordinates(new V3(x, y, z), D.cible.getWorldMatrix());
 const ranger = () => { for (const f of D.flechettes) { f.n.setEnabled(false); f.tombe = null; f.plante = null; } };
 function nouvelle(r) { // r : { depart, double, n, ouvre }
-  Verdict.raz(); M = manche(r.depart, r.double, r.n, r.ouvre); P.J = []; P.vol = null; P.dernier = []; P.sieges = []; recu.clear(); ranger(); donner();
+  FINALE.arreter(); Verdict.raz(); M = manche(r.depart, r.double, r.n, r.ouvre); P.J = []; P.vol = null; P.dernier = []; P.sieges = []; recu.clear(); ranger(); donner();
 }
 function donner() { // à la fléchette suivante
   P.t = 0; const e = M.tour; if (ami()) net.vu = siegeDe(e || 1); P.phase = humain(e) ? 'attente' : 'autre'; P.vise = null; viseeAR.raz(); if (!flat.touche) flat.id = null; bot.plan = null; P.c = conseil(M, !xrOn); // au casque, le gros 20 est plus sage que le triple
@@ -82,7 +82,7 @@ const moyenne = e => { const q = M.st[e]; return q.volees ? (q.pts / q.volees).t
 function finir() {
   P.phase = 'fini'; const g = M.gagnant, gagne = duo() || g === 0; P.ouvreSuite = (M.ouvre + 1) % M.n; const pt = e => M.depart - M.s[e], tous = duo(), rival = M.s.map((s, e) => e).filter(e => e).sort((a, b) => (b === g) - (a === g) || pt(b) - pt(a))[0];
   Verdict.rendre({ d: gagne ? 0 : 1, moi: pt(0), lui: pt(rival), genre: tous || M.n > 2 ? 'normal' : M.depart - Math.min(pt(0), pt(rival)) <= 40 ? 'serre' : '', style: ['neutre', 'gege', 'mado', 'nino'][cfg.level], sansDit: mode !== 'solo', nom: mode === 'solo' ? nomDe(1) : '' });
-  snd.final(gagne); if (snd.ok) setTimeout(() => Verdict.salle(Verdict.par(snd, () => snd.out, 0.8)), 600); if (ami()) net.preparer(false); eveil(false); setTimeout(() => { if (P.phase !== 'fini') return; state = 'menu'; vue = 'pause'; taire(); drawDom(); if (xrOn) showPanel('menu'); }, 1100);
+  snd.final(gagne); if (snd.ok) setTimeout(() => Verdict.salle(Verdict.par(snd, () => snd.out, 0.8)), 600); if (ami()) net.preparer(false); eveil(false); setTimeout(() => { if (P.phase === 'fini') FINALE.jouer(gagne, () => { state = 'menu'; vue = 'pause'; taire(); drawDom(); if (xrOn) showPanel('menu'); }); }, 900);
 }
 
 /* ---------- les fléchettes à l'écran ---------- */
@@ -131,7 +131,7 @@ const suite = () => { const k = P.J.length + ':' + siegeDe(M.tour), r = recu.get
 const journal = () => { const n = M.n, i = P.sieges.indexOf(P.L[0]); return { id: P.id, depart: M.depart, double: M.double, L: P.L, ouvre: (M.ouvre - i + n) % n, J: P.J }; };
 function rejouer(j) { // repartir d'un journal reçu ou gardé
   const L = j && Array.isArray(j.L) ? j.L : [], n = L.length, i = L.indexOf(net.moi); if (!j || !Array.isArray(j.J) || j.J.length > 1800 || ![301, 501].includes(j.depart) || i < 0 || n < 2 || n > 4 || new Set(L).size !== n || !L.every(s => [0, 1, 2, 3].includes(s))) return false;
-  if (j.id !== P.id) { P.noms = {}; P.envois = []; } P.id = nb(j.id, 0, 1e9); P.L = L.slice(); P.sieges = L.map((_, e) => L[(i + e) % n]); for (const s of L) if (net.place(s)) P.noms[s] = net.nomDe(s); M = manche(j.depart, j.double !== false, n, ((nb(j.ouvre, 0, n - 1) | 0) - i + n) % n); P.J = []; P.vol = null; bot.plan = null; ranger(); recu.clear(); Verdict.raz(); let r = null;
+  FINALE.arreter(); if (j.id !== P.id) { P.noms = {}; P.envois = []; } P.id = nb(j.id, 0, 1e9); P.L = L.slice(); P.sieges = L.map((_, e) => L[(i + e) % n]); for (const s of L) if (net.place(s)) P.noms[s] = net.nomDe(s); M = manche(j.depart, j.double !== false, n, ((nb(j.ouvre, 0, n - 1) | 0) - i + n) % n); P.J = []; P.vol = null; bot.plan = null; ranger(); recu.clear(); Verdict.raz(); let r = null;
   for (const c0 of j.J) { if (M.gagnant >= 0) break; if (c0 === 'x') { P.J.push('x'); forfait(M); ranger(); continue; } const c = bonC(c0), f = D.flechettes[M.f]; r = compterFlechette(M, c ? zone(...c) : zone(9, 9)); P.J.push(c); f.peindre(r.e); f.plante = c || null; f.dir = new V3(0, -0.1, -1); f.t = 9; if (r.fin && !r.gagne) { suivant(M); ranger(); } } if (M.gagnant >= 0) { P.phase = 'fini'; return true; } donner(); return true;
 }
 /* quelqu'un a quitté la partie : l'hôte le dit quand son tour arrive, à un rang précis du journal, et tout le monde passe */
@@ -196,6 +196,7 @@ function lancerDoigt(fin) {
   const t = Math.abs(ey) > Math.abs(ex) ? ey > 0.085 ? 'Un peu trop fort' : ey < -0.085 ? 'Un peu trop doux' : '' : Math.abs(ex) > 0.085 ? 'Balaie plus droit' : ''; if (t) { $('conseil').textContent = t; $('conseil').hidden = false; }
 }
 canvas.addEventListener('pointerdown', e => {
+  if (FINALE.on && !xrOn) return FINALE.passer();
   if (xrOn || state !== 'jeu') return; if (P.phase === 'fin') { P.t = Math.max(P.t, P.attente - 0.05); return; } const doigt = e.pointerType !== 'mouse'; if (flat.id !== null || !aLancer() && !(doigt && humain(M.tour) && ['vol', 'plante'].includes(P.phase))) return; flat.id = e.pointerId; flat.touche = doigt; // un geste commencé pendant que la précédente vole compte aussi
   flat.t = 0; flat.x = e.clientX; flat.y = e.clientY; flat.m = null; flat.L0 = { t: e.timeStamp, x: e.clientX, y: e.clientY }; flat.L = [flat.L0]; try { canvas.setPointerCapture(e.pointerId); } catch (_) { } vibre(6);
 });

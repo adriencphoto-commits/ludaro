@@ -366,7 +366,9 @@ function demarrer() {
     // le conteur : toujours à la mine, et une fois sur deux après un pépin (pas deux en moins de 40 s)
     if (R.E.some(E => E.id !== undefined && E.c && E.c[E.c.length - 1] === MINE)) conteur('mine'); else if ((fuite || R.E.some(E => E.boule !== undefined)) && performance.now() - dernier > 40000 && Math.random() < 0.5) conteur('evenement');
     $('deJ').hidden = !G.e.de; if (G.e.de) $('deJ').innerHTML = desHtml(G.e); return true; }
-  async function finir(v, s) { garder(null); scores(); $('main').classList.add('attente'); const moi = enLigne() ? v === ligne.moi() : G.mode === 'd' || v === 0, e = enLigne() ? 0 : NB - arrivees(G.e, autre(v)); Sons.fin(moi); occupe = true; await attendre(900); if (s !== serie) return; occupe = false;
+  const finale = creerFinale({ P, B, V, scene, voler, dire, vif: () => !!G && $('menu').hidden });
+  async function finir(v, s) { garder(null); scores(); $('main').classList.add('attente'); const moi = enLigne() ? v === ligne.moi() : G.mode === 'd' || v === 0, e = enLigne() ? 0 : NB - arrivees(G.e, autre(v)); Sons.fin(moi); occupe = true; await attendre(900); if (s !== serie) return;
+    if (!calme && $('menu').hidden) { const c = moi ? v : enLigne() ? ligne.moi() : 0; await finale([0, 1, 2].map(i => c * NB + i), moi); if (s !== serie) return; P.placer(G.e, vueDe()); P.ombres(false); touche = false; } occupe = false;
     ecranMenu('fin'); if (enLigne()) {
       $('finT').textContent = moi ? 'Victoire !' : 'Le clan ' + COULEURS[v] + ' gagne !';
       $('finP').textContent = COULEURS.map((c,i) => i < G.e.m.length ? c + ' ' + arrivees(G.e,i) + '/3' : '').filter(Boolean).join(' · ');

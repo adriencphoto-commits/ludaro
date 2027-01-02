@@ -27,7 +27,7 @@ function update(now) {
     else if (s === 'plante' && P.t > P.attente) compter(); else if (s === 'fin' && P.t > P.attente) { P.phase = 'retire'; P.t = 0; snd.retire(mondeV(0, 0, FACE)); }
     else if (s === 'retire') { D.flechettes.forEach((f, i) => { f.sort = lisse(i * 0.08, 0.28 + i * 0.08, P.t); }); if (P.t > 0.5) { D.flechettes.forEach(f => { f.sort = 0; }); ranger(); suivant(M); donner(); if (duo()) say(nomDe(M.tour), xrOn ? 'passe le casque' : 'à toi de jouer', 1.2); } } }
   if (P.phase !== 'autre' || state !== 'jeu') gants.mains[0].setEnabled(false);
-  if (!xrOn) cadrer(dt); flatUpdate(dt); montrer(dt); vivreAmi(dt); envoyerGeste(now);
+  FINALE.maj(dt); if (!xrOn) { cadrer(dt); if (FINALE.on) { FINALE.camera(cam, dt); camS.vu.copyFrom(FINALE.vu.c); } } flatUpdate(dt); montrer(dt); vivreAmi(dt); envoyerGeste(now);
   { const on = xrOn && aLancer() && cfg.aide === 2 && P.c && M.depart > 0; D.repere.setEnabled(on); if (on) { const [x, y] = lieuDe(P.c.n, P.c.m), s = P.c.n === 25 ? 0.010 : P.c.m > 1 ? 0.0115 : 0.017; D.repere.position.set(x, y, FACE + 0.0028); D.repere.scaling.setAll(s * (1 + Math.sin(now / 260) * 0.06)); } }
   if (msg && now > msg.until) { msg = null; craieSale = true; } if (craieSale) { craieSale = false; drawArdoises(); } bandeau.m.isVisible = xrOn && state === 'jeu' && !bandeau.vide; bandeau.m.position.set(0, -HAUTE - 0.16, 0.05); if (hudSale && !xrOn) hud();
   if (snd.ctx) { const c = scene.activeCamera; snd.listener(c.globalPosition, c.getForwardRay(1).direction, V3.UpReadOnly); }

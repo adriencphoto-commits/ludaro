@@ -94,6 +94,7 @@ p{margin:0}[hidden]{display:none!important}button{cursor:pointer}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* le lien d'abord, le code en petit ; au casque, le code reste grand */
 body:not(.casque) #menu :is(#ticket,#moncode){background:none;color:var(--ui-doux);padding:0;display:flex;align-items:baseline;justify-content:center;gap:10px}body:not(.casque) #menu :is(#ticket,#moncode) p{opacity:1;font-size:16px}body:not(.casque) #menu #lecode{font-size:26px;letter-spacing:.1em;text-indent:0;margin:0;color:var(--ui-texte)}
+#basj,#volee{transition:opacity .2s}.finale #basj,.finale #volee,.finale #annonce{opacity:0!important}
 </style>
 <script data-goatcounter="https://ludaro.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
@@ -286,7 +287,7 @@ class Voice {
   quit() { this.cut(); if (this.stream) for (const t of this.stream.getTracks()) t.stop(); this.stream = null; this.mic = false; this.err = ''; }
 }
 
-const VERSION = +'202701021343' || 1;
+const VERSION = +'202701021500' || 1;
 /* à augmenter seulement quand les messages échangés changent : deux versions de même PROTO jouent ensemble */
 const PROTO = 3;
 /* le jeu en ligne de deux à quatre : ludaro/commun/salon.js, inséré par construire.py */
@@ -1144,6 +1145,64 @@ class Son {
   final(g) { if (this.ok && !this.jouer(Verdict.musique(this, g ? 'gagne' : 'perdu'), this.out, 0.8)) (g ? [392, 494, 587, 784] : [392, 349, 311, 262]).forEach((f, i) => this.tone(this.out, f, 0.4, 0.13, 'triangle', 0, i * 0.13)); }
 }
 /* ============================================================
+   FINALE : la fin de partie jouée par les vrais objets du jeu, sans rien
+   dessiner par-dessus. FINALE.jouer(gagne, suite) lance la scène, puis suite().
+   Toucher l'écran, ou A au casque, passe à la suite. Le reste du fichier est
+   propre à ce jeu : preparer() place les acteurs, bouger() les anime.
+   ============================================================ */
+const FINALE = {
+  on: false, t: 0, p: new BABYLON.Vector3(), c: new BABYLON.Vector3(),
+  calme: matchMedia('(prefers-reduced-motion:reduce)'),
+  jouer(gagne, suite) {
+    this.arreter(); if (this.calme.matches || state !== 'jeu') return suite(); this.gagne = gagne; this.suite = suite; this.t = 0; this.duree = this.preparer(gagne); if (!this.duree) return suite();
+    this.on = true; this.vu = null; this.sons = new Set(); if (!xrOn) document.body.classList.add('finale');
+  },
+  une(cle, f) { if (this.sons.has(cle)) return; this.sons.add(cle); f(); }, // un bruit une seule fois
+  passer() { if (!this.on) return; const f = this.suite; this.arreter(); if (f) f(); },
+  maj(dt) { if (!this.on) return; if (state !== 'jeu') return this.arreter(); this.t += dt; if (this.t > this.duree || xrOn && this.t > 0.6 && hands.some(h => h.ok && h.aDown)) return this.passer(); this.bouger(this.t, dt); },
+  camera(cam, dt) { if (!this.vu) this.vu = { p: cam.position.clone(), c: this.c.clone(), d: 0 }; const v = this.vu; v.d = Math.min(1, v.d + dt * 1.1); const k = 1 - Math.exp(-dt * (1.5 + 4 * v.d)); BABYLON.Vector3.LerpToRef(v.p, this.p, k, v.p); BABYLON.Vector3.LerpToRef(v.c, this.c, k, v.c); cam.position.copyFrom(v.p); cam.setTarget(v.c); cam.fov += (0.8 - cam.fov) * k; },
+  arreter() { if (!this.on) return; this.on = false; this.suite = null; document.body.classList.remove('finale'); this.ranger(); },
+  // outils
+  doux: (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); },
+  arc: k => k > 0 && k < 1 ? 4 * k * (1 - k) : 0,
+  // tourne un objet posé debout : penché de « pente » vers « dir », après « lacet » autour de son axe
+  tourner(n, dir, pente, lacet = 0) { const B = BABYLON, q = n.rotationQuaternion || (n.rotationQuaternion = new B.Quaternion()), a = this._a || (this._a = new B.Vector3()), q1 = this._q1 || (this._q1 = new B.Quaternion()), q2 = this._q2 || (this._q2 = new B.Quaternion()); a.set(Math.sin(dir), 0, -Math.cos(dir)); B.Quaternion.RotationAxisToRef(a, pente, q1); B.Quaternion.RotationAxisToRef(B.Vector3.UpReadOnly, lacet, q2); q1.multiplyToRef(q2, q); return q1; },
+};
+// Gagné : une volée de fléchettes plante un grand sourire dans la cible. Perdu : trois dans le centre, puis elles lâchent une à une.
+Object.assign(FINALE, {
+  F: [], M: new BABYLON.Vector3(), R: new BABYLON.Quaternion(),
+  prendre(i, k) { // les mêmes fléchettes que celles du jeu, en plus grand nombre
+    if (!this.F[i]) { const m = D.flechettes[0], n = new BABYLON.TransformNode('finale' + i, scene); n.parent = m.n.parent; n.rotationQuaternion = new BABYLON.Quaternion(); const [c, a] = [m.c, m.a].map(q => { const e = q.clone(q.name + '-f' + i); e.parent = n; e.isVisible = true; e.isPickable = false; e.alwaysSelectAsActiveMesh = true; D.sg.addShadowCaster(e); return e; }); this.F[i] = { n, c, a }; }
+    const f = this.F[i], q = D.flechettes[0], avant = q.a.material; q.peindre(k); f.a.material = q.a.material; q.a.material = avant; f.n.scaling.setAll(this.gagne ? 1.35 : 1); f.p = null; f.n.setEnabled(false); return f;
+  },
+  preparer(gagne) {
+    const k = duo() ? M.gagnant : 0, S = gagne ? [[-0.062, 0.066], [0.062, 0.066], ...Array.from({ length: 12 }, (_, i) => { const a = Math.PI * (1.11 + i * 0.78 / 11); return [Math.cos(a) * 0.135, Math.sin(a) * 0.135 + 0.012]; })] : [[-0.019, 0.008], [0.018, 0.016], [0.002, -0.017]];
+    this.A = S.map(([x, y], i) => Object.assign(this.prendre(i, k), { x, y, i, r: i * 1.7, t0: gagne ? 0.55 + i * 0.105 + (i > 1 ? 0.25 : 0) : 0.6 + i * 0.38 })); return gagne ? 6.2 : 7.9;
+  },
+  diriger(f, x, y, z, tour) { this.M.set(x, y, z); orienter(f, this.M); BABYLON.Quaternion.RotationAxisToRef(HAUT_Y, tour, this.R); f.n.rotationQuaternion.multiplyInPlace(this.R); },
+  voler(f, t) { // de la main à la cible, en cloche, puis le tremblement une fois plantée. Rend le temps depuis l'impact
+    const T = 0.24, w = t - f.t0; if (w < 0) return -1; f.n.setEnabled(true); const k = Math.min(1, w / T), x0 = f.x * 0.25 + 0.10, y0 = f.y * 0.3 - 0.16, z0 = 1.30; this.une('jet' + f.i, () => snd.souffle(mondeV(x0, y0, z0)));
+    if (k < 1) { f.n.position.set(x0 + (f.x - x0) * k, y0 + (f.y - y0) * k + 0.22 * k * (1 - k), z0 + (FACE - 0.007 - z0) * k); this.diriger(f, f.x - x0, f.y - y0 + 0.22 * (1 - 2 * k), FACE - z0, f.r + w * 9); return -1; }
+    this.une('plante' + f.i, () => { snd.plante(mondeV(f.x, f.y, FACE)); pulseAll(0.3, 18); }); return w - T;
+  },
+  bouger(t, dt) {
+    const d = this.doux, port = portrait(), H = cfg.haut; D.flechettes.forEach((f, i) => { f.sort = d(i * 0.06, 0.34 + i * 0.06, t); });
+    if (this.gagne) {
+      for (const f of this.A) { const w = this.voler(f, t); if (w < 0) continue; let o = 0.075 * Math.exp(-w * 9) * Math.sin(w * 120); for (const q of [3.0, 4.1]) { const e = t - q - (f.i < 2 ? 0.34 + f.i * 0.02 : f.i * 0.05 - 0.10); if (e > 0) { o += 0.34 * Math.exp(-e * 5.5) * Math.sin(e * 26); if (f.i > 1) this.une('vague' + q + f.i, () => { if (f.i % 2) snd.tick(f.i > 6); }); } } f.n.position.set(f.x, f.y, FACE - 0.007); this.diriger(f, 0, o - 0.10, -1, f.r); }
+      const a = 0.62 - 0.55 * d(0.2, 2.6, t) - 0.14 * d(2.6, 6, t), D0 = (port ? 1.20 : 0.98) - 0.12 * d(1, 4, t); this.c.set(0, H - (port ? 0.02 : 0), FACE); this.p.set(Math.sin(a) * D0, H + 0.13 - 0.02 * d(0.5, 2.6, t), FACE + Math.cos(a) * D0); return;
+    }
+    const L = [[2.25, 0.55, 0], [3.15, 0.5, 0], [4.0, 2.1, 1]], sol = -H + 0.006; for (const f of this.A) {
+      const w = this.voler(f, t); if (w < 0) continue; const [t1, T, tient] = L[f.i], e = t - t1, o = 0.075 * Math.exp(-w * 9) * Math.sin(w * 120);
+      if (e < T) { /* elle pique du nez ; la dernière s'accroche */ const k = e <= 0 ? 0 : tient ? 0.92 * d(0, 0.9, e) + 0.05 * Math.sin(e * 30) * d(0.9, 1.2, e) + 0.25 * d(1.75, T, e) : 1.25 * d(0, T, e); f.a0 = k; f.n.position.set(f.x, f.y - 0.004 * d(0, T, e), FACE - 0.007); this.diriger(f, 0, Math.sin(k) + o - 0.10 * (1 - d(0, 0.3, e)), -Math.cos(k), f.r); if (e > 0) this.une('glisse' + f.i, () => snd.retire(mondeV(f.x, f.y, FACE))); continue; }
+      if (!f.p) { f.p = [f.x, f.y, FACE + 0.01]; f.v = [(f.i - 1) * 0.22 + 0.05, 0, 0.30 + f.i * 0.07]; f.w = 5 - f.i; f.n.setEnabled(true); }
+      if (!f.calme) { f.v[1] -= G * dt; for (const k of [0, 1, 2]) f.p[k] += f.v[k] * dt; f.a0 += f.w * dt; if (f.p[1] < sol) { f.p[1] = sol; if (Math.abs(f.v[1]) > 0.6) { snd.sol(mondeV(...f.p), Math.min(1, Math.abs(f.v[1]) / 5)); f.v[1] *= -0.26; f.v[0] *= 0.7; f.v[2] *= 0.6; } else f.calme = true; } }
+      const bas = f.calme || f.p[1] <= sol + 0.012; f.n.position.set(...f.p); this.diriger(f, bas ? 0.5 * (f.i - 1) : 0, bas ? 0.02 : Math.sin(f.a0), bas ? -1 : -Math.cos(f.a0), f.r);
+    }
+    const a = 0.50 - 0.55 * d(0.2, 3.5, t), D0 = (port ? 0.95 : 0.80) - 0.14 * d(3.6, 4.8, t), q = d(6.02, 6.75, t), m = 1 - q; this.c.set(0.02, H * m + 0.03 * q - 0.01, FACE * m + 0.42 * q); this.p.set(Math.sin(a) * D0 * m + 0.18 * q, (H + 0.05) * m + 0.72 * q, (FACE + Math.cos(a) * D0) * m + 1.35 * q);
+  },
+  ranger() { for (const f of this.A) { f.n.setEnabled(false); f.p = null; f.calme = false; } D.flechettes.forEach(f => { f.sort = 0; }); },
+});
+/* ============================================================
    JEU : réglages, déroulé d'une manche, bots, jeu en ligne,
    visée au doigt ou à la souris, lancer à la manette ou à la main.
    ============================================================ */
@@ -1194,7 +1253,7 @@ const aLancer = () => state === 'jeu' && P.phase === 'attente';
 const mondeV = (x, y, z) => V3.TransformCoordinates(new V3(x, y, z), D.cible.getWorldMatrix());
 const ranger = () => { for (const f of D.flechettes) { f.n.setEnabled(false); f.tombe = null; f.plante = null; } };
 function nouvelle(r) { // r : { depart, double, n, ouvre }
-  Verdict.raz(); M = manche(r.depart, r.double, r.n, r.ouvre); P.J = []; P.vol = null; P.dernier = []; P.sieges = []; recu.clear(); ranger(); donner();
+  FINALE.arreter(); Verdict.raz(); M = manche(r.depart, r.double, r.n, r.ouvre); P.J = []; P.vol = null; P.dernier = []; P.sieges = []; recu.clear(); ranger(); donner();
 }
 function donner() { // à la fléchette suivante
   P.t = 0; const e = M.tour; if (ami()) net.vu = siegeDe(e || 1); P.phase = humain(e) ? 'attente' : 'autre'; P.vise = null; viseeAR.raz(); if (!flat.touche) flat.id = null; bot.plan = null; P.c = conseil(M, !xrOn); // au casque, le gros 20 est plus sage que le triple
@@ -1227,7 +1286,7 @@ const moyenne = e => { const q = M.st[e]; return q.volees ? (q.pts / q.volees).t
 function finir() {
   P.phase = 'fini'; const g = M.gagnant, gagne = duo() || g === 0; P.ouvreSuite = (M.ouvre + 1) % M.n; const pt = e => M.depart - M.s[e], tous = duo(), rival = M.s.map((s, e) => e).filter(e => e).sort((a, b) => (b === g) - (a === g) || pt(b) - pt(a))[0];
   Verdict.rendre({ d: gagne ? 0 : 1, moi: pt(0), lui: pt(rival), genre: tous || M.n > 2 ? 'normal' : M.depart - Math.min(pt(0), pt(rival)) <= 40 ? 'serre' : '', style: ['neutre', 'gege', 'mado', 'nino'][cfg.level], sansDit: mode !== 'solo', nom: mode === 'solo' ? nomDe(1) : '' });
-  snd.final(gagne); if (snd.ok) setTimeout(() => Verdict.salle(Verdict.par(snd, () => snd.out, 0.8)), 600); if (ami()) net.preparer(false); eveil(false); setTimeout(() => { if (P.phase !== 'fini') return; state = 'menu'; vue = 'pause'; taire(); drawDom(); if (xrOn) showPanel('menu'); }, 1100);
+  snd.final(gagne); if (snd.ok) setTimeout(() => Verdict.salle(Verdict.par(snd, () => snd.out, 0.8)), 600); if (ami()) net.preparer(false); eveil(false); setTimeout(() => { if (P.phase === 'fini') FINALE.jouer(gagne, () => { state = 'menu'; vue = 'pause'; taire(); drawDom(); if (xrOn) showPanel('menu'); }); }, 900);
 }
 
 /* ---------- les fléchettes à l'écran ---------- */
@@ -1276,7 +1335,7 @@ const suite = () => { const k = P.J.length + ':' + siegeDe(M.tour), r = recu.get
 const journal = () => { const n = M.n, i = P.sieges.indexOf(P.L[0]); return { id: P.id, depart: M.depart, double: M.double, L: P.L, ouvre: (M.ouvre - i + n) % n, J: P.J }; };
 function rejouer(j) { // repartir d'un journal reçu ou gardé
   const L = j && Array.isArray(j.L) ? j.L : [], n = L.length, i = L.indexOf(net.moi); if (!j || !Array.isArray(j.J) || j.J.length > 1800 || ![301, 501].includes(j.depart) || i < 0 || n < 2 || n > 4 || new Set(L).size !== n || !L.every(s => [0, 1, 2, 3].includes(s))) return false;
-  if (j.id !== P.id) { P.noms = {}; P.envois = []; } P.id = nb(j.id, 0, 1e9); P.L = L.slice(); P.sieges = L.map((_, e) => L[(i + e) % n]); for (const s of L) if (net.place(s)) P.noms[s] = net.nomDe(s); M = manche(j.depart, j.double !== false, n, ((nb(j.ouvre, 0, n - 1) | 0) - i + n) % n); P.J = []; P.vol = null; bot.plan = null; ranger(); recu.clear(); Verdict.raz(); let r = null;
+  FINALE.arreter(); if (j.id !== P.id) { P.noms = {}; P.envois = []; } P.id = nb(j.id, 0, 1e9); P.L = L.slice(); P.sieges = L.map((_, e) => L[(i + e) % n]); for (const s of L) if (net.place(s)) P.noms[s] = net.nomDe(s); M = manche(j.depart, j.double !== false, n, ((nb(j.ouvre, 0, n - 1) | 0) - i + n) % n); P.J = []; P.vol = null; bot.plan = null; ranger(); recu.clear(); Verdict.raz(); let r = null;
   for (const c0 of j.J) { if (M.gagnant >= 0) break; if (c0 === 'x') { P.J.push('x'); forfait(M); ranger(); continue; } const c = bonC(c0), f = D.flechettes[M.f]; r = compterFlechette(M, c ? zone(...c) : zone(9, 9)); P.J.push(c); f.peindre(r.e); f.plante = c || null; f.dir = new V3(0, -0.1, -1); f.t = 9; if (r.fin && !r.gagne) { suivant(M); ranger(); } } if (M.gagnant >= 0) { P.phase = 'fini'; return true; } donner(); return true;
 }
 /* quelqu'un a quitté la partie : l'hôte le dit quand son tour arrive, à un rang précis du journal, et tout le monde passe */
@@ -1341,6 +1400,7 @@ function lancerDoigt(fin) {
   const t = Math.abs(ey) > Math.abs(ex) ? ey > 0.085 ? (LANGUE==="en"?"A bit too hard":LANGUE==="es"?"Un poco fuerte":LANGUE==="eo"?"Iom tro forte":'Un peu trop fort') : ey < -0.085 ? (LANGUE==="en"?"A bit too soft":LANGUE==="es"?"Un poco flojo":LANGUE==="eo"?"Iom tro milde":'Un peu trop doux') : '' : Math.abs(ex) > 0.085 ? (LANGUE==="en"?"Swipe straighter":LANGUE==="es"?"Desliza más recto":LANGUE==="eo"?"Ŝovu pli rekte":'Balaie plus droit') : ''; if (t) { $('conseil').textContent = t; $('conseil').hidden = false; }
 }
 canvas.addEventListener('pointerdown', e => {
+  if (FINALE.on && !xrOn) return FINALE.passer();
   if (xrOn || state !== 'jeu') return; if (P.phase === 'fin') { P.t = Math.max(P.t, P.attente - 0.05); return; } const doigt = e.pointerType !== 'mouse'; if (flat.id !== null || !aLancer() && !(doigt && humain(M.tour) && ['vol', 'plante'].includes(P.phase))) return; flat.id = e.pointerId; flat.touche = doigt; // un geste commencé pendant que la précédente vole compte aussi
   flat.t = 0; flat.x = e.clientX; flat.y = e.clientY; flat.m = null; flat.L0 = { t: e.timeStamp, x: e.clientX, y: e.clientY }; flat.L = [flat.L0]; try { canvas.setPointerCapture(e.pointerId); } catch (_) { } vibre(6);
 });
@@ -1537,7 +1597,7 @@ function update(now) {
     else if (s === 'plante' && P.t > P.attente) compter(); else if (s === 'fin' && P.t > P.attente) { P.phase = 'retire'; P.t = 0; snd.retire(mondeV(0, 0, FACE)); }
     else if (s === 'retire') { D.flechettes.forEach((f, i) => { f.sort = lisse(i * 0.08, 0.28 + i * 0.08, P.t); }); if (P.t > 0.5) { D.flechettes.forEach(f => { f.sort = 0; }); ranger(); suivant(M); donner(); if (duo()) say(nomDe(M.tour), xrOn ? (LANGUE==="en"?"pass the headset":LANGUE==="es"?"pasa el visor":LANGUE==="eo"?"pasigu la kaskon":'passe le casque') : (LANGUE==="en"?"your turn to play":LANGUE==="es"?"te toca jugar":LANGUE==="eo"?"vi ludas":'à toi de jouer'), 1.2); } } }
   if (P.phase !== 'autre' || state !== 'jeu') gants.mains[0].setEnabled(false);
-  if (!xrOn) cadrer(dt); flatUpdate(dt); montrer(dt); vivreAmi(dt); envoyerGeste(now);
+  FINALE.maj(dt); if (!xrOn) { cadrer(dt); if (FINALE.on) { FINALE.camera(cam, dt); camS.vu.copyFrom(FINALE.vu.c); } } flatUpdate(dt); montrer(dt); vivreAmi(dt); envoyerGeste(now);
   { const on = xrOn && aLancer() && cfg.aide === 2 && P.c && M.depart > 0; D.repere.setEnabled(on); if (on) { const [x, y] = lieuDe(P.c.n, P.c.m), s = P.c.n === 25 ? 0.010 : P.c.m > 1 ? 0.0115 : 0.017; D.repere.position.set(x, y, FACE + 0.0028); D.repere.scaling.setAll(s * (1 + Math.sin(now / 260) * 0.06)); } }
   if (msg && now > msg.until) { msg = null; craieSale = true; } if (craieSale) { craieSale = false; drawArdoises(); } bandeau.m.isVisible = xrOn && state === 'jeu' && !bandeau.vide; bandeau.m.position.set(0, -HAUTE - 0.16, 0.05); if (hudSale && !xrOn) hud();
   if (snd.ctx) { const c = scene.activeCamera; snd.listener(c.globalPosition, c.getForwardRay(1).direction, V3.UpReadOnly); }
