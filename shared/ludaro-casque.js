@@ -103,7 +103,8 @@ function MenuCasque(o) {
    Lit les manettes de Babylon, ouvre le menu avec B ou Y (ou la touche
    « Menu » du pupitre) et bloque le pupitre tant qu'il est ouvert.
      const casque = LudaroCasque({ scene, xr, ui: uiXR, enXR: () => bool,
-       infos, regles: 'texte', niveaux: () => { }, recommencer, son, basculerSon });
+       infos, regles: 'texte', niveaux: () => { }, recommencer, son, basculerSon,
+       liste: () => null, titre: () => 'Pause' });   // facultatifs, à plusieurs : des boutons à la place des deux premiers
      casque.image();   // à chaque image
    `place` : options de LudaroPlace (shared/ludaro-place.js). Le jeu appelle
    alors casque.entrer() à l'entrée en AR. Pendant le placement, `ouvert` est
@@ -121,8 +122,8 @@ function LudaroCasque(o) {
     pulse: (h, force, ms) => { if (h.mc && h.mc.pulse) h.mc.pulse(force, ms); }, pret: () => o.enXR() && !(place && place.attend), enJeu: () => false, pause: () => { }, perte: () => '',
     theme: { fond: C.fond, fond2: C.fond2, texte: C.texte, doux: C.doux, filet: C.filet, fort: C.fort, surFort: C.surFort, rayon: C.accent, police: F.sans, affiche: F.titre, rond: 18 },
     menu: () => ({
-      titre: (LANGUE==="en"?"Pause":LANGUE==="es"?"Pausa":LANGUE==="eo"?"Paŭzo":'Pause'), infos: o.infos(), fort: { t: (LANGUE==="en"?"Resume":LANGUE==="es"?"Seguir":LANGUE==="eo"?"Daŭrigi":'Reprendre'), f: () => { } }, liste: place && place.actif ? [{ t: (LANGUE==="en"?"Bring it in front of me":LANGUE==="es"?"Volver a ponerlo delante de mí":LANGUE==="eo"?"Reporti antaŭ min":'Remettre devant moi'), f: place.remettre }] : [
-        { t: (LANGUE==="en"?"Restart the level":LANGUE==="es"?"Repetir el nivel":LANGUE==="eo"?"Rekomenci la nivelon":'Recommencer le niveau'), f: o.recommencer }, { t: (LANGUE==="en"?"Choose a level":LANGUE==="es"?"Elegir un nivel":LANGUE==="eo"?"Elekti nivelon":'Choisir un niveau'), f: o.niveaux },
+      titre: o.titre ? o.titre() : (LANGUE==="en"?"Pause":LANGUE==="es"?"Pausa":LANGUE==="eo"?"Paŭzo":'Pause'), infos: o.infos(), fort: { t: (LANGUE==="en"?"Resume":LANGUE==="es"?"Seguir":LANGUE==="eo"?"Daŭrigi":'Reprendre'), f: () => { } }, liste: place && place.actif ? [{ t: (LANGUE==="en"?"Bring it in front of me":LANGUE==="es"?"Volver a ponerlo delante de mí":LANGUE==="eo"?"Reporti antaŭ min":'Remettre devant moi'), f: place.remettre }] : [
+        ...((o.liste && o.liste()) || [{ t: (LANGUE==="en"?"Restart the level":LANGUE==="es"?"Repetir el nivel":LANGUE==="eo"?"Rekomenci la nivelon":'Recommencer le niveau'), f: o.recommencer }, { t: (LANGUE==="en"?"Choose a level":LANGUE==="es"?"Elegir un nivel":LANGUE==="eo"?"Elekti nivelon":'Choisir un niveau'), f: o.niveaux }]),
         { t: (LANGUE==="en"?"Game rules":LANGUE==="es"?"Reglas del juego":LANGUE==="eo"?"Reguloj de la ludo":'Règles du jeu'), sur: { t: (LANGUE==="en"?"Game rules":LANGUE==="es"?"Reglas del juego":LANGUE==="eo"?"Reguloj de la ludo":'Règles du jeu'), x: o.regles, oui: (LANGUE==="en"?"Got it":LANGUE==="es"?"Entendido":LANGUE==="eo"?"Komprenite":'Compris'), seul: true }, f: () => true },
         { t: o.son() ? (LANGUE==="en"?"Mute":LANGUE==="es"?"Quitar el sonido":LANGUE==="eo"?"Silentigi":'Couper le son') : (LANGUE==="en"?"Sound on":LANGUE==="es"?"Poner el sonido":LANGUE==="eo"?"Reŝalti la sonon":'Remettre le son'), f: () => { o.basculerSon(); return true; } },
         place && { t: o.place.menu, f: place.deplacer }]

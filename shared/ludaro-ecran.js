@@ -12,10 +12,11 @@
        son: () => true, basculerSon,
        entrerAR,                          // appelé au clic, le navigateur l'exige
        change: page => { },               // facultatif
+       pages: ['duo'], sansJeu: ['duo'],  // facultatif, pages en plus (un bloc #duo), et celles qui cachent le bandeau de jeu
      });
    ============================================================ */
 function LudaroEcran(o) {
-  const $ = i => document.getElementById(i), PAGES = ['accueil', 'niveaux', 'pause', 'info', 'regles'];
+  const $ = i => document.getElementById(i), PAGES = ['accueil', 'niveaux', 'pause', 'info', 'regles', ...(o.pages || [])], SANS_JEU = ['accueil', ...(o.sansJeu || [])];
   let page = null, origine = 'accueil', arPret = false;
 
   function peindre() {
@@ -39,7 +40,7 @@ function LudaroEcran(o) {
   }
   function aller(p) {
     if (p && p !== 'niveaux' && p !== 'regles') origine = p;
-    page = p; $('menu').hidden = !p; $('retours').hidden = p !== 'accueil'; $('jeu').hidden = !!p && origine === 'accueil'; $('jeu').inert = !!p;
+    page = p; $('menu').hidden = !p; $('retours').hidden = p !== 'accueil'; $('jeu').hidden = !!p && SANS_JEU.includes(origine); $('jeu').inert = !!p;
     for (const k of PAGES) $(k).hidden = k !== p;
     if (p) document.body.dataset.page = p; else delete document.body.dataset.page;
     if (p === 'niveaux') peindreNiveaux();
@@ -78,6 +79,6 @@ function LudaroEcran(o) {
     aller, info, arPossible, peindre, fermer: () => aller(null),
     arPrete() { arPret = true; peindre(); },
     erreur(t) { $('erreur').textContent = t || ''; },
-    get page() { return page; }, get ouvert() { return !!page; },
+    get page() { return page; }, get ar() { return arPret; }, get ouvert() { return !!page; },
   };
 }

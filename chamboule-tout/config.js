@@ -1,3 +1,6 @@
+/* À plusieurs en ligne : PROTO change seulement quand les messages échangés changent */
+const VERSION = 1, PROTO = 1;
+
 const CONFIG = {
   CAN_R: 0.04,
   CAN_H: 0.14,

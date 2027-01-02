@@ -4,6 +4,7 @@
    levels.js       allées, fête foraine, défi du jour
    progression.js  temps, médailles, meilleurs scores
    retours.js      sons et vibrations
+   multi.js        à plusieurs : même écran, en direct
    decor.js        lumière, baraque, nuit de fête
    effets.js       confettis, verre, pétards, ralenti
    lots.js         les peluches à gagner
@@ -1533,7 +1534,7 @@ function detruireNiveau() {
 
 /* Le niveau ou la foire en cours : tout ce qui lit sa configuration passe ici */
 const cfgCourante = () => (etat.foire ? FOIRE : etat.defi || NIVEAUX[etat.niveau]);
-const titreCourant = () => (etat.foire || etat.defi ? cfgCourante().nom : (etat.niveau + 1) + '. ' + cfgCourante().nom);
+const titreCourant = () => (Multi.actif ? Multi.titre() : etat.foire || etat.defi ? cfgCourante().nom : (etat.niveau + 1) + '. ' + cfgCourante().nom);
 
 let suiteTimer = null;   // enchaînement programmé après une manche
 function programmerSuite(f, ms) {
@@ -1608,26 +1609,31 @@ function installer(cfg) {
    perdre une seconde. */
 function lancerFoire() {
   etat.score = 0;
+  monterFoire();
+  message(FOIRE.nom, FOIRE.info, 0);
+}
+/* Avec une graine, chaque emplacement tire toujours les mêmes piles dans le
+   même ordre : à plusieurs, tout le monde joue la même foire. */
+function monterFoire(graine) {
   etat.defi = null;
   etat.foire = {
     parti: false,
     reste: CONFIG.FOIRE_DUREE,
-    emplacements: FOIRE.emplacements.map(x => ({ x, canettes: [] })),
+    emplacements: FOIRE.emplacements.map((x, i) => ({ x, canettes: [], hasard: graine == null ? Math.random : Multi.hasardDe(graine + i * 7919) })),
   };
   installer(FOIRE);
   for (const e of etat.foire.emplacements) remonterPile(e);
   majHUD();
-  message(FOIRE.nom, FOIRE.info, 0);
 }
 function demarrerFoire() {
   etat.foire.parti = true;
   effacerMessage();
 }
 function remonterPile(e) {
-  const modele = FOIRE.tirage[Math.floor(Math.random() * FOIRE.tirage.length)];
+  const modele = FOIRE.tirage[Math.floor(e.hasard() * FOIRE.tirage.length)], doree = e.hasard() < 0.3;
   const sommetSeul = modele.rangs && modele.rangs[modele.rangs.length - 1] === 1;
   e.canettes = construirePile(Object.assign({}, modele, { x: e.x }), FOIRE.dist,
-    { dorees: sommetSeul && Math.random() < 0.3 });
+    { dorees: sommetSeul && doree });
   etat.canettes.push(...e.canettes);
 }
 /* L'emplacement est-il libre ? Une balle ou une canette voisine restée là
@@ -1641,7 +1647,8 @@ function animerFoire(dt) {
   const f = etat.foire;
   if (!f || etat.phase !== 'jeu' || !f.parti) return;
   const avant = Math.ceil(f.reste);
-  f.reste = Math.max(0, f.reste - dt);
+  // En direct, la minute est la même pour tous, même si cet appareil rame
+  f.reste = Math.max(0, f.fin ? (f.fin - performance.now()) / 1000 : f.reste - dt);
   if (f.reste > 0 && avant <= 6 && Math.ceil(f.reste) < avant) Retours.seconde();
   if (f.reste === 0 && etat.ballesRestantes > 0) {
     // Plus de lancer, mais la balle déjà partie compte encore
@@ -1672,6 +1679,7 @@ function animerFoire(dt) {
 }
 function finFoire() {
   cloreCarton();
+  if (Multi.actif) return Multi.finFoire();
   etat.phase = 'fin';
   const record = Progression.enregistrerScore('foire', etat.score);
   majHUD();
@@ -1795,6 +1803,7 @@ function verifierFin() {
 /* ---------- Fin de niveau / de partie ---------- */
 function finNiveau(gagne, raison) {
   if (etat.phase !== 'jeu') return;
+  if (Multi.actif) { cloreCarton(); return Multi.finStand(gagne, raison); }
   const temps = performance.now() - chronoDebut;
   if (!gagne) {
     // Les points du niveau raté sont rendus : sinon rater ferait monter le score
@@ -1932,6 +1941,7 @@ function nouvellePartie() {
 }
 /* « Rejouer » reprend ce qu'on vient de finir : la foire ou le parcours */
 function rejouer() {
+  if (Multi.actionner()) return;
   if (etat.foire) lancerFoire();
   else if (etat.defi) lancerDefi();
   else nouvellePartie();
@@ -1947,6 +1957,7 @@ const elVentFleches = document.getElementById('ventFleches');
 const elObjectif = document.getElementById('objectif');
 /* Ce qu'il reste à viser : { k, v }, ou null s'il n'y a rien à dire */
 function objectifCourant() {
+  if (Multi.actif) return Multi.objectif();
   if (etat.foire) {
     const r = Progression.score('foire');
     return r ? { k: (LANGUE==="en"?"Record":LANGUE==="es"?"Récord":LANGUE==="eo"?"Rekordo":'Record'), v: fmtScore(r) } : null;
@@ -1981,6 +1992,7 @@ function majHUD() {
   elObjectif.textContent = [nomBalle() && (LANGUE==="en"?"Ball: ":LANGUE==="es"?"Bola: ":LANGUE==="eo"?"Pilko: ":'Balle : ') + nomBalle().toLowerCase(), o && o.k + ' : ' + o.v]
     .filter(Boolean).join(' · ');
   elObjectif.hidden = !elObjectif.textContent;
+  Multi.peindreRivaux();
   majUIXR();
 }
 let msgTimer = null;
@@ -2357,19 +2369,20 @@ function majUIXR() {
   lignes.push({ k: (LANGUE==="en"?"Score":LANGUE==="es"?"Puntuación":LANGUE==="eo"?"Poentaro":'Score'), v: fmtScore(etat.score) });
   const objectif = objectifCourant();
   if (objectif) lignes.push(objectif);
-  if (etat.phase === 'jeu' && chronoTexte) lignes.push({ k: (LANGUE==="en"?"Timer":LANGUE==="es"?"Crono":LANGUE==="eo"?"Tempo":'Chrono'), v: chronoTexte });
+  if (etat.phase === 'jeu' && chronoTexte && !(Multi.actif && etat.defi)) lignes.push({ k: (LANGUE==="en"?"Timer":LANGUE==="es"?"Crono":LANGUE==="eo"?"Tempo":'Chrono'), v: chronoTexte });
   if (cfg.vent && etat.phase === 'jeu') {
     const cran = (cfg.ventForce || 1.8) / 3;
     const n = Math.min(3, Math.max(1, Math.ceil(Math.abs(etat.vent) / cran)));
     lignes.push({ k: (LANGUE==="en"?"Wind":LANGUE==="es"?"Viento":LANGUE==="eo"?"Vento":'Vent'), v: (etat.vent < 0 ? '→' : '←').repeat(n) });
   }
+  lignes.push(...Multi.lignesXR());
   uiXR.setHUD(lignes);
 
   /* « Rejouer » repart du début : il ne s'active qu'une fois la partie
      finie, sinon un appui malheureux effacerait la manche en cours. */
-  uiXR.setAction(etat.phase === 'fin'
+  uiXR.setAction(Multi.actionXR() || (etat.phase === 'fin'
     ? { label: (LANGUE==="en"?"Play again":LANGUE==="es"?"Jugar otra vez":LANGUE==="eo"?"Reludi":'Rejouer'), kind: 'next' }
-    : { label: (LANGUE==="en"?"Play again":LANGUE==="es"?"Jugar otra vez":LANGUE==="eo"?"Reludi":'Rejouer'), kind: 'wait' });
+    : { label: (LANGUE==="en"?"Play again":LANGUE==="es"?"Jugar otra vez":LANGUE==="eo"?"Reludi":'Rejouer'), kind: 'wait' }));
   uiXR.setSon(etat.sonActif);
 }
 
@@ -2433,7 +2446,8 @@ async function entrerAR(depuisAccueil) {
   Retours.reveiller();
   try {
     await xr.baseExperience.enterXRAsync('immersive-ar', 'local-floor', undefined, { optionalFeatures: ['anchors'] });
-    if (depuisAccueil) choisirNiveau(etat.niveau);
+    if (typeof depuisAccueil === 'function') depuisAccueil();
+    else if (depuisAccueil) choisirNiveau(etat.niveau);
   } catch (e) { ecran.erreur((LANGUE==="en"?"AR could not start.":LANGUE==="es"?"La RA no ha podido iniciarse.":LANGUE==="eo"?"AR ne povis startiĝi.":'L’AR n’a pas pu démarrer.')); console.warn(e); }
 }
 
@@ -2456,8 +2470,9 @@ async function initXR() {
       emprise: { l: STAND_L + 0.4, p: STAND_P + 0.6 }, panneau: { x: 1.05, y: 1.35, z: 0.8, yaw: -0.5, echelle: 1.15 },
       nom: (LANGUE==="en"?"Place the stall":LANGUE==="es"?"Coloca la caseta":LANGUE==="eo"?"Loku la budon":'Place le stand'), menu: (LANGUE==="en"?"Move the stall":LANGUE==="es"?"Mover la caseta":LANGUE==="eo"?"Movi la budon":'Déplacer le stand'), attrape: (LANGUE==="en"?"Aim at the stall, hold the trigger, it follows your hand.":LANGUE==="es"?"Apunta a la caseta, mantén el gatillo, sigue tu mano.":LANGUE==="eo"?"Celu la budon, tenu la ellasilon premita, ĝi sekvas vian manon.":'Vise le stand, garde la gâchette appuyée, il suit ta main.'),
       note: (LANGUE==="en"?"Your footprints are drawn on the floor: that is where you throw from. Keep room to raise your arm.":LANGUE==="es"?"Tus pasos están dibujados en el suelo: desde ahí lanzas. Deja sitio para levantar el brazo.":LANGUE==="eo"?"Viaj piedsignoj estas desegnitaj sur la planko: de tie vi ĵetas. Lasu lokon por levi la brakon.":'Tes pas sont dessinés au sol : c’est de là que tu lances. Garde la place de lever le bras.'),
-      fin: () => { if (etat.phase === 'jeu' && !etat.ballesLancees) message(titreCourant(), cfgCourante().info || '', 3200); },
+      fin: () => { if (!Multi.stationPrete() && etat.phase === 'jeu' && !etat.ballesLancees) message(titreCourant(), cfgCourante().info || '', 3200); },
     },
+    liste: () => Multi.menuXR(), titre: () => (Multi.direct ? (LANGUE==="en"?"Menu":LANGUE==="es"?"Menú":LANGUE==="eo"?"Menuo":'Menu') : (LANGUE==="en"?"Pause":LANGUE==="es"?"Pausa":LANGUE==="eo"?"Paŭzo":'Pause')),
   });
   for (const m of casque.meshes) glow.addExcludedMesh(m);
 
@@ -2487,6 +2502,7 @@ async function initXR() {
       majUIXR();
       uiXR.setAide((LANGUE==="en"?"Grab the ball on the stand (trigger) and throw it with your arm.":LANGUE==="es"?"Coge la bola del pedestal (gatillo) y lánzala con el brazo.":LANGUE==="eo"?"Kaptu la pilkon sur la soklo (ellasilo) kaj ĵetu ĝin per braka gesto.":'Attrape la balle sur le socle (gâchette) et lance-la d’un geste du bras.'));
       document.getElementById('conseil').textContent = (LANGUE==="en"?"Grab the ball on the stand (trigger) and throw it with your arm!":LANGUE==="es"?"¡Coge la bola del pedestal (gatillo) y lánzala con el brazo!":LANGUE==="eo"?"Kaptu la pilkon sur la soklo (ellasilo) kaj ĵetu ĝin per braka gesto!":'Attrape la balle sur le socle (gâchette) et lance-la d’un geste du bras !');
+      Multi.entreeXR();
     } else if (s === BABYLON.WebXRState.NOT_IN_XR) {
       etat.enXR = false;
       eclairer(false);
@@ -2504,7 +2520,7 @@ async function initXR() {
       if (etat.ballesRestantes > 0 && etat.phase === 'jeu') afficherBalleMain(true);
       document.getElementById('conseil').textContent = AIDE_PLAT;
       casque.ranger();
-      ecran.aller(etat.phase === 'fin' ? 'accueil' : 'pause');
+      if (!Multi.pageApresXR()) ecran.aller(etat.phase === 'fin' ? 'accueil' : 'pause');
     }
   });
 
@@ -2585,7 +2601,8 @@ function basculerSon() {
 const ecran = LudaroEcran({
   jouer: () => choisirNiveau(etat.niveau),
   recommencer,
-  quitter: () => choisirNiveau(Progression.prochain()),
+  quitter: () => { Multi.quitter(); choisirNiveau(Progression.prochain()); },
+  pages: ['duo', 'ligne', 'bilan'], sansJeu: ['duo', 'ligne'],
   niveau: () => (etat.niveau + 1) + '. ' + NIVEAUX[etat.niveau].nom,
   niveaux: itemsMenu,
   msgNiveaux: texteMenu,
@@ -2593,6 +2610,12 @@ const ecran = LudaroEcran({
   entrerAR,
   change: p => {
     if (p) annulerGeste();
+    if (p === 'pause') {
+      document.getElementById('pauseT').textContent = Multi.direct ? (LANGUE==="en"?"Menu":LANGUE==="es"?"Menú":LANGUE==="eo"?"Menuo":'Menu') : (LANGUE==="en"?"Pause":LANGUE==="es"?"Pausa":LANGUE==="eo"?"Paŭzo":'Pause');
+      document.getElementById('pauseP').textContent = Multi.direct ? (LANGUE==="en"?"The others are still playing, the game goes on.":LANGUE==="es"?"Los demás siguen jugando, la partida continúa.":LANGUE==="eo"?"La aliaj ankoraŭ ludas, la ludo daŭras.":'Les autres jouent toujours, la partie continue.') : '';
+      for (const i of ['recommencer', 'choisirP']) document.getElementById(i).hidden = Multi.actif;
+    }
+    Multi.peindre();
     if (p === 'accueil') {
       peluches.montrer(Progression.lots());
       const d = Progression.defi(jourDe(new Date())), suite = Progression.serie();
@@ -2608,6 +2631,7 @@ document.getElementById('foire').onclick = () => { ecran.fermer(); lancerFoire()
 let casque = null;   // menu du casque, créé avec la session
 /* Un menu ouvert, à l'écran ou au casque, met la partie en pause */
 function enPause() {
+  if (Multi.direct) return false;   // les autres n'attendent pas
   return etat.enXR ? uiXR.menuEstOuvert() || !!(casque && casque.ouvert) : ecran.ouvert;
 }
 
@@ -2720,7 +2744,7 @@ scene.onBeforeRenderObservable.add(() => {
   await initXR();
   peluches.montrer(Progression.lots());
   nouvellePartie();
-  ecran.aller('accueil');
+  ecran.aller(Multi.brancher() || 'accueil');
   engine.runRenderLoop(() => scene.render());
   scene.executeWhenReady(() => window.LudaroLoader && LudaroLoader.hide());
 })();
