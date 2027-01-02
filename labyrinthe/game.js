@@ -225,14 +225,17 @@ const createScene = () => {
   ballTex.update();
 
   const ballMat = new BABYLON.PBRMaterial("ballMat", scene);
-  ballMat.metallic = 0.9;
-  ballMat.roughness = 0.32;
+  // Acier brossé : mat, avec une lumière large et douce (ticket 0035)
+  ballMat.metallic = 0.8;
+  ballMat.roughness = 0.6;
+  ballMat.environmentIntensity = 0.7;
+  ballMat.directIntensity = 0.7;
   ballMat.albedoTexture = ballTex;
 
   // Apparence de la bille pendant l'effet turbo : ambrée et lumineuse
   const ballBoostMat = new BABYLON.PBRMaterial("ballBoostMat", scene);
   ballBoostMat.metallic = 0.75;
-  ballBoostMat.roughness = 0.28;
+  ballBoostMat.roughness = 0.5;
   ballBoostMat.albedoColor = BABYLON.Color3.FromHexString("#ffb74d");
   ballBoostMat.emissiveColor = BABYLON.Color3.FromHexString("#7a4d12");
 
@@ -259,7 +262,8 @@ const createScene = () => {
     /* Version lien Claude : pas de fichier .env. Un ciel d'atelier peint sur
        un canvas, en projection équirectangulaire (haut = zénith, bas = sol),
        donne à la bille d'acier quelque chose à refléter : jour froid
-       au-dessus, noyer sombre dessous, deux fenêtres pour un reflet net. */
+       au-dessus, noyer sombre dessous. Pas de fenêtres peintes : leur reflet
+       faisait une tache carrée sur la bille. */
     const W = 256, H = 128;
     const ciel = document.createElement("canvas");
     ciel.width = W; ciel.height = H;
@@ -272,9 +276,6 @@ const createScene = () => {
     grad.addColorStop(1, "#1e140b");
     cx.fillStyle = grad;
     cx.fillRect(0, 0, W, H);
-    cx.fillStyle = "rgba(255, 250, 240, 0.85)";
-    cx.fillRect(W * 0.18, H * 0.16, W * 0.08, H * 0.16);
-    cx.fillRect(W * 0.62, H * 0.20, W * 0.05, H * 0.12);
     scene.environmentTexture = new BABYLON.EquiRectangularCubeTexture(ciel.toDataURL("image/png"), scene, 128);
   }
 
