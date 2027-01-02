@@ -6,7 +6,20 @@ const lire = nom => fs.readFileSync(path.join(__dirname, '../source', nom + '.js
 const code = ['01-regles', '02-briques', '05d-ligne'].map(lire).join('\n')
   + '\n' + lire('04-plateau').split('function creerPlateau')[0];
 function verifier() {
-  // Les cartes de dé se jouent après le lancer, les autres avant.
+  // Les cartes dé se jouent après le lancer, en plus de la carte normale d'avant.
+  {
+    const e = nouvellePartie(0), de = { type:'de', v:4, des:[4] };
+    e.m[0] = ['deux','elan','double','elan'];
+    const x = jouerCoup(e,actions(e)[0]).e, y = jouerCoup(x,de).e;
+    assert(x.joue && !x.joueDe);
+    assert.deepEqual(actions(y).map(c => c.carte).sort(),['double','elan']);
+    const z = jouerCoup(y,actions(y).find(c => c.carte === 'elan')).e;
+    assert.equal(z.de,6); assert.equal(z.reste,2);
+    assert.equal(actions(z).length,0); // une seule carte dé par tour
+    assert(!finTour(z).joueDe);
+    // avoir une carte dé ne dispense pas de jouer sa carte normale
+    e.m[0] = ['deux','elan']; assert(!peutLancer(e));
+  }
   for (const n of [2,3,4]) {
     const e = nouvellePartie(0,n), de = { type:'de', v:4, des:[4] };
     e.m[0] = ['casque','neige'];

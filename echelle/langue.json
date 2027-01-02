@@ -3,12 +3,6 @@
   "Se joue après le dé.": "Se juega después del dado.",
   " Se joue après le dé.": " Se juega después del dado.",
   " Lance d’abord le dé.": " Tira primero el dado.",
-  "Joue une carte, ou lance le dé d’abord.": "Juega una carta, o tira primero el dado.",
-  "Lance le dé. Ta carte se joue après.": "Tira el dado. Tu carta se juega después.",
-  " Tu peux jouer une carte.": " Puedes jugar una carta.",
-  ", après le dé": ", después del dado",
-  "Une carte par tour, avant le dé. Avec un petit dé, elle se joue après.": "Una carta por turno, antes del dado. Si lleva un dado, se juega después.",
-  "Élan, Relance et Quitte ou double, marquées d’un petit dé, se jouent après le lancer, avant de bouger. Avec l’une d’elles en main, tu peux lancer sans jouer de carte avant. Toujours une seule carte par tour.": "Impulso, Otra tirada y Doble o nada, marcadas con un dado, se juegan después de tirar, antes de moverte. Si tienes una en la mano, puedes tirar sin jugar antes ninguna carta. Siempre una sola carta por turno.",
   "Après ton lancer, tu peux relancer une fois avant de bouger.": "Después de tirar, puedes volver a tirar una vez antes de moverte.",
   "Aucune carte jouable. Lance le dé.": "No hay cartas disponibles. Tira el dado.",
   "Caméra sur mobile": "Cámara en el móvil",
@@ -476,7 +470,12 @@
   "Même numéro, même passage. La flèche indique le sens.": "Mismo número, mismo paso. La flecha indica el sentido.",
   "Prends le dé à gauche et lance-le. Gâchette ou pincement.": "Agarra el dado a la izquierda y lánzalo. Usa el gatillo o pellizca.",
   "Passage ": "Paso ",
-  "Défausse": "Descarte"
+  "Défausse": "Descarte",
+  "Lance le dé. Ta carte dé se joue après.": "Tira el dado. Tu carta de dado se juega después.",
+  "Élan, Relance et Quitte ou double sont les cartes dé, violettes avec un petit dé. Tu peux en jouer une après le lancer, avant de bouger, en plus de ta carte du tour.": "Impulso, Otra tirada y Doble o nada son las cartas de dado, violetas con un dadito. Puedes jugar una después de tirar, antes de moverte, además de tu carta del turno.",
+  ", carte dé": ", carta de dado",
+  " Tu peux jouer une carte dé.": " Puedes jugar una carta de dado.",
+  "Une carte par tour avant le dé, plus une carte dé après si tu veux.": "Una carta por turno antes del dado, y si quieres una carta de dado después."
  },
  "extraits": []
 }
