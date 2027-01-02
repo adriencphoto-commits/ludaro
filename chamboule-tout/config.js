@@ -18,9 +18,9 @@ const CONFIG = {
   // Types de balles : rayon (m), masse (kg), rebond, vitesse au lancer
   // (facteur appliqué au geste ou à la charge), couleur dans le HUD.
   BALLES: {
-    normale: { nom: 'Normale', r: 0.036, masse: 0.4, rebond: 0.35, vitesse: 1, hud: '#4ade80' },
-    lourde: { nom: 'Lourde', r: 0.044, masse: 1.4, rebond: 0.08, vitesse: 0.8, hud: '#aab2c0' },
-    legere: { nom: 'Rebondissante', r: 0.036, masse: 0.2, rebond: 0.92, vitesse: 1.05, hud: '#ffb74d' },
+    normale: { nom: (LANGUE==="en"?"Normal":LANGUE==="es"?"Normal":LANGUE==="eo"?"Normala":'Normale'), r: 0.036, masse: 0.4, rebond: 0.35, vitesse: 1, hud: '#4ade80' },
+    lourde: { nom: (LANGUE==="en"?"Heavy":LANGUE==="es"?"Pesada":LANGUE==="eo"?"Peza":'Lourde'), r: 0.044, masse: 1.4, rebond: 0.08, vitesse: 0.8, hud: '#aab2c0' },
+    legere: { nom: (LANGUE==="en"?"Bouncy":LANGUE==="es"?"Saltarina":LANGUE==="eo"?"Resaltema":'Rebondissante'), r: 0.036, masse: 0.2, rebond: 0.92, vitesse: 1.05, hud: '#ffb74d' },
   },
   MASSE_CANETTE: 0.25,
   MASSE_LESTEE: 1.3,

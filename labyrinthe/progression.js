@@ -49,9 +49,9 @@ const Progression = (() => {
      bronze s'obtiennent en l'ayant compris. Les réglages sont dans
      config.js (MEDAILLE_…), et les temps arrondis à la demi-seconde. */
   const MEDAILLES = [
-    { id: "or",     nom: "or",     de: "d’or",     couleur: "#e8b84a" },
-    { id: "argent", nom: "argent", de: "d’argent", couleur: "#c4cad4" },
-    { id: "bronze", nom: "bronze", de: "de bronze", couleur: "#c28457" },
+    { id: "or",     nom: { en: 'gold', es: 'oro', eo: 'oro' }[window.LANGUE] || 'or',     de: (LANGUE==="en"?"gold":LANGUE==="es"?"de oro":LANGUE==="eo"?"ora":"d’or"),     couleur: "#e8b84a" },
+    { id: "argent", nom: { en: 'silver', es: 'plata', eo: 'arĝento' }[window.LANGUE] || 'argent', de: (LANGUE==="en"?"silver":LANGUE==="es"?"de plata":LANGUE==="eo"?"arĝenta":"d’argent"), couleur: "#c4cad4" },
+    { id: "bronze", nom: { es: 'bronce', eo: 'bronzo' }[window.LANGUE] || 'bronze', de: (LANGUE==="en"?"bronze":LANGUE==="es"?"de bronce":LANGUE==="eo"?"bronza":"de bronze"), couleur: "#c28457" },
   ];
   const seuilsCache = new Map();
   function seuils(niveau) {

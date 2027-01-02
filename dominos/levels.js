@@ -142,7 +142,7 @@ const T_FOURCHE_D = trace(-0.215, 0.024, 90, [
 const NIVEAUX = [
   {
     id: 'ligne',
-    nom: 'La ligne droite',
+    nom: (LANGUE==="en"?"The straight line":LANGUE==="es"?"La línea recta":LANGUE==="eo"?"La rekta linio":'La ligne droite'),
     stock: 3,
     /* niveau d'apprentissage : trou de 3 dominos, pastilles d'aide */
     fixes: [
@@ -156,11 +156,11 @@ const NIVEAUX = [
     indices: chaineDominos(-0.105, 0, 90, 3),
     solution: chaineDominos(-0.105, 0, 90, 3),
     guide: [[-0.62, 0], [0.5, 0]],
-    aide: 'Pose 3 dominos sur les pastilles pour relier le vert au rouge',
+    aide: (LANGUE==="en"?"Place 3 dominoes on the markers to link green to red":LANGUE==="es"?"Coloca 3 fichas en las marcas para unir el verde con el rojo":LANGUE==="eo"?"Metu 3 domenojn sur la markojn por ligi verdon al ruĝo":'Pose 3 dominos sur les pastilles pour relier le vert au rouge'),
   },
   {
     id: 'virage',
-    nom: 'Le virage',
+    nom: (LANGUE==="en"?"The bend":LANGUE==="es"?"La curva":LANGUE==="eo"?"La kurbo":'Le virage'),
     stock: 7,
     /* le parcours file vers la droite le long du fond, puis remonte vers
        l'avant à droite : l'arrivée rouge est à droite, jamais au centre-avant
@@ -174,11 +174,11 @@ const NIVEAUX = [
     marches: [],
     indices: null,
     guide: [[-0.58, -0.25], [0.16, -0.25], [0.30, -0.04], [0.30, 0.24]],
-    aide: 'Construis le virage de gauche à droite pour relier le vert au rouge',
+    aide: (LANGUE==="en"?"Build the left-to-right bend to link green to red":LANGUE==="es"?"Construye la curva de izquierda a derecha para unir el verde con el rojo":LANGUE==="eo"?"Konstruu la kurbon de maldekstre dekstren por ligi verdon al ruĝo":'Construis le virage de gauche à droite pour relier le vert au rouge'),
   },
   {
     id: 'slalom',
-    nom: 'Le slalom',
+    nom: (LANGUE==="en"?"The slalom":LANGUE==="es"?"El eslalon":LANGUE==="eo"?"La slalomo":'Le slalom'),
     stock: T_SLALOM.solution.length + 1,
     /* deux virages à poser, celui du milieu sert de modèle */
     fixes: sansDernier(T_SLALOM),
@@ -188,11 +188,11 @@ const NIVEAUX = [
     marches: [],
     indices: null,
     guide: T_SLALOM.guide,
-    aide: 'Pose les deux virages en suivant la ligne. Celui du milieu montre comment faire',
+    aide: (LANGUE==="en"?"Place both bends along the line. The middle one shows you how":LANGUE==="es"?"Coloca las dos curvas siguiendo la línea. La del medio enseña cómo":LANGUE==="eo"?"Metu la du kurbojn laŭ la linio. La meza montras kiel fari":'Pose les deux virages en suivant la ligne. Celui du milieu montre comment faire'),
   },
   {
     id: 'etage',
-    nom: "L'étage",
+    nom: (LANGUE==="en"?"The step":LANGUE==="es"?"El escalón":LANGUE==="eo"?"La etaĝo":"L'étage"),
     stock: 7,
     /* la chaîne doit gravir trois marches ; les fixes reprennent tout en haut */
     fixes: [
@@ -208,11 +208,11 @@ const NIVEAUX = [
     ],
     indices: null,
     guide: [[-0.60, 0], [-0.12, 0], [-0.03, 0], [0.11, 0], [0.30, 0], [0.42, 0]],
-    aide: 'Fais grimper la chaîne sur les marches jusqu’au rouge',
+    aide: (LANGUE==="en"?"Make the chain climb the steps up to the red one":LANGUE==="es"?"Haz subir la cadena por los escalones hasta el rojo":LANGUE==="eo"?"Grimpigu la ĉenon sur la ŝtupoj ĝis la ruĝa":'Fais grimper la chaîne sur les marches jusqu’au rouge'),
   },
   {
     id: 'descente',
-    nom: 'La descente',
+    nom: (LANGUE==="en"?"The descent":LANGUE==="es"?"La bajada":LANGUE==="eo"?"La malsupreniro":'La descente'),
     stock: T_DESCENTE.solution.length + 1,
     fixes: sansDernier(T_DESCENTE),
     starter: T_DESCENTE.depart,
@@ -225,11 +225,11 @@ const NIVEAUX = [
     ],
     indices: null,
     guide: T_DESCENTE.guide,
-    aide: 'Fais descendre la chaîne marche après marche jusqu’au rouge',
+    aide: (LANGUE==="en"?"Make the chain go down step by step to the red one":LANGUE==="es"?"Haz bajar la cadena escalón a escalón hasta el rojo":LANGUE==="eo"?"Malsuprenigu la ĉenon ŝtupon post ŝtupo ĝis la ruĝa":'Fais descendre la chaîne marche après marche jusqu’au rouge'),
   },
   {
     id: 'fourche',
-    nom: 'La fourche',
+    nom: (LANGUE==="en"?"The fork":LANGUE==="es"?"La horquilla":LANGUE==="eo"?"La forko":'La fourche'),
     stock: T_FOURCHE_G.solution.length + T_FOURCHE_D.solution.length + 1,
     fixes: [
       ...FOURCHE_TRONC,
@@ -244,11 +244,11 @@ const NIVEAUX = [
     indices: null,
     guide: [[-0.655, 0], [-0.215, 0], ...T_FOURCHE_G.guide.slice(1)],
     guide2: [[-0.215, 0], ...T_FOURCHE_D.guide.slice(1)],
-    aide: 'La chaîne se sépare en deux : écarte les deux branches pour renverser les deux rouges',
+    aide: (LANGUE==="en"?"The chain splits in two: spread both branches to knock over both reds":LANGUE==="es"?"La cadena se divide en dos: abre las ramas para derribar los dos rojos":LANGUE==="eo"?"La ĉeno disiĝas en du: disigu la branĉojn por renversi ambaŭ ruĝajn":'La chaîne se sépare en deux : écarte les deux branches pour renverser les deux rouges'),
   },
   {
     id: 'bille',
-    nom: 'La bille',
+    nom: (LANGUE==="en"?"The marble":LANGUE==="es"?"La canica":LANGUE==="eo"?"La globeto":'La bille'),
     stock: 2,
     /* la chaîne du haut pousse une bille qui descend la rampe
        et déclenche la chaîne du bas jusqu'au domino rouge */
@@ -285,11 +285,11 @@ const NIVEAUX = [
     ],
     indices: null,
     guide: [[-0.66, 0], [-0.30, 0], [0.0, 0], [0.07, 0], [0.455, 0]],
-    aide: 'La chaîne libère une bille qui déclenche la suite en bas',
+    aide: (LANGUE==="en"?"The chain releases a marble that starts the next part below":LANGUE==="es"?"La cadena suelta una canica que activa lo que sigue abajo":LANGUE==="eo"?"La ĉeno liberigas globeton, kiu ekigas la sekvon malsupre":'La chaîne libère une bille qui déclenche la suite en bas'),
   },
   {
     id: 'falaise',
-    nom: 'La falaise',
+    nom: (LANGUE==="en"?"The cliff":LANGUE==="es"?"El acantilado":LANGUE==="eo"?"La klifo":'La falaise'),
     stock: 6,
     /* Le niveau le plus long : trois mécanismes à la suite.
        1. la chaîne file sur la falaise (0.26) et le dernier domino — posé par
@@ -357,6 +357,6 @@ const NIVEAUX = [
     ],
     indices: null,
     guide: [[-0.695, 0], [-0.36, 0], [-0.275, 0], [0.10, 0], [0.415, 0], [0.58, 0]],
-    aide: 'Pose le domino tout au bord de la falaise : sa chute réveille la terrasse, qui libère la bille',
+    aide: (LANGUE==="en"?"Place the domino right at the cliff edge: its fall wakes the terrace, which releases the marble":LANGUE==="es"?"Pon la ficha al borde del acantilado: su caída despierta la terraza, que suelta la canica":LANGUE==="eo"?"Metu la domenon ĉe la rando de la klifo: ĝia falo vekas la terason, kiu liberigas la globeton":'Pose le domino tout au bord de la falaise : sa chute réveille la terrasse, qui libère la bille'),
   },
 ];

@@ -16,8 +16,8 @@ const NIVEAUX_SCHEMA = {
   "niveaux": [
     {
       "numero": 1,
-      "nom": "Le serpentin",
-      "description": "Parcours unique en boustrophédon, slalom continu",
+      "nom": (LANGUE==="en"?"The snake":LANGUE==="es"?"La serpentina":LANGUE==="eo"?"La serpentumo":"Le serpentin"),
+      "description": (LANGUE==="en"?"A single zigzag path, non-stop slalom":LANGUE==="es"?"Un único recorrido en zigzag, eslalon continuo":LANGUE==="eo"?"Unusola zigzaga vojo, senĉesa slalomo":"Parcours unique en boustrophédon, slalom continu"),
       "depart": { "x": 1.5, "y": 1.5 },
       "arrivee": { "x": 1.5, "y": 10.5 },
       "murs": [
@@ -97,8 +97,8 @@ const NIVEAUX_SCHEMA = {
     },
     {
       "numero": 2,
-      "nom": "Le choix",
-      "description": "Deux routes parallèles : longue et sûre / courte et minée",
+      "nom": (LANGUE==="en"?"The choice":LANGUE==="es"?"La elección":LANGUE==="eo"?"La elekto":"Le choix"),
+      "description": (LANGUE==="en"?"Two parallel routes: long and safe, or short and mined":LANGUE==="es"?"Dos rutas paralelas: larga y segura o corta y minada":LANGUE==="eo"?"Du paralelaj vojoj: longa kaj sekura aŭ mallonga kaj minita":"Deux routes parallèles : longue et sûre / courte et minée"),
       "depart": { "x": 6, "y": 0.8 },
       "arrivee": { "x": 6, "y": 11.2 },
       "murs": [
@@ -168,8 +168,8 @@ const NIVEAUX_SCHEMA = {
     },
     {
       "numero": 3,
-      "nom": "La ronde",
-      "description": "Boucle complète autour d'un pilier, un tour complet obligatoire",
+      "nom": (LANGUE==="en"?"The round":LANGUE==="es"?"La ronda":LANGUE==="eo"?"La rondo":"La ronde"),
+      "description": (LANGUE==="en"?"A full loop around a pillar, one whole lap required":LANGUE==="es"?"Un bucle completo alrededor de un pilar, vuelta entera obligatoria":LANGUE==="eo"?"Plena buklo ĉirkaŭ kolono, unu tuta rondiro deviga":"Boucle complète autour d'un pilier, un tour complet obligatoire"),
       "depart": { "x": 1.5, "y": 1.5 },
       "arrivee": { "x": 1.5, "y": 4.7 },
       "murs": [
@@ -233,8 +233,8 @@ const NIVEAUX_SCHEMA = {
     },
     {
       "numero": 4,
-      "nom": "Les trois voies",
-      "description": "Trois couloirs de caractères différents, deux jonctions",
+      "nom": (LANGUE==="en"?"The three lanes":LANGUE==="es"?"Las tres vías":LANGUE==="eo"?"La tri vojoj":"Les trois voies"),
+      "description": (LANGUE==="en"?"Three corridors with different characters, two junctions":LANGUE==="es"?"Tres pasillos de carácter distinto, dos uniones":LANGUE==="eo"?"Tri koridoroj kun malsamaj karakteroj, du kuniĝoj":"Trois couloirs de caractères différents, deux jonctions"),
       "depart": { "x": 2, "y": 1 },
       "arrivee": { "x": 10, "y": 11 },
       "murs": [
@@ -300,8 +300,8 @@ const NIVEAUX_SCHEMA = {
     },
     {
       "numero": 5,
-      "nom": "Le double nœud",
-      "description": "Serpentin avec contournements, couloirs resserrés",
+      "nom": (LANGUE==="en"?"The double knot":LANGUE==="es"?"El doble nudo":LANGUE==="eo"?"La duobla nodo":"Le double nœud"),
+      "description": (LANGUE==="en"?"A snake with detours, tighter corridors":LANGUE==="es"?"Serpentina con rodeos, pasillos estrechos":LANGUE==="eo"?"Serpentumo kun ĉirkaŭvojoj, pli mallarĝaj koridoroj":"Serpentin avec contournements, couloirs resserrés"),
       "depart": { "x": 1.4, "y": 1.4 },
       "arrivee": { "x": 1.4, "y": 10.6 },
       "murs": [
@@ -398,8 +398,8 @@ const NIVEAUX_SCHEMA = {
     },
     {
       "numero": 6,
-      "nom": "L’élan",
-      "description": "Découverte de la dalle : une longue ligne droite pour apprendre à doser",
+      "nom": (LANGUE==="en"?"The momentum":LANGUE==="es"?"El impulso":LANGUE==="eo"?"La impeto":"L’élan"),
+      "description": (LANGUE==="en"?"Meet the booster tile: one long straight to learn control":LANGUE==="es"?"Descubre la losa: una larga recta para aprender a dosificar":LANGUE==="eo"?"Malkovro de la akcela plato: longa rekto por lerni dozi":"Découverte de la dalle : une longue ligne droite pour apprendre à doser"),
       "depart": { "x": 1.2, "y": 1.8 },
       "arrivee": { "x": 1.6, "y": 11.3 },
       "murs": [
@@ -462,8 +462,8 @@ const NIVEAUX_SCHEMA = {
     },
     {
       "numero": 7,
-      "nom": "L’anneau lancé",
-      "description": "Couloir d'approche puis demi-orbite entre deux cercles",
+      "nom": (LANGUE==="en"?"The launched ring":LANGUE==="es"?"El anillo lanzado":LANGUE==="eo"?"La ĵetita ringo":"L’anneau lancé"),
+      "description": (LANGUE==="en"?"An approach corridor, then a half orbit between two circles":LANGUE==="es"?"Pasillo de aproximación y media órbita entre dos círculos":LANGUE==="eo"?"Alira koridoro, poste duona orbito inter du cirkloj":"Couloir d'approche puis demi-orbite entre deux cercles"),
       "depart": { "x": 2, "y": 2.8 },
       "arrivee": { "x": 6, "y": 6 },
       "murs": [
@@ -548,8 +548,8 @@ const NIVEAUX_SCHEMA = {
     },
     {
       "numero": 8,
-      "nom": "L’oblique",
-      "description": "Serpentin en diagonale : trois longues courses lancées",
+      "nom": (LANGUE==="en"?"The slant":LANGUE==="es"?"La diagonal":LANGUE==="eo"?"La oblikvo":"L’oblique"),
+      "description": (LANGUE==="en"?"A diagonal snake: three long fast runs":LANGUE==="es"?"Serpentina en diagonal: tres largas carreras lanzadas":LANGUE==="eo"?"Diagonala serpentumo: tri longaj rapidaj kuroj":"Serpentin en diagonale : trois longues courses lancées"),
       "depart": { "x": 0.9, "y": 0.9 },
       "arrivee": { "x": 11, "y": 11 },
       "murs": [
@@ -639,8 +639,8 @@ const NIVEAUX_SCHEMA = {
     },
     {
       "numero": 9,
-      "nom": "Le carrousel",
-      "description": "Serpentin carré qui se jette dans un anneau étroit et rapide",
+      "nom": (LANGUE==="en"?"The carousel":LANGUE==="es"?"El carrusel":LANGUE==="eo"?"La karuselo":"Le carrousel"),
+      "description": (LANGUE==="en"?"A square snake that drops into a narrow, fast ring":LANGUE==="es"?"Serpentina cuadrada que desemboca en un anillo estrecho y rápido":LANGUE==="eo"?"Kvadrata serpentumo, kiu finiĝas en mallarĝa rapida ringo":"Serpentin carré qui se jette dans un anneau étroit et rapide"),
       "depart": { "x": 1.4, "y": 1.4 },
       "arrivee": { "x": 8.65, "y": 7.8 },
       "murs": [
@@ -737,8 +737,8 @@ const NIVEAUX_SCHEMA = {
     },
     {
       "numero": 10,
-      "nom": "Le colimaçon",
-      "description": "Spirale carrée : dalle sur chaque ligne droite, piège après chaque angle",
+      "nom": (LANGUE==="en"?"The snail shell":LANGUE==="es"?"El caracol":LANGUE==="eo"?"La heliko":"Le colimaçon"),
+      "description": (LANGUE==="en"?"Square spiral: a tile on every straight, a trap after every corner":LANGUE==="es"?"Espiral cuadrada: losa en cada recta, trampa tras cada esquina":LANGUE==="eo"?"Kvadrata spiralo: plato sur ĉiu rekto, kaptilo post ĉiu angulo":"Spirale carrée : dalle sur chaque ligne droite, piège après chaque angle"),
       "depart": { "x": 1.2, "y": 1.2 },
       "arrivee": { "x": 5.9, "y": 6 },
       "murs": [
@@ -863,8 +863,8 @@ const NIVEAUX_SCHEMA = {
     },
     {
       "numero": 11,
-      "nom": "Le franchissement",
-      "description": "Découverte du tremplin : un mur infranchissable, un saut, le piège loin derrière",
+      "nom": (LANGUE==="en"?"The crossing":LANGUE==="es"?"El salto del muro":LANGUE==="eo"?"La transsalto":"Le franchissement"),
+      "description": (LANGUE==="en"?"Meet the springboard: a wall you can't pass, one jump, the trap far behind":LANGUE==="es"?"Descubre el trampolín: un muro infranqueable, un salto, la trampa muy atrás":LANGUE==="eo"?"Malkovro de la saltilo: netransirebla muro, unu salto, la kaptilo malproksime malantaŭe":"Découverte du tremplin : un mur infranchissable, un saut, le piège loin derrière"),
       "depart": { "x": 1.5, "y": 10.5 },
       "arrivee": { "x": 7, "y": 10.6 },
       "murs": [
@@ -927,8 +927,8 @@ const NIVEAUX_SCHEMA = {
     },
     {
       "numero": 12,
-      "nom": "Les quatre couloirs",
-      "description": "Chaque couloir finit sur un mur : longue course puis saut, quatre fois",
+      "nom": (LANGUE==="en"?"The four corridors":LANGUE==="es"?"Los cuatro pasillos":LANGUE==="eo"?"La kvar koridoroj":"Les quatre couloirs"),
+      "description": (LANGUE==="en"?"Each corridor ends at a wall: a long run then a jump, four times":LANGUE==="es"?"Cada pasillo acaba en un muro: larga carrera y salto, cuatro veces":LANGUE==="eo"?"Ĉiu koridoro finiĝas ĉe muro: longa kuro kaj salto, kvarfoje":"Chaque couloir finit sur un mur : longue course puis saut, quatre fois"),
       "depart": { "x": 1, "y": 1.5 },
       "arrivee": { "x": 0.8, "y": 10.5 },
       "murs": [
@@ -1010,8 +1010,8 @@ const NIVEAUX_SCHEMA = {
     },
     {
       "numero": 13,
-      "nom": "Le grand écart",
-      "description": "Dalle sur toute la traversée, puis saut de plus de quatre cellules",
+      "nom": (LANGUE==="en"?"The splits":LANGUE==="es"?"El gran salto":LANGUE==="eo"?"La granda salto":"Le grand écart"),
+      "description": (LANGUE==="en"?"A booster tile all the way across, then a jump of over four cells":LANGUE==="es"?"Losa en toda la travesía y un salto de más de cuatro celdas":LANGUE==="eo"?"Akcela plato laŭ la tuta transiro, poste salto de pli ol kvar ĉeloj":"Dalle sur toute la traversée, puis saut de plus de quatre cellules"),
       "depart": { "x": 10.6, "y": 1.4 },
       "arrivee": { "x": 11.2, "y": 11.2 },
       "murs": [
@@ -1106,8 +1106,8 @@ const NIVEAUX_SCHEMA = {
     },
     {
       "numero": 14,
-      "nom": "Le champ de mines",
-      "description": "Un champ de trous infranchissable au sol : dalle, tremplin, survol",
+      "nom": (LANGUE==="en"?"The minefield":LANGUE==="es"?"El campo de minas":LANGUE==="eo"?"La minkampo":"Le champ de mines"),
+      "description": (LANGUE==="en"?"A field of holes you can't cross on the ground: tile, springboard, flyover":LANGUE==="es"?"Un campo de agujeros imposible por el suelo: losa, trampolín, vuelo":LANGUE==="eo"?"Kampo de truoj netransirebla surgrunde: plato, saltilo, superflugo":"Un champ de trous infranchissable au sol : dalle, tremplin, survol"),
       "depart": { "x": 0.9, "y": 4.4 },
       "arrivee": { "x": 10.8, "y": 11.2 },
       "murs": [
@@ -1201,8 +1201,8 @@ const NIVEAUX_SCHEMA = {
     },
     {
       "numero": 15,
-      "nom": "Les cellules",
-      "description": "Neuf cellules scellées, un défi différent dans chacune, un saut pour en sortir",
+      "nom": (LANGUE==="en"?"The cells":LANGUE==="es"?"Las celdas":LANGUE==="eo"?"La ĉeloj":"Les cellules"),
+      "description": (LANGUE==="en"?"Nine sealed cells, a different challenge in each, a jump to get out":LANGUE==="es"?"Nueve celdas selladas, un reto distinto en cada una, un salto para salir":LANGUE==="eo"?"Naŭ fermitaj ĉeloj, malsama defio en ĉiu, salto por eliri":"Neuf cellules scellées, un défi différent dans chacune, un saut pour en sortir"),
       "depart": { "x": 0.7, "y": 1.2 },
       "arrivee": { "x": 9.1, "y": 8.8 },
       "murs": [
@@ -1312,8 +1312,8 @@ const NIVEAUX_SCHEMA = {
     },
     {
       "numero": 16,
-      "nom": "L’aiguillage",
-      "description": "Découverte : sept flèches qui s'enchaînent, un trou au bout de chaque relance",
+      "nom": (LANGUE==="en"?"The switch":LANGUE==="es"?"El desvío":LANGUE==="eo"?"La direktilo":"L’aiguillage"),
+      "description": (LANGUE==="en"?"Discovery: seven chained arrows, a hole at the end of each push":LANGUE==="es"?"Descubrimiento: siete flechas encadenadas, un agujero al final de cada empujón":LANGUE==="eo"?"Malkovro: sep sagoj en ĉeno, truo fine de ĉiu relanĉo":"Découverte : sept flèches qui s'enchaînent, un trou au bout de chaque relance"),
       "depart": { "x": 1.2, "y": 1.2 },
       "arrivee": { "x": 9, "y": 10.8 },
       "murs": [
@@ -1400,8 +1400,8 @@ const NIVEAUX_SCHEMA = {
     },
     {
       "numero": 17,
-      "nom": "Le renvoi",
-      "description": "Le tremplin est la seule issue ; plus bas, deux renvois gardent le raccourci",
+      "nom": (LANGUE==="en"?"The send-back":LANGUE==="es"?"El rebote":LANGUE==="eo"?"La resendo":"Le renvoi"),
+      "description": (LANGUE==="en"?"The springboard is the only way out; lower down, two arrows guard the shortcut":LANGUE==="es"?"El trampolín es la única salida; más abajo, dos flechas guardan el atajo":LANGUE==="eo"?"La saltilo estas la sola elirejo; pli sube, du sagoj gardas la kurtan vojon":"Le tremplin est la seule issue ; plus bas, deux renvois gardent le raccourci"),
       "depart": { "x": 1, "y": 1.2 },
       "arrivee": { "x": 10.8, "y": 11.2 },
       "murs": [
@@ -1487,8 +1487,8 @@ const NIVEAUX_SCHEMA = {
     },
     {
       "numero": 18,
-      "nom": "L’escargot",
-      "description": "Une spirale : la dalle lance, le tremplin franchit le mur, deux flèches renvoient",
+      "nom": (LANGUE==="en"?"The escargot":LANGUE==="es"?"El caracolillo":LANGUE==="eo"?"La limako":"L’escargot"),
+      "description": (LANGUE==="en"?"A spiral: the tile launches, the springboard clears the wall, two arrows send back":LANGUE==="es"?"Una espiral: la losa lanza, el trampolín salta el muro, dos flechas devuelven":LANGUE==="eo"?"Spiralo: la plato ĵetas, la saltilo transsaltas la muron, du sagoj resendas":"Une spirale : la dalle lance, le tremplin franchit le mur, deux flèches renvoient"),
       "depart": { "x": 1.2, "y": 1.2 },
       "arrivee": { "x": 5.9, "y": 6 },
       "murs": [
@@ -1609,8 +1609,8 @@ const NIVEAUX_SCHEMA = {
     },
     {
       "numero": 19,
-      "nom": "La chaîne",
-      "description": "Six sauts enchaînés : chaque case est close par un semis de trous, seul le tremplin en sort",
+      "nom": (LANGUE==="en"?"The chain":LANGUE==="es"?"La cadena":LANGUE==="eo"?"La ĉeno":"La chaîne"),
+      "description": (LANGUE==="en"?"Six jumps in a row: each square is closed off by holes, only the springboard gets out":LANGUE==="es"?"Seis saltos encadenados: cada casilla está cerrada por agujeros, solo el trampolín la abre":LANGUE==="eo"?"Ses saltoj en ĉeno: ĉiu kampo estas fermita per truoj, nur la saltilo eligas":"Six sauts enchaînés : chaque case est close par un semis de trous, seul le tremplin en sort"),
       "depart": { "x": 0.9, "y": 5.7 },
       "arrivee": { "x": 9.8, "y": 6.7 },
       "murs": [],
@@ -1733,8 +1733,8 @@ const NIVEAUX_SCHEMA = {
     },
     {
       "numero": 20,
-      "nom": "Le sourire",
-      "description": "Un visage : les yeux sont deux trous, la bouche barre la joue, l'arrivée dans le nez",
+      "nom": (LANGUE==="en"?"The smile":LANGUE==="es"?"La sonrisa":LANGUE==="eo"?"La rideto":"Le sourire"),
+      "description": (LANGUE==="en"?"A face: the eyes are two holes, the mouth crosses the cheek, the finish is in the nose":LANGUE==="es"?"Una cara: los ojos son dos agujeros, la boca cruza la mejilla, la meta está en la nariz":LANGUE==="eo"?"Vizaĝo: la okuloj estas du truoj, la buŝo baras la vangon, la celo estas en la nazo":"Un visage : les yeux sont deux trous, la bouche barre la joue, l'arrivée dans le nez"),
       "depart": { "x": 0.9, "y": 1 },
       "arrivee": { "x": 6, "y": 5.2 },
       "murs": [

@@ -53,8 +53,8 @@
   var titre = (document.title || "").split("·")[0].trim();
 
   var MOTEUR_MAX = 55; // ce que les scripts vendor peuvent remplir à eux seuls
-  var TXT_MOTEUR = "Chargement du moteur 3D";
-  var TXT_SCENE = "Construction de la scène";
+  var TXT_MOTEUR = (LANGUE==="en"?"Loading the 3D engine":LANGUE==="es"?"Cargando el motor 3D":LANGUE==="eo"?"Ŝargado de la 3D-motoro":"Chargement du moteur 3D");
+  var TXT_SCENE = (LANGUE==="en"?"Building the scene":LANGUE==="es"?"Construyendo la escena":LANGUE==="eo"?"Konstruado de la sceno":"Construction de la scène");
 
   var CSS =
     "#ludaro-loader{position:fixed;inset:0;z-index:9999;display:flex;" +
@@ -172,7 +172,7 @@
     if (!n) return;
     // On termine toujours la barre avant de partir : une jauge qui disparaît à
     // mi-course laisse penser que quelque chose a échoué.
-    jalon(100, "Prêt");
+    jalon(100, (LANGUE==="en"?"Ready":LANGUE==="es"?"Listo":LANGUE==="eo"?"Preta":"Prêt"));
     retire = true;
     setTimeout(function () {
       n.classList.add("ll-gone");

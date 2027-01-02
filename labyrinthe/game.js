@@ -40,13 +40,13 @@ const Physique = PhysiqueLabyrinthe;
 
 if (IS_MOBILE) {
   document.getElementById("hud").innerHTML =
-    "<strong>Labyrinthe</strong><br>Tiens ton téléphone à plat (en portrait) et <strong>incline-le</strong> " +
-    "pour guider la bille. La position neutre est prise au lancement du niveau ; " +
-    "change de posture puis touche <strong>Recalibrer</strong> pour la reprendre.<br>" +
-    "<span id='gyroState'>capteurs : en attente…</span>";
+    (LANGUE==="en"?"<strong>Labyrinth<\/strong><br>Hold your phone flat (portrait) and <strong>tilt it<\/strong> ":LANGUE==="es"?"<strong>Laberinto<\/strong><br>Sujeta el móvil plano (en vertical) e <strong>inclínalo<\/strong> ":LANGUE==="eo"?"<strong>Labirinto<\/strong><br>Tenu la telefonon plata (vertikale) kaj <strong>klinu ĝin<\/strong> ":"<strong>Labyrinthe</strong><br>Tiens ton téléphone à plat (en portrait) et <strong>incline-le</strong> ") +
+    (LANGUE==="en"?"to guide the ball. The neutral position is taken when the level starts; ":LANGUE==="es"?"para guiar la bola. La posición neutra se toma al empezar el nivel; ":LANGUE==="eo"?"por gvidi la globeton. La neŭtra pozicio estas prenata je la komenco de la nivelo; ":"pour guider la bille. La position neutre est prise au lancement du niveau ; ") +
+    (LANGUE==="en"?"if you change posture, tap <strong>Recalibrate<\/strong> to set it again.<br>":LANGUE==="es"?"si cambias de postura, toca <strong>Recalibrar<\/strong> para fijarla de nuevo.<br>":LANGUE==="eo"?"se vi ŝanĝas sintenon, tuŝu <strong>Realĝustigi<\/strong> por repreni ĝin.<br>":"change de posture puis touche <strong>Recalibrer</strong> pour la reprendre.<br>") +
+    (LANGUE==="en"?"<span id='gyroState'>sensors: waiting…<\/span>":LANGUE==="es"?"<span id='gyroState'>sensores: esperando…<\/span>":LANGUE==="eo"?"<span id='gyroState'>sensiloj: atendante…<\/span>":"<span id='gyroState'>capteurs : en attente…</span>");
 }
 
-const fmtTime = (ms) => (ms / 1000).toFixed(1).replace(".", ",") + " s";
+const fmtTime = (ms) => (ms / 1000).toFixed(1).replace(".", window.LANGUE === "en" ? "." : ",") + " s";
 
 /* Signale les records locaux (ticket 0032) à la page qui charge le jeu, pour
    qu'un compte WordPress connecté puisse les enregistrer. Le jeu ignore tout
@@ -554,7 +554,7 @@ const createScene = () => {
     Progression.setAide(modeAide);
     if (modeAide && (state === "playing" || state === "falling")) runAvecAide = true;
   }
-  const libelleAide = () => `Mode aide : ${modeAide ? "activé" : "désactivé"}`;
+  const libelleAide = () => (LANGUE==="en"?`Help mode: ${modeAide ? "on" : "off"}`:LANGUE==="es"?`Modo ayuda: ${modeAide ? "activado" : "desactivado"}`:LANGUE==="eo"?`Helpa reĝimo: ${modeAide ? "ŝaltita" : "malŝaltita"}`:`Mode aide : ${modeAide ? (LANGUE==="en"?"on":LANGUE==="es"?"activado":LANGUE==="eo"?"ŝaltita":"activé") : (LANGUE==="en"?"off":LANGUE==="es"?"desactivado":LANGUE==="eo"?"malŝaltita":"désactivé")}`);
 
   const timerHud = document.getElementById("timerHud");
   function updateTimerVisibility() {
@@ -743,22 +743,22 @@ const createScene = () => {
      première partie présente aussi le but du jeu. Une fois lue, une
      présentation ne revient plus (progression.js). */
   const MECANIQUES = [
-    { id: "base", titre: "Labyrinthe",
-      texte: "Incline le plateau pour amener la bille jusqu’au trou cerclé de vert. " +
-             "Les trous cerclés de rouge la font tomber : contourne-les.",
+    { id: "base", titre: (LANGUE==="en"?"Labyrinth":LANGUE==="es"?"Laberinto":LANGUE==="eo"?"Labirinto":"Labyrinthe"),
+      texte: (LANGUE==="en"?"Tilt the board to bring the ball to the hole ringed in green. ":LANGUE==="es"?"Inclina el tablero para llevar la bola al agujero con borde verde. ":LANGUE==="eo"?"Klinu la tabulon por alkonduki la globeton al la truo kun verda rando. ":"Incline le plateau pour amener la bille jusqu’au trou cerclé de vert. ") +
+             (LANGUE==="en"?"The holes ringed in red make it fall: go around them.":LANGUE==="es"?"Los agujeros con borde rojo la hacen caer: rodéalos.":LANGUE==="eo"?"La truoj kun ruĝa rando faligas ĝin: ĉirkaŭiru ilin.":"Les trous cerclés de rouge la font tomber : contourne-les."),
       reperes: (lv) => [{ x: lv.goal.x, z: lv.goal.z, r: HOLE_R }] },
-    { id: "dalle", titre: "Nouveau : la dalle",
-      texte: `Passer sur une dalle ambrée lance la bille : pendant ${CONFIG.BOOST_MS / 1000} secondes, ` +
-             "elle accélère deux fois plus et devient dorée. Dose ton inclinaison.",
+    { id: "dalle", titre: (LANGUE==="en"?"New: the booster tile":LANGUE==="es"?"Novedad: la losa aceleradora":LANGUE==="eo"?"Novaĵo: la akcela plato":"Nouveau : la dalle"),
+      texte: (LANGUE==="en"?`Rolling over an amber tile launches the ball: for ${CONFIG.BOOST_MS / 1000} seconds, `:LANGUE==="es"?`Pasar sobre una losa ámbar lanza la bola: durante ${CONFIG.BOOST_MS / 1000} segundos, `:LANGUE==="eo"?`Pasi sur sukcenkoloran platon ĵetas la globeton: dum ${CONFIG.BOOST_MS / 1000} sekundoj, `:`Passer sur une dalle ambrée lance la bille : pendant ${CONFIG.BOOST_MS / 1000} secondes, `) +
+             (LANGUE==="en"?"it speeds up twice as much and turns golden. Tilt with care.":LANGUE==="es"?"acelera el doble y se vuelve dorada. Dosifica la inclinación.":LANGUE==="eo"?"ĝi akceliĝas duoble kaj iĝas ora. Dozu vian klinon.":"elle accélère deux fois plus et devient dorée. Dose ton inclinaison."),
       // Une dalle est une bande : son repère est une ellipse qui l'épouse
       reperes: (lv) => (lv.speedPads || []).map(p => ({ x: p.x, z: p.z,
         a: (p.w || 0.07) / 2, b: (p.d || 0.022) / 2, ang: ((p.ang || 0) * Math.PI) / 180 })) },
-    { id: "tremplin", titre: "Nouveau : le tremplin",
-      texte: "Le coussin bleu fait sauter la bille par-dessus les murs. " +
-             "C’est son élan qui décide où elle retombe : arrive dans la bonne direction.",
+    { id: "tremplin", titre: (LANGUE==="en"?"New: the springboard":LANGUE==="es"?"Novedad: el trampolín":LANGUE==="eo"?"Novaĵo: la saltilo":"Nouveau : le tremplin"),
+      texte: (LANGUE==="en"?"The blue cushion makes the ball jump over walls. ":LANGUE==="es"?"El cojín azul hace saltar la bola por encima de los muros. ":LANGUE==="eo"?"La blua kuseno saltigas la globeton super la murojn. ":"Le coussin bleu fait sauter la bille par-dessus les murs. ") +
+             (LANGUE==="en"?"Its momentum decides where it lands: arrive in the right direction.":LANGUE==="es"?"Su impulso decide dónde cae: llega en la dirección correcta.":LANGUE==="eo"?"Ĝia impeto decidas, kie ĝi refalos: alvenu en la ĝusta direkto.":"C’est son élan qui décide où elle retombe : arrive dans la bonne direction."),
       reperes: (lv) => (lv.trampolines || []).map(t => ({ x: t.x, z: t.z, r: t.r })) },
-    { id: "aiguillage", titre: "Nouveau : l’aiguillage",
-      texte: "Une flèche renvoie la bille dans sa direction, sans la ralentir.",
+    { id: "aiguillage", titre: (LANGUE==="en"?"New: the switch":LANGUE==="es"?"Novedad: el desvío":LANGUE==="eo"?"Novaĵo: la direktilo":"Nouveau : l’aiguillage"),
+      texte: (LANGUE==="en"?"An arrow sends the ball in its direction, without slowing it down.":LANGUE==="es"?"Una flecha envía la bola en su dirección, sin frenarla.":LANGUE==="eo"?"Sago resendas la globeton en sia direkto, sen malrapidigi ĝin.":"Une flèche renvoie la bille dans sa direction, sans la ralentir."),
       reperes: (lv) => (lv.arrows || []).map(a => ({ x: a.x, z: a.z, r: (a.s || 0.024) * 1.2 })) },
   ];
   const mecaniquesNouvelles = (lv) =>
@@ -886,33 +886,33 @@ const createScene = () => {
     const record = Progression.records()[currentLevel];
     const lignes = [];
     if (state === "playing" || state === "falling") {
-      lignes.push({ k: "Chrono", v: timerHud.textContent });
+      lignes.push({ k: (LANGUE==="en"?"Timer":LANGUE==="es"?"Crono":LANGUE==="eo"?"Tempo":"Chrono"), v: timerHud.textContent });
     } else if (state === "won") {
-      lignes.push({ k: "Chrono", v: fmtTime(finalTime) });
+      lignes.push({ k: (LANGUE==="en"?"Timer":LANGUE==="es"?"Crono":LANGUE==="eo"?"Tempo":"Chrono"), v: fmtTime(finalTime) });
     }
     if (record != null) {
       const m = Progression.medaille(currentLevel, record);
-      lignes.push({ k: "Record", v: fmtTime(record) + (m ? " · " + m.nom : "") });
+      lignes.push({ k: (LANGUE==="es"?"Récord":LANGUE==="eo"?"Rekordo":"Record"), v: fmtTime(record) + (m ? " · " + m.nom : "") });
     }
     const vise = Progression.prochaineMedaille(currentLevel, record);
-    if (vise) lignes.push({ k: "Objectif", v: `${vise.nom} sous ${fmtTime(vise.seuil)}` });
-    if (modeAide) lignes.push({ k: "Mode", v: "aide" });
+    if (vise) lignes.push({ k: (LANGUE==="en"?"Goal":LANGUE==="es"?"Objetivo":LANGUE==="eo"?"Celo":"Objectif"), v: (LANGUE==="en"?`${vise.nom} under ${fmtTime(vise.seuil)}`:LANGUE==="es"?`${vise.nom} en menos de ${fmtTime(vise.seuil)}`:LANGUE==="eo"?`${vise.nom} sub ${fmtTime(vise.seuil)}`:`${vise.nom} sous ${fmtTime(vise.seuil)}`) });
+    if (modeAide) lignes.push({ k: (LANGUE==="es"?"Modo":LANGUE==="eo"?"Reĝimo":"Mode"), v: "aide" });
     uiXR.setHUD(lignes);
 
     if (state === "intro") {
       uiXR.setMessage(panelArgs ? panelArgs.title : "", panelArgs ? panelArgs.msg : "");
-      uiXR.setAction({ label: introFile.length > 1 ? "Suivant" : "Jouer", kind: "go" });
+      uiXR.setAction({ label: introFile.length > 1 ? (LANGUE==="en"?"Next":LANGUE==="es"?"Siguiente":LANGUE==="eo"?"Sekva":"Suivant") : (LANGUE==="en"?"Play":LANGUE==="es"?"Jugar":LANGUE==="eo"?"Ludi":"Jouer"), kind: "go" });
     } else if (state === "lost") {
-      uiXR.setMessage("Perdu !", panelArgs ? panelArgs.msg : "La bille est tombée dans un trou.");
-      uiXR.setAction({ label: "Rejouer", kind: "retry" });
+      uiXR.setMessage((LANGUE==="en"?"Lost!":LANGUE==="es"?"¡Perdido!":LANGUE==="eo"?"Malgajnite!":"Perdu !"), panelArgs ? panelArgs.msg : (LANGUE==="en"?"The ball fell into a hole.":LANGUE==="es"?"La bola ha caído en un agujero.":LANGUE==="eo"?"La globeto falis en truon.":"La bille est tombée dans un trou."));
+      uiXR.setAction({ label: (LANGUE==="en"?"Play again":LANGUE==="es"?"Jugar otra vez":LANGUE==="eo"?"Reludi":"Rejouer"), kind: "retry" });
     } else if (state === "won") {
-      uiXR.setMessage("Gagné !", panelArgs ? panelArgs.msg : "");
+      uiXR.setMessage((LANGUE==="en"?"You won!":LANGUE==="es"?"¡Ganaste!":LANGUE==="eo"?"Gajnite!":"Gagné !"), panelArgs ? panelArgs.msg : "");
       uiXR.setAction(currentLevel + 1 < LEVELS.length
-        ? { label: "Suivant", kind: "next" }
-        : { label: "Rejouer", kind: "next" });
+        ? { label: (LANGUE==="en"?"Next":LANGUE==="es"?"Siguiente":LANGUE==="eo"?"Sekva":"Suivant"), kind: "next" }
+        : { label: (LANGUE==="en"?"Play again":LANGUE==="es"?"Jugar otra vez":LANGUE==="eo"?"Reludi":"Rejouer"), kind: "next" });
     } else if (state === "menu") {
       uiXR.setMessage("");
-      uiXR.setAction({ label: "Jouer", kind: "go" });
+      uiXR.setAction({ label: (LANGUE==="en"?"Play":LANGUE==="es"?"Jugar":LANGUE==="eo"?"Ludi":"Jouer"), kind: "go" });
     } else {
       uiXR.setMessage("");
       uiXR.setAction({ label: "…", kind: "wait" });
@@ -921,11 +921,11 @@ const createScene = () => {
     // Le plateau ne bouge qu'à deux mains (voir updateGrab) : l'aide guide
     // vers la deuxième poignée tant que la première seule est tenue.
     if (grabs.length === 2) {
-      uiXR.setAide("Lève une main pour pencher, tourne les poignets pour basculer.");
+      uiXR.setAide((LANGUE==="en"?"Raise a hand to tip it, turn your wrists to rock it.":LANGUE==="es"?"Levanta una mano para inclinar, gira las muñecas para bascular.":LANGUE==="eo"?"Levu manon por klini, turnu la manradikojn por balanci.":"Lève une main pour pencher, tourne les poignets pour basculer."));
     } else if (grabs.length === 1) {
-      uiXR.setAide("Poignée saisie ! Prends aussi l’autre poignée (elle clignote) pour incliner le plateau.");
+      uiXR.setAide((LANGUE==="en"?"Handle grabbed! Take the other handle too (it is blinking) to tilt the board.":LANGUE==="es"?"¡Asa agarrada! Coge también la otra (parpadea) para inclinar el tablero.":LANGUE==="eo"?"Tenilo kaptita! Prenu ankaŭ la alian (ĝi palpebrumas) por klini la tabulon.":"Poignée saisie ! Prends aussi l’autre poignée (elle clignote) pour incliner le plateau."));
     } else {
-      uiXR.setAide("Approche une main d’une poignée (elle s’illumine) et serre le grip. Il faut les deux mains pour incliner le plateau.");
+      uiXR.setAide((LANGUE==="en"?"Bring a hand near a handle (it lights up) and squeeze the grip. You need both hands to tilt the board.":LANGUE==="es"?"Acerca una mano a un asa (se ilumina) y aprieta el grip. Hacen falta las dos manos para inclinar el tablero.":LANGUE==="eo"?"Alproksimigu manon al tenilo (ĝi lumiĝas) kaj premu la tenbutonon. Necesas ambaŭ manoj por klini la tabulon.":"Approche une main d’une poignée (elle s’illumine) et serre le grip. Il faut les deux mains pour incliner le plateau."));
     }
   }
 
@@ -956,8 +956,8 @@ const createScene = () => {
   function majMenuXR() {
     const records = Progression.records();
     uiXR.setMenu({
-      titre: "Niveaux",
-      msg: "Choisis un niveau.",
+      titre: (LANGUE==="en"?"Levels":LANGUE==="es"?"Niveles":LANGUE==="eo"?"Niveloj":"Niveaux"),
+      msg: (LANGUE==="en"?"Choose a level.":LANGUE==="es"?"Elige un nivel.":LANGUE==="eo"?"Elektu nivelon.":"Choisis un niveau."),
       items: [
         { label: libelleAide(), action: () => { basculerAide(); majMenuXR(); majUIXR(); uiXR.ouvrirMenu(); } },
         ...LEVELS.map((lv, i) => itemNiveau(i, records)),
@@ -1047,7 +1047,7 @@ const createScene = () => {
     resetBall();
     applyBoardRotation();
     const records = Progression.records();
-    showPanel("Labyrinthe", "Choisis un niveau.", [
+    showPanel((LANGUE==="en"?"Labyrinth":LANGUE==="es"?"Laberinto":LANGUE==="eo"?"Labirinto":"Labyrinthe"), (LANGUE==="en"?"Choose a level.":LANGUE==="es"?"Elige un nivel.":LANGUE==="eo"?"Elektu nivelon.":"Choisis un niveau."), [
       { label: libelleAide(), option: true, action: () => { basculerAide(); showMenu(); } },
       ...LEVELS.map((lv, i) => itemNiveau(i, records)),
     ]);
@@ -1079,7 +1079,7 @@ const createScene = () => {
     poserReperes(m);
     updateTimerVisibility();
     showPanel(m.titre, m.texte, [
-      { label: introFile.length > 1 ? "Suivant" : "Jouer", accent: true, action: avancerIntro },
+      { label: introFile.length > 1 ? (LANGUE==="en"?"Next":LANGUE==="es"?"Siguiente":LANGUE==="eo"?"Sekva":"Suivant") : (LANGUE==="en"?"Play":LANGUE==="es"?"Jugar":LANGUE==="eo"?"Ludi":"Jouer"), accent: true, action: avancerIntro },
     ], null, { bas: true });
   }
   function avancerIntro() {
@@ -1107,15 +1107,15 @@ const createScene = () => {
 
   function shareScore() {
     const m = runAvecAide ? null : Progression.medaille(currentLevel, finalTime);
-    const text = `J'ai terminé le niveau « ${LV.name} » du Labyrinthe en ${fmtTime(finalTime)}` +
-      (m ? `, médaille ${m.de}` : "") + ` ! À toi de jouer : ${location.href}`;
+    const text = (LANGUE==="en"?`I finished level “${LV.name}” of Labyrinth in ${fmtTime(finalTime)}`:LANGUE==="es"?`He terminado el nivel «${LV.name}» de Laberinto en ${fmtTime(finalTime)}`:LANGUE==="eo"?`Mi finis la nivelon « ${LV.name} » de Labirinto en ${fmtTime(finalTime)}`:`J'ai terminé le niveau « ${LV.name} » du Labyrinthe en ${fmtTime(finalTime)}`) +
+      (m ? (LANGUE==="en"?`, ${m.de} medal`:LANGUE==="es"?`, medalla ${m.de}`:LANGUE==="eo"?`, ${m.de} medalo`:`, médaille ${m.de}`) : "") + (LANGUE==="en"?`! Your turn: ${location.href}`:LANGUE==="es"?`! Te toca: ${location.href}`:LANGUE==="eo"?`! Via vico: ${location.href}`:` ! À toi de jouer : ${location.href}`);
     const fallbackCopy = () => {
       navigator.clipboard?.writeText(text)
-        .then(() => { setPanelMsg("Score et lien copiés, colle-les où tu veux !"); })
+        .then(() => { setPanelMsg((LANGUE==="en"?"Score and link copied, paste them wherever you like!":LANGUE==="es"?"¡Puntuación y enlace copiados, pégalos donde quieras!":LANGUE==="eo"?"Poentaro kaj ligilo kopiitaj, algluu ilin kie vi volas!":"Score et lien copiés, colle-les où tu veux !")); })
         .catch(() => { setPanelMsg(text); });
     };
     if (navigator.share) {
-      navigator.share({ title: "Labyrinthe · Ludaro Lab", text, url: location.href }).catch(fallbackCopy);
+      navigator.share({ title: (LANGUE==="en"?"Labyrinth · Ludaro Lab":LANGUE==="es"?"Laberinto · Ludaro Lab":LANGUE==="eo"?"Labirinto · Ludaro Lab":"Labyrinthe · Ludaro Lab"), text, url: location.href }).catch(fallbackCopy);
     } else {
       fallbackCopy();
     }
@@ -1130,11 +1130,11 @@ const createScene = () => {
       ? Progression.compterChute(currentLevel, fallHole.index) : 0;
     replacerBille();   // sinon elle reste au fond de la boîte, invisible
     updateTimerVisibility();
-    const msg = "La bille est tombée dans un trou." +
-      (piege >= 2 ? ` Ce trou a déjà piégé ta bille ${piege} fois.` : "");
-    showPanel("Perdu !", msg, [
-      { label: "Rejouer", accent: true, action: () => startLevel(currentLevel) },
-      { label: "Niveaux", action: showMenu },
+    const msg = (LANGUE==="en"?"The ball fell into a hole.":LANGUE==="es"?"La bola ha caído en un agujero.":LANGUE==="eo"?"La globeto falis en truon.":"La bille est tombée dans un trou.") +
+      (piege >= 2 ? (LANGUE==="en"?` This hole has already trapped your ball ${piege} times.`:LANGUE==="es"?` Este agujero ya ha atrapado tu bola ${piege} veces.`:LANGUE==="eo"?` Ĉi tiu truo jam kaptis vian globeton ${piege} fojojn.`:` Ce trou a déjà piégé ta bille ${piege} fois.`) : "");
+    showPanel((LANGUE==="en"?"Lost!":LANGUE==="es"?"¡Perdido!":LANGUE==="eo"?"Malgajnite!":"Perdu !"), msg, [
+      { label: (LANGUE==="en"?"Play again":LANGUE==="es"?"Jugar otra vez":LANGUE==="eo"?"Reludi":"Rejouer"), accent: true, action: () => startLevel(currentLevel) },
+      { label: (LANGUE==="en"?"Levels":LANGUE==="es"?"Niveles":LANGUE==="eo"?"Niveloj":"Niveaux"), action: showMenu },
     ], "#ff6b6b");
   }
   function onWon() {
@@ -1148,7 +1148,7 @@ const createScene = () => {
     const stats = Progression.compterVictoire(currentLevel);
     const phrases = [];
     if (runAvecAide) {
-      phrases.push(`Terminé en ${fmtTime(finalTime)} avec le mode aide : ce temps ne compte pas pour les records.`);
+      phrases.push((LANGUE==="en"?`Finished in ${fmtTime(finalTime)} with help mode: this time does not count for records.`:LANGUE==="es"?`Terminado en ${fmtTime(finalTime)} con modo ayuda: este tiempo no cuenta para los récords.`:LANGUE==="eo"?`Finite en ${fmtTime(finalTime)} kun helpa reĝimo: ĉi tiu tempo ne validas por rekordoj.`:`Terminé en ${fmtTime(finalTime)} avec le mode aide : ce temps ne compte pas pour les records.`));
     } else {
       const ancien = Progression.records()[currentLevel];
       const isRecord = Progression.enregistrerTemps(currentLevel, finalTime);
@@ -1156,26 +1156,26 @@ const createScene = () => {
         Progression.enregistrerFantome(currentLevel, enregistrement);
       }
       phrases.push(isRecord
-        ? `Terminé en ${fmtTime(finalTime)}, nouveau record !`
-        : `Terminé en ${fmtTime(finalTime)} (record : ${fmtTime(ancien)}).`);
+        ? (LANGUE==="en"?`Finished in ${fmtTime(finalTime)}, new record!`:LANGUE==="es"?`¡Terminado en ${fmtTime(finalTime)}, nuevo récord!`:LANGUE==="eo"?`Finite en ${fmtTime(finalTime)}, nova rekordo!`:`Terminé en ${fmtTime(finalTime)}, nouveau record !`)
+        : (LANGUE==="en"?`Finished in ${fmtTime(finalTime)} (record: ${fmtTime(ancien)}).`:LANGUE==="es"?`Terminado en ${fmtTime(finalTime)} (récord: ${fmtTime(ancien)}).`:LANGUE==="eo"?`Finite en ${fmtTime(finalTime)} (rekordo: ${fmtTime(ancien)}).`:`Terminé en ${fmtTime(finalTime)} (record : ${fmtTime(ancien)}).`));
       // Médaille de ce parcours, saluée si elle est meilleure que la précédente
       const rang = (m) => (m ? Progression.MEDAILLES.indexOf(m) : 99);
       const m = Progression.medaille(currentLevel, finalTime);
       const avant = ancien != null ? Progression.medaille(currentLevel, ancien) : null;
-      if (m) phrases.push(rang(m) < rang(avant) ? `Médaille ${m.de} gagnée !` : `Médaille ${m.de}.`);
+      if (m) phrases.push(rang(m) < rang(avant) ? (LANGUE==="en"?`${m.de} medal earned!`:LANGUE==="es"?`¡Medalla ${m.de} conseguida!`:LANGUE==="eo"?`${m.de} medalo gajnita!`:`Médaille ${m.de} gagnée !`) : (LANGUE==="en"?`${m.de} medal.`:LANGUE==="es"?`Medalla ${m.de}.`:LANGUE==="eo"?`${m.de} medalo.`:`Médaille ${m.de}.`));
       const vise = Progression.prochaineMedaille(currentLevel, Progression.records()[currentLevel]);
-      if (vise) phrases.push(`Prochain objectif : ${vise.nom} sous ${fmtTime(vise.seuil)}.`);
+      if (vise) phrases.push((LANGUE==="en"?`Next goal: ${vise.nom} under ${fmtTime(vise.seuil)}.`:LANGUE==="es"?`Próximo objetivo: ${vise.nom} en menos de ${fmtTime(vise.seuil)}.`:LANGUE==="eo"?`Sekva celo: ${vise.nom} sub ${fmtTime(vise.seuil)}.`:`Prochain objectif : ${vise.nom} sous ${fmtTime(vise.seuil)}.`));
     }
-    if (stats.victoires === 1 && stats.essais > 1) phrases.push(`Réussi au bout de ${stats.essais} essais.`);
+    if (stats.victoires === 1 && stats.essais > 1) phrases.push((LANGUE==="en"?`Done after ${stats.essais} tries.`:LANGUE==="es"?`Conseguido tras ${stats.essais} intentos.`:LANGUE==="eo"?`Sukceso post ${stats.essais} provoj.`:`Réussi au bout de ${stats.essais} essais.`));
     signalerProgressionAuParent();
     const next = currentLevel + 1 < LEVELS.length
-      ? [{ label: "Niveau suivant", accent: true, action: () => startLevel(currentLevel + 1) }]
+      ? [{ label: (LANGUE==="en"?"Next level":LANGUE==="es"?"Siguiente nivel":LANGUE==="eo"?"Sekva nivelo":"Niveau suivant"), accent: true, action: () => startLevel(currentLevel + 1) }]
       : [];
-    showPanel("Gagné !", phrases.join(" "), [
+    showPanel((LANGUE==="en"?"You won!":LANGUE==="es"?"¡Ganaste!":LANGUE==="eo"?"Gajnite!":"Gagné !"), phrases.join(" "), [
       ...next,
-      { label: "Partager mon score", action: shareScore },
-      { label: "Rejouer", accent: next.length === 0, action: () => startLevel(currentLevel) },
-      { label: "Niveaux", action: showMenu },
+      { label: (LANGUE==="en"?"Share my score":LANGUE==="es"?"Compartir mi puntuación":LANGUE==="eo"?"Konigi mian poentaron":"Partager mon score"), action: shareScore },
+      { label: (LANGUE==="en"?"Play again":LANGUE==="es"?"Jugar otra vez":LANGUE==="eo"?"Reludi":"Rejouer"), accent: next.length === 0, action: () => startLevel(currentLevel) },
+      { label: (LANGUE==="en"?"Levels":LANGUE==="es"?"Niveles":LANGUE==="eo"?"Niveloj":"Niveaux"), action: showMenu },
     ], "#4ade80");
   }
 
@@ -1549,7 +1549,7 @@ const createScene = () => {
       });
     });
   }).catch(() => {
-    console.log("WebXR non disponible sur cet appareil — mode écran uniquement.");
+    console.log((LANGUE==="en"?"WebXR is not available on this device: screen mode only.":LANGUE==="es"?"WebXR no disponible en este dispositivo: solo modo pantalla.":LANGUE==="eo"?"WebXR ne disponeblas en ĉi tiu aparato: nur ekrana reĝimo.":"WebXR non disponible sur cet appareil — mode écran uniquement."));
   });
 
   // ---------- Boucle de jeu ----------
@@ -1614,9 +1614,9 @@ const createScene = () => {
       let t = fmtTime(chrono);
       const boostReste = Physique.boostRestant(bille);
       if (boostReste > 0) { // compte à rebours de l'effet turbo
-        t += "   ⚡ " + boostReste.toFixed(1).replace(".", ",");
+        t += "   ⚡ " + boostReste.toFixed(1).replace(".", window.LANGUE === "en" ? "." : ",");
       }
-      if (runAvecAide) t += " · aide";
+      if (runAvecAide) t += (LANGUE==="en"?" · help":LANGUE==="es"?" · ayuda":LANGUE==="eo"?" · helpo":" · aide");
       timerHud.textContent = t;
       if (inXR) majUIXR();   // en casque le chrono est une ligne du panneau partagé
     }
@@ -1624,10 +1624,10 @@ const createScene = () => {
       gyroHudLast = performance.now();
       const gs = document.getElementById("gyroState");
       if (gs) gs.textContent = performance.now() < calibMessageJusqua
-        ? "capteurs : position neutre reprise ✓"
+        ? (LANGUE==="en"?"sensors: neutral position reset ✓":LANGUE==="es"?"sensores: posición neutra fijada ✓":LANGUE==="eo"?"sensiloj: neŭtra pozicio reprenita ✓":"capteurs : position neutre reprise ✓")
         : gyroActive()
-          ? "capteurs : gyroscope actif ✓"
-          : "capteurs : inactifs, glisse le doigt (le gyroscope exige une page en HTTPS)";
+          ? (LANGUE==="en"?"sensors: gyroscope active ✓":LANGUE==="es"?"sensores: giroscopio activo ✓":LANGUE==="eo"?"sensiloj: giroskopo aktiva ✓":"capteurs : gyroscope actif ✓")
+          : (LANGUE==="en"?"sensors: inactive, swipe with your finger (the gyroscope needs an HTTPS page)":LANGUE==="es"?"sensores: inactivos, desliza el dedo (el giroscopio exige una página HTTPS)":LANGUE==="eo"?"sensiloj: neaktivaj, glitigu la fingron (la giroskopo postulas paĝon en HTTPS)":"capteurs : inactifs, glisse le doigt (le gyroscope exige une page en HTTPS)");
       btnCalib.hidden = !gyroActive();
     }
 

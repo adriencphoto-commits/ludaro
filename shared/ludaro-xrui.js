@@ -178,7 +178,7 @@
     var c = BABYLON.MeshBuilder.CreateBox(nom, {
       width: l + BORD * 2, height: h + BORD * 2, depth: EP_CADRE
     }, scene);
-    c.material = T.matNoyer(scene, nom + 'Noyer');
+    c.material = T.matNoyer(scene, nom + (LANGUE==="en"?"Walnut":LANGUE==="es"?"Nogal":LANGUE==="eo"?"Juglando":'Noyer'));
     c.isPickable = false;
     c.parent = parent;
     /* la plaque regarde +Z, la caisse se range donc derrière, en -Z */
@@ -531,7 +531,7 @@
     var uG = -PUP_L / 2 + 0.045;
 
     var touNiveaux = poserTouche('niveaux', {
-      l: 0.115, p: 0.05, label: 'Niveaux', taille: 0.34, u: uG + 0.0575
+      l: 0.115, p: 0.05, label: (LANGUE==="en"?"Levels":LANGUE==="es"?"Niveles":LANGUE==="eo"?"Niveloj":'Niveaux'), taille: 0.34, u: uG + 0.0575
     }, function () {
       declencher(function () {
         /* onNiveaux passe avant l'ouverture : c'est là que le jeu rafraîchit
@@ -566,7 +566,7 @@
        qui la sépare des sobres n'est pas du remplissage : c'est ce qui empêche
        de lancer la partie en visant « Quitter ». */
     var touAction = poserTouche('action', {
-      l: 0.15, p: 0.062, label: 'Lancer', taille: 0.34, graisse: 'bold',
+      l: 0.15, p: 0.062, label: (LANGUE==="en"?"Throw":LANGUE==="es"?"Lanzar":LANGUE==="eo"?"Ĵeti":'Lancer'), taille: 0.34, graisse: 'bold',
       bg: KINDS.go.bg, ink: KINDS.go.ink, u: PUP_L / 2 - 0.095
     }, function () { actionner(); });
 
@@ -614,7 +614,7 @@
     menCol.verticalAlignment = GUI.Control.VERTICAL_ALIGNMENT_CENTER;
     menFond.addControl(menCol);
 
-    var menTitre = texte('menuTitre', 'Niveaux', 52, T.color.ink);
+    var menTitre = texte('menuTitre', (LANGUE==="en"?"Levels":LANGUE==="es"?"Niveles":LANGUE==="eo"?"Niveloj":'Niveaux'), 52, T.color.ink);
     menTitre.height = '74px';
     menTitre.fontWeight = 'bold';
     menCol.addControl(menTitre);
@@ -658,7 +658,7 @@
     }
 
     /* Lecture de gauche à droite : on recule à gauche, on avance à droite. */
-    var btnPrec = boutonListe('btnPrec', '‹ Précédents', { taille: 28 });
+    var btnPrec = boutonListe('btnPrec', (LANGUE==="en"?"‹ Previous":LANGUE==="es"?"‹ Anteriores":LANGUE==="eo"?"‹ Antaŭaj":'‹ Précédents'), { taille: 28 });
     btnPrec.width = '260px';
     btnPrec.height = '88px';
     menNav.addControl(btnPrec);
@@ -667,12 +667,12 @@
     menPage.width = '260px';
     menNav.addControl(menPage);
 
-    var btnSuiv = boutonListe('btnSuiv', 'Suivants ›', { taille: 28 });
+    var btnSuiv = boutonListe('btnSuiv', (LANGUE==="en"?"Next ›":LANGUE==="es"?"Siguientes ›":LANGUE==="eo"?"Sekvaj ›":'Suivants ›'), { taille: 28 });
     btnSuiv.width = '260px';
     btnSuiv.height = '88px';
     menNav.addControl(btnSuiv);
 
-    var btnFermer = boutonListe('btnFermer', 'Fermer', { taille: 30 });
+    var btnFermer = boutonListe('btnFermer', (LANGUE==="en"?"Close":LANGUE==="es"?"Cerrar":LANGUE==="eo"?"Fermi":'Fermer'), { taille: 30 });
     btnFermer.width = '260px';
     btnFermer.height = '96px';
     btnFermer.paddingTop = '18px';
@@ -724,7 +724,7 @@
         menItems.addControl(b);
       });
       menNav.isVisible = nb > 1;
-      menPage.text = 'Page ' + (menuPageN + 1) + ' / ' + nb;
+      menPage.text = (LANGUE==="en"?"Page ":LANGUE==="es"?"Página ":LANGUE==="eo"?"Paĝo ":'Page ') + (menuPageN + 1) + ' / ' + nb;
       /* Un bouton sans effet reste en place (la ligne ne bouge pas) mais
          s'efface presque. */
       btnPrec.alpha = menuPageN > 0 ? 1 : 0.3;

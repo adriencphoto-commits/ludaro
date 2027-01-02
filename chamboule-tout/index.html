@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head>
+<head><script>/* langue, la même pour tous les jeux de Ludaro */ var LANGUE = (() => { try { const l = localStorage.getItem('ludaro-langue'); return ["en", "es", "eo"].includes(l) ? l : 'fr'; } catch { return 'fr'; } })(), EN_ESPAGNOL = LANGUE === 'es'; document.documentElement.lang = LANGUE;</script>
 <meta name="robots" content="noindex">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -127,6 +127,7 @@
   }
   #retour{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;border:1px solid #34343f;background:#1c1c28;color:#f4f4fa;font:600 20px/1 Inter,system-ui,sans-serif;text-decoration:none;pointer-events:auto}#retour:hover{border-color:#4ade80}#retour{position:absolute;left:8px;top:8px}body #hud{padding-left:58px;min-height:56px}
 </style>
+<style>body #langue{top:auto;right:auto;left:calc(12px + env(safe-area-inset-left));bottom:calc(74px + env(safe-area-inset-bottom));background:rgba(16,16,24,.88);color:#f4f4fa;border-color:#3a3a4a}</style>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -171,7 +172,45 @@
     <div id="menuBoutons"></div>
   </div>
 </div>
-
+<style>#langue{position:fixed;z-index:30;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;min-height:44px;padding:4px 12px;border:1.5px solid;border-radius:10px;font:600 15px/1 Jost,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}#langue svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}#langue:focus-visible{outline:3px solid currentColor;outline-offset:2px}#langue[hidden],body.xr #langue,body.xr #langues{display:none}header>#langue{position:static;border:1px solid var(--bord);border-radius:24px;background:none;color:inherit;min-height:48px;padding:4px 16px}@media(max-width:700px){header>#langue{min-height:44px;height:44px;padding:3px 11px}}
+#langues{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(320px,calc(100vw - 32px));height:fit-content;max-height:min(520px,calc(100% - 32px));padding:8px;border:1.5px solid;border-radius:16px;overflow:auto;overscroll-behavior:contain;font:500 17px/1.2 Jost,system-ui,sans-serif;box-shadow:0 18px 50px #0008}#langues::backdrop{background:#0008}#langues button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:0 14px;border-radius:10px;cursor:pointer}#langues button:hover{background:color-mix(in srgb,currentColor 14%,transparent)}#langues button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}#langues [aria-current]{font-weight:700;background:color-mix(in srgb,currentColor 18%,transparent)}#langues small{font-size:13px;opacity:.6;text-transform:uppercase}</style>
+<script id="deux-langues">/* menu des langues, et textes de la page */
+{
+  const LISTE = [["fr", "Français"], ["en", "English"], ["es", "Español"], ["eo", "Esperanto"]], TOUS = {"en": {"Balles": "Balls", "Canettes": "Cans", "Score": "Score", "Vent": "Wind", "Vise à la souris · maintiens le clic pour charger · relâche pour lancer": "Aim with the mouse · hold the click to charge · release to throw", "Entrer en AR": "Enter AR", "Entrer en VR": "Enter VR", "Rejouer": "Play again", "Niveaux": "Levels", "Chamboule-Tout": "Tin Can Knockdown", "Tous les jeux": "All games", "Son": "Sound", "Choisir un niveau": "Choose a level", "Chamboule-Tout · Ludaro": "Tin Can Knockdown · Ludaro"}, "es": {"Balles": "Bolas", "Canettes": "Latas", "Score": "Puntuación", "Vent": "Viento", "Vise à la souris · maintiens le clic pour charger · relâche pour lancer": "Apunta con el ratón · mantén el clic para cargar · suelta para lanzar", "Entrer en AR": "Entrar en RA", "Entrer en VR": "Entrar en RV", "Rejouer": "Jugar otra vez", "Niveaux": "Niveles", "Chamboule-Tout": "Derriba latas", "Tous les jeux": "Todos los juegos", "Son": "Sonido", "Choisir un niveau": "Elegir un nivel", "Chamboule-Tout · Ludaro": "Derriba latas · Ludaro"}, "eo": {"Balles": "Pilkoj", "Canettes": "Skatoloj", "Score": "Poentaro", "Vent": "Vento", "Vise à la souris · maintiens le clic pour charger · relâche pour lancer": "Celu per la muso · tenu la klakon por ŝargi · lasu por ĵeti", "Entrer en AR": "Eniri en AR", "Entrer en VR": "Eniri en VR", "Rejouer": "Reludi", "Niveaux": "Niveloj", "Chamboule-Tout": "Faligu la skatolojn", "Tous les jeux": "Ĉiuj ludoj", "Son": "Sono", "Choisir un niveau": "Elekti nivelon", "Chamboule-Tout · Ludaro": "Faligu la skatolojn · Ludaro"}}, T = TOUS[LANGUE], net = s => s.replace(/\s+/g, ' ').trim();
+  const mettre = r => {
+    const w = document.createTreeWalker(r, 5);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (n.nodeType === 3) { if (/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) continue; const t = T[net(n.data)]; if (t !== undefined) n.data = n.data.match(/^\s*/)[0] + t + n.data.match(/\s*$/)[0]; }
+      else { for (const a of ['aria-label', 'title', 'placeholder', 'alt']) { const t = n.hasAttribute(a) && T[net(n.getAttribute(a))]; if (t) n.setAttribute(a, t); } if (n.content && n.nodeName === 'TEMPLATE') mettre(n.content); }
+    }
+  };
+  if (T) { mettre(document.body); if (T[document.title]) document.title = T[document.title]; }
+  const DIRE = { fr: 'Langue', en: 'Language', es: 'Idioma', eo: 'Lingvo' }[LANGUE] || 'Language';
+  const b = document.createElement('button'), d = document.createElement('dialog'), lien = document.getElementById('biblio'), entree = document.getElementById('accueil');
+  b.id = 'langue'; b.type = 'button'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-6 6-6 12 0 18 6-6 6-12 0-18"/></svg><span>' + LANGUE.toUpperCase() + '</span>';
+  b.setAttribute('aria-label', DIRE); b.title = DIRE; b.setAttribute('aria-haspopup', 'dialog');
+  d.id = 'langues'; d.setAttribute('aria-label', DIRE);
+  for (const [code, nom] of LISTE) {
+    const c = document.createElement('button'); c.type = 'button'; c.lang = code; c.innerHTML = '<span></span><small></small>'; c.firstChild.textContent = nom; c.lastChild.textContent = code;
+    if (code === LANGUE) c.setAttribute('aria-current', 'true');
+    c.onclick = () => { if (code === LANGUE) return d.close(); try { localStorage.setItem('ludaro-langue', code); } catch { } location.reload(); };
+    d.append(c);
+  }
+  d.onclick = e => { if (e.target === d) d.close(); };  // toucher à côté referme
+  for (const e of ['keydown', 'keyup', 'pointerdown', 'pointerup', 'touchstart']) d.addEventListener(e, x => x.stopPropagation());
+  b.onclick = () => { const s = getComputedStyle(lien || document.body), plein = !/transparent|, 0\)$/.test(s.backgroundColor); d.style.background = plein ? s.backgroundColor : '#1e2124'; d.style.color = plein ? s.color : '#f2f0ea'; d.showModal(); };
+  // à côté de « Tous les jeux », avec ses couleurs, et seulement à l'accueil : changer de langue recharge la page
+  const placer = () => {
+    const r = lien.getBoundingClientRect(), s = getComputedStyle(lien);
+    b.hidden = !r.width || document.body.dataset.etat === 'menu' || !!(entree && entree.hidden); if (b.hidden) return;
+    b.style.right = r.left > innerWidth / 2 ? innerWidth - r.left + 8 + 'px' : '';
+    b.style.background = s.backgroundColor; b.style.color = s.color; b.style.borderColor = s.borderTopColor;
+  };
+  if (!lien) (document.querySelector('header') || document.body).append(b); else document.body.append(b);
+  document.body.append(d);
+  if (lien) { placer(); new ResizeObserver(placer).observe(lien); addEventListener('resize', placer); const o = new MutationObserver(placer); o.observe(document.body, { attributes: true, attributeFilter: ['data-etat'] }); if (entree) o.observe(entree, { attributes: true, attributeFilter: ['hidden'] }); }
+}
+</script>
 <script src="https://cdn.jsdelivr.net/npm/babylonjs@8.0.0/babylon.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/babylonjs-gui@8.0.0/babylon.gui.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@babylonjs/havok@1.3.12/lib/umd/HavokPhysics_umd.js"></script>

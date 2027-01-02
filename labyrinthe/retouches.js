@@ -78,8 +78,8 @@ const RETOUCHES = {
      cachent aucun trou. */
   17: {
     remplace: {
-      nom: "Les rebonds",
-      description: "Deux couloirs de tremplins à enchaîner, entre rangées de trous et murets",
+      nom: (LANGUE==="en"?"Bounces":LANGUE==="es"?"Los rebotes":LANGUE==="eo"?"La resaltoj":"Les rebonds"),
+      description: (LANGUE==="en"?"Two corridors of springboards to chain, between rows of holes and low walls":LANGUE==="es"?"Dos pasillos de trampolines encadenados, entre filas de agujeros y muretes":LANGUE==="eo"?"Du koridoroj de saltiloj en ĉeno, inter vicoj de truoj kaj muretoj":"Deux couloirs de tremplins à enchaîner, entre rangées de trous et murets"),
       depart: { x: 2, y: 11.5 },
       arrivee: { x: 10, y: 10.6 },
       murs: [

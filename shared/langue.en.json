@@ -1,0 +1,18 @@
+{
+ "textes": {
+  "Chargement du moteur 3D": "Loading the 3D engine",
+  "Construction de la scène": "Building the scene",
+  "Prêt": "Ready",
+  "Noyer": "Walnut",
+  "Niveaux": "Levels",
+  "Lancer": "Throw",
+  "‹ Précédents": "‹ Previous",
+  "Suivants ›": "Next ›",
+  "Fermer": "Close",
+  "Page ": "Page ",
+  " en ": " in ",
+  " balles": " balls",
+  " balle": " ball"
+ },
+ "page": {}
+}

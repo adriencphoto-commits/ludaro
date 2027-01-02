@@ -648,7 +648,7 @@ function construireNiveau(i) {
   construireGuide(niv);
   construireStock(niv);
   btnAction.style.display = 'none';
-  message(niv.nom, niv.aide || 'Relie le domino vert de départ au domino rouge avec tes dominos', 4200);
+  message(niv.nom, niv.aide || (LANGUE==="en"?"Link the green start domino to the red one with your dominoes":LANGUE==="es"?"Une el dominó verde de salida con el rojo usando tus fichas":LANGUE==="eo"?"Ligu la verdan startan domenon al la ruĝa per viaj domenoj":'Relie le domino vert de départ au domino rouge avec tes dominos'), 4200);
   cadrerVue(true);
   majHUD();
 }
@@ -878,9 +878,9 @@ function victoire() {
   sonVictoire();
   feterArrivee();
   const dernier = etat.niveau >= NIVEAUX.length - 1;
-  message(record ? 'Nouveau record !' : 'Chaîne complète !',
-    '+' + gain + ' pts' + (bonus ? ' (dont ' + bonus + ' de stock)' : ''), 0);
-  btnAction.textContent = dernier ? 'Rejouer' : 'Niveau suivant';
+  message(record ? (LANGUE==="en"?"New record!":LANGUE==="es"?"¡Nuevo récord!":LANGUE==="eo"?"Nova rekordo!":'Nouveau record !') : (LANGUE==="en"?"Chain complete!":LANGUE==="es"?"¡Cadena completa!":LANGUE==="eo"?"Ĉeno kompleta!":'Chaîne complète !'),
+    '+' + gain + (LANGUE==="en"?" pts":LANGUE==="es"?" pts":LANGUE==="eo"?" poentoj":' pts') + (bonus ? (LANGUE==="en"?" (incl. ":LANGUE==="es"?" (incl. ":LANGUE==="eo"?" (inkluzive de ":' (dont ') + bonus + (LANGUE==="en"?" in stock)":LANGUE==="es"?" en reserva)":LANGUE==="eo"?" en rezervo)":' de stock)') : ''), 0);
+  btnAction.textContent = dernier ? (LANGUE==="en"?"Play again":LANGUE==="es"?"Jugar otra vez":LANGUE==="eo"?"Reludi":'Rejouer') : (LANGUE==="en"?"Next level":LANGUE==="es"?"Siguiente nivel":LANGUE==="eo"?"Sekva nivelo":'Niveau suivant');
   btnAction.style.display = 'block';
   if (dernier) etat.phase = 'termine';
   majHUD();
@@ -889,8 +889,8 @@ function victoire() {
 function defaite() {
   etat.phase = 'finiEchec';
   sonDefaite();
-  message('La chaîne s\u2019est arrêtée…', 'Réessaie ou replace tes dominos', 0);
-  btnAction.textContent = 'Réessayer';
+  message((LANGUE==="en"?"The chain stopped…":LANGUE==="es"?"La cadena se ha parado…":LANGUE==="eo"?"La ĉeno haltis…":'La chaîne s\u2019est arrêtée…'), (LANGUE==="en"?"Try again or move your dominoes":LANGUE==="es"?"Reinténtalo o recoloca tus fichas":LANGUE==="eo"?"Reprovu aŭ remetu viajn domenojn":'Réessaie ou replace tes dominos'), 0);
+  btnAction.textContent = (LANGUE==="en"?"Try again":LANGUE==="es"?"Reintentar":LANGUE==="eo"?"Reprovi":'Réessayer');
   btnAction.style.display = 'block';
   majHUD();
 }
@@ -935,7 +935,7 @@ function ouvrirMenu() {
     if (scores[niv.id] != null) {
       const r = document.createElement('span');
       r.className = 'record';
-      r.textContent = scores[niv.id] + ' pts';
+      r.textContent = scores[niv.id] + (LANGUE==="en"?" pts":LANGUE==="es"?" pts":LANGUE==="eo"?" poentoj":' pts');
       b.appendChild(r);
     }
     b.addEventListener('click', () => {
@@ -948,7 +948,7 @@ function ouvrirMenu() {
   const reprendre = document.createElement('button');
   reprendre.type = 'button';
   reprendre.className = 'menuBtn';
-  reprendre.textContent = 'Reprendre la partie';
+  reprendre.textContent = (LANGUE==="en"?"Resume game":LANGUE==="es"?"Seguir la partida":LANGUE==="eo"?"Daŭrigi la partion":'Reprendre la partie');
   reprendre.addEventListener('click', fermerMenu);
   elMenuBoutons.appendChild(reprendre);
   elMenu.classList.add('on');
@@ -1187,26 +1187,26 @@ const uiXR = LudaroXRUI.creer(scene, {
 /* La légende ne dépend que des règles du jeu : elle est identique à celle
    du HUD HTML, pastille comprise. */
 const LEGENDE_XR = [
-  { c: '#2f9e57', t: 'Départ : le domino vert tombe en premier' },
-  { c: '#d24438', t: 'Arrivée : la chaîne doit renverser le rouge' },
-  { c: '#7ed6a4', t: 'Tes dominos : approche la main pour les reprendre' },
+  { c: '#2f9e57', t: (LANGUE==="en"?"Start: the green domino falls first":LANGUE==="es"?"Salida: la ficha verde cae primero":LANGUE==="eo"?"Starto: la verda domeno falas unue":'Départ : le domino vert tombe en premier') },
+  { c: '#d24438', t: (LANGUE==="en"?"Finish: the chain must knock over the red one":LANGUE==="es"?"Meta: la cadena debe derribar la roja":LANGUE==="eo"?"Celo: la ĉeno devas renversi la ruĝan":'Arrivée : la chaîne doit renverser le rouge') },
+  { c: '#7ed6a4', t: (LANGUE==="en"?"Your dominoes: bring your hand close to take them back":LANGUE==="es"?"Tus fichas: acerca la mano para recuperarlas":LANGUE==="eo"?"Viaj domenoj: alproksimigu la manon por repreni ilin":'Tes dominos : approche la main pour les reprendre') },
 ];
 
 function majUIXR() {
-  let lib = 'Lancer';
+  let lib = (LANGUE==="en"?"Throw":LANGUE==="es"?"Lanzar":LANGUE==="eo"?"Ĵeti":'Lancer');
   let kind = 'go';
-  if (etat.phase === 'finiEchec') { lib = 'Réessayer'; kind = 'retry'; }
-  else if (etat.phase === 'finiOk') { lib = 'Suivant'; kind = 'next'; }
-  else if (etat.phase === 'termine') { lib = 'Rejouer'; kind = 'next'; }
+  if (etat.phase === 'finiEchec') { lib = (LANGUE==="en"?"Try again":LANGUE==="es"?"Reintentar":LANGUE==="eo"?"Reprovi":'Réessayer'); kind = 'retry'; }
+  else if (etat.phase === 'finiOk') { lib = (LANGUE==="en"?"Next":LANGUE==="es"?"Siguiente":LANGUE==="eo"?"Sekva":'Suivant'); kind = 'next'; }
+  else if (etat.phase === 'termine') { lib = (LANGUE==="en"?"Play again":LANGUE==="es"?"Jugar otra vez":LANGUE==="eo"?"Reludi":'Rejouer'); kind = 'next'; }
   else if (etat.phase === 'chaine') { lib = '…'; kind = 'wait'; }
   uiXR.setAction({ label: lib, kind: kind });
 
   const niv = NIVEAUX[etat.niveau];
   uiXR.setTitre((etat.niveau + 1) + '. ' + niv.nom);
   uiXR.setHUD([
-    { k: 'Stock', pips: { n: niv.stock, on: etat.stock } },
-    { k: 'Chaîne', v: etat.tombes + '/' + etat.dominos.length },
-    { k: 'Score', v: etat.score },
+    { k: (LANGUE==="en"?"Stock":LANGUE==="es"?"Reserva":LANGUE==="eo"?"Rezervo":'Stock'), pips: { n: niv.stock, on: etat.stock } },
+    { k: (LANGUE==="en"?"Chain":LANGUE==="es"?"Cadena":LANGUE==="eo"?"Ĉeno":'Chaîne'), v: etat.tombes + '/' + etat.dominos.length },
+    { k: (LANGUE==="en"?"Score":LANGUE==="es"?"Puntuación":LANGUE==="eo"?"Poentaro":'Score'), v: etat.score },
   ]);
   uiXR.setLegende(LEGENDE_XR);
   uiXR.setSon(etat.sonActif);
@@ -1218,14 +1218,14 @@ function majMenuXR() {
   const scores = chargerScores();
   const items = NIVEAUX.map((niv, i) => ({
     label: (i + 1) + ' · ' + niv.nom,
-    temps: scores[niv.id] != null ? scores[niv.id] + ' pts' : '',
+    temps: scores[niv.id] != null ? scores[niv.id] + (LANGUE==="en"?" pts":LANGUE==="es"?" pts":LANGUE==="eo"?" poentoj":' pts') : '',
     accent: i === etat.niveau,
     action: () => { etat.score = 0; construireNiveau(i); },
   }));
-  items.push({ label: 'Reprendre la partie', action: () => {} });
+  items.push({ label: (LANGUE==="en"?"Resume game":LANGUE==="es"?"Seguir la partida":LANGUE==="eo"?"Daŭrigi la partion":'Reprendre la partie'), action: () => {} });
   uiXR.setMenu({
-    titre: 'Niveaux',
-    msg: 'Choisis un niveau. Le score repart de zéro.',
+    titre: (LANGUE==="en"?"Levels":LANGUE==="es"?"Niveles":LANGUE==="eo"?"Niveloj":'Niveaux'),
+    msg: (LANGUE==="en"?"Choose a level. The score starts again from zero.":LANGUE==="es"?"Elige un nivel. La puntuación vuelve a cero.":LANGUE==="eo"?"Elektu nivelon. La poentaro rekomenciĝas de nulo.":'Choisis un niveau. Le score repart de zéro.'),
     items: items,
   });
 }
@@ -1325,7 +1325,7 @@ async function initXR() {
       fermerMenu();   // le HTML n'est pas visible en casque : pas de carte fantôme au retour
       majMenuXR();
       majHUD();
-      uiXR.setAide('Approche la main d’un domino de la réserve et serre la gâchette');
+      uiXR.setAide((LANGUE==="en"?"Bring your hand to a domino in the reserve and squeeze the trigger":LANGUE==="es"?"Acerca la mano a una ficha de la reserva y aprieta el gatillo":LANGUE==="eo"?"Alproksimigu la manon al domeno en la rezervo kaj premu la ellasilon":'Approche la main d’un domino de la réserve et serre la gâchette'));
     } else if (s === BABYLON.WebXRState.NOT_IN_XR) {
       etat.enXR = false;
       etat.modeAR = false;
@@ -1492,7 +1492,7 @@ scene.onBeforeRenderObservable.add(() => {
 
 /* ---------- Démarrage ---------- */
 (async function () {
-  message('Dominos', 'Chargement…', 0);
+  message((LANGUE==="en"?"Dominoes":LANGUE==="es"?"Dominó":LANGUE==="eo"?"Dominoj":'Dominos'), (LANGUE==="en"?"Loading…":LANGUE==="es"?"Cargando…":LANGUE==="eo"?"Ŝargado…":'Chargement…'), 0);
   ajusterCadrage();
   await initPhysique();
   await initXR();
