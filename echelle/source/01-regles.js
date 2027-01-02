@@ -24,6 +24,7 @@ const CASES = PLAN.map(([nom, type, suite], i) => ({ i, nom, type, suite: ids(su
 const NC = CASES.length, MINE = ID.mine;
 // Raccourcis : échelles puis ponts, et galeries. Chacun compte un seul pas.
 const SITES = ['a4 b6', 'a5 b5', 'a6 b4', 'a7 b3', 'b6 q7', 'b7 q6', 'b8 q5', 'b9 q4', 'b10 q3', 'q6 r7', 'q7 r6', 'q8 r5', 'q9 r4', 'q10 r3', 'm1 w5', 'm3 w2'].map(ids), NE = 14, GAL = ['l3 a6', 'a2 b7'].map(ids);
+const TUNNELS = [['A', '#f0701a'], ['B', '#9447e0']]; // lettre et couleur de chaque paire de grottes
 const TOT = NC + SITES.length, estEch = s => s < NE;
 const PEUT_GELER = 'a2 a3 a4 a5 a6 a7 b2 b3 b4 b5 b6 b7 b8 b9 q2 q3 q4 q5 q6 q7 q8 q9 r2 r3 r4 r5 r6 r7 r8'.split(' ').map(n => ID[n]);
 const TERRASSES = ['a1 a2 a3 a4 a5 a6 a7 a8', 'b1 b2 b3 b4 b5 b6 b7 b8 b9 b10', 'q1 q2 q3 q4 q5 q6 q7 q8 q9 q10', 'r1 r2 r3 r4 r5 r6 r7 r8 r9'].map(ids);
@@ -31,7 +32,7 @@ const AVANT = Array(TOT).fill(-1); CASES.forEach(c => c.suite.forEach(s => { if 
 const estSur = k => k < NC && CASES[k].sur, REPLI = k => { do k = AVANT[k]; while (!estSur(k)); return k; }, enMontagne = k => k < NC ? CASES[k].mont : k - NC < NE;
 const CARTES = {
   echelle: ['Échelle', 'Monte à l\'étage du dessus en un seul pas.', 4, 'pas', 'Montée sans notice. Il reste trois vis.'], pont: ['Pont', 'Passe au-dessus de la rivière en un seul pas.', 2, 'pas', 'Poids maximal, deux nains à jeun.'],
-  corde: ['Corde', 'Cette case gelée ne glisse plus.', 1, 'pas', 'Pour grimper. Pour le linge aussi.'], galerie: ['Galerie', 'Raccourci d\'un pas entre deux grottes.', 1, 'pas', 'Creusée par erreur, en cherchant la cave.'],
+  corde: ['Corde', 'Cette case gelée ne glisse plus.', 1, 'pas', 'Pour grimper. Pour le linge aussi.'], galerie: ['Tunnel', 'Ouvre le tunnel A ou B. On entre en bas, on ressort plus haut, en un seul pas.', 1, 'pas', 'Creusée par erreur, en cherchant la cave.'],
   rocher: ['Rocher', 'Bouche une case vide jusqu\'à ton prochain tour.', 3, 'coup', 'Il était là avant toi. Enfin, presque.'], ronces: ['Ronces', 'Le prochain nain qui passe sur cette case s\'arrête net.', 2, 'coup', 'Épilation gratuite.'],
   trappe: ['Trappe', 'Posée en secret. Le prochain nain qui s\'y arrête retourne au dernier abri.', 3, 'coup', 'Attention à la marche.'],
   neige: ['Boule de neige', 'Renvoie un nain adverse au dernier abri.', 2, 'coup', 'Avec un caillou dedans, c\'est de la triche. Il y en a un.'], pied: ['Pied-de-biche', 'Démonte un raccourci ou un obstacle.', 2, 'coup', 'Aucun pied ni aucune biche maltraités.'],

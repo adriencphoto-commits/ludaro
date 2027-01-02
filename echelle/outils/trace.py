@@ -27,10 +27,10 @@ case('v','palier',.236,.100,.086); case('k','palier',-.190,.182,.158); case('p',
 for i,(x,z) in enumerate([(-.1644,-.3628),(-.1251,-.3466),(-.0822,-.3366),(-.04,-.3404)],1):
   case('m'+str(i),'sente',x,z,F)
   SUITE['m'+str(i)].append('m'+str(i+1) if i<4 else 'mj')
-# Départs équilibrés : le milieu fait un lacet (s12, s13), la droite compte deux cases de moins.
-for n,x,z,suite in [('s1',-.06,-.459,'s2'),('s2',-.102,-.449,'s3'),('s3',-.143,-.437,'s4'),('s4',-.171,-.405,'m1'),
-                    ('s5',.004,-.442,'s6'),('s6',-.042,-.418,'s12'),('s12',-.002,-.394,'s13'),('s13',.043,-.383,'mj'),
-                    ('s7',.064,-.46,'s9'),('s9',.139,-.444,'s11'),('s11',.211,-.406,'sb')]:
+# Départs équilibrés : le milieu fait une boucle (s6, s12, s13), la droite compte deux cases de moins.
+for n,x,z,suite in [('s1',-.1,-.453,'s2'),('s2',-.15,-.44,'s3'),('s3',-.197,-.424,'s4'),('s4',-.212,-.381,'m1'),
+                    ('s5',-.002,-.445,'s6'),('s6',.042,-.431,'s12'),('s12',.06,-.394,'s13'),('s13',.021,-.385,'mj'),
+                    ('s7',.098,-.453,'s9'),('s9',.152,-.44,'s11'),('s11',.212,-.402,'sb')]:
   case(n,'sente',x,z,F)
   SUITE[n].append(suite)
 SUITE['camp']=['s1','s5','s7']
