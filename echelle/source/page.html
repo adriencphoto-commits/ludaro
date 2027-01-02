@@ -39,6 +39,12 @@ body #menu .public label:has(:checked){background:var(--ui-fort,#fff1ce);color:v
 body #menu .public label:has(:focus-visible){outline:3px solid var(--ui-accent,#ffd16c);outline-offset:2px}
 body #menu .public:has(#choix-seul:checked) ~ [data-public=multi],
 body #menu .public:has(#choix-multi:checked) ~ [data-public=solo]{display:none!important}
+/* Solo : les bots proposés dépendent du nombre de joueurs. */
+body #menu #nombre{grid-template-columns:repeat(3,1fr)}
+body #menu #nombre label{font-size:16px;white-space:nowrap}
+body #menu #nombre:has(#nb2:checked) ~ [data-nb]:not([data-nb="2"]),
+body #menu #nombre:has(#nb3:checked) ~ [data-nb]:not([data-nb="3"]),
+body #menu #nombre:has(#nb4:checked) ~ [data-nb]:not([data-nb="4"]){display:none!important}
 </style>
 </head><body>
 <canvas id="vue" aria-label="Plateau de jeu en relief"></canvas>
@@ -80,7 +86,8 @@ body #menu .public:has(#choix-multi:checked) ~ [data-public=solo]{display:none!i
 <label><input type="radio" name="public" id="choix-seul" value="solo" checked>Solo</label>
 <label><input type="radio" name="public" id="choix-multi" value="multi">À plusieurs</label>
 </div>
-<button data-public="multi" id="ligne"><b>En ligne</b><span>2 à 4 joueurs, chacun pour soi</span></button><button data-public="solo" data-m="0"><b>Contre Marcel</b><span>Facile, surtout après sa troisième chope</span></button><button data-public="solo" data-m="1"><b>Contre Mado</b><span>Coriace, avec une barbe et un plan</span></button><button data-public="solo" data-m="2"><b>Contre Nino</b><span>Rusé, il compte tes cartes et tes bières</span></button><button data-public="multi" data-m="d"><b>À deux, même écran</b><span>On se passe le téléphone, sans tricher</span></button></section>
+<button data-public="multi" id="ligne"><b>En ligne</b><span>2 à 4 joueurs, chacun pour soi</span></button><div class="public" id="nombre" data-public="solo" role="radiogroup" aria-label="Nombre de joueurs"><label><input type="radio" name="nombre" id="nb2" value="2" checked>2 joueurs</label><label><input type="radio" name="nombre" id="nb3" value="3">3 joueurs</label><label><input type="radio" name="nombre" id="nb4" value="4">4 joueurs</label></div>
+<button data-public="solo" data-nb="2" data-m="0"><b>Contre Marcel</b><span>Facile, surtout après sa troisième chope</span></button><button data-public="solo" data-nb="2" data-m="1"><b>Contre Mado</b><span>Coriace, avec une barbe et un plan</span></button><button data-public="solo" data-nb="2" data-m="2"><b>Contre Nino</b><span>Rusé, il compte tes cartes et tes bières</span></button><button data-public="solo" data-nb="3" data-m="01"><b>Contre Marcel et Mado</b><span>Une chope, une barbe et un plan</span></button><button data-public="solo" data-nb="3" data-m="02"><b>Contre Marcel et Nino</b><span>L'un compte les cartes, l'autre les bières</span></button><button data-public="solo" data-nb="3" data-m="12"><b>Contre Mado et Nino</b><span>Les deux plus coriaces, bon courage</span></button><button data-public="solo" data-nb="4" data-m="012"><b>Contre Marcel, Mado et Nino</b><span>Douze nains dans la même forêt</span></button><button data-public="multi" data-m="d"><b>À deux, même écran</b><span>On se passe le téléphone, sans tricher</span></button></section>
 <p id="erreur" role="alert"></p><div id="pied"><button class="lien" id="maj" hidden>Nouvelle version, recharger</button><button class="lien versRegles" data-de="accueil">Règles du jeu</button><button class="lien son"></button><a class="lien" id="cred" href="credits.html" hidden>Crédits</a></div></div>
 <div id="salon" hidden>
 <h2>En ligne</h2><p>Chacun pour soi. Le premier à faire entrer ses trois nains dans la mine gagne.</p>

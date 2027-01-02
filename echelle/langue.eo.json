@@ -500,7 +500,22 @@
   "Un nain à la mine. Je n'y croyais plus.": "Nano en la minejo. Mi jam ne kredis tion.",
   "Et voilà ! La grande forêt, la mine, et même pas perdu.": "Jen! La granda arbaro, la minejo, kaj li eĉ ne perdiĝis.",
   "Un de moins dans la forêt. Et les autres, ils y vont ou pas ?": "Unu malpli en la arbaro. Kaj la aliaj, ĉu ili iras aŭ ne?",
-  "« Roh, il prend la tête, ce jeu ! »": "«Ho ve, ĉi tiu ludo frenezigas min!»"
+  "« Roh, il prend la tête, ce jeu ! »": "«Ho ve, ĉi tiu ludo frenezigas min!»",
+  "Nombre de joueurs": "Nombro de ludantoj",
+  "{0} joueurs": "{0} ludantoj",
+  "{0} et {1}": "{0} kaj {1}",
+  "Contre Marcel et Mado": "Kontraŭ Marcel kaj Mado",
+  "Contre Marcel et Nino": "Kontraŭ Marcel kaj Nino",
+  "Contre Mado et Nino": "Kontraŭ Mado kaj Nino",
+  "Contre Marcel, Mado et Nino": "Kontraŭ Marcel, Mado kaj Nino",
+  "Une chope, une barbe et un plan": "Kruĉo, barbo kaj plano",
+  "L'un compte les cartes, l'autre les bières": "Unu kalkulas la kartojn, la alia la bierojn",
+  "Les deux plus coriaces, bon courage": "La du plej hardaj, bonŝancon",
+  "Douze nains dans la même forêt": "Dek du nanoj en la sama arbaro",
+  "{0} vole une carte à {1}.": "{0} ŝtelas karton de {1}.",
+  "2 joueurs": "2 ludantoj",
+  "3 joueurs": "3 ludantoj",
+  "4 joueurs": "4 ludantoj"
  },
  "extraits": []
 }

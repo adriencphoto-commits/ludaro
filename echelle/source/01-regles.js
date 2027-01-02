@@ -191,12 +191,13 @@ function finTour(e0) { const e = copier(e0), encore = e.rejoue; e.dodo = e.dodo.
 
 /* ---------- bots ---------- */
 function reste(e) { const D = Array(NC).fill(-1); D[MINE] = 0; const f = k => { if (D[k] >= 0) return D[k]; let m = 99; for (const [v] of suivantes(e, k, false)) m = Math.min(m, f(v) + 1 + (e.roc.includes(v) ? 2 : freine(e, v) ? 1.6 : 0)); return D[k] = m; }; for (let k = 0; k < NC; k++) f(k); return D; }
+// Chaque adversaire pèse moins quand ils sont plusieurs. Sinon les bots ne font que se gêner et la partie ne finit pas.
 function note(e, j) {
-  const g = gagnant(e); if (g >= 0) return g === j ? 500 : -500; const D = reste(e); let v = 0;
-  for (let k = 0; k < NC; k++) for (const id of e.t[k]) { const c = clanDe(id); let p = -D[k] - (k === MINE ? 0 : 3); if (!estSur(k) && !e.garde.includes(id)) p -= (D[REPLI(k)] - D[k]) * (chez(e, k, c) > 1 ? 0.06 : 0.20); if (chez(e, k, c) > 1 && SITES.some(([a], s) => a === k && estEch(s) && !e.ech.includes(s))) p += 0.8; v += c === j ? p : -p; }
-  for (const q of e.piege) v += (q.j === j ? 1 : -1) * 1.1; for (const i of e.dodo) v += clanDe(i) === j ? -2 : 2; return v + e.m[j].length * 0.9 - e.m[autre(j)].length * 0.6 + (e.rejoue ? 4.5 : 0) + (e.menage ? 0.95 : 0);
+  const g = gagnant(e); if (g >= 0) return g === j ? 500 : -500; const D = reste(e), part = 1 / (e.m.length - 1); let v = 0;
+  for (let k = 0; k < NC; k++) for (const id of e.t[k]) { const c = clanDe(id); let p = -D[k] - (k === MINE ? 0 : 3); if (!estSur(k) && !e.garde.includes(id)) p -= (D[REPLI(k)] - D[k]) * (chez(e, k, c) > 1 ? 0.06 : 0.20); if (chez(e, k, c) > 1 && SITES.some(([a], s) => a === k && estEch(s) && !e.ech.includes(s))) p += 0.8; v += c === j ? p : -p * part; }
+  for (const q of e.piege) v += (q.j === j ? 1 : -1) * 1.1; for (const i of e.dodo) v += clanDe(i) === j ? -2 : 2; return v + e.m[j].length * 0.9 - e.m.reduce((n, m, i) => i === j ? n : n + m.length, 0) * 0.6 * part + (e.rejoue ? 4.5 : 0) + (e.menage ? 0.95 : 0);
 }
-const sansSecret = (e, j) => { const x = copier(e); x.piege = x.piege.filter(q => q.j === j); x.m[autre(j)] = x.m[autre(j)].map(c => c === 'casque' ? 'elan' : c); return x; };
+const sansSecret = (e, j) => { const x = copier(e); x.piege = x.piege.filter(q => q.j === j); x.m = x.m.map((m, i) => i === j ? m : m.map(c => c === 'casque' ? 'elan' : c)); return x; };
 // Le bot choisit sans connaître le futur résultat du dé.
 function carteBot(e0, niveau) {
   const e = sansSecret(e0, e0.j), flou = [9,3.6,.05][niveau];

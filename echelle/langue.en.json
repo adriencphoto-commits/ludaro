@@ -500,7 +500,22 @@
   "Un nain à la mine. Je n'y croyais plus.": "A dwarf in the mine. I had given up hope.",
   "Et voilà ! La grande forêt, la mine, et même pas perdu.": "There we go! The great forest, the mine, and he did not even get lost.",
   "Un de moins dans la forêt. Et les autres, ils y vont ou pas ?": "One less in the forest. And the others, are they going or not?",
-  "« Roh, il prend la tête, ce jeu ! »": "“Ugh, this game does my head in!”"
+  "« Roh, il prend la tête, ce jeu ! »": "“Ugh, this game does my head in!”",
+  "Nombre de joueurs": "Number of players",
+  "{0} joueurs": "{0} players",
+  "{0} et {1}": "{0} and {1}",
+  "Contre Marcel et Mado": "Against Marcel and Mado",
+  "Contre Marcel et Nino": "Against Marcel and Nino",
+  "Contre Mado et Nino": "Against Mado and Nino",
+  "Contre Marcel, Mado et Nino": "Against Marcel, Mado and Nino",
+  "Une chope, une barbe et un plan": "A tankard, a beard and a plan",
+  "L'un compte les cartes, l'autre les bières": "One counts cards, the other counts beers",
+  "Les deux plus coriaces, bon courage": "The two toughest, good luck",
+  "Douze nains dans la même forêt": "Twelve dwarves in the same forest",
+  "{0} vole une carte à {1}.": "{0} steals a card from {1}.",
+  "2 joueurs": "2 players",
+  "3 joueurs": "3 players",
+  "4 joueurs": "4 players"
  },
  "extraits": []
 }

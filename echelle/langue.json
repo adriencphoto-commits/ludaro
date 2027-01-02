@@ -500,7 +500,22 @@
   "Un nain à la mine. Je n'y croyais plus.": "Un enano en la mina. Ya no me lo creía.",
   "Et voilà ! La grande forêt, la mine, et même pas perdu.": "¡Y listo! El gran bosque, la mina, y ni siquiera se ha perdido.",
   "Un de moins dans la forêt. Et les autres, ils y vont ou pas ?": "Uno menos en el bosque. ¿Y los otros, van o no?",
-  "« Roh, il prend la tête, ce jeu ! »": "«¡Buf, este juego me pone la cabeza como un bombo!»"
+  "« Roh, il prend la tête, ce jeu ! »": "«¡Buf, este juego me pone la cabeza como un bombo!»",
+  "Nombre de joueurs": "Número de jugadores",
+  "{0} joueurs": "{0} jugadores",
+  "{0} et {1}": "{0} y {1}",
+  "Contre Marcel et Mado": "Contra Marcel y Mado",
+  "Contre Marcel et Nino": "Contra Marcel y Nino",
+  "Contre Mado et Nino": "Contra Mado y Nino",
+  "Contre Marcel, Mado et Nino": "Contra Marcel, Mado y Nino",
+  "Une chope, une barbe et un plan": "Una jarra, una barba y un plan",
+  "L'un compte les cartes, l'autre les bières": "Uno cuenta las cartas, el otro las cervezas",
+  "Les deux plus coriaces, bon courage": "Los dos más duros, suerte",
+  "Douze nains dans la même forêt": "Doce enanos en el mismo bosque",
+  "{0} vole une carte à {1}.": "{0} le roba una carta a {1}.",
+  "2 joueurs": "2 jugadores",
+  "3 joueurs": "3 jugadores",
+  "4 joueurs": "4 jugadores"
  },
  "extraits": []
 }

@@ -1,6 +1,6 @@
 # La Courte Échelle
 
-Jeu de plateau, sur écran ou en AR sur Quest. Deux clans de trois nains traversent la forêt et grimpent à la mine. Le premier qui y met ses trois nains gagne. Contre un bot ou à deux sur le même écran. En AR, contre un bot seulement.
+Jeu de plateau, sur écran ou en AR sur Quest. Deux clans de trois nains traversent la forêt et grimpent à la mine. Le premier qui y met ses trois nains gagne. Deux à quatre clans : contre un à trois bots, en ligne, ou à deux sur le même écran. En AR, contre les bots ou en ligne.
 
 - Une carte par tour, avant le dé. `APRES_DE` (Élan, Relance, Quitte ou double) se joue après le lancer.
 - Modifier `source/`, puis `python3 construire.py`.
