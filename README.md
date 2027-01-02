@@ -30,3 +30,7 @@ La page reprend le style et les textes de l'accueil du thème WordPress Ludaro (
 ## Espagnol
 
 Les sources restent en français. `langue.json` donne l'espagnol de chaque texte et `commun/langue.py` fabrique la page bilingue (mode d'emploi en tête du fichier). Les jeux passent par leur `construire.py`. Pour l'accueil : `python3 commun/langue.py index.html langue.json` après chaque changement.
+
+## Labyrinthe, Dominos, Chamboule-tout
+
+Ajoutés le 2 janvier 2027 à partir des prototypes. Pas de dossier source, on modifie directement leurs fichiers. Code commun dans `shared/`. Babylon.js 8.0.0 et Havok 1.3.12 depuis jsDelivr. En français seulement.

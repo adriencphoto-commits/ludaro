@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../icones/favicon-48.png?v=3" sizes="48x48" type="image/png"><link rel="icon" href="../icones/favicon.svg?v=3" type="image/svg+xml">
+<title>Dominos · Ludaro</title>
+<link rel="stylesheet" href="../shared/polices.css">
+<script src="../shared/ludaro-loader.js"></script>
+<style>
+  /* Charte Ludaro v3 : navy-black + vert néon / ambre (voir design-system.css du thème) */
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0a0a0f; }
+  #c { width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+
+  .panel {
+    position: fixed; z-index: 10;
+    font-family: "Inter", system-ui, sans-serif; font-size: 13px; line-height: 1.5;
+    color: #c7c7d6; background: rgba(16,16,24,.9); border: 1px solid #262633;
+    border-radius: 12px; padding: 12px 16px; backdrop-filter: blur(6px);
+    pointer-events: none;
+  }
+  #hud { top: 14px; left: 14px; max-width: 300px; }
+  #hud .niveau {
+    font-family: "Geist Mono", ui-monospace, monospace;
+    font-size: 15px; font-weight: 700; color: #f4f4fa; margin-bottom: 6px;
+  }
+  #hud .ligne { display: flex; gap: 16px; margin-bottom: 8px; }
+  #hud .ligne b { color: #f4f4fa; font-weight: 600; }
+  #stock span { color: #4ade80; letter-spacing: 2px; }
+  #stock span.off { color: #34343f; }
+  .legende { border-top: 1px solid #262633; padding-top: 8px; font-size: 12px; }
+  .legende div { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+  .pastille { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+  .pastille.depart { background: #2f9e57; }
+  .pastille.arrivee { background: #d24438; }
+  .pastille.joueur { background: #7ed6a4; }   /* même vert pâle que les dominos du joueur */
+  .pastille.ivoire { background: #efe4cb; }
+
+  /* Le lecteur du site pose son bouton plein écran dans les 52 px du coin
+     haut-droit : le HUD de droite démarre après, sinon il passe dessous. */
+  #score { top: 14px; right: 62px; text-align: right; }
+  #score .val { font-family: "Geist Mono", ui-monospace, monospace; font-size: 22px; font-weight: 700; color: #4ade80; }
+  #score .lib { font-size: 10px; letter-spacing: .16em; color: #c7c7d6; text-transform: uppercase; }
+
+  #msg {
+    position: fixed; top: 32%; left: 50%; transform: translate(-50%,-50%); z-index: 10;
+    text-align: center; pointer-events: none; opacity: 0; transition: opacity .35s;
+  }
+  #msg.on { opacity: 1; }
+  #msg .grand {
+    font-family: "Geist Mono", ui-monospace, monospace;
+    font-size: 30px; font-weight: 700; color: #f4f4fa;
+    text-shadow: 0 2px 18px rgba(10,10,15,.9);
+  }
+  #msg .petit {
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 15px; color: #ffd9a0; margin-top: 8px;
+    text-shadow: 0 1px 10px rgba(10,10,15,.9);
+  }
+
+  #aide {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 10;
+    font-family: "Inter", system-ui, sans-serif; font-size: 12px; color: #c7c7d6;
+    background: rgba(16,16,24,.9); border: 1px solid #262633; border-radius: 999px;
+    padding: 7px 16px; pointer-events: none; white-space: nowrap;
+  }
+
+  .btn {
+    position: fixed; z-index: 10; cursor: pointer;
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 13px; font-weight: 600;
+    letter-spacing: .04em; text-transform: uppercase;
+    border: none; border-radius: 6px; padding: 12px 20px;
+    transition: box-shadow .12s cubic-bezier(.22,1,.36,1);
+  }
+  #btnLancer {
+    bottom: 54px; left: 50%; transform: translateX(-50%);
+    color: #07140b; background: #4ade80;
+  }
+  #btnLancer:hover { box-shadow: 0 0 0 1px rgba(74,222,128,.45), 0 0 24px rgba(74,222,128,.35); }
+  /* même ancrage que « Lancer » (les deux ne s'affichent jamais ensemble) :
+     le bouton reste hors du plateau, jamais posé sur le parcours */
+  #btnAction {
+    bottom: 54px; left: 50%; transform: translateX(-50%); display: none;
+    color: #241303; background: #ffb74d;
+  }
+  #btnAction:hover { box-shadow: 0 0 0 1px rgba(255,183,77,.5), 0 0 24px rgba(255,183,77,.3); }
+  /* les deux entrées XR côte à côte, chacune affichée seulement si le casque
+     annonce le mode : sur un Quest les deux sont proposées */
+  #xrButtons { position: fixed; z-index: 10; bottom: 54px; right: 16px; display: flex; gap: 10px; }
+  #xrButtons .btn { position: static; display: none; }
+  #btnAR, #btnVR {
+    color: #c7c7d6; background: #1c1c28; border: 1px solid #34343f;
+  }
+  #btnAR:hover, #btnVR:hover { border-color: #4ade80; }
+  #btnSon {
+    top: 14px; right: 158px; padding: 9px 13px; font-size: 14px;
+    color: #c7c7d6; background: #1c1c28; border: 1px solid #34343f;
+  }
+  #btnSon:hover { border-color: #4ade80; }
+  #btnNiveaux {
+    top: 14px; right: 206px; padding: 9px 13px; font-size: 12px;
+    color: #c7c7d6; background: #1c1c28; border: 1px solid #34343f;
+  }
+  #btnNiveaux:hover { border-color: #4ade80; }
+
+  /* Menu de sélection de niveau. Écran et mobile seulement : en casque, le
+     HTML n'est pas composé dans la scène, c'est la barre 3D qui sert. */
+  #menu {
+    position: fixed; inset: 0; z-index: 30; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(10,10,15,.55); backdrop-filter: blur(3px);
+  }
+  #menu.on { display: flex; }
+  #menuCard {
+    background: #101018; border: 1px solid #34343f; border-radius: 16px;
+    padding: 26px 30px; width: min(400px, 92vw); max-height: 82vh; overflow: auto;
+    box-shadow: 0 12px 40px rgba(0,0,0,.55); cursor: default;
+  }
+  #menuTitre {
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 24px; font-weight: 700;
+    color: #f4f4fa; margin-bottom: 6px;
+  }
+  #menuMsg {
+    font-family: "Inter", system-ui, sans-serif; font-size: 14px; color: #c7c7d6;
+    margin: 0 0 18px;
+  }
+  .menuBtn {
+    display: block; width: 100%; margin-bottom: 8px; padding: 12px 16px;
+    font-family: "Inter", system-ui, sans-serif; font-size: 15px; font-weight: 600; text-align: left;
+    color: #c7c7d6; background: #1c1c28; border: 1px solid #34343f; border-radius: 10px;
+    cursor: pointer; transition: border-color .12s, background .12s;
+  }
+  .menuBtn:hover { border-color: #4ade80; background: #22222e; }
+  .menuBtn.accent { background: #4ade80; border-color: #4ade80; color: #07140b; }
+  .menuBtn .record {
+    float: right; font-family: "Geist Mono", ui-monospace, monospace;
+    font-weight: 500; opacity: .8;
+  }
+
+  #ctrl {
+    position: fixed; bottom: 54px; left: 16px; z-index: 10;
+    display: none; gap: 8px; align-items: stretch;
+  }
+  #ctrl .btn {
+    position: static;
+    color: #c7c7d6; background: #1c1c28; border: 1px solid #34343f;
+    padding: 11px 14px;
+  }
+  #ctrl .btn:hover:not(:disabled) { border-color: #4ade80; }
+  #ctrl .btn:disabled { opacity: .35; cursor: default; }
+  #btnRotG, #btnRotD { font-size: 16px; padding: 9px 13px; }
+
+  @media (max-width: 700px) {
+    #hud { max-width: none; left: 10px; right: 144px; font-size: 12px; padding: 10px 12px; }
+    #score { right: 62px; }
+    #aide { display: none; }
+    /* Le HUD prend toute la largeur restante : les deux boutons descendent
+       sous le score (qui s'arrête à 88 px) plutôt que de passer par-dessus. */
+    #btnSon { top: 96px; right: 10px; }
+    #btnNiveaux { top: 96px; right: 58px; padding: 9px 10px; }
+    /* Trois étages en bas d'écran, sans chevauchement : les commandes de
+       pose tout en bas, l'action principale au-dessus, les entrées XR
+       encore au-dessus, à droite. */
+    #ctrl { left: 10px; right: 10px; bottom: 14px; justify-content: center; }
+    #ctrl .btn { padding: 10px 11px; font-size: 12px; }
+    #btnLancer, #btnAction { bottom: 70px; }
+    #xrButtons { bottom: 126px; right: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #msg { transition: none; } .btn { transition: none; }
+  }
+  #retour{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;border:1px solid #34343f;background:#1c1c28;color:#f4f4fa;font:600 20px/1 Inter,system-ui,sans-serif;text-decoration:none;pointer-events:auto}#retour:hover{border-color:#4ade80}#retour{position:absolute;left:8px;top:8px}body #hud{padding-left:58px;min-height:56px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" class="panel">
+  <a id="retour" href="../" aria-label="Tous les jeux" title="Tous les jeux">←</a>
+  <div class="niveau" id="nomNiveau">Dominos</div>
+  <div class="ligne">
+    <span>Stock <b id="stock"></b></span>
+    <span>Chaîne <b id="chaine">0/0</b></span>
+  </div>
+  <div class="legende">
+    <div><span class="pastille depart"></span> Départ : le domino vert tombe en premier</div>
+    <div><span class="pastille arrivee"></span> Arrivée : la chaîne doit renverser le rouge</div>
+    <div><span class="pastille joueur"></span> Tes dominos vert clair (clic dessus pour les reprendre)</div>
+  </div>
+</div>
+
+<div id="score" class="panel">
+  <div class="val" id="valScore">0</div>
+  <div class="lib">Score</div>
+</div>
+
+<div id="msg"><div class="grand" id="msgGrand"></div><div class="petit" id="msgPetit"></div></div>
+
+<div id="aide">Glisser : tourner la vue · Clic : poser · A / E ou flèches : pivoter · Clic sur un vert : reprendre · Espace : lancer</div>
+
+<div id="ctrl">
+  <button class="btn" id="btnRotG" title="Pivoter à gauche (A ou flèche gauche)">⟲</button>
+  <button class="btn" id="btnRotD" title="Pivoter à droite (E ou flèche droite)">⟳</button>
+  <button class="btn" id="btnAnnuler" title="Reprendre le dernier domino posé (Ctrl+Z)">Annuler</button>
+  <button class="btn" id="btnVider" title="Reprendre tous tes dominos">Tout retirer</button>
+</div>
+
+<button class="btn" id="btnLancer" style="display:none">Lancer la chaîne</button>
+<button class="btn" id="btnAction">Réessayer</button>
+<div id="xrButtons">
+  <button class="btn" id="btnAR" type="button">Entrer en AR</button>
+  <button class="btn" id="btnVR" type="button">Entrer en VR</button>
+</div>
+<button class="btn" id="btnSon" title="Son">♪</button>
+<button class="btn" id="btnNiveaux" title="Choisir un niveau">Niveaux</button>
+
+<div id="menu">
+  <div id="menuCard">
+    <div id="menuTitre">Dominos</div>
+    <p id="menuMsg">Choisis un niveau. Le score repart de zéro.</p>
+    <div id="menuBoutons"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/babylonjs@8.0.0/babylon.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/babylonjs-gui@8.0.0/babylon.gui.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babylonjs/havok@1.3.12/lib/umd/HavokPhysics_umd.js"></script>
+<script src="../shared/ludaro-tokens.js"></script>
+<script src="../shared/ludaro-xrui.js"></script>
+<script src="config.js"></script>
+<script src="levels.js"></script>
+<script src="game.js"></script>
+<script data-goatcounter="https://ludaro.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

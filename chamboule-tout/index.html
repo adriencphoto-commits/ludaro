@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../icones/favicon-48.png?v=3" sizes="48x48" type="image/png"><link rel="icon" href="../icones/favicon.svg?v=3" type="image/svg+xml">
+<title>Chamboule-Tout · Ludaro</title>
+<link rel="stylesheet" href="../shared/polices.css">
+<script src="../shared/ludaro-loader.js"></script>
+<style>
+  /* Charte Ludaro v3 : navy-black + vert néon / ambre (voir design-system.css du thème) */
+  :root{
+    --bg:#0a0a0f; --surface:rgba(16,16,24,.85); --border:#262633;
+    --txt:#c7c7d6; --heading:#f4f4fa; --muted:#8c8ca3;
+    --accent:#4ade80; --accent-ink:#07140b; --amber:#ffb74d; --danger:#ff6b6b;
+    --mono:"Geist Mono",ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;
+    --sans:"Inter",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);
+    font-family:var(--mono);color:var(--txt)}
+  #c{width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:none}
+
+  .panel{position:absolute;background:rgba(16,16,24,.92);border:1px solid #34343f;
+    border-radius:12px;padding:12px 16px;backdrop-filter:blur(6px);pointer-events:none}
+  #hud{top:14px;left:14px}
+  #hud .niveau{font-size:15px;font-weight:700;color:var(--heading)}
+  #hud .ligne{display:flex;gap:16px;font-size:13px;color:var(--txt);margin-top:6px;font-family:var(--sans)}
+  #hud .ligne b{color:var(--heading);font-weight:600;font-family:var(--mono)}
+  #balles span{letter-spacing:2px}
+  #balles span.off{color:#34343f}
+  #objectif{font-size:12px;color:var(--txt);margin-top:6px;font-family:var(--sans)}
+
+  /* Le lecteur du site pose son bouton plein écran dans les 52 px du coin
+     haut-droit : le HUD de droite démarre après, sinon il passe dessous. */
+  #score{top:14px;right:62px;text-align:right}
+  #score .val{font-size:24px;font-weight:700;color:var(--accent)}
+  #score .lib{font-size:10px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+
+  #vent{top:64px;left:50%;transform:translateX(-50%);display:none;
+    font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+  #vent b{color:var(--amber);font-size:15px;letter-spacing:0;margin-left:8px}
+
+  /* Chrono : même pastille que le labyrinthe (record par niveau) */
+  #timerHud{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10;
+    display:none;font-family:var(--mono);font-size:18px;font-weight:700;
+    color:var(--accent);background:rgba(16,16,24,.85);border:1px solid var(--border);
+    border-radius:999px;padding:8px 18px;backdrop-filter:blur(6px)}
+
+  #msg{position:absolute;top:20%;left:50%;transform:translate(-50%,-50%);text-align:center;width:min(92vw,760px);
+    pointer-events:none;opacity:0;transition:opacity .35s}
+  #msg.on{opacity:1}
+  #msg .grand{font-size:32px;font-weight:800;color:var(--heading);
+    text-shadow:0 0 24px rgba(74,222,128,.45)}
+  #msg .petit{font-size:14px;color:var(--accent);margin-top:8px;letter-spacing:.06em;font-family:var(--sans)}
+
+  #jauge{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);width:240px;height:9px;
+    border:1px solid var(--border);border-radius:6px;background:rgba(16,16,24,.7);overflow:hidden}
+  #jauge i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--amber))}
+  #aide{position:absolute;bottom:42px;left:50%;transform:translateX(-50%);font-size:12px;
+    color:var(--txt);pointer-events:none;white-space:nowrap;font-family:var(--sans);
+    text-shadow:0 1px 4px rgba(0,0,0,.9)}
+
+  #viseur{position:absolute;width:26px;height:26px;pointer-events:none;transform:translate(-50%,-50%);
+    transition:width .1s,height .1s}
+  #viseur::before,#viseur::after{content:'';position:absolute;inset:0;border-radius:50%}
+  #viseur::before{border:2px solid #fff;box-shadow:0 0 6px rgba(0,0,0,.85),inset 0 0 6px rgba(0,0,0,.5)}
+  #viseur::after{inset:9px;background:var(--amber);box-shadow:0 0 10px var(--amber);border-radius:50%}
+  #viseur.charge{width:38px;height:38px}
+  #viseur.charge::after{background:var(--accent);box-shadow:0 0 12px var(--accent)}
+
+  .btn{position:absolute;pointer-events:auto;cursor:pointer;background:var(--accent);
+    color:var(--accent-ink);border:none;border-radius:6px;padding:12px 20px;
+    font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+    transition:box-shadow .12s cubic-bezier(.22,1,.36,1)}
+  .btn:hover{box-shadow:0 0 0 1px rgba(74,222,128,.45),0 0 24px rgba(74,222,128,.35)}
+  #xrButtons{position:absolute;bottom:66px;right:16px;display:flex;gap:10px}
+  #xrButtons .btn{position:static;display:none}
+  #btnAR{background:var(--amber)}
+  #btnAR:hover{box-shadow:0 0 0 1px rgba(255,183,77,.5),0 0 24px rgba(255,183,77,.3)}
+  #btnRejouer{top:56%;left:50%;transform:translateX(-50%);display:none}
+  #btnSon{top:14px;right:190px;padding:8px 12px;font-size:13px;background:rgba(16,16,24,.88);
+    color:var(--accent);border:1px solid var(--border)}
+  #btnSon:hover{box-shadow:none;border-color:var(--accent)}
+
+  #btnNiveaux{top:14px;right:240px;padding:8px 14px;font-size:12px;background:rgba(16,16,24,.88);
+    color:var(--accent);border:1px solid var(--border)}
+  #btnNiveaux:hover{box-shadow:none;border-color:var(--accent)}
+
+  /* Menu de sélection de niveau */
+  #menu{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;
+    background:rgba(10,10,15,.55);backdrop-filter:blur(3px)}
+  #menu.on{display:flex}
+  #menuCard{background:#101018;border:1px solid #34343f;border-radius:16px;
+    padding:26px 30px;width:min(400px,92vw);max-height:82vh;overflow:auto;
+    box-shadow:0 12px 40px rgba(0,0,0,.55);cursor:default}
+  #menuTitre{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--heading);margin-bottom:6px}
+  #menuMsg{font-family:var(--sans);font-size:14px;color:var(--txt);margin-bottom:18px}
+  .menuBtn{display:block;width:100%;margin-bottom:8px;padding:12px 16px;
+    font-family:var(--sans);font-size:15px;font-weight:600;text-align:left;
+    color:var(--txt);background:#1c1c28;border:1px solid #34343f;border-radius:10px;
+    cursor:pointer;transition:border-color .12s,background .12s}
+  .menuBtn:hover{border-color:var(--accent);background:#22222e}
+  .menuBtn.accent{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .menuBtn .temps{float:right;font-family:var(--mono);font-weight:500;opacity:.8}
+
+  /* Écran étroit : la rangée du haut ne peut pas tenir HUD + score + 2 boutons.
+     Son et Niveaux passent sous le score, qui reste dégagé du bouton du lecteur. */
+  @media (max-width:700px){
+    #btnNiveaux{top:92px;right:62px}
+    #btnSon{top:92px;right:14px}
+    /* Le chrono et le vent passent sous le HUD, qui occupe toute la gauche */
+    #hud{max-width:calc(100vw - 172px);padding:10px 14px}
+    #hud .ligne{gap:10px}
+    #score{padding:10px}
+    #score .val{font-size:18px}
+    #timerHud{top:150px;left:14px;transform:none;font-size:16px;padding:6px 14px}
+    #vent{top:140px;left:auto;right:14px;transform:none}
+    #msg{top:31%}
+    #msg .grand{font-size:26px}
+    #aide{white-space:normal;width:92vw;text-align:center}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    #msg{transition:none}.btn{transition:none}
+  }
+  #retour{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;border:1px solid #34343f;background:#1c1c28;color:#f4f4fa;font:600 20px/1 Inter,system-ui,sans-serif;text-decoration:none;pointer-events:auto}#retour:hover{border-color:#4ade80}#retour{position:absolute;left:8px;top:8px}body #hud{padding-left:58px;min-height:56px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" class="panel">
+  <a id="retour" href="../" aria-label="Tous les jeux" title="Tous les jeux">←</a>
+  <div class="niveau" id="nomNiveau">···</div>
+  <div class="ligne">
+    <span>Balles <b id="balles"></b></span>
+    <span>Canettes <b id="canettes">0/0</b></span>
+  </div>
+  <div id="objectif"></div>
+</div>
+
+<div id="score" class="panel">
+  <div class="val" id="valScore">0</div>
+  <div class="lib">Score</div>
+</div>
+
+<div id="vent" class="panel">Vent<b id="ventFleches">←</b></div>
+
+<div id="timerHud">0,0 s</div>
+
+<div id="msg"><div class="grand" id="msgGrand"></div><div class="petit" id="msgPetit"></div></div>
+
+<div id="aide">Vise à la souris · maintiens le clic pour charger · relâche pour lancer</div>
+<div id="jauge"><i id="jaugeFill"></i></div>
+<div id="viseur"></div>
+
+<div id="xrButtons">
+  <button class="btn" id="btnAR" type="button">Entrer en AR</button>
+  <button class="btn" id="btnVR" type="button">Entrer en VR</button>
+</div>
+<button class="btn" id="btnRejouer">Rejouer</button>
+<button class="btn" id="btnSon" title="Son">♪</button>
+<button class="btn" id="btnNiveaux" title="Choisir un niveau">Niveaux</button>
+
+<div id="menu">
+  <div id="menuCard">
+    <div id="menuTitre">Chamboule-Tout</div>
+    <p id="menuMsg"></p>
+    <div id="menuBoutons"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/babylonjs@8.0.0/babylon.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/babylonjs-gui@8.0.0/babylon.gui.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babylonjs/havok@1.3.12/lib/umd/HavokPhysics_umd.js"></script>
+<script src="../shared/ludaro-tokens.js"></script>
+<script src="../shared/ludaro-xrui.js"></script>
+<script src="config.js"></script>
+<script src="levels.js"></script>
+<script src="progression.js"></script>
+<script src="retours.js"></script>
+<script src="game.js"></script>
+<script data-goatcounter="https://ludaro.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

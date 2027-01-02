@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="../icones/favicon-48.png?v=3" sizes="48x48" type="image/png"><link rel="icon" href="../icones/favicon.svg?v=3" type="image/svg+xml">
+<title>Labyrinthe · Ludaro</title>
+
+<link rel="stylesheet" href="../shared/polices.css">
+<script src="../shared/ludaro-loader.js"></script>
+<style>
+  /* Charte Ludaro v3 : navy-black + vert néon / ambre (voir design-system.css du thème) */
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0a0a0f; }
+  #renderCanvas { width: 100%; height: 100%; touch-action: none; outline: none; display: block; }
+  #hud {
+    position: fixed; left: 16px; bottom: 16px; z-index: 10;
+    font-family: "Inter", system-ui, sans-serif; font-size: 13px; line-height: 1.5;
+    color: #c7c7d6; background: rgba(16,16,24,.85); border: 1px solid #262633;
+    border-radius: 12px; padding: 10px 14px; backdrop-filter: blur(6px);
+    max-width: 360px;
+  }
+  #hud strong { color: #f4f4fa; }
+  /* Au-dessus du menu (#menu, z-index 30) : entrer en VR/AR doit rester possible menu ouvert */
+  #xrButtons { position: fixed; right: 16px; bottom: 16px; z-index: 40; display: flex; gap: 10px; }
+  .xrBtn {
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 13px; font-weight: 600;
+    letter-spacing: .04em; text-transform: uppercase;
+    color: #07140b; background: #4ade80; border: none; border-radius: 6px;
+    padding: 12px 20px; cursor: pointer; display: none;
+    transition: box-shadow .12s cubic-bezier(.22,1,.36,1);
+  }
+  .xrBtn:hover { box-shadow: 0 0 0 1px rgba(74,222,128,.45), 0 0 24px rgba(74,222,128,.35); }
+  .xrBtn.ar { background: #ffb74d; }
+  .xrBtn.ar:hover { box-shadow: 0 0 0 1px rgba(255,183,77,.5), 0 0 24px rgba(255,183,77,.3); }
+  .xrBtn.visible { display: block; }
+  /* Bouton d'ouverture de la fenêtre de niveaux (écran ; en casque c'est le pupitre) */
+  #btnNiveaux {
+    position: fixed; top: 12px; right: 16px; z-index: 10;
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 12px; font-weight: 600;
+    letter-spacing: .04em; text-transform: uppercase;
+    color: #c7c7d6; background: rgba(16,16,24,.88); border: 1px solid #262633;
+    border-radius: 6px; padding: 8px 14px; cursor: pointer; backdrop-filter: blur(6px);
+    transition: border-color .12s cubic-bezier(.22,1,.36,1);
+  }
+  #btnNiveaux:hover { border-color: #4ade80; }
+  /* Bouton son : même habillage que Niveaux, posé juste à sa gauche */
+  #btnSon {
+    position: fixed; top: 12px; right: 112px; z-index: 10;
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 14px; font-weight: 600;
+    color: #c7c7d6; background: rgba(16,16,24,.88); border: 1px solid #262633;
+    border-radius: 6px; padding: 7px 12px; cursor: pointer; backdrop-filter: blur(6px);
+    transition: border-color .12s cubic-bezier(.22,1,.36,1);
+  }
+  #btnSon:hover { border-color: #4ade80; }
+  /* Recalibrer (mobile, gyroscope actif seulement) : même habillage, sous le son */
+  #btnCalib {
+    position: fixed; top: 54px; right: 16px; z-index: 10;
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 12px; font-weight: 600;
+    letter-spacing: .04em; text-transform: uppercase;
+    color: #c7c7d6; background: rgba(16,16,24,.88); border: 1px solid #262633;
+    border-radius: 6px; padding: 8px 14px; cursor: pointer; backdrop-filter: blur(6px);
+  }
+  #btnCalib[hidden] { display: none; }
+  #timerHud {
+    position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 10;
+    display: none; font-family: "Geist Mono", ui-monospace, monospace; font-size: 18px; font-weight: 700;
+    color: #4ade80; background: rgba(16,16,24,.85); border: 1px solid #262633;
+    border-radius: 999px; padding: 8px 18px; backdrop-filter: blur(6px);
+  }
+  /* Menu HTML (écran et mobile ; en VR/AR c'est le panneau 3D qui sert) */
+  #menu {
+    position: fixed; inset: 0; z-index: 30; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(10,10,15,.55); backdrop-filter: blur(3px);
+  }
+  #menu.on { display: flex; }
+  #menuCard {
+    background: #101018; border: 1px solid #34343f; border-radius: 16px;
+    padding: 26px 30px; width: min(400px, 92vw); max-height: 82vh; overflow: auto;
+    box-shadow: 0 12px 40px rgba(0,0,0,.55);
+  }
+  #menuTitre {
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 24px; font-weight: 700;
+    color: #f4f4fa; margin-bottom: 6px;
+  }
+  #menuMsg { font-family: "Inter", system-ui, sans-serif; font-size: 14px; color: #c7c7d6; margin-bottom: 18px; }
+  .menuBtn {
+    display: block; width: 100%; margin-bottom: 8px; padding: 12px 16px;
+    font-family: "Inter", system-ui, sans-serif; font-size: 15px; font-weight: 600; text-align: left;
+    color: #c7c7d6; background: #1c1c28; border: 1px solid #34343f; border-radius: 10px;
+    cursor: pointer; transition: border-color .12s, background .12s;
+  }
+  .menuBtn:hover { border-color: #4ade80; background: #22222e; }
+  .menuBtn.accent { background: #4ade80; border-color: #4ade80; color: #07140b; }
+  .menuBtn.accent:hover { box-shadow: 0 0 24px rgba(74,222,128,.35); }
+  .menuBtn .temps { float: right; font-family: "Geist Mono", ui-monospace, monospace; font-weight: 500; opacity: .8; }
+  /* Réglage (mode aide) en tête de la liste des niveaux : plus discret qu'un niveau */
+  .menuBtn.option {
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 12px; font-weight: 600;
+    letter-spacing: .04em; text-transform: uppercase;
+    background: transparent; border-style: dashed; margin-bottom: 14px;
+  }
+  /* Présentation d'une mécanique : panneau posé en bas, sans voile, pour
+     laisser voir le plateau et l'anneau qui pulse autour de la mécanique */
+  #menu.bas { align-items: flex-end; background: none; backdrop-filter: none; padding-bottom: 16px; }
+  * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  /* Invite affichée sur ordinateur : le jeu ne s'y joue pas (ni souris ni
+     clavier), il se joue sur mobile (téléphone incliné) ou en casque AR.
+     Plein écran opaque : masque à lui seul tout le décor du jeu derrière. */
+  #desktopInvite {
+    position: fixed; inset: 0; z-index: 60; display: flex;
+    align-items: center; justify-content: center; padding: 24px;
+    background: #0a0a0f; font-family: "Inter", system-ui, sans-serif;
+  }
+  #desktopInvite[hidden] { display: none; }
+  #desktopInvite .invCard { max-width: 460px; text-align: center; }
+  #desktopInvite .invTitre {
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 28px; font-weight: 700;
+    color: #f4f4fa; margin-bottom: 14px;
+  }
+  #desktopInvite .invMsg { font-size: 15px; line-height: 1.6; color: #c7c7d6; }
+  #desktopInvite .invMark {
+    margin-top: 22px; font-family: "Geist Mono", ui-monospace, monospace;
+    font-size: 13px; letter-spacing: .28em; text-transform: uppercase; color: #4ade80;
+  }
+  @media (max-width: 700px) {
+    #hud { left: 10px; right: 10px; bottom: 10px; max-width: none; font-size: 12px; padding: 8px 12px; }
+    /* right: 62px = les 52 px réservés au bouton plein écran du lecteur, + marge */
+    #xrButtons { right: 62px; bottom: auto; top: 10px; }
+    .xrBtn { font-size: 13px; padding: 10px 14px; }
+    /* Sous le bouton Niveaux : la rangée du haut est déjà prise par les boutons XR */
+    #btnSon { top: 54px; right: 16px; }
+    #btnCalib { top: 54px; right: 66px; }
+  }
+  #retour{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;border:1px solid #34343f;background:#1c1c28;color:#f4f4fa;font:600 20px/1 Inter,system-ui,sans-serif;text-decoration:none;pointer-events:auto}#retour:hover{border-color:#4ade80}#retour{position:fixed;z-index:10000;top:calc(12px + env(safe-area-inset-top));left:16px}
+</style>
+</head>
+<body>
+<canvas id="renderCanvas"></canvas>
+
+<!-- Invite ordinateur : révélée par game.js quand l'appareil n'est ni un
+     casque ni un mobile. Le jeu ne se joue qu'en AR ou sur téléphone. -->
+<div id="desktopInvite" hidden>
+  <div class="invCard">
+    <div class="invTitre">Labyrinthe</div>
+    <p class="invMsg">Ce jeu se joue sur téléphone, en inclinant l'appareil pour faire rouler la bille,
+    ou en réalité augmentée dans un casque. Ouvre cette page depuis ton mobile ou ton casque pour y jouer.</p>
+    <div class="invMark">Ludaro</div>
+  </div>
+</div>
+
+<div id="hud">
+  <strong>Labyrinthe</strong><br>
+  <em>Casque (AR)&nbsp;:</em> saisis les <strong>deux poignées</strong> (une barre de chaque côté,
+  elles s'illuminent) avec le <strong>grip</strong>. Il faut les deux mains pour incliner le plateau :
+  lève une main pour pencher, tourne les poignets pour basculer.
+</div>
+
+<div id="xrButtons">
+  <button id="btnAR" class="xrBtn ar" type="button">Entrer en AR</button>
+</div>
+<div id="timerHud">0,0 s</div>
+<button id="btnSon" type="button" title="Son">♪</button>
+<button id="btnCalib" type="button" title="Reprendre la position neutre du téléphone" hidden>Recalibrer</button>
+<button id="btnNiveaux" type="button" title="Choisir un niveau">Niveaux</button>
+
+<div id="menu">
+  <div id="menuCard">
+    <div id="menuTitre">Labyrinthe</div>
+    <p id="menuMsg"></p>
+    <div id="menuBoutons"></div>
+  </div>
+</div>
+
+<!-- 1) Bibliothèque 3D (version figée 8.0.0, la même que vendor/ sur le site) -->
+<script src="https://cdn.jsdelivr.net/npm/babylonjs@8.0.0/babylon.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/babylonjs-gui@8.0.0/babylon.gui.min.js"></script>
+
+<!-- 2) Tokens et interface immersive partagés par tous les jeux Ludaro -->
+<script src="../shared/ludaro-tokens.js"></script>
+<script src="../shared/ludaro-xrui.js"></script>
+
+<!-- 3) Réglages, niveaux, physique, progression et retours, puis le jeu qui
+     les relie. L'ordre compte. -->
+<script src="config.js"></script>
+<script src="niveaux.js"></script>
+<script src="allegement.js"></script>
+<script src="retouches.js"></script>
+<script src="levels.js"></script>
+<script src="physique.js"></script>
+<script src="progression.js"></script>
+<script src="retours.js"></script>
+<script src="game.js"></script>
+<script data-goatcounter="https://ludaro.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+<a id="retour" href="../" aria-label="Tous les jeux" title="Tous les jeux">←</a>
+</body>
+</html>
