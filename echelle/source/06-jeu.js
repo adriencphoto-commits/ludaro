@@ -84,6 +84,15 @@ function demarrer() {
       }
     }
   }
+  // Passe-passe : des points dorés suivent l'étage du nain choisi, d'un bouclier à l'autre.
+  function montrerEtage(n) {
+    if (!n) return;
+    const C = [PIEDS[n - 1], ...TERRASSES[n - 1], PIEDS[n] ?? MINE].map(k => POS[k]); let q = 0;
+    for (let i = 0; i + 1 < C.length; i++) for (const t of [.38, .62]) {
+      const x = C[i][0] + (C[i + 1][0] - C[i][0]) * t, z = C[i][1] + (C[i + 1][1] - C[i][1]) * t, p = P.pts[q++];
+      p.position.set(x, hauteur(x, z) + .006, z); p.isVisible = true;
+    }
+  }
   function reperes() { P.tunnels(); P.indications.forEach(f => f.isVisible = false); P.anneau.forEach(a => { a.isVisible = false; }); P.fleches.forEach(a => { a.isVisible = false; }); P.pts.forEach(p => { p.isVisible = false; }); P.pastilles.forEach(p => { p.isVisible = false; }); if (occupe || !G || estBot()) return; let n = 0;
     const cercle = (v, d, rouge) => { const a = P.anneau[n++]; if (!a) return; a.material = rouge ? P.mRouge : P.mRep; a.position.copyFrom(v); a.position.y += 0.0032; a.scaling.setAll(d); a.isVisible = true; }; const M = possibles();
     if (!choix) { for (const i of miens()) if (M.B[i].length) P.fleches[i].isVisible = true; return; }
@@ -95,6 +104,7 @@ function demarrer() {
       for (const c of L) if (!coup || coup.a === c.a) for (const v of pointsDe(c).slice(0,2)) cercle(v, 1.02);
       return;
     }
+    if (choix.moi >= 0) montrerEtage(etage(caseDe(G.e, choix.moi)));
     for (const c of L) if (c.a >= 0 && (!coup || apercu || coup === c || (coup.a === c.a && coup.id === c.id))) for (const v of pointsDe(c)) cercle(v, c.type === 'bouge' && estSur(c.a) ? 1.34 : 1.04, c.glisse || c.pousse >= 0 || ['neige', 'pied', 'passe', 'avalanche', 'sieste'].includes(c.carte));
     if (choix.type === 'nain') { let q = 0; for (const c of options()) if (!coup || apercu || coup.a === c.a) { const p = P.pastilles[q++]; if (p) P.compter(p, pointDe(c).add(G.e.t[c.a].length && !estSur(c.a) ? V(0, 0.010, -0.019) : V(0, 0.010, 0)), c.pas, c.glisse || c.pousse >= 0 ? 1 : 0); } }
     if (coup && coup.c) { let q = 0; for (let i = 0; i + 1 < coup.c.length; i++) { const A = POS[coup.c[i]], Z = POS[coup.c[i + 1]]; const g = GAL.findIndex(([a, b]) => a === coup.c[i] && b === coup.c[i + 1]); if (g >= 0) { P.GROTTES[g].forEach((G2, j) => { const p = P.pts[q++], C = j ? Z : A; if (p) { p.position.set((C[0] + G2[0]) / 2, C[2] + 0.008, (C[1] + G2[2]) / 2); p.isVisible = true; } }); continue; } for (const t of [0.3, 0.5, 0.7]) { const p = P.pts[q++]; if (!p) break; const x = A[0] + (Z[0] - A[0]) * t, z = A[1] + (Z[1] - A[1]) * t; p.position.set(x, Math.max(hauteur(x, z), Math.min(A[2], Z[2])) + 0.006, z); p.isVisible = true; } } } }
@@ -107,7 +117,7 @@ function demarrer() {
     const N = groupe ? noms(c.id) : NOMS[c.id];
     if (c.type === 'carte') switch (c.carte) { case 'echelle': return 'L\'échelle servira à tout le monde.'; case 'pont': return 'Le pont servira à tout le monde.'; case 'galerie': return 'On entre en bas, on ressort plus haut. Ouvert à tout le monde.'; case 'corde': return 'On pourra s\'arrêter ici sans glisser.'; case 'rocher': return 'Personne ne passera ici jusqu\'à ton prochain tour.'; case 'ronces': return 'Le prochain nain qui passe ici s\'arrêtera net.'; case 'trappe': return 'Toi seul verras la trappe. Ne t\'y arrête pas !';
       case 'neige': return groupe ? `${N} retournent ${VERS[REPLI(c.a)]}.` : `${N} retourne ${VERS[REPLI(c.a)]}.`; case 'pied': return `Tu démontes ${UNE[c.quoi]}.`; case 'passe': return `${noms(c.moi)} et ${N} échangent leurs places.`;
-      case 'avalanche': { const L = TERRASSES[c.s].filter(k => !estSur(k)).flatMap(k => G.e.t[k]).filter(i => !G.e.garde.includes(i)); return `L'avalanche emporte ${L.map(i => NOMS[i]).join(', ')}.`; } case 'sieste': return groupe ? `${N} dormiront au prochain tour.` : `${N} va ronfler pendant tout son prochain tour.`; case 'flair': return groupe ? `${N} filent ${VERS[c.b]}.` : `${N} file ${VERS[c.b]}.`; case 'lanterne': return `Personne ne pourra toucher ${N} jusqu'à ton prochain tour.`; default: return CARTES[c.carte][1]; }
+      case 'avalanche': { const L = TERRASSES[c.s].filter(k => !estSur(k)).flatMap(k => G.e.t[k]).filter(i => !G.e.garde.includes(i)); return `Étage ${c.s + 1}. L'avalanche emporte ${L.map(i => NOMS[i]).join(', ')}.`; } case 'sieste': return groupe ? `${N} dormiront au prochain tour.` : `${N} va ronfler pendant tout son prochain tour.`; case 'flair': return groupe ? `${N} filent ${VERS[c.b]}.` : `${N} file ${VERS[c.b]}.`; case 'lanterne': return `Personne ne pourra toucher ${N} jusqu'à ton prochain tour.`; default: return CARTES[c.carte][1]; }
     const fin = VERS[REPLI(c.a)], tun = c.c.some((k, q) => q && k < NC && c.c[q - 1] < NC && !CASES[c.c[q - 1]].suite.includes(k)), par = c.hisse ? 'Courte échelle ! ' : tun ? 'Par le tunnel ! ' : ''; if (c.a === MINE) return `${par}${N} entre dans la mine !`; if (c.glisse) return `${par}Ça glisse ! ${N} retournera ${fin}.`; if (c.pousse >= 0) return `${par}${N} bouscule ${NOMS[c.pousse]}, qui retourne ${fin}.`; if (freine(G.e, c.a) && c.pas < G.e.de) return `${par}${N} s'arrête net ${CASES[c.a].type === 'marais' ? 'dans le marais' : 'dans les ronces'}.`; return estSur(c.a) ? `${par}${N} se met à l'abri.` : `${par}${N} avance jusqu'ici.`; }
   function conseil() { const t = $('conseil'), b = $('jouer'), l = $('lancer'), f = $('finir'), c6 = $('chiffres'), d = $('deJ'); b.hidden = l.hidden = f.hidden = c6.hidden = true; const e = G.e; d.hidden = !e.de; if (e.de) d.innerHTML = desHtml(e); if (occupe) return; if (estBot()) { t.textContent = !enLigne() ? pensee : ligne.coupure() ? 'Reconnexion…' : ligne.attente() ? 'En attente…' : 'Au tour du clan ' + COULEURS[e.j]; return; }
     l.textContent = e.de ? 'Relancer' : 'Lancer le dé';
@@ -116,6 +126,7 @@ function demarrer() {
     if (coup) { t.textContent = (coup.carte === 'galerie' ? 'Tunnel ' + TUNNELS[coup.s][0] + ' · ' : bouts(coup) ? 'Passage ' + (1 + options().findIndex(o => o.a === coup.a)) + ' · ' : '') + phrase(coup); b.textContent = coup.type === 'bouge' ? (coup.hisse ? 'Hisser' : 'Avancer') : { neige: 'Lancer', pied: 'Démonter', passe: 'Échanger', avalanche: 'Déclencher', relance: 'Jouer', elan: 'Prendre l\'élan', deux: 'En avant', lanterne: 'Allumer', galerie: 'Ouvrir', sieste: 'Endormir', flair: 'Filer', vol: 'Voler', charge: 'Charger', cafe: 'Boire', menage: 'Tout jeter', double: 'Tenter' }[coup.carte] || 'Poser'; b.hidden = false; return; }
     if (choix) { if (choix.type === 'nain') { t.textContent = `${caseDe(G.e, choix.id) ? '' : 'Trois chemins possibles. '}Où va ${NOMS[choix.id]} ? Touche une case.${options().some(c => c.glisse || c.pousse >= 0) ? ' En rouge, ça glisse ou ça bouscule.' : ''}`; return; } const k = C[choix.n], O = options(); if (k === 'pipe' && O.length) { t.textContent = 'Quel chiffre veux-tu ?'; c6.hidden = false; return; }
       if (O.length && bouts(O[0])) { t.textContent = k === 'galerie' ? 'Choisis le tunnel à ouvrir. Même lettre, même tunnel.' : 'Même numéro, même passage. La flèche indique le sens.'; return; }
+      if (choix.moi >= 0 && O.length) { const n = etage(caseDe(G.e, choix.moi)); t.textContent = n ? `Étage ${n}. Touche l'adversaire à échanger.` : 'En forêt. Touche l\'adversaire à échanger.'; return; }
       t.textContent = CARTES[k][1] + (enAttenteMoi() && O.length ? ' Touche d\'abord ton nain.' : O.length ? ' Touche un cercle.' : k === 'casque' ? '' : APRES_DE.includes(k) && !e.de && !e.joueDe ? ' Lance d’abord le dé.' : (APRES_DE.includes(k) ? e.joueDe : e.de || e.joue) ? ' Attends ton prochain tour.' : ' Aucune cible disponible.'); return; }
     if (!e.de) {
       t.textContent = cartes ? 'Joue une carte avant de lancer le dé.' : deDispo(e) ? 'Lance le dé. Ta carte dé se joue après.' : e.joue ? 'Lance le dé.' : 'Aucune carte jouable. Lance le dé.';

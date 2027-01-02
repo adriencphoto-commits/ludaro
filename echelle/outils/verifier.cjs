@@ -128,6 +128,15 @@ function verifier() {
   }
   // D'un étage, on retombe toujours à l'abri qui est à son pied.
   TERRASSES.forEach((T,i) => T.forEach(k => assert.equal(REPLI(k), ID['fvkp'[i]])));
+  // Passe-passe reste dans le même étage, ou en forêt.
+  {
+    const e = nouvellePartie(0); e.m[0] = ['passe','casque'];
+    for (let x = 1; x < MINE; x++) for (let y = 1; y < MINE; y++) {
+      if (x === y || estSur(x) || estSur(y)) continue;
+      mettre(e,0,x); mettre(e,3,y);
+      assert.equal(actions(e).length, REPLI(x) === REPLI(y) || !etage(x) && !etage(y) ? 1 : 0);
+    }
+  }
   // Aucun dé ne doit permettre de franchir une paroi sans passage.
   const e = nouvellePartie(0,4);
   for (let k=0;k<MINE;k++) {

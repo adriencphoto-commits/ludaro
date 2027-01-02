@@ -28,6 +28,8 @@ const TUNNELS = [['A', '#f0701a'], ['B', '#9447e0']]; // lettre et couleur de ch
 const TOT = NC + SITES.length, estEch = s => s < NE;
 const PEUT_GELER = 'a2 a3 a4 a5 a6 a7 b2 b3 b4 b5 b6 b7 b8 b9 q2 q3 q4 q5 q6 q7 q8 q9 r2 r3 r4 r5 r6 r7 r8'.split(' ').map(n => ID[n]);
 const TERRASSES = ['a1 a2 a3 a4 a5 a6 a7 a8', 'b1 b2 b3 b4 b5 b6 b7 b8 b9 b10', 'q1 q2 q3 q4 q5 q6 q7 q8 q9 q10', 'r1 r2 r3 r4 r5 r6 r7 r8 r9'].map(ids);
+// Un étage va d'un bouclier au suivant, son numéro est peint sur celui du bas. 0 = forêt.
+const etage = k => 1 + TERRASSES.findIndex(T => T.includes(k)), PIEDS = ['f', 'v', 'k', 'p'].map(n => ID[n]);
 const AVANT = Array(TOT).fill(-1); CASES.forEach(c => c.suite.forEach(s => { if (AVANT[s] < 0) AVANT[s] = c.i; })); SITES.forEach(([a], n) => { AVANT[NC + n] = a; }); // les cases sont rangées pour que le repli recule toujours
 AVANT[ID.a3] = ID.a2; // le sentier des grottes rejoint a3 : sans ça, on tomberait du premier étage jusqu'à la clairière
 const estSur = k => k < NC && CASES[k].sur, REPLI = k => { do k = AVANT[k]; while (!estSur(k)); return k; }, enMontagne = k => k < NC ? CASES[k].mont : k - NC < NE;
@@ -37,7 +39,7 @@ const CARTES = {
   rocher: ['Rocher', 'Bouche une case vide jusqu\'à ton prochain tour.', 3, 'coup', 'Il était là avant toi. Enfin, presque.'], ronces: ['Ronces', 'Le prochain nain qui passe sur cette case s\'arrête net.', 2, 'coup', 'Épilation gratuite.'],
   trappe: ['Trappe', 'Posée en secret. Le prochain nain qui s\'y arrête retourne au dernier abri.', 3, 'coup', 'Attention à la marche.'],
   neige: ['Boule de neige', 'Renvoie un nain adverse au dernier abri.', 2, 'coup', 'Avec un caillou dedans, c\'est de la triche. Il y en a un.'], pied: ['Pied-de-biche', 'Démonte un raccourci ou un obstacle.', 2, 'coup', 'Aucun pied ni aucune biche maltraités.'],
-  passe: ['Passe-passe', 'Échange un de tes nains avec un adverse, tous deux en forêt ou tous deux en montagne.', 2, 'coup', 'Rien dans les mains, tout dans la barbe.'], avalanche: ['Avalanche', 'Les nains d\'une terrasse retournent au dernier abri, les tiens aussi.', 1, 'coup', 'Qui a éternué ?!'],
+  passe: ['Passe-passe', 'Échange un de tes nains avec un adverse du même étage, ou tous deux en forêt.', 2, 'coup', 'Rien dans les mains, tout dans la barbe.'], avalanche: ['Avalanche', 'Les nains d\'un étage retournent au dernier abri, les tiens aussi.', 1, 'coup', 'Qui a éternué ?!'],
   elan: ['Élan', 'Ajoute 2 à ton dé.', 5, 'bonus', 'Il a cru voir une taverne.'], relance: ['Relance', 'Après ton lancer, tu peux relancer une fois avant de bouger.', 3, 'bonus', 'Le premier ne comptait pas.'], pipe: ['Dé pipé', 'Choisis toi-même le chiffre du dé.', 2, 'aide', 'Un dé parfaitement honnête, juré.'],
   deux: ['Deux par deux', 'Avance deux nains du même nombre.', 4, 'aide', 'Le premier sait où il va. L\'autre suit la bière.'], lanterne: ['Lanterne', 'Un de tes nains est intouchable jusqu\'à ton prochain tour.', 2, 'aide', 'Lumière allumée, bagarre interdite.'],
   vol: ['Main leste', 'Vole une carte au hasard à un clan adverse.', 2, 'coup', 'Il cherche encore sa carte. Et sa montre.'], sieste: ['Ronflette', 'Un nain adverse dort pendant son prochain tour.', 2, 'coup', 'On l\'entend jusqu\'à la vallée.'],
@@ -122,7 +124,7 @@ function actions(e, kinds) { // ce qu'on peut faire des cartes en main
     else if (carte === 'rocher' || carte === 'ronces' || carte === 'trappe') { for (let k = 1; k < MINE; k++) if (posable(e, k) && !(carte === 'trappe' && e.piege.some(q => q.k === k && q.j === j))) plus(k); }
     else if (carte === 'neige') { for (const i of tous) if (clanDe(i) !== j && touchable(e, i)) plus(caseDe(e, i), { id: i }); }
     else if (carte === 'pied') { for (const s of e.ech) plus(NC + s, { quoi: estEch(s) ? 'echelle' : 'pont' }); for (const k of e.roc) plus(k, { quoi: 'rocher' }); for (const k of e.ronce) plus(k, { quoi: 'ronces' }); for (const s of e.gal) plus(GAL[s][0], { quoi: 'galerie', s, b: GAL[s][1] }); }
-    else if (carte === 'passe') { for (const i of tous) if (clanDe(i) === j && touchable(e, i)) for (const q of tous) if (clanDe(q) !== j && touchable(e, q) && enMontagne(caseDe(e, i)) === enMontagne(caseDe(e, q))) plus(caseDe(e, q), { id: q, moi: i }); }
+    else if (carte === 'passe') { for (const i of tous) if (clanDe(i) === j && touchable(e, i)) for (const q of tous) if (clanDe(q) !== j && touchable(e, q) && etage(caseDe(e, i)) === etage(caseDe(e, q))) plus(caseDe(e, q), { id: q, moi: i }); }
     else if (carte === 'avalanche') TERRASSES.forEach((T, s) => { if (T.some(k => !estSur(k) && e.t[k].some(i => !e.garde.includes(i)))) plus(T[2], { s }); });
     else if (carte === 'elan' || carte === 'deux') { if (!bouge) plus(-1); }
     else if (carte === 'relance') { if (!bouge) plus(-1); }
