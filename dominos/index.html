@@ -3,231 +3,53 @@
 <head><script>/* langue, la même pour tous les jeux de Ludaro */ var LANGUE = (() => { try { const l = localStorage.getItem('ludaro-langue'); return ["en", "es", "eo"].includes(l) ? l : 'fr'; } catch { return 'fr'; } })(), EN_ESPAGNOL = LANGUE === 'es'; document.documentElement.lang = LANGUE;</script>
 <meta name="robots" content="noindex">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="../icones/favicon-48.png?v=3" sizes="48x48" type="image/png"><link rel="icon" href="../icones/favicon.svg?v=3" type="image/svg+xml">
 <title>Dominos · Ludaro</title>
-<link rel="stylesheet" href="../shared/polices.css">
-<script src="../shared/ludaro-loader.js"></script>
+<link rel="stylesheet" href="../commun/polices.css">
+<link rel="stylesheet" href="../commun/interface.css">
+<link rel="stylesheet" href="../shared/ludaro-ecran.css?v=1">
 <style>
-  /* Charte Ludaro v3 : navy-black + vert néon / ambre (voir design-system.css du thème) */
-  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0a0a0f; }
-  #c { width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
-
-  .panel {
-    position: fixed; z-index: 10;
-    font-family: "Inter", system-ui, sans-serif; font-size: 13px; line-height: 1.5;
-    color: #c7c7d6; background: rgba(16,16,24,.9); border: 1px solid #262633;
-    border-radius: 12px; padding: 12px 16px; backdrop-filter: blur(6px);
-    pointer-events: none;
-  }
-  #hud { top: 14px; left: 14px; max-width: 300px; }
-  #hud .niveau {
-    font-family: "Geist Mono", ui-monospace, monospace;
-    font-size: 15px; font-weight: 700; color: #f4f4fa; margin-bottom: 6px;
-  }
-  #hud .ligne { display: flex; gap: 16px; margin-bottom: 8px; }
-  #hud .ligne b { color: #f4f4fa; font-weight: 600; }
-  #stock span { color: #4ade80; letter-spacing: 2px; }
-  #stock span.off { color: #34343f; }
-  .legende { border-top: 1px solid #262633; padding-top: 8px; font-size: 12px; }
-  .legende div { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
-  .pastille { width: 10px; height: 10px; border-radius: 3px; flex: none; }
-  .pastille.depart { background: #2f9e57; }
-  .pastille.arrivee { background: #d24438; }
-  .pastille.joueur { background: #7ed6a4; }   /* même vert pâle que les dominos du joueur */
-  .pastille.ivoire { background: #efe4cb; }
-
-  /* Le lecteur du site pose son bouton plein écran dans les 52 px du coin
-     haut-droit : le HUD de droite démarre après, sinon il passe dessous. */
-  #score { top: 14px; right: 62px; text-align: right; }
-  #score .val { font-family: "Geist Mono", ui-monospace, monospace; font-size: 22px; font-weight: 700; color: #4ade80; }
-  #score .lib { font-size: 10px; letter-spacing: .16em; color: #c7c7d6; text-transform: uppercase; }
-
-  #msg {
-    position: fixed; top: 32%; left: 50%; transform: translate(-50%,-50%); z-index: 10;
-    text-align: center; pointer-events: none; opacity: 0; transition: opacity .35s;
-  }
-  #msg.on { opacity: 1; }
-  #msg .grand {
-    font-family: "Geist Mono", ui-monospace, monospace;
-    font-size: 30px; font-weight: 700; color: #f4f4fa;
-    text-shadow: 0 2px 18px rgba(10,10,15,.9);
-  }
-  #msg .petit {
-    font-family: "Inter", system-ui, sans-serif;
-    font-size: 15px; color: #ffd9a0; margin-top: 8px;
-    text-shadow: 0 1px 10px rgba(10,10,15,.9);
-  }
-
-  #aide {
-    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 10;
-    font-family: "Inter", system-ui, sans-serif; font-size: 12px; color: #c7c7d6;
-    background: rgba(16,16,24,.9); border: 1px solid #262633; border-radius: 999px;
-    padding: 7px 16px; pointer-events: none; white-space: nowrap;
-  }
-
-  .btn {
-    position: fixed; z-index: 10; cursor: pointer;
-    font-family: "Geist Mono", ui-monospace, monospace; font-size: 13px; font-weight: 600;
-    letter-spacing: .04em; text-transform: uppercase;
-    border: none; border-radius: 6px; padding: 12px 20px;
-    transition: box-shadow .12s cubic-bezier(.22,1,.36,1);
-  }
-  #btnLancer {
-    bottom: 54px; left: 50%; transform: translateX(-50%);
-    color: #07140b; background: #4ade80;
-  }
-  #btnLancer:hover { box-shadow: 0 0 0 1px rgba(74,222,128,.45), 0 0 24px rgba(74,222,128,.35); }
-  /* même ancrage que « Lancer » (les deux ne s'affichent jamais ensemble) :
-     le bouton reste hors du plateau, jamais posé sur le parcours */
-  #btnAction {
-    bottom: 54px; left: 50%; transform: translateX(-50%); display: none;
-    color: #241303; background: #ffb74d;
-  }
-  #btnAction:hover { box-shadow: 0 0 0 1px rgba(255,183,77,.5), 0 0 24px rgba(255,183,77,.3); }
-  /* les deux entrées XR côte à côte, chacune affichée seulement si le casque
-     annonce le mode : sur un Quest les deux sont proposées */
-  #xrButtons { position: fixed; z-index: 10; bottom: 54px; right: 16px; display: flex; gap: 10px; }
-  #xrButtons .btn { position: static; display: none; }
-  #btnAR, #btnVR {
-    color: #c7c7d6; background: #1c1c28; border: 1px solid #34343f;
-  }
-  #btnAR:hover, #btnVR:hover { border-color: #4ade80; }
-  #btnSon {
-    top: 14px; right: 158px; padding: 9px 13px; font-size: 14px;
-    color: #c7c7d6; background: #1c1c28; border: 1px solid #34343f;
-  }
-  #btnSon:hover { border-color: #4ade80; }
-  #btnNiveaux {
-    top: 14px; right: 206px; padding: 9px 13px; font-size: 12px;
-    color: #c7c7d6; background: #1c1c28; border: 1px solid #34343f;
-  }
-  #btnNiveaux:hover { border-color: #4ade80; }
-
-  /* Menu de sélection de niveau. Écran et mobile seulement : en casque, le
-     HTML n'est pas composé dans la scène, c'est la barre 3D qui sert. */
-  #menu {
-    position: fixed; inset: 0; z-index: 30; display: none;
-    align-items: center; justify-content: center;
-    background: rgba(10,10,15,.55); backdrop-filter: blur(3px);
-  }
-  #menu.on { display: flex; }
-  #menuCard {
-    background: #101018; border: 1px solid #34343f; border-radius: 16px;
-    padding: 26px 30px; width: min(400px, 92vw); max-height: 82vh; overflow: auto;
-    box-shadow: 0 12px 40px rgba(0,0,0,.55); cursor: default;
-  }
-  #menuTitre {
-    font-family: "Geist Mono", ui-monospace, monospace; font-size: 24px; font-weight: 700;
-    color: #f4f4fa; margin-bottom: 6px;
-  }
-  #menuMsg {
-    font-family: "Inter", system-ui, sans-serif; font-size: 14px; color: #c7c7d6;
-    margin: 0 0 18px;
-  }
-  .menuBtn {
-    display: block; width: 100%; margin-bottom: 8px; padding: 12px 16px;
-    font-family: "Inter", system-ui, sans-serif; font-size: 15px; font-weight: 600; text-align: left;
-    color: #c7c7d6; background: #1c1c28; border: 1px solid #34343f; border-radius: 10px;
-    cursor: pointer; transition: border-color .12s, background .12s;
-  }
-  .menuBtn:hover { border-color: #4ade80; background: #22222e; }
-  .menuBtn.accent { background: #4ade80; border-color: #4ade80; color: #07140b; }
-  .menuBtn .record {
-    float: right; font-family: "Geist Mono", ui-monospace, monospace;
-    font-weight: 500; opacity: .8;
-  }
-
-  #ctrl {
-    position: fixed; bottom: 54px; left: 16px; z-index: 10;
-    display: none; gap: 8px; align-items: stretch;
-  }
-  #ctrl .btn {
-    position: static;
-    color: #c7c7d6; background: #1c1c28; border: 1px solid #34343f;
-    padding: 11px 14px;
-  }
-  #ctrl .btn:hover:not(:disabled) { border-color: #4ade80; }
-  #ctrl .btn:disabled { opacity: .35; cursor: default; }
-  #btnRotG, #btnRotD { font-size: 16px; padding: 9px 13px; }
-
-  @media (max-width: 700px) {
-    #hud { max-width: none; left: 10px; right: 144px; font-size: 12px; padding: 10px 12px; }
-    #score { right: 62px; }
-    #aide { display: none; }
-    /* Le HUD prend toute la largeur restante : les deux boutons descendent
-       sous le score (qui s'arrête à 88 px) plutôt que de passer par-dessus. */
-    #btnSon { top: 96px; right: 10px; }
-    #btnNiveaux { top: 96px; right: 58px; padding: 9px 10px; }
-    /* Trois étages en bas d'écran, sans chevauchement : les commandes de
-       pose tout en bas, l'action principale au-dessus, les entrées XR
-       encore au-dessus, à droite. */
-    #ctrl { left: 10px; right: 10px; bottom: 14px; justify-content: center; }
-    #ctrl .btn { padding: 10px 11px; font-size: 12px; }
-    #btnLancer, #btnAction { bottom: 70px; }
-    #xrButtons { bottom: 126px; right: 10px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    #msg { transition: none; } .btn { transition: none; }
-  }
-  #retour{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;border:1px solid #34343f;background:#1c1c28;color:#f4f4fa;font:600 20px/1 Inter,system-ui,sans-serif;text-decoration:none;pointer-events:auto}#retour:hover{border-color:#4ade80}#retour{position:absolute;left:8px;top:8px}body #hud{padding-left:58px;min-height:56px}
+/* les couleurs du jeu, le reste vient de commun/interface.css et de shared/ludaro-ecran.css */
+:root{color-scheme:dark;--fond-page:#0c1119;--ui-fond:#1b2940;--ui-fond2:#293a57;--ui-texte:#f6eedb;--ui-doux:#b4c0d3;--ui-filet:rgba(246,238,219,.28);--ui-accent:#f0c05a;--ui-voile:rgba(240,192,90,.14);--ui-fort:#f6eedb;--ui-surfort:#14203a}
 </style>
-<style>body #langue{top:auto;right:auto;left:calc(12px + env(safe-area-inset-left));bottom:calc(74px + env(safe-area-inset-bottom));background:rgba(16,16,24,.88);color:#f4f4fa;border-color:#3a3a4a}</style>
+<script src="../shared/ludaro-loader.js?v=2"></script>
 </head>
 <body>
-<canvas id="c"></canvas>
+<canvas id="vue" aria-label="Dominos"></canvas>
 
-<div id="hud" class="panel">
-  <a id="retour" href="../" aria-label="Tous les jeux" title="Tous les jeux">←</a>
-  <div class="niveau" id="nomNiveau">Dominos</div>
-  <div class="ligne">
-    <span>Stock <b id="stock"></b></span>
-    <span>Chaîne <b id="chaine">0/0</b></span>
-  </div>
-  <div class="legende">
-    <div><span class="pastille depart"></span> Départ : le domino vert tombe en premier</div>
-    <div><span class="pastille arrivee"></span> Arrivée : la chaîne doit renverser le rouge</div>
-    <div><span class="pastille joueur"></span> Tes dominos vert clair (clic dessus pour les reprendre)</div>
-  </div>
+<div id="jeu" hidden>
+  <div id="hautB"><div id="nomNiveau"></div><button id="bPause" type="button">Menu</button>
+    <div id="chiffres"><span>Stock<b id="stock" class="pips"></b></span><span>Chaîne<b id="chaine"></b></span><span>Score<b id="valScore"></b></span></div>
+    <div id="msg" aria-live="polite"><div id="msgGrand"></div><div id="msgPetit"></div></div></div>
+  <div id="basB"><div id="conseil"></div>
+    <div class="rangee" id="ctrl"><button id="btnRotG" type="button" aria-label="Pivoter à gauche">⟲</button><button id="btnRotD" type="button" aria-label="Pivoter à droite">⟳</button><button id="btnAnnuler" type="button">Annuler</button><button id="btnVider" type="button">Tout retirer</button></div>
+    <div class="rangee"><button class="fort" id="btnLancer" type="button">Lancer la chaîne</button><button class="fort" id="btnAction" type="button" style="display:none">Réessayer</button></div></div>
 </div>
 
-<div id="score" class="panel">
-  <div class="val" id="valScore">0</div>
-  <div class="lib">Score</div>
-</div>
-
-<div id="msg"><div class="grand" id="msgGrand"></div><div class="petit" id="msgPetit"></div></div>
-
-<div id="aide">Glisser : tourner la vue · Clic : poser · A / E ou flèches : pivoter · Clic sur un vert : reprendre · Espace : lancer</div>
-
-<div id="ctrl">
-  <button class="btn" id="btnRotG" title="Pivoter à gauche (A ou flèche gauche)">⟲</button>
-  <button class="btn" id="btnRotD" title="Pivoter à droite (E ou flèche droite)">⟳</button>
-  <button class="btn" id="btnAnnuler" title="Reprendre le dernier domino posé (Ctrl+Z)">Annuler</button>
-  <button class="btn" id="btnVider" title="Reprendre tous tes dominos">Tout retirer</button>
-</div>
-
-<button class="btn" id="btnLancer" style="display:none">Lancer la chaîne</button>
-<button class="btn" id="btnAction">Réessayer</button>
-<div id="xrButtons">
-  <button class="btn" id="btnAR" type="button">Entrer en AR</button>
-  <button class="btn" id="btnVR" type="button">Entrer en VR</button>
-</div>
-<button class="btn" id="btnSon" title="Son">♪</button>
-<button class="btn" id="btnNiveaux" title="Choisir un niveau">Niveaux</button>
-
-<div id="menu">
-  <div id="menuCard">
-    <div id="menuTitre">Dominos</div>
-    <p id="menuMsg">Choisis un niveau. Le score repart de zéro.</p>
-    <div id="menuBoutons"></div>
-  </div>
+<div id="menu" hidden>
+<nav id="retours"><a id="biblio" href="../">← Tous les jeux</a></nav>
+<div id="accueil"><div id="tete"><h1>Dominos</h1><p>Complète la chaîne, puis fais tout tomber.</p></div>
+<section class="modes"><button id="ar" type="button" hidden><b>En AR</b><span>La table au milieu de ton salon</span></button><button id="jouer" type="button"><b>Jouer</b><span id="quel"></span></button><button id="choisir" type="button"><b>Choisir un niveau</b><span>Huit parcours, du plus simple au plus fou</span></button></section>
+<p id="erreur" role="alert"></p>
+<div id="pied"><button class="lien versRegles" type="button">Règles du jeu</button><button class="lien son" type="button"></button><a class="lien" href="credits.html">Crédits</a></div></div>
+<div id="niveaux" hidden><div class="tete"><h2>Niveaux</h2><p id="nivP"></p></div><section id="listeN"></section><button id="nivR" class="retourN" type="button">Retour</button></div>
+<div id="pause" hidden><div class="tete"><h2>Pause</h2></div><section><button class="fort" id="continuer" type="button">Reprendre</button><button id="arP" type="button" hidden>Continuer en AR</button><button id="recommencer" type="button">Recommencer le niveau</button><button id="choisirP" type="button">Choisir un niveau</button><button class="versRegles" type="button">Règles du jeu</button><button class="son" type="button"></button><button id="quitter" type="button">Quitter la partie</button></section></div>
+<div id="info" hidden><div class="tete"><h2 id="infoT"></h2><p id="infoP"></p></div><section id="infoB"></section></div>
+<div id="regles" hidden><div class="tete"><h2>Règles du jeu</h2></div><section>
+<p>Pose tes dominos pour relier le départ à l’arrivée, puis lance la chaîne.</p>
+<ul><li><i style="--c:#2f9e57"></i><span>Départ, il tombe en premier</span></li><li><i style="--c:#d24438"></i><span>Arrivée, la chaîne doit le renverser</span></li><li><i style="--c:#7ed6a4"></i><span>Tes dominos, touche-les pour les reprendre</span></li></ul>
+<h3>Sur téléphone</h3><p>Touche la table pour poser un domino, et les flèches pour le tourner. Glisse pour tourner la vue.</p>
+<h3>Sur ordinateur</h3><p>Clique pour poser, A et E pour tourner, Espace pour lancer.</p>
+<h3>Au casque</h3><p>Attrape un domino de la réserve avec la gâchette, puis relâche-le où tu veux le poser. Il est vert si la place est bonne.</p>
+<h3>Points</h3><p>100 par chaîne réussie, 5 par domino tombé et 30 par domino gardé en stock.</p>
+<button class="fort" id="regOk" type="button">Compris</button></section></div>
 </div>
 <style>#langue{position:fixed;z-index:30;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;min-height:44px;padding:4px 12px;border:1.5px solid;border-radius:10px;font:600 15px/1 Jost,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}#langue svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}#langue:focus-visible{outline:3px solid currentColor;outline-offset:2px}#langue[hidden],body.xr #langue,body.xr #langues{display:none}header>#langue{position:static;border:1px solid var(--bord);border-radius:24px;background:none;color:inherit;min-height:48px;padding:4px 16px}@media(max-width:700px){header>#langue{min-height:44px;height:44px;padding:3px 11px}}
 #langues{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(320px,calc(100vw - 32px));height:fit-content;max-height:min(520px,calc(100% - 32px));padding:8px;border:1.5px solid;border-radius:16px;overflow:auto;overscroll-behavior:contain;font:500 17px/1.2 Jost,system-ui,sans-serif;box-shadow:0 18px 50px #0008}#langues::backdrop{background:#0008}#langues button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:0 14px;border-radius:10px;cursor:pointer}#langues button:hover{background:color-mix(in srgb,currentColor 14%,transparent)}#langues button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}#langues [aria-current]{font-weight:700;background:color-mix(in srgb,currentColor 18%,transparent)}#langues small{font-size:13px;opacity:.6;text-transform:uppercase}</style>
 <script id="deux-langues">/* menu des langues, et textes de la page */
 {
-  const LISTE = [["fr", "Français"], ["en", "English"], ["es", "Español"], ["eo", "Esperanto"]], TOUS = {"en": {"Dominos": "Dominoes", "Stock": "Stock", "Chaîne": "Chain", "Départ : le domino vert tombe en premier": "Start: the green domino falls first", "Arrivée : la chaîne doit renverser le rouge": "Finish: the chain must knock over the red one", "Tes dominos vert clair (clic dessus pour les reprendre)": "Your light green dominoes (click to take them back)", "Score": "Score", "Glisser : tourner la vue · Clic : poser · A / E ou flèches : pivoter · Clic sur un vert : reprendre · Espace : lancer": "Drag: turn the view · Click: place · A / E or arrows: rotate · Click a green one: take back · Space: launch", "Annuler": "Cancel", "Tout retirer": "Remove all", "Lancer la chaîne": "Launch the chain", "Réessayer": "Try again", "Entrer en AR": "Enter AR", "Entrer en VR": "Enter VR", "Niveaux": "Levels", "Choisis un niveau. Le score repart de zéro.": "Choose a level. The score starts again from zero.", "Tous les jeux": "All games", "Pivoter à gauche (A ou flèche gauche)": "Rotate left (A or left arrow)", "Pivoter à droite (E ou flèche droite)": "Rotate right (E or right arrow)", "Reprendre le dernier domino posé (Ctrl+Z)": "Take back the last domino (Ctrl+Z)", "Reprendre tous tes dominos": "Take back all your dominoes", "Son": "Sound", "Choisir un niveau": "Choose a level", "Dominos · Ludaro": "Dominoes · Ludaro"}, "es": {"Dominos": "Dominó", "Stock": "Reserva", "Chaîne": "Cadena", "Départ : le domino vert tombe en premier": "Salida: la ficha verde cae primero", "Arrivée : la chaîne doit renverser le rouge": "Meta: la cadena debe derribar la roja", "Tes dominos vert clair (clic dessus pour les reprendre)": "Tus fichas verde claro (clic para recuperarlas)", "Score": "Puntuación", "Glisser : tourner la vue · Clic : poser · A / E ou flèches : pivoter · Clic sur un vert : reprendre · Espace : lancer": "Arrastrar: girar la vista · Clic: colocar · A / E o flechas: rotar · Clic en una verde: recuperar · Espacio: lanzar", "Annuler": "Cancelar", "Tout retirer": "Quitar todo", "Lancer la chaîne": "Lanzar la cadena", "Réessayer": "Reintentar", "Entrer en AR": "Entrar en RA", "Entrer en VR": "Entrar en RV", "Niveaux": "Niveles", "Choisis un niveau. Le score repart de zéro.": "Elige un nivel. La puntuación vuelve a cero.", "Tous les jeux": "Todos los juegos", "Pivoter à gauche (A ou flèche gauche)": "Girar a la izquierda (A o flecha izquierda)", "Pivoter à droite (E ou flèche droite)": "Girar a la derecha (E o flecha derecha)", "Reprendre le dernier domino posé (Ctrl+Z)": "Recuperar la última ficha (Ctrl+Z)", "Reprendre tous tes dominos": "Recuperar todas tus fichas", "Son": "Sonido", "Choisir un niveau": "Elegir un nivel", "Dominos · Ludaro": "Dominó · Ludaro"}, "eo": {"Dominos": "Dominoj", "Stock": "Rezervo", "Chaîne": "Ĉeno", "Départ : le domino vert tombe en premier": "Starto: la verda domeno falas unue", "Arrivée : la chaîne doit renverser le rouge": "Celo: la ĉeno devas renversi la ruĝan", "Tes dominos vert clair (clic dessus pour les reprendre)": "Viaj helverdaj domenoj (klaku por repreni ilin)", "Score": "Poentaro", "Glisser : tourner la vue · Clic : poser · A / E ou flèches : pivoter · Clic sur un vert : reprendre · Espace : lancer": "Treni: turni la vidon · Klako: meti · A / E aŭ sagoj: rotacii · Klako sur verda: repreni · Spaceto: lanĉi", "Annuler": "Nuligi", "Tout retirer": "Forpreni ĉion", "Lancer la chaîne": "Lanĉi la ĉenon", "Réessayer": "Reprovi", "Entrer en AR": "Eniri en AR", "Entrer en VR": "Eniri en VR", "Niveaux": "Niveloj", "Choisis un niveau. Le score repart de zéro.": "Elektu nivelon. La poentaro rekomenciĝas de nulo.", "Tous les jeux": "Ĉiuj ludoj", "Pivoter à gauche (A ou flèche gauche)": "Rotacii maldekstren (A aŭ maldekstra sago)", "Pivoter à droite (E ou flèche droite)": "Rotacii dekstren (E aŭ dekstra sago)", "Reprendre le dernier domino posé (Ctrl+Z)": "Repreni la lastan domenon (Ctrl+Z)", "Reprendre tous tes dominos": "Repreni ĉiujn viajn domenojn", "Son": "Sono", "Choisir un niveau": "Elekti nivelon", "Dominos · Ludaro": "Dominoj · Ludaro"}}, T = TOUS[LANGUE], net = s => s.replace(/\s+/g, ' ').trim();
+  const LISTE = [["fr", "Français"], ["en", "English"], ["es", "Español"], ["eo", "Esperanto"]], TOUS = {"en": {"Menu": "Menu", "Stock": "Stock", "Chaîne": "Chain", "Score": "Score", "Annuler": "Undo", "Tout retirer": "Remove all", "Lancer la chaîne": "Launch the chain", "Réessayer": "Try again", "← Tous les jeux": "← All games", "Dominos": "Dominoes", "Complète la chaîne, puis fais tout tomber.": "Complete the chain, then knock it all down.", "En AR": "In AR", "La table au milieu de ton salon": "The table in the middle of your living room", "Jouer": "Play", "Choisir un niveau": "Choose a level", "Huit parcours, du plus simple au plus fou": "Eight courses, from simple to crazy", "Règles du jeu": "Game rules", "Crédits": "Credits", "Niveaux": "Levels", "Retour": "Back", "Pause": "Pause", "Reprendre": "Resume", "Continuer en AR": "Continue in AR", "Recommencer le niveau": "Restart the level", "Quitter la partie": "Quit game", "Pose tes dominos pour relier le départ à l’arrivée, puis lance la chaîne.": "Place your dominoes to link the start to the finish, then launch the chain.", "Départ, il tombe en premier": "Start, it falls first", "Arrivée, la chaîne doit le renverser": "Finish, the chain must knock it over", "Tes dominos, touche-les pour les reprendre": "Your dominoes, tap them to take them back", "Sur téléphone": "On a phone", "Touche la table pour poser un domino, et les flèches pour le tourner. Glisse pour tourner la vue.": "Tap the table to place a domino, and the arrows to rotate it. Swipe to turn the view.", "Sur ordinateur": "On a computer", "Clique pour poser, A et E pour tourner, Espace pour lancer.": "Click to place, A and E to rotate, Space to launch.", "Au casque": "In a headset", "Attrape un domino de la réserve avec la gâchette, puis relâche-le où tu veux le poser. Il est vert si la place est bonne.": "Grab a domino from the reserve with the trigger, then release it where you want it. It is green if the spot is good.", "Points": "Points", "100 par chaîne réussie, 5 par domino tombé et 30 par domino gardé en stock.": "100 per completed chain, 5 per fallen domino and 30 per domino left in stock.", "Compris": "Got it", "Pivoter à gauche": "Rotate left", "Pivoter à droite": "Rotate right", "Dominos · Ludaro": "Dominoes · Ludaro"}, "es": {"Menu": "Menú", "Stock": "Reserva", "Chaîne": "Cadena", "Score": "Puntuación", "Annuler": "Deshacer", "Tout retirer": "Quitar todo", "Lancer la chaîne": "Lanzar la cadena", "Réessayer": "Reintentar", "← Tous les jeux": "← Todos los juegos", "Dominos": "Dominó", "Complète la chaîne, puis fais tout tomber.": "Completa la cadena y tíralo todo.", "En AR": "En RA", "La table au milieu de ton salon": "La mesa en medio de tu salón", "Jouer": "Jugar", "Choisir un niveau": "Elegir un nivel", "Huit parcours, du plus simple au plus fou": "Ocho recorridos, del más fácil al más loco", "Règles du jeu": "Reglas del juego", "Crédits": "Créditos", "Niveaux": "Niveles", "Retour": "Volver", "Pause": "Pausa", "Reprendre": "Seguir", "Continuer en AR": "Seguir en RA", "Recommencer le niveau": "Repetir el nivel", "Quitter la partie": "Salir de la partida", "Pose tes dominos pour relier le départ à l’arrivée, puis lance la chaîne.": "Coloca tus fichas para unir la salida con la meta y lanza la cadena.", "Départ, il tombe en premier": "Salida, cae primero", "Arrivée, la chaîne doit le renverser": "Meta, la cadena debe derribarla", "Tes dominos, touche-les pour les reprendre": "Tus fichas, tócalas para recuperarlas", "Sur téléphone": "En el móvil", "Touche la table pour poser un domino, et les flèches pour le tourner. Glisse pour tourner la vue.": "Toca la mesa para colocar una ficha y las flechas para girarla. Desliza para girar la vista.", "Sur ordinateur": "En el ordenador", "Clique pour poser, A et E pour tourner, Espace pour lancer.": "Clic para colocar, A y E para girar, Espacio para lanzar.", "Au casque": "Con el visor", "Attrape un domino de la réserve avec la gâchette, puis relâche-le où tu veux le poser. Il est vert si la place est bonne.": "Coge una ficha de la reserva con el gatillo y suéltala donde quieras ponerla. Está verde si el sitio es bueno.", "Points": "Puntos", "100 par chaîne réussie, 5 par domino tombé et 30 par domino gardé en stock.": "100 por cadena completa, 5 por ficha caída y 30 por ficha guardada en la reserva.", "Compris": "Entendido", "Pivoter à gauche": "Girar a la izquierda", "Pivoter à droite": "Girar a la derecha", "Dominos · Ludaro": "Dominó · Ludaro"}, "eo": {"Menu": "Menuo", "Stock": "Rezervo", "Chaîne": "Ĉeno", "Score": "Poentaro", "Annuler": "Malfari", "Tout retirer": "Forpreni ĉion", "Lancer la chaîne": "Lanĉi la ĉenon", "Réessayer": "Reprovi", "← Tous les jeux": "← Ĉiuj ludoj", "Dominos": "Dominoj", "Complète la chaîne, puis fais tout tomber.": "Kompletigu la ĉenon, poste faligu ĉion.", "En AR": "En AR", "La table au milieu de ton salon": "La tablo meze de via salono", "Jouer": "Ludi", "Choisir un niveau": "Elekti nivelon", "Huit parcours, du plus simple au plus fou": "Ok vojoj, de la plej simpla ĝis la plej freneza", "Règles du jeu": "Reguloj de la ludo", "Crédits": "Kreditoj", "Niveaux": "Niveloj", "Retour": "Reen", "Pause": "Paŭzo", "Reprendre": "Daŭrigi", "Continuer en AR": "Daŭrigi en AR", "Recommencer le niveau": "Rekomenci la nivelon", "Quitter la partie": "Forlasi la partion", "Pose tes dominos pour relier le départ à l’arrivée, puis lance la chaîne.": "Metu viajn domenojn por ligi la starton al la celo, poste lanĉu la ĉenon.", "Départ, il tombe en premier": "Starto, ĝi falas unue", "Arrivée, la chaîne doit le renverser": "Celo, la ĉeno devas renversi ĝin", "Tes dominos, touche-les pour les reprendre": "Viaj domenoj, tuŝu ilin por repreni ilin", "Sur téléphone": "Per telefono", "Touche la table pour poser un domino, et les flèches pour le tourner. Glisse pour tourner la vue.": "Tuŝu la tablon por meti domenon, kaj la sagojn por turni ĝin. Glitigu por turni la vidon.", "Sur ordinateur": "Per komputilo", "Clique pour poser, A et E pour tourner, Espace pour lancer.": "Klaku por meti, A kaj E por turni, Spaceto por lanĉi.", "Au casque": "Per kasko", "Attrape un domino de la réserve avec la gâchette, puis relâche-le où tu veux le poser. Il est vert si la place est bonne.": "Prenu domenon el la rezervo per la ellasilo, poste lasu ĝin kie vi volas. Ĝi estas verda se la loko taŭgas.", "Points": "Poentoj", "100 par chaîne réussie, 5 par domino tombé et 30 par domino gardé en stock.": "100 por sukcesa ĉeno, 5 por falinta domeno kaj 30 por domeno konservita en la rezervo.", "Compris": "Komprenite", "Pivoter à gauche": "Rotacii maldekstren", "Pivoter à droite": "Rotacii dekstren", "Dominos · Ludaro": "Dominoj · Ludaro"}}, T = TOUS[LANGUE], net = s => s.replace(/\s+/g, ' ').trim();
   const mettre = r => {
     const w = document.createTreeWalker(r, 5);
     for (let n = w.nextNode(); n; n = w.nextNode()) {
@@ -265,11 +87,13 @@
 <script src="https://cdn.jsdelivr.net/npm/babylonjs@8.0.0/babylon.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/babylonjs-gui@8.0.0/babylon.gui.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@babylonjs/havok@1.3.12/lib/umd/HavokPhysics_umd.js"></script>
-<script src="../shared/ludaro-tokens.js"></script>
-<script src="../shared/ludaro-xrui.js"></script>
-<script src="config.js"></script>
-<script src="levels.js"></script>
-<script src="game.js"></script>
+<script src="../shared/ludaro-tokens.js?v=2"></script>
+<script src="../shared/ludaro-xrui.js?v=2"></script>
+<script src="../shared/ludaro-casque.js?v=1"></script>
+<script src="../shared/ludaro-ecran.js?v=1"></script>
+<script src="config.js?v=2"></script>
+<script src="levels.js?v=2"></script>
+<script src="game.js?v=2"></script>
 <script data-goatcounter="https://ludaro.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 </body>

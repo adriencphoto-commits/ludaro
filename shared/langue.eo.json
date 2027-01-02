@@ -12,7 +12,23 @@
   "Page ": "Paĝo ",
   " en ": " per ",
   " balles": " pilkoj",
-  " balle": " pilko"
+  " balle": " pilko",
+  "Fermer le menu": "Fermi la menuon",
+  "Annuler": "Nuligi",
+  "Autres jeux": "Aliaj ludoj",
+  "Quitter l’AR": "Eliri el AR",
+  "Oui, quitter": "Jes, eliri",
+  "Changer de jeu ?": "Ĉu ŝanĝi ludon?",
+  "Oui, changer": "Jes, ŝanĝi",
+  "Menu": "Menuo",
+  "Pause": "Paŭzo",
+  "Reprendre": "Daŭrigi",
+  "Règles du jeu": "Reguloj de la ludo",
+  "Compris": "Komprenite",
+  "Couper le son": "Silentigi",
+  "Remettre le son": "Reŝalti la sonon",
+  "Recommencer le niveau": "Rekomenci la nivelon",
+  "Choisir un niveau": "Elekti nivelon"
  },
  "page": {}
 }

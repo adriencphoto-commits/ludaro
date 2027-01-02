@@ -8,25 +8,28 @@
 (function (glob) {
   'use strict';
 
+  /* Les couleurs de l'interface sont celles de la page (--ui-*) : le menu du
+     casque et celui de l'écran ne peuvent pas diverger. */
+  var css = getComputedStyle(document.documentElement);
+  function ui(nom, secours) { return css.getPropertyValue('--ui-' + nom).trim() || secours; }
+
   var Tokens = {
     color: {
-      bg:        '#0a0a0f',
-      surface:   '#14141d',
-      line:      '#262633',
-      lineSoft:  'rgba(125,125,140,0.16)',
-      glass:     'rgba(20,22,28,0.94)',
+      fond:      ui('fond', '#133a2b'),
+      fond2:     ui('fond2', '#1c4c39'),
+      texte:     ui('texte', '#f4ecd8'),
+      doux:      ui('doux', '#b9c9ba'),
+      filet:     ui('filet', 'rgba(244,236,216,.32)'),
+      accent:    ui('accent', '#f2c75c'),
+      voile:     ui('voile', 'rgba(242,199,92,.14)'),
+      fort:      ui('fort', '#f4ecd8'),
+      surFort:   ui('surfort', '#12281e'),
 
-      ink:       '#f4f4fa',
-      ink2:      '#c7c7d6',
-      ink3:      '#7d7d8c',
+
 
       green:     '#4ade80',
-      greenDeep: '#2f9e57',
-      greenInk:  '#07140b',
 
       amber:     '#ffb74d',
-      amberDeep: '#b97324',
-      amberInk:  '#241303',
 
       red:       '#d24438',
       ivory:     '#efe4cb',
@@ -36,8 +39,8 @@
     },
 
     font: {
-      mono: 'ui-monospace, "Geist Mono", "SF Mono", monospace',
-      sans: '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif'
+      titre: '"Abril Fatface", Didot, Georgia, serif',
+      sans: 'Jost, Futura, "Century Gothic", system-ui, sans-serif'
     },
 
     /* Matière noyer chaude et bien éclairée pour un mesh Babylon.

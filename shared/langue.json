@@ -12,7 +12,23 @@
   "Page ": "Página ",
   " en ": " en ",
   " balles": " bolas",
-  " balle": " bola"
+  " balle": " bola",
+  "Fermer le menu": "Cerrar el menú",
+  "Annuler": "Cancelar",
+  "Autres jeux": "Otros juegos",
+  "Quitter l’AR": "Salir de la RA",
+  "Oui, quitter": "Sí, salir",
+  "Changer de jeu ?": "¿Cambiar de juego?",
+  "Oui, changer": "Sí, cambiar",
+  "Menu": "Menú",
+  "Pause": "Pausa",
+  "Reprendre": "Seguir",
+  "Règles du jeu": "Reglas del juego",
+  "Compris": "Entendido",
+  "Couper le son": "Quitar el sonido",
+  "Remettre le son": "Poner el sonido",
+  "Recommencer le niveau": "Repetir el nivel",
+  "Choisir un niveau": "Elegir un nivel"
  },
  "page": {}
 }

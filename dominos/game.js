@@ -13,8 +13,8 @@
    - En XR : recentrage automatique de la scène face au joueur (entrée
      en session et recentrage système), interface = barre partagée
      « action + HUD » (shared/ludaro-xrui.js) ; sur écran, interface DOM
-   - AR passthrough préféré, VR en repli (signe de rotation VR à valider
-     sur casque réel, comme pour le babyfoot)
+   - Casque : AR seulement (le mode VR a été retiré le 2 janvier 2027)
+   - Menus, pause et bandeau communs : shared/ludaro-ecran.js
    ===================================================================== */
 'use strict';
 
@@ -48,7 +48,7 @@ const etat = {
 };
 
 /* ---------- Moteur / scène ---------- */
-const canvas = document.getElementById('c');
+const canvas = document.getElementById('vue');
 const engine = new BABYLON.Engine(canvas, true, { stencil: true });
 const scene = new BABYLON.Scene(engine);
 scene.clearColor = BABYLON.Color4.FromHexString('#0a0a0fff');
@@ -343,7 +343,6 @@ const btnAction = document.getElementById('btnAction');
 const elCtrl = document.getElementById('ctrl');
 const btnAnnuler = document.getElementById('btnAnnuler');
 const btnVider = document.getElementById('btnVider');
-const elAide = document.getElementById('aide');
 let msgTimer = null;
 
 function message(grand, petit, duree) {
@@ -371,7 +370,6 @@ function majHUD() {
   elScore.textContent = etat.score;
   btnLancer.style.display = (etat.phase === 'placement' && !etat.enXR) ? 'block' : 'none';
   elCtrl.style.display = (etat.phase === 'placement' && !etat.enXR) ? 'flex' : 'none';
-  btnNiveaux.style.display = etat.enXR ? 'none' : 'block';
   const aDesPoses = etat.dominos.some(d => d.type === 'joueur');
   btnAnnuler.disabled = !aDesPoses;
   btnVider.disabled = !aDesPoses;
@@ -880,9 +878,15 @@ function victoire() {
   const dernier = etat.niveau >= NIVEAUX.length - 1;
   message(record ? (LANGUE==="en"?"New record!":LANGUE==="es"?"¡Nuevo récord!":LANGUE==="eo"?"Nova rekordo!":'Nouveau record !') : (LANGUE==="en"?"Chain complete!":LANGUE==="es"?"¡Cadena completa!":LANGUE==="eo"?"Ĉeno kompleta!":'Chaîne complète !'),
     '+' + gain + (LANGUE==="en"?" pts":LANGUE==="es"?" pts":LANGUE==="eo"?" poentoj":' pts') + (bonus ? (LANGUE==="en"?" (incl. ":LANGUE==="es"?" (incl. ":LANGUE==="eo"?" (inkluzive de ":' (dont ') + bonus + (LANGUE==="en"?" in stock)":LANGUE==="es"?" en reserva)":LANGUE==="eo"?" en rezervo)":' de stock)') : ''), 0);
-  btnAction.textContent = dernier ? (LANGUE==="en"?"Play again":LANGUE==="es"?"Jugar otra vez":LANGUE==="eo"?"Reludi":'Rejouer') : (LANGUE==="en"?"Next level":LANGUE==="es"?"Siguiente nivel":LANGUE==="eo"?"Sekva nivelo":'Niveau suivant');
-  btnAction.style.display = 'block';
-  if (dernier) etat.phase = 'termine';
+  btnAction.textContent = (LANGUE==="en"?"Next level":LANGUE==="es"?"Siguiente nivel":LANGUE==="eo"?"Sekva nivelo":'Niveau suivant');
+  btnAction.style.display = dernier ? 'none' : 'block';
+  if (dernier) {
+    etat.phase = 'termine';
+    if (!etat.enXR) ecran.info({ titre: (LANGUE==="en"?"Everything is down!":LANGUE==="es"?"¡Todo al suelo!":LANGUE==="eo"?"Ĉio falis!":'Tout est tombé !'), texte: (LANGUE==="en"?"Final score: ":LANGUE==="es"?"Puntuación final: ":LANGUE==="eo"?"Fina poentaro: ":'Score final : ') + etat.score, boutons: [
+      { t: (LANGUE==="en"?"Play again":LANGUE==="es"?"Jugar otra vez":LANGUE==="eo"?"Reludi":'Rejouer'), f: () => { ecran.fermer(); actionCourante(); } },
+      { t: (LANGUE==="en"?"Choose a level":LANGUE==="es"?"Elegir un nivel":LANGUE==="eo"?"Elekti nivelon":'Choisir un niveau'), f: () => ecran.aller('niveaux') },
+      { t: (LANGUE==="en"?"Back to home":LANGUE==="es"?"Volver al inicio":LANGUE==="eo"?"Reen al la hejmpaĝo":'Retour à l’accueil'), f: accueillir }] });
+  }
   majHUD();
 }
 
@@ -909,53 +913,38 @@ btnAction.addEventListener('click', actionCourante);
 btnLancer.addEventListener('click', lancer);
 /* Un seul basculement, appelé par le bouton HTML comme par la barre 3D :
    le son ne peut pas se désynchroniser entre les deux interfaces. */
-const elBtnSon = document.getElementById('btnSon');
 function basculerSon() {
   etat.sonActif = !etat.sonActif;
-  elBtnSon.textContent = etat.sonActif ? '♪' : '✕';
   uiXR.setSon(etat.sonActif);
 }
-elBtnSon.addEventListener('click', basculerSon);
 
-/* ---------- Menu de sélection de niveau ---------- */
-const elMenu = document.getElementById('menu');
-const elMenuBoutons = document.getElementById('menuBoutons');
-const btnNiveaux = document.getElementById('btnNiveaux');
-
-function menuOuvert() { return elMenu.classList.contains('on'); }
-function fermerMenu() { elMenu.classList.remove('on'); }
-function ouvrirMenu() {
-  elMenuBoutons.innerHTML = '';
+/* ---------- Menus à l'écran (shared/ludaro-ecran.js) ---------- */
+const nomNiveau = i => (i + 1) + '. ' + NIVEAUX[i].nom;
+function choisirNiveau(i) { etat.score = 0; construireNiveau(i); }
+function itemsNiveaux() {
   const scores = chargerScores();
-  NIVEAUX.forEach((niv, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'menuBtn' + (i === etat.niveau ? ' accent' : '');
-    b.textContent = (i + 1) + ' · ' + niv.nom;
-    if (scores[niv.id] != null) {
-      const r = document.createElement('span');
-      r.className = 'record';
-      r.textContent = scores[niv.id] + (LANGUE==="en"?" pts":LANGUE==="es"?" pts":LANGUE==="eo"?" poentoj":' pts');
-      b.appendChild(r);
-    }
-    b.addEventListener('click', () => {
-      fermerMenu();
-      etat.score = 0;
-      construireNiveau(i);
-    });
-    elMenuBoutons.appendChild(b);
-  });
-  const reprendre = document.createElement('button');
-  reprendre.type = 'button';
-  reprendre.className = 'menuBtn';
-  reprendre.textContent = (LANGUE==="en"?"Resume game":LANGUE==="es"?"Seguir la partida":LANGUE==="eo"?"Daŭrigi la partion":'Reprendre la partie');
-  reprendre.addEventListener('click', fermerMenu);
-  elMenuBoutons.appendChild(reprendre);
-  elMenu.classList.add('on');
+  return NIVEAUX.map((niv, i) => ({
+    label: nomNiveau(i),
+    temps: scores[niv.id] != null ? scores[niv.id] + (LANGUE==="en"?" pts":LANGUE==="es"?" pts":LANGUE==="eo"?" poentoj":' pts') : '',
+    accent: i === etat.niveau,
+    action: () => choisirNiveau(i),
+  }));
 }
-btnNiveaux.addEventListener('click', ouvrirMenu);
-/* clic sur le voile, hors de la carte : on referme */
-elMenu.addEventListener('click', e => { if (e.target === elMenu) fermerMenu(); });
+function accueillir() { choisirNiveau(etat.niveau); ecran.aller('accueil'); }
+const ecran = LudaroEcran({
+  jouer: () => choisirNiveau(etat.niveau),
+  recommencer: () => choisirNiveau(etat.niveau),
+  quitter: () => choisirNiveau(etat.niveau),
+  niveau: () => nomNiveau(etat.niveau),
+  niveaux: itemsNiveaux,
+  msgNiveaux: () => (LANGUE==="en"?"The score starts again from zero.":LANGUE==="es"?"La puntuación vuelve a cero.":LANGUE==="eo"?"La poentaro rekomenciĝas de nulo.":'Le score repart de zéro.'),
+  son: () => etat.sonActif, basculerSon,
+  entrerAR,
+  change: p => { if (p) { fantome.setEnabled(false); surligner(null); } },
+});
+let casque = null;   // menu du casque, créé avec la session
+/* Un menu ouvert, à l'écran ou au casque, met la partie en pause */
+const enPause = () => (etat.enXR ? uiXR.menuEstOuvert() || !!(casque && casque.ouvert) : ecran.ouvert);
 
 /* ---------- Placement à la souris (fantôme + clic) ---------- */
 const fantome = BABYLON.MeshBuilder.CreateBox('fantome',
@@ -1112,12 +1101,8 @@ canvas.addEventListener('pointermove', e => {
 });
 
 addEventListener('keydown', e => {
-  /* menu ouvert : la carte prend le clavier (sinon Espace lance la chaîne
-     derrière le voile), Échap referme */
-  if (menuOuvert()) {
-    if (e.key === 'Escape') fermerMenu();
-    return;
-  }
+  /* menu ouvert : il prend le clavier, sinon Espace lancerait la chaîne */
+  if (ecran.ouvert) return;
   const k = e.key.toLowerCase();
   if (k === 'z' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); annulerDernier(); }
   else if (k === 'a' || k === 'arrowleft') { e.preventDefault(); tournerFantome(1); }
@@ -1138,8 +1123,6 @@ lierBouton('btnAnnuler', annulerDernier);
 lierBouton('btnVider', toutRetirer);
 
 /* ---------- WebXR : passthrough AR + placement à la main ---------- */
-const btnAR = document.getElementById('btnAR');
-const btnVR = document.getElementById('btnVR');
 let xr = null;
 let mainQuiTient = null; // { ctrl, mesh, origine:'stock'|'pose' }
 
@@ -1170,6 +1153,7 @@ const Z_PUPITRE = TABLE_Z - TABLE_P / 2 - 0.035;
 const Y_TABLEAU = TABLE_H + 0.40;
 const Z_TABLEAU = TABLE_Z + TABLE_P / 2 + 0.05;
 const uiXR = LudaroXRUI.creer(scene, {
+  couleursExactes: true,
   tableau: {
     position: new BABYLON.Vector3(0, Y_TABLEAU, Z_TABLEAU),
     yaw: Math.PI,   // face au joueur, désormais du côté -Z
@@ -1179,9 +1163,8 @@ const uiXR = LudaroXRUI.creer(scene, {
   pupitre: { position: new BABYLON.Vector3(0, TABLE_H, Z_PUPITRE), yaw: Math.PI },
   menu: { position: new BABYLON.Vector3(0, TABLE_H + 0.34, Z_PUPITRE + 0.04), yaw: Math.PI },
   onAction: actionXR,
-  onNiveaux: majMenuXR,
+  onMenu: () => casque && casque.ouvrir(),
   onSon: basculerSon,
-  onQuitter: quitterXR,
 });
 
 /* La légende ne dépend que des règles du jeu : elle est identique à celle
@@ -1193,7 +1176,7 @@ const LEGENDE_XR = [
 ];
 
 function majUIXR() {
-  let lib = (LANGUE==="en"?"Throw":LANGUE==="es"?"Lanzar":LANGUE==="eo"?"Ĵeti":'Lancer');
+  let lib = (LANGUE==="en"?"Launch":LANGUE==="es"?"Lanzar":LANGUE==="eo"?"Lanĉi":'Lancer');
   let kind = 'go';
   if (etat.phase === 'finiEchec') { lib = (LANGUE==="en"?"Try again":LANGUE==="es"?"Reintentar":LANGUE==="eo"?"Reprovi":'Réessayer'); kind = 'retry'; }
   else if (etat.phase === 'finiOk') { lib = (LANGUE==="en"?"Next":LANGUE==="es"?"Siguiente":LANGUE==="eo"?"Sekva":'Suivant'); kind = 'next'; }
@@ -1215,18 +1198,10 @@ function majUIXR() {
 /* Le menu 3D reprend les niveaux et les records du menu HTML : en casque
    on doit pouvoir changer de niveau sans retirer le casque. */
 function majMenuXR() {
-  const scores = chargerScores();
-  const items = NIVEAUX.map((niv, i) => ({
-    label: (i + 1) + ' · ' + niv.nom,
-    temps: scores[niv.id] != null ? scores[niv.id] + (LANGUE==="en"?" pts":LANGUE==="es"?" pts":LANGUE==="eo"?" poentoj":' pts') : '',
-    accent: i === etat.niveau,
-    action: () => { etat.score = 0; construireNiveau(i); },
-  }));
-  items.push({ label: (LANGUE==="en"?"Resume game":LANGUE==="es"?"Seguir la partida":LANGUE==="eo"?"Daŭrigi la partion":'Reprendre la partie'), action: () => {} });
   uiXR.setMenu({
     titre: (LANGUE==="en"?"Levels":LANGUE==="es"?"Niveles":LANGUE==="eo"?"Niveloj":'Niveaux'),
-    msg: (LANGUE==="en"?"Choose a level. The score starts again from zero.":LANGUE==="es"?"Elige un nivel. La puntuación vuelve a cero.":LANGUE==="eo"?"Elektu nivelon. La poentaro rekomenciĝas de nulo.":'Choisis un niveau. Le score repart de zéro.'),
-    items: items,
+    msg: (LANGUE==="en"?"The score starts again from zero.":LANGUE==="es"?"La puntuación vuelve a cero.":LANGUE==="eo"?"La poentaro rekomenciĝas de nulo.":'Le score repart de zéro.'),
+    items: itemsNiveaux(),
   });
 }
 
@@ -1236,34 +1211,32 @@ function actionXR() {
   else actionCourante();
 }
 
-function quitterXR() {
-  if (xr && etat.enXR) xr.baseExperience.exitXRAsync().catch(() => {});
+/* Appelé au clic : le navigateur exige un geste pour ouvrir l'AR */
+async function entrerAR(depuisAccueil) {
+  if (!xr) return;
+  ecran.erreur('');
+  try {
+    await xr.baseExperience.enterXRAsync('immersive-ar', 'local-floor');
+    if (depuisAccueil) choisirNiveau(etat.niveau);
+  } catch (e) { ecran.erreur((LANGUE==="en"?"AR could not start.":LANGUE==="es"?"La RA no ha podido iniciarse.":LANGUE==="eo"?"AR ne povis startiĝi.":'L’AR n’a pas pu démarrer.')); console.warn(e); }
 }
 
 async function initXR() {
-  if (!navigator.xr) return;
-  let arOk = false;
-  let vrOk = false;
-  try { arOk = await navigator.xr.isSessionSupported('immersive-ar'); } catch (e) { /* rien */ }
-  try { vrOk = await navigator.xr.isSessionSupported('immersive-vr'); } catch (e) { /* rien */ }
-  if (!arOk && !vrOk) return;
+  if (!await ecran.arPossible()) return;
 
   xr = await scene.createDefaultXRExperienceAsync({
     disableDefaultUI: true,
     disableTeleportation: true,
   });
-
-  const entrer = mode => async () => {
-    await xr.baseExperience.enterXRAsync(mode, 'local-floor').catch(console.warn);
-  };
-  if (arOk) {
-    btnAR.style.display = 'block';
-    btnAR.addEventListener('click', entrer('immersive-ar'));
-  }
-  if (vrOk) {
-    btnVR.style.display = 'block';
-    btnVR.addEventListener('click', entrer('immersive-vr'));
-  }
+  ecran.arPrete();
+  casque = LudaroCasque({
+    scene, xr, ui: uiXR, enXR: () => etat.enXR,
+    infos: () => nomNiveau(etat.niveau) + (LANGUE==="en"?". Score ":LANGUE==="es"?". Puntuación ":LANGUE==="eo"?". Poentaro ":'. Score ') + etat.score + '.',
+    regles: (LANGUE==="en"?"Link the green domino to the red one with yours, then press Launch. Take a domino from the reserve with the trigger and release it where you want. It is green if the spot is good. Bring your hand to a placed domino to take it back.":LANGUE==="es"?"Une la ficha verde con la roja usando las tuyas y pulsa Lanzar. Coge una ficha de la reserva con el gatillo y suéltala donde quieras. Está verde si el sitio es bueno. Acerca la mano a una ficha colocada para recuperarla.":LANGUE==="eo"?"Ligu la verdan domenon al la ruĝa per la viaj, poste premu Lanĉi. Prenu domenon el la rezervo per la ellasilo kaj lasu ĝin kie vi volas. Ĝi estas verda se la loko taŭgas. Alproksimigu la manon al metita domeno por repreni ĝin.":'Relie le domino vert au rouge avec les tiens, puis appuie sur Lancer. Prends un domino dans la réserve avec la gâchette, et relâche-le où tu veux. Il est vert si la place est bonne. Approche la main d’un domino posé pour le reprendre.'),
+    niveaux: () => { majMenuXR(); uiXR.ouvrirMenu(); },
+    recommencer: () => choisirNiveau(etat.niveau),
+    son: () => etat.sonActif, basculerSon,
+  });
 
   /* Recentrage : la position initiale en XR dépend de la pose physique du
      casque, la table pouvait donc apparaître n'importe où (voire derrière).
@@ -1322,7 +1295,7 @@ async function initXR() {
       uiXR.fermerMenu();
       uiXR.setEnabled(true);
       fantome.setEnabled(false);
-      fermerMenu();   // le HTML n'est pas visible en casque : pas de carte fantôme au retour
+      ecran.fermer();
       majMenuXR();
       majHUD();
       uiXR.setAide((LANGUE==="en"?"Bring your hand to a domino in the reserve and squeeze the trigger":LANGUE==="es"?"Acerca la mano a una ficha de la reserva y aprieta el gatillo":LANGUE==="eo"?"Alproksimigu la manon al domeno en la rezervo kaj premu la ellasilon":'Approche la main d’un domino de la réserve et serre la gâchette'));
@@ -1333,20 +1306,14 @@ async function initXR() {
       sol.setEnabled(true);
       uiXR.setEnabled(false);
       if (mainQuiTient) lacherVR(mainQuiTient.ctrl, true);
+      casque.ranger();
       majHUD();
+      ecran.aller(etat.phase === 'termine' ? 'accueil' : 'pause');
     }
   });
 
   xr.input.onControllerAddedObservable.add(ctrl => {
     ctrl.onMotionControllerInitObservable.add(mc => {
-      // Boutons hauts (B ou Y) : sortie immédiate du mode immersif
-      for (const id of ['b-button', 'y-button']) {
-        const comp = mc.getComponent(id);
-        if (!comp) continue;
-        comp.onButtonStateChangedObservable.add(() => {
-          if (comp.changes.pressed && comp.pressed) quitterXR();
-        });
-      }
       const comp = mc.getComponent('xr-standard-trigger');
       if (!comp) return;
       comp.onButtonStateChangedObservable.add(() => {
@@ -1364,7 +1331,7 @@ function gripDe(ctrl) {
 }
 
 function saisirVR(ctrl) {
-  if (!etat.enXR || mainQuiTient) return;
+  if (!etat.enXR || mainQuiTient || casque.occupe || uiXR.menuEstOuvert()) return;
   const grip = gripDe(ctrl);
   if (!grip) return;
   const p = grip.absolutePosition;
@@ -1458,6 +1425,9 @@ function yawDe(ctrl) {
 let tSuivi = 0;
 scene.onBeforeRenderObservable.add(() => {
   const dt = engine.getDeltaTime() / 1000;
+  if (casque) casque.image();
+  const pause = enPause();
+  scene.physicsEnabled = !pause;
 
   if (mainQuiTient) {
     const grip = gripDe(mainQuiTient.ctrl);
@@ -1483,6 +1453,7 @@ scene.onBeforeRenderObservable.add(() => {
     uiXR.update(dt);
   }
 
+  if (pause) return;
   tSuivi += dt;
   if (tSuivi > 0.1) {
     suivreChaine(tSuivi);
@@ -1492,7 +1463,6 @@ scene.onBeforeRenderObservable.add(() => {
 
 /* ---------- Démarrage ---------- */
 (async function () {
-  message((LANGUE==="en"?"Dominoes":LANGUE==="es"?"Dominó":LANGUE==="eo"?"Dominoj":'Dominos'), (LANGUE==="en"?"Loading…":LANGUE==="es"?"Cargando…":LANGUE==="eo"?"Ŝargado…":'Chargement…'), 0);
   ajusterCadrage();
   await initPhysique();
   await initXR();
@@ -1500,6 +1470,7 @@ scene.onBeforeRenderObservable.add(() => {
      victoire, qui ferait saccader l'image en casque */
   confettis.push(creerConfettis(), creerConfettis());
   construireNiveau(0);
+  ecran.aller('accueil');
   engine.runRenderLoop(() => scene.render());
   scene.executeWhenReady(() => window.LudaroLoader && LudaroLoader.hide());
 })();

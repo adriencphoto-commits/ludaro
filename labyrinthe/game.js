@@ -16,7 +16,7 @@
    Retours (retours.js).
    ============================================================ */
 
-const canvas = document.getElementById("renderCanvas");
+const canvas = document.getElementById("vue");
 
 /* Détection de l'appareil : trois familles mutuellement exclusives.
    Ce jeu ne se joue qu'en AR (casque, saisie du plateau à deux mains) et sur
@@ -37,14 +37,6 @@ const BOARD_SIZE = CONFIG.BOARD_SIZE, FLOOR_H = CONFIG.FLOOR_H, WALL_H = CONFIG.
       GRAB_RANGE = CONFIG.GRAB_RANGE, TRAY_Y = CONFIG.TRAY_Y;
 const BOARD_BASE_POS = new BABYLON.Vector3(0, 1.0, 0);
 const Physique = PhysiqueLabyrinthe;
-
-if (IS_MOBILE) {
-  document.getElementById("hud").innerHTML =
-    (LANGUE==="en"?"<strong>Labyrinth<\/strong><br>Hold your phone flat (portrait) and <strong>tilt it<\/strong> ":LANGUE==="es"?"<strong>Laberinto<\/strong><br>Sujeta el móvil plano (en vertical) e <strong>inclínalo<\/strong> ":LANGUE==="eo"?"<strong>Labirinto<\/strong><br>Tenu la telefonon plata (vertikale) kaj <strong>klinu ĝin<\/strong> ":"<strong>Labyrinthe</strong><br>Tiens ton téléphone à plat (en portrait) et <strong>incline-le</strong> ") +
-    (LANGUE==="en"?"to guide the ball. The neutral position is taken when the level starts; ":LANGUE==="es"?"para guiar la bola. La posición neutra se toma al empezar el nivel; ":LANGUE==="eo"?"por gvidi la globeton. La neŭtra pozicio estas prenata je la komenco de la nivelo; ":"pour guider la bille. La position neutre est prise au lancement du niveau ; ") +
-    (LANGUE==="en"?"if you change posture, tap <strong>Recalibrate<\/strong> to set it again.<br>":LANGUE==="es"?"si cambias de postura, toca <strong>Recalibrar<\/strong> para fijarla de nuevo.<br>":LANGUE==="eo"?"se vi ŝanĝas sintenon, tuŝu <strong>Realĝustigi<\/strong> por repreni ĝin.<br>":"change de posture puis touche <strong>Recalibrer</strong> pour la reprendre.<br>") +
-    (LANGUE==="en"?"<span id='gyroState'>sensors: waiting…<\/span>":LANGUE==="es"?"<span id='gyroState'>sensores: esperando…<\/span>":LANGUE==="eo"?"<span id='gyroState'>sensiloj: atendante…<\/span>":"<span id='gyroState'>capteurs : en attente…</span>");
-}
 
 const fmtTime = (ms) => (ms / 1000).toFixed(1).replace(".", window.LANGUE === "en" ? "." : ",") + " s";
 
@@ -462,7 +454,7 @@ const createScene = () => {
   const TAB_POS = new BABYLON.Vector3(0, 0.155 + REMONTE_TABLEAU, -BORD_PLATEAU);
   const TAB_PITCH = 0;
 
-  let quitterXR = () => {};   // remplacé une fois la session XR construite
+  let casque = null, entrerAR = () => {};   // remplacés une fois la session XR construite
   const uiXR = LudaroXRUI.creer(scene, {
     parent: boardRoot,
     /* le tangage relève les plaques vers le joueur, qui regarde le plateau
@@ -481,9 +473,8 @@ const createScene = () => {
     pupitre: { position: new BABYLON.Vector3(0, -0.012, BORD_PLATEAU + 0.058), echelle: ECH_UI },
     menu: { position: new BABYLON.Vector3(0, 0.24, 0.04), pitch: -0.35, echelle: ECH_UI },
     onAction: () => actionXR(),
-    onNiveaux: () => majMenuXR(),
+    onMenu: () => casque && casque.ouvrir(),
     onSon: () => basculerSon(),
-    onQuitter: () => quitterXR(),
   });
 
   /* Dosseret : le bois qui porte le tableau.
@@ -534,13 +525,10 @@ const createScene = () => {
 
   /* Un seul basculement, appelé par le bouton HTML comme par le pupitre 3D :
      le son ne peut pas se désynchroniser entre les deux interfaces. */
-  const elBtnSon = document.getElementById("btnSon");
   function basculerSon() {
     Retours.setSon(!Retours.sonActif);
-    elBtnSon.textContent = Retours.sonActif ? "♪" : "✕";
     uiXR.setSon(Retours.sonActif);
   }
-  elBtnSon.addEventListener("click", basculerSon);
   uiXR.setSon(Retours.sonActif);
 
   /* Mode d'aide : le plateau penche moins (CONFIG.AIDE_TILT_MAX). Une
@@ -817,63 +805,44 @@ const createScene = () => {
     ps.start();
   }
 
-  // Menu HTML (écran, mobile) : bien plus confortable à la souris et au doigt
-  // que l'interface 3D, qui reste utilisée en VR/AR.
+  /* Menus à l'écran : shared/ludaro-ecran.js, les mêmes que dans les autres
+     jeux. En casque, l'état du jeu est rendu par majUIXR. Les deux branches
+     lisent le même `state`, elles ne peuvent pas diverger. */
+  let dragging = false, lastX = 0, lastY = 0; // repli tactile
+  let gyroNeedCalib = true;
   let inXR = false; // déclaré ici : showPanel (appelé dès le démarrage) en dépend
-  const menuEl = document.getElementById("menu");
-  const menuTitre = document.getElementById("menuTitre");
-  const menuMsg = document.getElementById("menuMsg");
-  const menuBoutons = document.getElementById("menuBoutons");
-  let panelArgs = null; // dernier panneau demandé, pour re-render en entrant/sortant de XR
+  let panelArgs = null; // dernier panneau demandé, pour le rendre à nouveau en changeant d'interface
+  const nomNiveau = (i) => `${i + 1}. ${LEVELS[i].name}`;
+  const ecran = LudaroEcran({
+    jouer: () => startLevel(currentLevel),
+    recommencer: () => startLevel(currentLevel),
+    quitter: () => quitterPartie(),
+    niveau: () => nomNiveau(currentLevel),
+    niveaux: () => { const r = Progression.records(); return LEVELS.map((lv, i) => itemNiveau(i, r)); },
+    option: () => ({ label: libelleAide(), actif: modeAide, f: basculerAide }),
+    son: () => Retours.sonActif, basculerSon,
+    entrerAR: (accueil) => entrerAR(accueil),
+    change: (p) => { dragging = false; if (!p) gyroNeedCalib = true; },  // reprise : le téléphone tel qu'il est tenu devient le neutre
+  });
+  /* Un menu ouvert, à l'écran ou au casque, met la partie en pause */
+  const enPause = () => (inXR ? uiXR.menuEstOuvert() || !!(casque && casque.ouvert) : ecran.ouvert);
 
-  /* showPanel ne pilote plus que le HTML. En casque, l'état du jeu est rendu
-     par majUIXR : message dans le panneau, choix dans la barre. Les deux
-     branches lisent le même `state`, elles ne peuvent pas diverger. */
-  /* opts.bas : panneau posé en bas de l'écran, sans voile, pour laisser
-     voir le plateau (présentations des mécaniques). Un bouton peut porter
-     `couleurTemps` (la teinte de sa médaille) et `option` (réglage, pas un
-     niveau : habillage plus discret). */
-  function showPanel(title, msg, buttons, titleColor, opts) {
-    panelArgs = { title, msg, buttons, titleColor, opts };
-    if (inXR) {
-      menuEl.classList.remove("on");
-      majUIXR();
-      return;
-    }
-    menuTitre.textContent = title;
-    menuTitre.style.color = titleColor || "";
-    menuMsg.textContent = msg;
-    menuBoutons.innerHTML = "";
-    buttons.forEach(({ label, action, accent, temps, couleurTemps, option }) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "menuBtn" + (accent ? " accent" : "") + (option ? " option" : "");
-      b.textContent = label;
-      if (temps) {
-        const t = document.createElement("span");
-        t.className = "temps";
-        t.textContent = temps;
-        if (couleurTemps && !accent) t.style.color = couleurTemps;
-        b.appendChild(t);
-      }
-      b.addEventListener("click", action);
-      menuBoutons.appendChild(b);
-    });
-    menuEl.classList.toggle("bas", !!(opts && opts.bas));
-    menuEl.classList.add("on");
+  function showPanel(title, msg, buttons) {
+    panelArgs = { title, msg, buttons };
+    if (inXR) { majUIXR(); return; }
+    ecran.info({ titre: title, texte: msg, boutons: buttons.map(b => ({ t: b.label, f: b.action })) });
   }
   function hidePanel() {
-    menuEl.classList.remove("on");
     panelArgs = null;
-    if (inXR) { uiXR.fermerMenu(); majUIXR(); }
+    if (inXR) { uiXR.fermerMenu(); majUIXR(); } else ecran.fermer();
   }
   function setPanelMsg(t) {
-    menuMsg.textContent = t;
     if (panelArgs) panelArgs.msg = t;
+    document.getElementById("infoP").textContent = t;
     if (inXR) majUIXR();
   }
   function refreshPanelMedium() {
-    if (panelArgs) showPanel(panelArgs.title, panelArgs.msg, panelArgs.buttons, panelArgs.titleColor, panelArgs.opts);
+    if (panelArgs) showPanel(panelArgs.title, panelArgs.msg, panelArgs.buttons);
     else if (inXR) majUIXR();
   }
 
@@ -881,7 +850,7 @@ const createScene = () => {
      sont toujours là ; le message et le bouton d'action suivent la phase. */
   function majUIXR() {
     if (!inXR) return;
-    uiXR.setTitre(`${currentLevel + 1}. ${LV.name}`);
+    uiXR.setTitre(nomNiveau(currentLevel));
 
     const record = Progression.records()[currentLevel];
     const lignes = [];
@@ -942,7 +911,7 @@ const createScene = () => {
     const rec = records[i];
     const m = rec != null ? Progression.medaille(i, rec) : null;
     return {
-      label: `${i + 1} · ${LEVELS[i].name}`,
+      label: nomNiveau(i),
       temps: rec != null ? (m ? m.nom + " · " : "") + fmtTime(rec) : "",
       couleurTemps: m ? m.couleur : null,
       accent: i === currentLevel,
@@ -1039,25 +1008,15 @@ const createScene = () => {
     boardRoot.rotation.set(tiltX, boardYaw, tiltZ);
   }
 
-  function showMenu() {
+  function quitterPartie() {
     state = "menu";
+    panelArgs = null;
     ghost.setEnabled(false);
     retirerReperes();
     updateTimerVisibility();
     resetBall();
     applyBoardRotation();
-    const records = Progression.records();
-    showPanel((LANGUE==="en"?"Labyrinth":LANGUE==="es"?"Laberinto":LANGUE==="eo"?"Labirinto":"Labyrinthe"), (LANGUE==="en"?"Choose a level.":LANGUE==="es"?"Elige un nivel.":LANGUE==="eo"?"Elektu nivelon.":"Choisis un niveau."), [
-      { label: libelleAide(), option: true, action: () => { basculerAide(); showMenu(); } },
-      ...LEVELS.map((lv, i) => itemNiveau(i, records)),
-    ]);
-    /* showMenu, c'est le choix du niveau : en casque il ouvre le menu 3D
-       partagé, comme la carte HTML s'ouvre sur écran. */
-    if (inXR) { majMenuXR(); uiXR.ouvrirMenu(); }
   }
-  document.getElementById("btnNiveaux").addEventListener("click", () => {
-    if (state !== "menu") showMenu();
-  });
 
   /* Entrer dans un niveau : le construire, puis présenter ses mécaniques
      nouvelles s'il en a, et seulement ensuite lancer le chrono. */
@@ -1065,6 +1024,7 @@ const createScene = () => {
     requestGyro();        // mobile : demande d'accès au gyroscope (profite du geste utilisateur)
     gyroNeedCalib = true; // la position actuelle du téléphone devient la position neutre
     buildLevel(i);
+    document.getElementById("nomNiveau").textContent = nomNiveau(i);
     resetBall();
     applyBoardRotation();
     ghost.setEnabled(false);
@@ -1080,7 +1040,7 @@ const createScene = () => {
     updateTimerVisibility();
     showPanel(m.titre, m.texte, [
       { label: introFile.length > 1 ? (LANGUE==="en"?"Next":LANGUE==="es"?"Siguiente":LANGUE==="eo"?"Sekva":"Suivant") : (LANGUE==="en"?"Play":LANGUE==="es"?"Jugar":LANGUE==="eo"?"Ludi":"Jouer"), accent: true, action: avancerIntro },
-    ], null, { bas: true });
+    ]);
   }
   function avancerIntro() {
     if (state !== "intro") return;
@@ -1134,8 +1094,8 @@ const createScene = () => {
       (piege >= 2 ? (LANGUE==="en"?` This hole has already trapped your ball ${piege} times.`:LANGUE==="es"?` Este agujero ya ha atrapado tu bola ${piege} veces.`:LANGUE==="eo"?` Ĉi tiu truo jam kaptis vian globeton ${piege} fojojn.`:` Ce trou a déjà piégé ta bille ${piege} fois.`) : "");
     showPanel((LANGUE==="en"?"Lost!":LANGUE==="es"?"¡Perdido!":LANGUE==="eo"?"Malgajnite!":"Perdu !"), msg, [
       { label: (LANGUE==="en"?"Play again":LANGUE==="es"?"Jugar otra vez":LANGUE==="eo"?"Reludi":"Rejouer"), accent: true, action: () => startLevel(currentLevel) },
-      { label: (LANGUE==="en"?"Levels":LANGUE==="es"?"Niveles":LANGUE==="eo"?"Niveloj":"Niveaux"), action: showMenu },
-    ], "#ff6b6b");
+      { label: (LANGUE==="en"?"Levels":LANGUE==="es"?"Niveles":LANGUE==="eo"?"Niveloj":"Niveaux"), action: () => ecran.aller("niveaux") },
+    ]);
   }
   function onWon() {
     /* Le son de victoire et les particules sont partis à la bascule dans le
@@ -1175,22 +1135,17 @@ const createScene = () => {
       ...next,
       { label: (LANGUE==="en"?"Share my score":LANGUE==="es"?"Compartir mi puntuación":LANGUE==="eo"?"Konigi mian poentaron":"Partager mon score"), action: shareScore },
       { label: (LANGUE==="en"?"Play again":LANGUE==="es"?"Jugar otra vez":LANGUE==="eo"?"Reludi":"Rejouer"), accent: next.length === 0, action: () => startLevel(currentLevel) },
-      { label: (LANGUE==="en"?"Levels":LANGUE==="es"?"Niveles":LANGUE==="eo"?"Niveloj":"Niveaux"), action: showMenu },
-    ], "#4ade80");
+      { label: (LANGUE==="en"?"Levels":LANGUE==="es"?"Niveles":LANGUE==="eo"?"Niveloj":"Niveaux"), action: () => ecran.aller("niveaux") },
+    ]);
   }
 
-  /* On arrive directement dans le niveau 1, sans la fenêtre de niveaux
-     (le bouton Niveaux la rouvre). Le chrono ne part qu'une fois la scène
-     prête, sinon le temps de chargement compterait dans le record. La
-     toute première fois, la présentation du but du jeu passe avant. */
   buildLevel(0);
   resetBall();
-  scene.executeWhenReady(() => startLevel(0));
+  ecran.aller("accueil");
 
   // ---------- Repli tactile (mobile, quand le gyroscope n'est pas disponible) ----------
-  let dragging = false, lastX = 0, lastY = 0;
   scene.onPointerObservable.add((p) => {
-    if (state !== "playing") return;
+    if (state !== "playing" || ecran.ouvert) return;
     if (p.type === BABYLON.PointerEventTypes.POINTERDOWN && p.event.button === 0) {
       if (gyroActive()) return; // gyroscope actif : tout passe par l'inclinaison du téléphone
       dragging = true; lastX = p.event.clientX; lastY = p.event.clientY;
@@ -1206,7 +1161,7 @@ const createScene = () => {
   });
 
   // ---------- Gyroscope (mobile uniquement — jamais actif sur Quest ni en session XR) ----------
-  let gyroGranted = false, gyroLastEvent = 0, gyroNeedCalib = true, gyroHudLast = 0;
+  let gyroGranted = false, gyroLastEvent = 0, gyroHudLast = 0;
   let gyroBeta0 = 0, gyroGamma0 = 0, gyroBeta = 0, gyroGamma = 0;
   const GYRO_SENS = 0.45; // fraction de l'angle du téléphone transmise au plateau
 
@@ -1361,9 +1316,7 @@ const createScene = () => {
     targetX = gTiltX0 + (e1.x + e2.x) / 2;
   }
 
-  const btnAR = document.getElementById("btnAR");
-
-  scene.createDefaultXRExperienceAsync({
+  ecran.arPossible().then(ok => ok && scene.createDefaultXRExperienceAsync({
     disableDefaultUI: true,
     /* disableTeleportation, PAS floorMeshes: []. C'était probablement la
        vraie cause du scintillement : avec floorMeshes: [], la fonctionnalité
@@ -1383,7 +1336,7 @@ const createScene = () => {
     outputCanvasOptions: {
       canvasOptions: { antialias: true, depth: true, stencil: true, alpha: true, framebufferScaleFactor: 1.4 },
     },
-  }).then(async (xr) => {
+  }).then((xr) => {
     /* La caméra WebXR hérite des plans de clipping génériques de Babylon
        (minZ 1 m, maxZ 10000) si on n'y touche pas : à 1 m, le plateau tenu
        en main (à ~0,3-0,5 m des yeux) se ferait couper net, et un maxZ
@@ -1395,14 +1348,23 @@ const createScene = () => {
     xr.baseExperience.camera.maxZ = 8;
     pipeline.addCamera(xr.baseExperience.camera); // le FXAA ne suit pas la caméra XR tout seul
 
-    // Bouton d'entrée en AR selon le support de l'appareil (la VR a été retirée)
-    if (navigator.xr) {
-      try { if (await navigator.xr.isSessionSupported("immersive-ar")) btnAR.classList.add("visible"); } catch {}
-    }
-    btnAR.addEventListener("click", () =>
-      xr.baseExperience.enterXRAsync("immersive-ar", "local-floor").catch(console.warn));
-
-    quitterXR = () => xr.baseExperience.exitXRAsync().catch(() => {});
+    entrerAR = async (depuisAccueil) => {
+      ecran.erreur("");
+      Retours.reveiller();
+      try {
+        await xr.baseExperience.enterXRAsync("immersive-ar", "local-floor");
+        if (depuisAccueil) startLevel(currentLevel);
+      } catch (e) { ecran.erreur((LANGUE==="en"?"AR could not start.":LANGUE==="es"?"La RA no ha podido iniciarse.":LANGUE==="eo"?"AR ne povis startiĝi.":"L’AR n’a pas pu démarrer.")); console.warn(e); }
+    };
+    ecran.arPrete();
+    casque = LudaroCasque({
+      scene, xr, ui: uiXR, rendu: true, enXR: () => inXR,
+      infos: () => nomNiveau(currentLevel) + ".",
+      regles: (LANGUE==="en"?"Bring the ball to the hole ringed in green, without falling into the others. Grab both handles with the side button of the controllers. Raise a hand to tip the board, turn your wrists to rock it.":LANGUE==="es"?"Lleva la bola al agujero con borde verde, sin caer en los demás. Agarra las dos asas con el botón lateral de los mandos. Levanta una mano para inclinar, gira las muñecas para bascular.":LANGUE==="eo"?"Konduku la globeton al la truo kun verda ringo, ne falante en la aliajn. Kaptu ambaŭ tenilojn per la flanka butono de la regiloj. Levu manon por klini, turnu la manradikojn por balanci.":"Amène la bille dans le trou cerclé de vert, sans tomber dans les autres. Attrape les deux poignées avec le bouton de côté des manettes. Lève une main pour pencher, tourne les poignets pour basculer."),
+      niveaux: () => { majMenuXR(); uiXR.ouvrirMenu(); },
+      recommencer: () => startLevel(currentLevel),
+      son: () => Retours.sonActif, basculerSon,
+    });
 
     /* Recentrage : à l'entrée en session (et après un recentrage système du
        casque), on replace le JOUEUR debout face au plateau, du bon côté, plutôt
@@ -1476,10 +1438,8 @@ const createScene = () => {
         recentrageFrames = 10;
         updateTimerVisibility();
         majMenuXR();
-        refreshPanelMedium(); // le menu HTML bascule sur l'interface 3D
-        /* Si le joueur avait la fenêtre de niveaux ouverte sur écran, elle
-           se rouvre sur le menu 3D partagé ; sinon on reste dans le jeu. */
-        if (state === "menu") uiXR.ouvrirMenu();
+        ecran.fermer();
+        refreshPanelMedium(); // l'annonce en cours passe sur l'interface 3D
       } else if (s === BABYLON.WebXRState.NOT_IN_XR) {
         inXR = false;
         uiXR.setEnabled(false);
@@ -1489,21 +1449,14 @@ const createScene = () => {
         boardYaw = 0;
         applyBoardRotation();
         updateTimerVisibility();
-        refreshPanelMedium(); // l'interface 3D redevient un menu HTML
+        casque.ranger();
+        if (panelArgs) refreshPanelMedium(); else ecran.aller(state === "menu" ? "accueil" : "pause");
       }
     });
 
     xr.input.onControllerAddedObservable.add((ctrl) => {
       controllers.push(ctrl);
       ctrl.onMotionControllerInitObservable.add((mc) => {
-        // Boutons hauts (B ou Y) : sortie immédiate du mode immersif
-        for (const id of ["b-button", "y-button"]) {
-          const comp = mc.getComponent(id);
-          if (!comp) continue;
-          comp.onButtonStateChangedObservable.add(() => {
-            if (comp.changes.pressed && comp.pressed) quitterXR();
-          });
-        }
         const squeeze = mc.getComponent("xr-standard-squeeze");
         if (!squeeze) return;
         squeeze.onButtonStateChangedObservable.add((comp) => {
@@ -1548,7 +1501,7 @@ const createScene = () => {
         }
       });
     });
-  }).catch(() => {
+  })).catch(() => {
     console.log((LANGUE==="en"?"WebXR is not available on this device: screen mode only.":LANGUE==="es"?"WebXR no disponible en este dispositivo: solo modo pantalla.":LANGUE==="eo"?"WebXR ne disponeblas en ĉi tiu aparato: nur ekrana reĝimo.":"WebXR non disponible sur cet appareil — mode écran uniquement."));
   });
 
@@ -1562,6 +1515,7 @@ const createScene = () => {
 
   scene.onBeforeRenderObservable.add(() => {
     const dt = Math.min(engine.getDeltaTime() / 1000, 0.033);
+    if (casque) casque.image();
     uiXR.update(dt);
 
     updateGrab();
@@ -1609,6 +1563,14 @@ const createScene = () => {
       repereMat.emissiveColor.set(0.05 + 0.1 * p, 0.35 + 0.35 * p, 0.12 + 0.2 * p);
     }
 
+    if (enPause()) {
+      if (state === "playing" || state === "falling") runStart += engine.getDeltaTime();   // le chrono ne tourne pas
+      if (landedAt) landedAt += engine.getDeltaTime();
+      Retours.roulement(0, false);
+      applyBoardRotation();
+      return;
+    }
+
     const chrono = performance.now() - runStart;
     if (state === "playing") {
       let t = fmtTime(chrono);
@@ -1622,12 +1584,10 @@ const createScene = () => {
     }
     if (IS_MOBILE && performance.now() - gyroHudLast > 600) {
       gyroHudLast = performance.now();
-      const gs = document.getElementById("gyroState");
-      if (gs) gs.textContent = performance.now() < calibMessageJusqua
-        ? (LANGUE==="en"?"sensors: neutral position reset ✓":LANGUE==="es"?"sensores: posición neutra fijada ✓":LANGUE==="eo"?"sensiloj: neŭtra pozicio reprenita ✓":"capteurs : position neutre reprise ✓")
-        : gyroActive()
-          ? (LANGUE==="en"?"sensors: gyroscope active ✓":LANGUE==="es"?"sensores: giroscopio activo ✓":LANGUE==="eo"?"sensiloj: giroskopo aktiva ✓":"capteurs : gyroscope actif ✓")
-          : (LANGUE==="en"?"sensors: inactive, swipe with your finger (the gyroscope needs an HTTPS page)":LANGUE==="es"?"sensores: inactivos, desliza el dedo (el giroscopio exige una página HTTPS)":LANGUE==="eo"?"sensiloj: neaktivaj, glitigu la fingron (la giroskopo postulas paĝon en HTTPS)":"capteurs : inactifs, glisse le doigt (le gyroscope exige une page en HTTPS)");
+      // rien à dire quand les capteurs répondent
+      document.getElementById("conseil").textContent = performance.now() < calibMessageJusqua
+        ? (LANGUE==="en"?"Neutral position reset":LANGUE==="es"?"Posición neutra fijada":LANGUE==="eo"?"Neŭtra pozicio reprenita":"Position neutre reprise")
+        : gyroActive() ? "" : (LANGUE==="en"?"Slide your finger to tilt the board":LANGUE==="es"?"Desliza el dedo para inclinar el tablero":LANGUE==="eo"?"Glitigu la fingron por klini la tabulon":"Glisse le doigt pour incliner le plateau");
       btnCalib.hidden = !gyroActive();
     }
 
@@ -1806,8 +1766,10 @@ if (IS_DESKTOP) {
   // Ordinateur : le jeu ne s'y joue pas. On révèle l'invite à passer sur
   // mobile ou casque, et on masque l'écran de chargement (aucune scène à
   // construire, donc executeWhenReady ne le retirerait jamais).
-  const invite = document.getElementById("desktopInvite");
-  if (invite) invite.hidden = false;
+  LudaroEcran({ niveau: () => "", niveaux: () => [], son: () => true }).aller("accueil");
+  document.getElementById("sansJeu").hidden = false;
+  document.querySelector("#accueil .modes").hidden = true;
+  document.querySelector("#pied .son").hidden = true;
   if (window.LudaroLoader) LudaroLoader.hide();
 } else {
   const scene = createScene();

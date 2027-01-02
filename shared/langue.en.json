@@ -12,7 +12,23 @@
   "Page ": "Page ",
   " en ": " in ",
   " balles": " balls",
-  " balle": " ball"
+  " balle": " ball",
+  "Fermer le menu": "Close menu",
+  "Annuler": "Cancel",
+  "Autres jeux": "Other games",
+  "Quitter l’AR": "Leave AR",
+  "Oui, quitter": "Yes, leave",
+  "Changer de jeu ?": "Switch games?",
+  "Oui, changer": "Yes, switch",
+  "Menu": "Menu",
+  "Pause": "Pause",
+  "Reprendre": "Resume",
+  "Règles du jeu": "Game rules",
+  "Compris": "Got it",
+  "Couper le son": "Mute",
+  "Remettre le son": "Sound on",
+  "Recommencer le niveau": "Restart the level",
+  "Choisir un niveau": "Choose a level"
  },
  "page": {}
 }

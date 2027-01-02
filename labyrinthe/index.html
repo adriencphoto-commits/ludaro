@@ -2,205 +2,61 @@
 <html lang="fr">
 <head><script>/* langue, la même pour tous les jeux de Ludaro */ var LANGUE = (() => { try { const l = localStorage.getItem('ludaro-langue'); return ["en", "es", "eo"].includes(l) ? l : 'fr'; } catch { return 'fr'; } })(), EN_ESPAGNOL = LANGUE === 'es'; document.documentElement.lang = LANGUE;</script>
 <meta name="robots" content="noindex">
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="../icones/favicon-48.png?v=3" sizes="48x48" type="image/png"><link rel="icon" href="../icones/favicon.svg?v=3" type="image/svg+xml">
 <title>Labyrinthe · Ludaro</title>
-
-<link rel="stylesheet" href="../shared/polices.css">
-<script src="../shared/ludaro-loader.js"></script>
+<link rel="stylesheet" href="../commun/polices.css">
+<link rel="stylesheet" href="../commun/interface.css">
+<link rel="stylesheet" href="../shared/ludaro-ecran.css?v=1">
 <style>
-  /* Charte Ludaro v3 : navy-black + vert néon / ambre (voir design-system.css du thème) */
-  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0a0a0f; }
-  #renderCanvas { width: 100%; height: 100%; touch-action: none; outline: none; display: block; }
-  #hud {
-    position: fixed; left: 16px; bottom: 16px; z-index: 10;
-    font-family: "Inter", system-ui, sans-serif; font-size: 13px; line-height: 1.5;
-    color: #c7c7d6; background: rgba(16,16,24,.85); border: 1px solid #262633;
-    border-radius: 12px; padding: 10px 14px; backdrop-filter: blur(6px);
-    max-width: 360px;
-  }
-  #hud strong { color: #f4f4fa; }
-  /* Au-dessus du menu (#menu, z-index 30) : entrer en VR/AR doit rester possible menu ouvert */
-  #xrButtons { position: fixed; right: 16px; bottom: 16px; z-index: 40; display: flex; gap: 10px; }
-  .xrBtn {
-    font-family: "Geist Mono", ui-monospace, monospace; font-size: 13px; font-weight: 600;
-    letter-spacing: .04em; text-transform: uppercase;
-    color: #07140b; background: #4ade80; border: none; border-radius: 6px;
-    padding: 12px 20px; cursor: pointer; display: none;
-    transition: box-shadow .12s cubic-bezier(.22,1,.36,1);
-  }
-  .xrBtn:hover { box-shadow: 0 0 0 1px rgba(74,222,128,.45), 0 0 24px rgba(74,222,128,.35); }
-  .xrBtn.ar { background: #ffb74d; }
-  .xrBtn.ar:hover { box-shadow: 0 0 0 1px rgba(255,183,77,.5), 0 0 24px rgba(255,183,77,.3); }
-  .xrBtn.visible { display: block; }
-  /* Bouton d'ouverture de la fenêtre de niveaux (écran ; en casque c'est le pupitre) */
-  #btnNiveaux {
-    position: fixed; top: 12px; right: 16px; z-index: 10;
-    font-family: "Geist Mono", ui-monospace, monospace; font-size: 12px; font-weight: 600;
-    letter-spacing: .04em; text-transform: uppercase;
-    color: #c7c7d6; background: rgba(16,16,24,.88); border: 1px solid #262633;
-    border-radius: 6px; padding: 8px 14px; cursor: pointer; backdrop-filter: blur(6px);
-    transition: border-color .12s cubic-bezier(.22,1,.36,1);
-  }
-  #btnNiveaux:hover { border-color: #4ade80; }
-  /* Bouton son : même habillage que Niveaux, posé juste à sa gauche */
-  #btnSon {
-    position: fixed; top: 12px; right: 112px; z-index: 10;
-    font-family: "Geist Mono", ui-monospace, monospace; font-size: 14px; font-weight: 600;
-    color: #c7c7d6; background: rgba(16,16,24,.88); border: 1px solid #262633;
-    border-radius: 6px; padding: 7px 12px; cursor: pointer; backdrop-filter: blur(6px);
-    transition: border-color .12s cubic-bezier(.22,1,.36,1);
-  }
-  #btnSon:hover { border-color: #4ade80; }
-  /* Recalibrer (mobile, gyroscope actif seulement) : même habillage, sous le son */
-  #btnCalib {
-    position: fixed; top: 54px; right: 16px; z-index: 10;
-    font-family: "Geist Mono", ui-monospace, monospace; font-size: 12px; font-weight: 600;
-    letter-spacing: .04em; text-transform: uppercase;
-    color: #c7c7d6; background: rgba(16,16,24,.88); border: 1px solid #262633;
-    border-radius: 6px; padding: 8px 14px; cursor: pointer; backdrop-filter: blur(6px);
-  }
-  #btnCalib[hidden] { display: none; }
-  #timerHud {
-    position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 10;
-    display: none; font-family: "Geist Mono", ui-monospace, monospace; font-size: 18px; font-weight: 700;
-    color: #4ade80; background: rgba(16,16,24,.85); border: 1px solid #262633;
-    border-radius: 999px; padding: 8px 18px; backdrop-filter: blur(6px);
-  }
-  /* Menu HTML (écran et mobile ; en VR/AR c'est le panneau 3D qui sert) */
-  #menu {
-    position: fixed; inset: 0; z-index: 30; display: none;
-    align-items: center; justify-content: center;
-    background: rgba(10,10,15,.55); backdrop-filter: blur(3px);
-  }
-  #menu.on { display: flex; }
-  #menuCard {
-    background: #101018; border: 1px solid #34343f; border-radius: 16px;
-    padding: 26px 30px; width: min(400px, 92vw); max-height: 82vh; overflow: auto;
-    box-shadow: 0 12px 40px rgba(0,0,0,.55);
-  }
-  #menuTitre {
-    font-family: "Geist Mono", ui-monospace, monospace; font-size: 24px; font-weight: 700;
-    color: #f4f4fa; margin-bottom: 6px;
-  }
-  #menuMsg { font-family: "Inter", system-ui, sans-serif; font-size: 14px; color: #c7c7d6; margin-bottom: 18px; }
-  .menuBtn {
-    display: block; width: 100%; margin-bottom: 8px; padding: 12px 16px;
-    font-family: "Inter", system-ui, sans-serif; font-size: 15px; font-weight: 600; text-align: left;
-    color: #c7c7d6; background: #1c1c28; border: 1px solid #34343f; border-radius: 10px;
-    cursor: pointer; transition: border-color .12s, background .12s;
-  }
-  .menuBtn:hover { border-color: #4ade80; background: #22222e; }
-  .menuBtn.accent { background: #4ade80; border-color: #4ade80; color: #07140b; }
-  .menuBtn.accent:hover { box-shadow: 0 0 24px rgba(74,222,128,.35); }
-  .menuBtn .temps { float: right; font-family: "Geist Mono", ui-monospace, monospace; font-weight: 500; opacity: .8; }
-  /* Réglage (mode aide) en tête de la liste des niveaux : plus discret qu'un niveau */
-  .menuBtn.option {
-    font-family: "Geist Mono", ui-monospace, monospace; font-size: 12px; font-weight: 600;
-    letter-spacing: .04em; text-transform: uppercase;
-    background: transparent; border-style: dashed; margin-bottom: 14px;
-  }
-  /* Présentation d'une mécanique : panneau posé en bas, sans voile, pour
-     laisser voir le plateau et l'anneau qui pulse autour de la mécanique */
-  #menu.bas { align-items: flex-end; background: none; backdrop-filter: none; padding-bottom: 16px; }
-  * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-  /* Invite affichée sur ordinateur : le jeu ne s'y joue pas (ni souris ni
-     clavier), il se joue sur mobile (téléphone incliné) ou en casque AR.
-     Plein écran opaque : masque à lui seul tout le décor du jeu derrière. */
-  #desktopInvite {
-    position: fixed; inset: 0; z-index: 60; display: flex;
-    align-items: center; justify-content: center; padding: 24px;
-    background: #0a0a0f; font-family: "Inter", system-ui, sans-serif;
-  }
-  #desktopInvite[hidden] { display: none; }
-  #desktopInvite .invCard { max-width: 460px; text-align: center; }
-  #desktopInvite .invTitre {
-    font-family: "Geist Mono", ui-monospace, monospace; font-size: 28px; font-weight: 700;
-    color: #f4f4fa; margin-bottom: 14px;
-  }
-  #desktopInvite .invMsg { font-size: 15px; line-height: 1.6; color: #c7c7d6; }
-  #desktopInvite .invMark {
-    margin-top: 22px; font-family: "Geist Mono", ui-monospace, monospace;
-    font-size: 13px; letter-spacing: .28em; text-transform: uppercase; color: #4ade80;
-  }
-  @media (max-width: 700px) {
-    #hud { left: 10px; right: 10px; bottom: 10px; max-width: none; font-size: 12px; padding: 8px 12px; }
-    /* right: 62px = les 52 px réservés au bouton plein écran du lecteur, + marge */
-    #xrButtons { right: 62px; bottom: auto; top: 10px; }
-    .xrBtn { font-size: 13px; padding: 10px 14px; }
-    /* Sous le bouton Niveaux : la rangée du haut est déjà prise par les boutons XR */
-    #btnSon { top: 54px; right: 16px; }
-    #btnCalib { top: 54px; right: 66px; }
-  }
-  #retour{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;border:1px solid #34343f;background:#1c1c28;color:#f4f4fa;font:600 20px/1 Inter,system-ui,sans-serif;text-decoration:none;pointer-events:auto}#retour:hover{border-color:#4ade80}#retour{position:fixed;z-index:10000;top:calc(12px + env(safe-area-inset-top));left:16px}
+/* les couleurs du jeu, le reste vient de commun/interface.css et de shared/ludaro-ecran.css */
+:root{color-scheme:dark;--fond-page:#15181a;--ui-fond:#22272a;--ui-fond2:#30373b;--ui-texte:#eef4ef;--ui-doux:#a9bab1;--ui-filet:rgba(238,244,239,.28);--ui-accent:#49d6a4;--ui-voile:rgba(73,214,164,.14);--ui-fort:#49d6a4;--ui-surfort:#0c2119}
+#sansJeu{color:var(--ui-doux)}
 </style>
-<style>body #langue{top:auto;right:auto;left:calc(12px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));background:rgba(16,16,24,.88);color:#f4f4fa;border-color:#3a3a4a}</style>
+<script src="../shared/ludaro-loader.js?v=2"></script>
 </head>
 <body>
-<canvas id="renderCanvas"></canvas>
+<canvas id="vue" aria-label="Labyrinthe"></canvas>
 
-<!-- Invite ordinateur : révélée par game.js quand l'appareil n'est ni un
-     casque ni un mobile. Le jeu ne se joue qu'en AR ou sur téléphone. -->
-<div id="desktopInvite" hidden>
-  <div class="invCard">
-    <div class="invTitre">Labyrinthe</div>
-    <p class="invMsg">Ce jeu se joue sur téléphone, en inclinant l'appareil pour faire rouler la bille,
-    ou en réalité augmentée dans un casque. Ouvre cette page depuis ton mobile ou ton casque pour y jouer.</p>
-    <div class="invMark">Ludaro</div>
-  </div>
+<div id="jeu" hidden>
+  <div id="hautB"><div id="nomNiveau"></div><button id="bPause" type="button">Menu</button>
+    <div id="chiffres"><span id="timerHud"></span></div>
+    <div id="msg" aria-live="polite"><div id="msgGrand"></div><div id="msgPetit"></div></div></div>
+  <div id="basB"><div id="conseil"></div><div class="rangee"><button id="btnCalib" type="button" hidden>Recalibrer</button></div></div>
 </div>
 
-<div id="hud">
-  <strong>Labyrinthe</strong><br>
-  <em>Casque (AR)&nbsp;:</em> saisis les <strong>deux poignées</strong> (une barre de chaque côté,
-  elles s'illuminent) avec le <strong>grip</strong>. Il faut les deux mains pour incliner le plateau :
-  lève une main pour pencher, tourne les poignets pour basculer.
+<div id="menu" hidden>
+<nav id="retours"><a id="biblio" href="../">← Tous les jeux</a></nav>
+<div id="accueil"><div id="tete"><h1>Labyrinthe</h1><p>Incline le plateau, guide la bille et évite les trous.</p></div>
+<section class="modes"><button id="ar" type="button" hidden><b>En AR</b><span>Le plateau entre tes mains</span></button><button id="jouer" type="button"><b>Jouer</b><span id="quel"></span></button><button id="choisir" type="button"><b>Choisir un niveau</b><span>Vingt parcours, trois médailles</span></button></section>
+<p id="sansJeu" hidden>Ce jeu se joue sur téléphone, en l’inclinant, ou en AR dans un casque. Ouvre cette page sur l’un des deux.</p>
+<p id="erreur" role="alert"></p>
+<div id="pied"><button class="lien versRegles" type="button">Règles du jeu</button><button class="lien son" type="button"></button><a class="lien" href="credits.html">Crédits</a></div></div>
+<div id="niveaux" hidden><div class="tete"><h2>Niveaux</h2><p id="nivP"></p></div><section id="listeN"></section><button id="nivR" class="retourN" type="button">Retour</button></div>
+<div id="pause" hidden><div class="tete"><h2>Pause</h2></div><section><button class="fort" id="continuer" type="button">Reprendre</button><button id="arP" type="button" hidden>Continuer en AR</button><button id="recommencer" type="button">Recommencer le niveau</button><button id="choisirP" type="button">Choisir un niveau</button><button class="versRegles" type="button">Règles du jeu</button><button class="son" type="button"></button><button id="quitter" type="button">Quitter la partie</button></section></div>
+<div id="info" hidden><div class="tete"><h2 id="infoT"></h2><p id="infoP"></p></div><section id="infoB"></section></div>
+<div id="regles" hidden><div class="tete"><h2>Règles du jeu</h2></div><section>
+<p>Amène la bille dans le trou cerclé de vert, sans la laisser tomber dans ceux cerclés de rouge.</p>
+<h3>Sur téléphone</h3><p>Tiens ton téléphone à plat et incline-le. Tu changes de position ? Touche Recalibrer.</p>
+<h3>Au casque</h3><p>Attrape les deux poignées avec le bouton de côté des manettes. Lève une main pour pencher, tourne les poignets pour basculer.</p>
+<h3>Médailles</h3><p>Plus tu vas vite, plus la médaille est belle. Ton meilleur parcours revient sous la forme d’une bille fantôme.</p>
+<h3>Mode aide</h3><p>Le plateau penche moins. Les temps ne comptent pas pour les records.</p>
+<button class="fort" id="regOk" type="button">Compris</button></section></div>
 </div>
 
-<div id="xrButtons">
-  <button id="btnAR" class="xrBtn ar" type="button">Entrer en AR</button>
-</div>
-<div id="timerHud">0,0 s</div>
-<button id="btnSon" type="button" title="Son">♪</button>
-<button id="btnCalib" type="button" title="Reprendre la position neutre du téléphone" hidden>Recalibrer</button>
-<button id="btnNiveaux" type="button" title="Choisir un niveau">Niveaux</button>
-
-<div id="menu">
-  <div id="menuCard">
-    <div id="menuTitre">Labyrinthe</div>
-    <p id="menuMsg"></p>
-    <div id="menuBoutons"></div>
-  </div>
-</div>
-
-<!-- 1) Bibliothèque 3D (version figée 8.0.0, la même que vendor/ sur le site) -->
 <script src="https://cdn.jsdelivr.net/npm/babylonjs@8.0.0/babylon.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/babylonjs-gui@8.0.0/babylon.gui.min.js"></script>
-
-<!-- 2) Tokens et interface immersive partagés par tous les jeux Ludaro -->
-<script src="../shared/ludaro-tokens.js"></script>
-<script src="../shared/ludaro-xrui.js"></script>
-
-<!-- 3) Réglages, niveaux, physique, progression et retours, puis le jeu qui
-     les relie. L'ordre compte. -->
-<script src="config.js"></script>
-<script src="niveaux.js"></script>
-<script src="allegement.js"></script>
-<script src="retouches.js"></script>
-<script src="levels.js"></script>
-<script src="physique.js"></script>
-<script src="progression.js"></script>
-<script src="retours.js"></script>
-<script src="game.js"></script>
-<script data-goatcounter="https://ludaro.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
-<a id="retour" href="../" aria-label="Tous les jeux" title="Tous les jeux">←</a>
+<script src="../shared/ludaro-tokens.js?v=2"></script>
+<script src="../shared/ludaro-xrui.js?v=2"></script>
+<script src="../shared/ludaro-casque.js?v=1"></script>
+<script src="../shared/ludaro-ecran.js?v=1"></script>
+<!-- l'ordre compte -->
 <style>#langue{position:fixed;z-index:30;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;min-height:44px;padding:4px 12px;border:1.5px solid;border-radius:10px;font:600 15px/1 Jost,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}#langue svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}#langue:focus-visible{outline:3px solid currentColor;outline-offset:2px}#langue[hidden],body.xr #langue,body.xr #langues{display:none}header>#langue{position:static;border:1px solid var(--bord);border-radius:24px;background:none;color:inherit;min-height:48px;padding:4px 16px}@media(max-width:700px){header>#langue{min-height:44px;height:44px;padding:3px 11px}}
 #langues{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(320px,calc(100vw - 32px));height:fit-content;max-height:min(520px,calc(100% - 32px));padding:8px;border:1.5px solid;border-radius:16px;overflow:auto;overscroll-behavior:contain;font:500 17px/1.2 Jost,system-ui,sans-serif;box-shadow:0 18px 50px #0008}#langues::backdrop{background:#0008}#langues button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:0 14px;border-radius:10px;cursor:pointer}#langues button:hover{background:color-mix(in srgb,currentColor 14%,transparent)}#langues button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}#langues [aria-current]{font-weight:700;background:color-mix(in srgb,currentColor 18%,transparent)}#langues small{font-size:13px;opacity:.6;text-transform:uppercase}</style>
 <script id="deux-langues">/* menu des langues, et textes de la page */
 {
-  const LISTE = [["fr", "Français"], ["en", "English"], ["es", "Español"], ["eo", "Esperanto"]], TOUS = {"en": {"Labyrinthe": "Labyrinth", "Ce jeu se joue sur téléphone, en inclinant l'appareil pour faire rouler la bille, ou en réalité augmentée dans un casque. Ouvre cette page depuis ton mobile ou ton casque pour y jouer.": "This game is played on a phone, tilting it to roll the ball, or in augmented reality in a headset. Open this page on your mobile or headset to play.", "Ludaro": "Ludaro", "Casque (AR)&nbsp;:": "Headset (AR):", "saisis les": "grab the", "deux poignées": "two handles", "(une barre de chaque côté, elles s'illuminent) avec le": "(a bar on each side, they light up) with the", ". Il faut les deux mains pour incliner le plateau : lève une main pour pencher, tourne les poignets pour basculer.": ". You need both hands to tilt the board: raise a hand to tip it, turn your wrists to rock it.", "Entrer en AR": "Enter AR", "Recalibrer": "Recalibrate", "Niveaux": "Levels", "Son": "Sound", "Reprendre la position neutre du téléphone": "Reset the phone's neutral position", "Choisir un niveau": "Choose a level", "Tous les jeux": "All games", "Labyrinthe · Ludaro": "Labyrinth · Ludaro"}, "es": {"Labyrinthe": "Laberinto", "Ce jeu se joue sur téléphone, en inclinant l'appareil pour faire rouler la bille, ou en réalité augmentée dans un casque. Ouvre cette page depuis ton mobile ou ton casque pour y jouer.": "Este juego se juega en el móvil, inclinándolo para hacer rodar la bola, o en realidad aumentada con visor. Abre esta página en tu móvil o visor para jugar.", "Ludaro": "Ludaro", "Casque (AR)&nbsp;:": "Visor (RA):", "saisis les": "agarra las", "deux poignées": "dos asas", "(une barre de chaque côté, elles s'illuminent) avec le": "(una barra a cada lado, se iluminan) con el", ". Il faut les deux mains pour incliner le plateau : lève une main pour pencher, tourne les poignets pour basculer.": ". Hacen falta las dos manos para inclinar el tablero: levanta una mano para inclinar, gira las muñecas para bascular.", "Entrer en AR": "Entrar en RA", "Recalibrer": "Recalibrar", "Niveaux": "Niveles", "Son": "Sonido", "Reprendre la position neutre du téléphone": "Volver a fijar la posición neutra del móvil", "Choisir un niveau": "Elegir un nivel", "Tous les jeux": "Todos los juegos", "Labyrinthe · Ludaro": "Laberinto · Ludaro"}, "eo": {"Labyrinthe": "Labirinto", "Ce jeu se joue sur téléphone, en inclinant l'appareil pour faire rouler la bille, ou en réalité augmentée dans un casque. Ouvre cette page depuis ton mobile ou ton casque pour y jouer.": "Ĉi tiu ludo estas ludata per telefono, klinante la aparaton por ruligi la globeton, aŭ en pligrandigita realeco en kasko. Malfermu ĉi tiun paĝon per poŝtelefono aŭ kasko por ludi.", "Ludaro": "Ludaro", "Casque (AR)&nbsp;:": "Kasko (AR):", "saisis les": "kaptu la", "deux poignées": "du tenilojn", "(une barre de chaque côté, elles s'illuminent) avec le": "(stango ĉiuflanke, ili lumiĝas) per la", ". Il faut les deux mains pour incliner le plateau : lève une main pour pencher, tourne les poignets pour basculer.": ". Necesas ambaŭ manoj por klini la tabulon: levu manon por klini, turnu la manradikojn por balanci.", "Entrer en AR": "Eniri en AR", "Recalibrer": "Realĝustigi", "Niveaux": "Niveloj", "Son": "Sono", "Reprendre la position neutre du téléphone": "Repreni la neŭtran pozicion de la telefono", "Choisir un niveau": "Elekti nivelon", "Tous les jeux": "Ĉiuj ludoj", "Labyrinthe · Ludaro": "Labirinto · Ludaro"}}, T = TOUS[LANGUE], net = s => s.replace(/\s+/g, ' ').trim();
+  const LISTE = [["fr", "Français"], ["en", "English"], ["es", "Español"], ["eo", "Esperanto"]], TOUS = {"en": {"Menu": "Menu", "Recalibrer": "Recalibrate", "← Tous les jeux": "← All games", "Labyrinthe": "Labyrinth", "Incline le plateau, guide la bille et évite les trous.": "Tilt the board, guide the ball and avoid the holes.", "En AR": "In AR", "Le plateau entre tes mains": "The board in your hands", "Jouer": "Play", "Choisir un niveau": "Choose a level", "Vingt parcours, trois médailles": "Twenty courses, three medals", "Ce jeu se joue sur téléphone, en l’inclinant, ou en AR dans un casque. Ouvre cette page sur l’un des deux.": "Play this game on a phone by tilting it, or in AR in a headset. Open this page on either one.", "Règles du jeu": "Game rules", "Crédits": "Credits", "Niveaux": "Levels", "Retour": "Back", "Pause": "Pause", "Reprendre": "Resume", "Continuer en AR": "Continue in AR", "Recommencer le niveau": "Restart the level", "Quitter la partie": "Quit game", "Amène la bille dans le trou cerclé de vert, sans la laisser tomber dans ceux cerclés de rouge.": "Bring the ball to the hole ringed in green, without letting it fall into the red ones.", "Sur téléphone": "On a phone", "Tiens ton téléphone à plat et incline-le. Tu changes de position ? Touche Recalibrer.": "Hold your phone flat and tilt it. Changing position? Tap Recalibrate.", "Au casque": "In a headset", "Attrape les deux poignées avec le bouton de côté des manettes. Lève une main pour pencher, tourne les poignets pour basculer.": "Grab both handles with the side button of the controllers. Raise a hand to tip the board, turn your wrists to rock it.", "Médailles": "Medals", "Plus tu vas vite, plus la médaille est belle. Ton meilleur parcours revient sous la forme d’une bille fantôme.": "The faster you are, the better the medal. Your best run comes back as a ghost ball.", "Mode aide": "Help mode", "Le plateau penche moins. Les temps ne comptent pas pour les records.": "The board tilts less. Times do not count as records.", "Compris": "Got it", "Labyrinthe · Ludaro": "Labyrinth · Ludaro"}, "es": {"Menu": "Menú", "Recalibrer": "Recalibrar", "← Tous les jeux": "← Todos los juegos", "Labyrinthe": "Laberinto", "Incline le plateau, guide la bille et évite les trous.": "Inclina el tablero, guía la bola y evita los agujeros.", "En AR": "En RA", "Le plateau entre tes mains": "El tablero en tus manos", "Jouer": "Jugar", "Choisir un niveau": "Elegir un nivel", "Vingt parcours, trois médailles": "Veinte recorridos, tres medallas", "Ce jeu se joue sur téléphone, en l’inclinant, ou en AR dans un casque. Ouvre cette page sur l’un des deux.": "Este juego se juega en el móvil, inclinándolo, o en RA con un visor. Abre esta página en uno de los dos.", "Règles du jeu": "Reglas del juego", "Crédits": "Créditos", "Niveaux": "Niveles", "Retour": "Volver", "Pause": "Pausa", "Reprendre": "Seguir", "Continuer en AR": "Seguir en RA", "Recommencer le niveau": "Repetir el nivel", "Quitter la partie": "Salir de la partida", "Amène la bille dans le trou cerclé de vert, sans la laisser tomber dans ceux cerclés de rouge.": "Lleva la bola al agujero con borde verde, sin dejarla caer en los de borde rojo.", "Sur téléphone": "En el móvil", "Tiens ton téléphone à plat et incline-le. Tu changes de position ? Touche Recalibrer.": "Sujeta el móvil plano e inclínalo. ¿Cambias de postura? Toca Recalibrar.", "Au casque": "Con el visor", "Attrape les deux poignées avec le bouton de côté des manettes. Lève une main pour pencher, tourne les poignets pour basculer.": "Agarra las dos asas con el botón lateral de los mandos. Levanta una mano para inclinar, gira las muñecas para bascular.", "Médailles": "Medallas", "Plus tu vas vite, plus la médaille est belle. Ton meilleur parcours revient sous la forme d’une bille fantôme.": "Cuanto más rápido vas, mejor es la medalla. Tu mejor recorrido vuelve como una bola fantasma.", "Mode aide": "Modo ayuda", "Le plateau penche moins. Les temps ne comptent pas pour les records.": "El tablero se inclina menos. Los tiempos no cuentan para los récords.", "Compris": "Entendido", "Labyrinthe · Ludaro": "Laberinto · Ludaro"}, "eo": {"Menu": "Menuo", "Recalibrer": "Realĝustigi", "← Tous les jeux": "← Ĉiuj ludoj", "Labyrinthe": "Labirinto", "Incline le plateau, guide la bille et évite les trous.": "Klinu la tabulon, gvidu la globeton kaj evitu la truojn.", "En AR": "En AR", "Le plateau entre tes mains": "La tabulo en viaj manoj", "Jouer": "Ludi", "Choisir un niveau": "Elekti nivelon", "Vingt parcours, trois médailles": "Dudek vojoj, tri medaloj", "Ce jeu se joue sur téléphone, en l’inclinant, ou en AR dans un casque. Ouvre cette page sur l’un des deux.": "Ĉi tiu ludo estas ludata per telefono, klinante ĝin, aŭ en AR per kasko. Malfermu ĉi tiun paĝon per unu el ili.", "Règles du jeu": "Reguloj de la ludo", "Crédits": "Kreditoj", "Niveaux": "Niveloj", "Retour": "Reen", "Pause": "Paŭzo", "Reprendre": "Daŭrigi", "Continuer en AR": "Daŭrigi en AR", "Recommencer le niveau": "Rekomenci la nivelon", "Quitter la partie": "Forlasi la partion", "Amène la bille dans le trou cerclé de vert, sans la laisser tomber dans ceux cerclés de rouge.": "Konduku la globeton al la truo kun verda ringo, ne lasante ĝin fali en la ruĝajn.", "Sur téléphone": "Per telefono", "Tiens ton téléphone à plat et incline-le. Tu changes de position ? Touche Recalibrer.": "Tenu la telefonon plata kaj klinu ĝin. Ĉu vi ŝanĝas sintenon? Tuŝu Realĝustigi.", "Au casque": "Per kasko", "Attrape les deux poignées avec le bouton de côté des manettes. Lève une main pour pencher, tourne les poignets pour basculer.": "Kaptu ambaŭ tenilojn per la flanka butono de la regiloj. Levu manon por klini, turnu la manradikojn por balanci.", "Médailles": "Medaloj", "Plus tu vas vite, plus la médaille est belle. Ton meilleur parcours revient sous la forme d’une bille fantôme.": "Ju pli rapide vi iras, des pli bona la medalo. Via plej bona vojo revenas kiel fantoma globeto.", "Mode aide": "Helpa reĝimo", "Le plateau penche moins. Les temps ne comptent pas pour les records.": "La tabulo kliniĝas malpli. La tempoj ne validas por rekordoj.", "Compris": "Komprenite", "Labyrinthe · Ludaro": "Labirinto · Ludaro"}}, T = TOUS[LANGUE], net = s => s.replace(/\s+/g, ' ').trim();
   const mettre = r => {
     const w = document.createTreeWalker(r, 5);
     for (let n = w.nextNode(); n; n = w.nextNode()) {
@@ -235,5 +91,16 @@
   if (lien) { placer(); new ResizeObserver(placer).observe(lien); addEventListener('resize', placer); const o = new MutationObserver(placer); o.observe(document.body, { attributes: true, attributeFilter: ['data-etat'] }); if (entree) o.observe(entree, { attributes: true, attributeFilter: ['hidden'] }); }
 }
 </script>
+<script src="config.js?v=2"></script>
+<script src="niveaux.js?v=2"></script>
+<script src="allegement.js?v=2"></script>
+<script src="retouches.js?v=2"></script>
+<script src="levels.js?v=2"></script>
+<script src="physique.js?v=2"></script>
+<script src="progression.js?v=2"></script>
+<script src="retours.js?v=2"></script>
+<script src="game.js?v=2"></script>
+<script data-goatcounter="https://ludaro.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

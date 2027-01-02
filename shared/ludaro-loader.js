@@ -59,30 +59,30 @@
   var CSS =
     "#ludaro-loader{position:fixed;inset:0;z-index:9999;display:flex;" +
     "flex-direction:column;align-items:center;justify-content:center;gap:26px;" +
-    "background:#0a0a0f;color:#c7c7d6;" +
-    "font-family:'Geist Mono',ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;" +
+    "background:var(--fond-page,#0a0a0f);color:var(--ui-texte,#f4ecd8);" +
+    "font-family:var(--ui-police,system-ui);" +
     "transition:opacity .45s ease}" +
     "#ludaro-loader.ll-gone{opacity:0;pointer-events:none}" +
     "#ludaro-loader .ll-logo{width:66px;height:66px;filter:drop-shadow(0 8px 22px rgba(74,222,128,.28));" +
     "animation:ll-flotte 2.6s ease-in-out infinite}" +
     "#ludaro-loader .ll-titre{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}" +
-    "#ludaro-loader .ll-jeu{font-size:30px;font-weight:700;letter-spacing:.02em;color:#f4f4fa}" +
-    "#ludaro-loader .ll-mark{font-family:'Inter',system-ui,sans-serif;font-size:14px;" +
-    "letter-spacing:.28em;text-transform:uppercase;color:#4ade80}" +
+    "#ludaro-loader .ll-jeu{font:400 34px/1.1 var(--ui-titre,Georgia,serif)}" +
+    "#ludaro-loader .ll-mark{font-size:17px;" +
+    "color:var(--ui-doux,#b9c9ba)}" +
     "#ludaro-loader .ll-progres{display:flex;flex-direction:column;align-items:center;gap:13px}" +
     "#ludaro-loader .ll-piste{position:relative;width:min(280px,62vw);height:4px;" +
-    "border-radius:999px;background:#1c1c28;box-shadow:inset 0 0 0 1px #262633;overflow:hidden}" +
-    "#ludaro-loader .ll-jauge{height:100%;border-radius:999px;background:#4ade80;" +
+    "border-radius:999px;background:var(--ui-fond2,#1c4c39);overflow:hidden}" +
+    "#ludaro-loader .ll-jauge{height:100%;border-radius:999px;background:var(--ui-accent,#f2c75c);" +
     "transform:scaleX(0);transform-origin:left center;will-change:transform;" +
     "transition:transform .52s cubic-bezier(.22,1,.36,1)}" +
     // L'onde : seule chose qui bouge entre deux jalons. Elle passe sur le
     // rempli (léger reflet) comme sur le vide (fantôme vert de ce qui reste).
     "#ludaro-loader .ll-onde{position:absolute;top:0;bottom:0;left:0;width:38%;border-radius:999px;" +
-    "background:linear-gradient(90deg,transparent,rgba(74,222,128,.42),transparent);" +
+    "background:linear-gradient(90deg,transparent,rgba(255,255,255,.34),transparent);" +
     "will-change:transform;animation:ll-onde 1.7s linear infinite}" +
     "@keyframes ll-onde{0%{transform:translateX(-105%)}100%{transform:translateX(368%)}}" +
-    "#ludaro-loader .ll-sub{font-family:'Inter',system-ui,sans-serif;font-size:13px;" +
-    "letter-spacing:.14em;text-transform:uppercase;color:#7d7d8c}" +
+    "#ludaro-loader .ll-sub{font-size:17px;" +
+    "color:var(--ui-doux,#b9c9ba)}" +
     "@keyframes ll-flotte{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-7px) rotate(3deg)}}" +
     // La jauge garde sa transition : elle porte une information, elle n'est pas
     // décorative. Le flottement du logo tombe, et l'onde ralentit fortement au

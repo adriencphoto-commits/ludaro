@@ -3,180 +3,55 @@
 <head><script>/* langue, la même pour tous les jeux de Ludaro */ var LANGUE = (() => { try { const l = localStorage.getItem('ludaro-langue'); return ["en", "es", "eo"].includes(l) ? l : 'fr'; } catch { return 'fr'; } })(), EN_ESPAGNOL = LANGUE === 'es'; document.documentElement.lang = LANGUE;</script>
 <meta name="robots" content="noindex">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="../icones/favicon-48.png?v=3" sizes="48x48" type="image/png"><link rel="icon" href="../icones/favicon.svg?v=3" type="image/svg+xml">
-<title>Chamboule-Tout · Ludaro</title>
-<link rel="stylesheet" href="../shared/polices.css">
-<script src="../shared/ludaro-loader.js"></script>
+<title>Chamboule-tout · Ludaro</title>
+<link rel="stylesheet" href="../commun/polices.css">
+<link rel="stylesheet" href="../commun/interface.css">
+<link rel="stylesheet" href="../shared/ludaro-ecran.css?v=1">
 <style>
-  /* Charte Ludaro v3 : navy-black + vert néon / ambre (voir design-system.css du thème) */
-  :root{
-    --bg:#0a0a0f; --surface:rgba(16,16,24,.85); --border:#262633;
-    --txt:#c7c7d6; --heading:#f4f4fa; --muted:#8c8ca3;
-    --accent:#4ade80; --accent-ink:#07140b; --amber:#ffb74d; --danger:#ff6b6b;
-    --mono:"Geist Mono",ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;
-    --sans:"Inter",system-ui,sans-serif;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);
-    font-family:var(--mono);color:var(--txt)}
-  #c{width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:none}
-
-  .panel{position:absolute;background:rgba(16,16,24,.92);border:1px solid #34343f;
-    border-radius:12px;padding:12px 16px;backdrop-filter:blur(6px);pointer-events:none}
-  #hud{top:14px;left:14px}
-  #hud .niveau{font-size:15px;font-weight:700;color:var(--heading)}
-  #hud .ligne{display:flex;gap:16px;font-size:13px;color:var(--txt);margin-top:6px;font-family:var(--sans)}
-  #hud .ligne b{color:var(--heading);font-weight:600;font-family:var(--mono)}
-  #balles span{letter-spacing:2px}
-  #balles span.off{color:#34343f}
-  #objectif{font-size:12px;color:var(--txt);margin-top:6px;font-family:var(--sans)}
-
-  /* Le lecteur du site pose son bouton plein écran dans les 52 px du coin
-     haut-droit : le HUD de droite démarre après, sinon il passe dessous. */
-  #score{top:14px;right:62px;text-align:right}
-  #score .val{font-size:24px;font-weight:700;color:var(--accent)}
-  #score .lib{font-size:10px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
-
-  #vent{top:64px;left:50%;transform:translateX(-50%);display:none;
-    font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
-  #vent b{color:var(--amber);font-size:15px;letter-spacing:0;margin-left:8px}
-
-  /* Chrono : même pastille que le labyrinthe (record par niveau) */
-  #timerHud{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10;
-    display:none;font-family:var(--mono);font-size:18px;font-weight:700;
-    color:var(--accent);background:rgba(16,16,24,.85);border:1px solid var(--border);
-    border-radius:999px;padding:8px 18px;backdrop-filter:blur(6px)}
-
-  #msg{position:absolute;top:20%;left:50%;transform:translate(-50%,-50%);text-align:center;width:min(92vw,760px);
-    pointer-events:none;opacity:0;transition:opacity .35s}
-  #msg.on{opacity:1}
-  #msg .grand{font-size:32px;font-weight:800;color:var(--heading);
-    text-shadow:0 0 24px rgba(74,222,128,.45)}
-  #msg .petit{font-size:14px;color:var(--accent);margin-top:8px;letter-spacing:.06em;font-family:var(--sans)}
-
-  #jauge{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);width:240px;height:9px;
-    border:1px solid var(--border);border-radius:6px;background:rgba(16,16,24,.7);overflow:hidden}
-  #jauge i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--amber))}
-  #aide{position:absolute;bottom:42px;left:50%;transform:translateX(-50%);font-size:12px;
-    color:var(--txt);pointer-events:none;white-space:nowrap;font-family:var(--sans);
-    text-shadow:0 1px 4px rgba(0,0,0,.9)}
-
-  #viseur{position:absolute;width:26px;height:26px;pointer-events:none;transform:translate(-50%,-50%);
-    transition:width .1s,height .1s}
-  #viseur::before,#viseur::after{content:'';position:absolute;inset:0;border-radius:50%}
-  #viseur::before{border:2px solid #fff;box-shadow:0 0 6px rgba(0,0,0,.85),inset 0 0 6px rgba(0,0,0,.5)}
-  #viseur::after{inset:9px;background:var(--amber);box-shadow:0 0 10px var(--amber);border-radius:50%}
-  #viseur.charge{width:38px;height:38px}
-  #viseur.charge::after{background:var(--accent);box-shadow:0 0 12px var(--accent)}
-
-  .btn{position:absolute;pointer-events:auto;cursor:pointer;background:var(--accent);
-    color:var(--accent-ink);border:none;border-radius:6px;padding:12px 20px;
-    font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
-    transition:box-shadow .12s cubic-bezier(.22,1,.36,1)}
-  .btn:hover{box-shadow:0 0 0 1px rgba(74,222,128,.45),0 0 24px rgba(74,222,128,.35)}
-  #xrButtons{position:absolute;bottom:66px;right:16px;display:flex;gap:10px}
-  #xrButtons .btn{position:static;display:none}
-  #btnAR{background:var(--amber)}
-  #btnAR:hover{box-shadow:0 0 0 1px rgba(255,183,77,.5),0 0 24px rgba(255,183,77,.3)}
-  #btnRejouer{top:56%;left:50%;transform:translateX(-50%);display:none}
-  #btnSon{top:14px;right:190px;padding:8px 12px;font-size:13px;background:rgba(16,16,24,.88);
-    color:var(--accent);border:1px solid var(--border)}
-  #btnSon:hover{box-shadow:none;border-color:var(--accent)}
-
-  #btnNiveaux{top:14px;right:240px;padding:8px 14px;font-size:12px;background:rgba(16,16,24,.88);
-    color:var(--accent);border:1px solid var(--border)}
-  #btnNiveaux:hover{box-shadow:none;border-color:var(--accent)}
-
-  /* Menu de sélection de niveau */
-  #menu{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;
-    background:rgba(10,10,15,.55);backdrop-filter:blur(3px)}
-  #menu.on{display:flex}
-  #menuCard{background:#101018;border:1px solid #34343f;border-radius:16px;
-    padding:26px 30px;width:min(400px,92vw);max-height:82vh;overflow:auto;
-    box-shadow:0 12px 40px rgba(0,0,0,.55);cursor:default}
-  #menuTitre{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--heading);margin-bottom:6px}
-  #menuMsg{font-family:var(--sans);font-size:14px;color:var(--txt);margin-bottom:18px}
-  .menuBtn{display:block;width:100%;margin-bottom:8px;padding:12px 16px;
-    font-family:var(--sans);font-size:15px;font-weight:600;text-align:left;
-    color:var(--txt);background:#1c1c28;border:1px solid #34343f;border-radius:10px;
-    cursor:pointer;transition:border-color .12s,background .12s}
-  .menuBtn:hover{border-color:var(--accent);background:#22222e}
-  .menuBtn.accent{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-  .menuBtn .temps{float:right;font-family:var(--mono);font-weight:500;opacity:.8}
-
-  /* Écran étroit : la rangée du haut ne peut pas tenir HUD + score + 2 boutons.
-     Son et Niveaux passent sous le score, qui reste dégagé du bouton du lecteur. */
-  @media (max-width:700px){
-    #btnNiveaux{top:92px;right:62px}
-    #btnSon{top:92px;right:14px}
-    /* Le chrono et le vent passent sous le HUD, qui occupe toute la gauche */
-    #hud{max-width:calc(100vw - 172px);padding:10px 14px}
-    #hud .ligne{gap:10px}
-    #score{padding:10px}
-    #score .val{font-size:18px}
-    #timerHud{top:150px;left:14px;transform:none;font-size:16px;padding:6px 14px}
-    #vent{top:140px;left:auto;right:14px;transform:none}
-    #msg{top:31%}
-    #msg .grand{font-size:26px}
-    #aide{white-space:normal;width:92vw;text-align:center}
-  }
-
-  @media (prefers-reduced-motion:reduce){
-    #msg{transition:none}.btn{transition:none}
-  }
-  #retour{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;border:1px solid #34343f;background:#1c1c28;color:#f4f4fa;font:600 20px/1 Inter,system-ui,sans-serif;text-decoration:none;pointer-events:auto}#retour:hover{border-color:#4ade80}#retour{position:absolute;left:8px;top:8px}body #hud{padding-left:58px;min-height:56px}
+/* les couleurs du jeu, le reste vient de commun/interface.css et de shared/ludaro-ecran.css */
+:root{color-scheme:dark;--fond-page:#0c1712;--ui-fond:#133a2b;--ui-fond2:#1c4c39;--ui-texte:#f4ecd8;--ui-doux:#b9c9ba;--ui-filet:rgba(244,236,216,.32);--ui-accent:#f2c75c;--ui-voile:rgba(242,199,92,.14);--ui-fort:#f4ecd8;--ui-surfort:#12281e}
+#vue{cursor:none}
+#jauge{width:min(260px,70vw);height:12px;border:1px solid var(--ui-filet);border-radius:8px;background:var(--ui-fond);overflow:hidden}#jauge i{display:block;height:100%;width:0;background:var(--ui-accent)}
+#viseur{position:absolute;left:-60px;top:-60px;width:28px;height:28px;transform:translate(-50%,-50%);border:2px solid var(--ui-texte);border-radius:50%;box-shadow:0 0 6px #000b,inset 0 0 6px #0008;transition:width .1s,height .1s}
+#viseur::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--ui-accent)}#viseur.charge{width:40px;height:40px;border-color:var(--ui-accent)}body[data-page] #viseur{display:none}
 </style>
-<style>body #langue{top:auto;right:auto;left:calc(12px + env(safe-area-inset-left));bottom:calc(74px + env(safe-area-inset-bottom));background:rgba(16,16,24,.88);color:#f4f4fa;border-color:#3a3a4a}</style>
+<script src="../shared/ludaro-loader.js?v=2"></script>
 </head>
 <body>
-<canvas id="c"></canvas>
+<canvas id="vue" aria-label="Chamboule-tout"></canvas>
 
-<div id="hud" class="panel">
-  <a id="retour" href="../" aria-label="Tous les jeux" title="Tous les jeux">←</a>
-  <div class="niveau" id="nomNiveau">···</div>
-  <div class="ligne">
-    <span>Balles <b id="balles"></b></span>
-    <span>Canettes <b id="canettes">0/0</b></span>
-  </div>
-  <div id="objectif"></div>
+<div id="jeu" hidden>
+  <div id="hautB"><div id="nomNiveau"></div><button id="bPause" type="button">Menu</button>
+    <div id="chiffres"><span>Balles<b id="balles" class="pips"></b></span><span>Canettes<b id="canettes"></b></span><span>Score<b id="valScore"></b></span><span id="timerHud" style="display:none"></span><span id="vent" style="display:none">Vent<b id="ventFleches">←</b></span><span id="objectif"></span></div>
+    <div id="msg" aria-live="polite"><div id="msgGrand"></div><div id="msgPetit"></div></div></div>
+  <div id="basB"><div id="conseil"></div><div id="jauge"><i id="jaugeFill"></i></div></div>
+  <div id="viseur"></div>
 </div>
 
-<div id="score" class="panel">
-  <div class="val" id="valScore">0</div>
-  <div class="lib">Score</div>
-</div>
-
-<div id="vent" class="panel">Vent<b id="ventFleches">←</b></div>
-
-<div id="timerHud">0,0 s</div>
-
-<div id="msg"><div class="grand" id="msgGrand"></div><div class="petit" id="msgPetit"></div></div>
-
-<div id="aide">Vise à la souris · maintiens le clic pour charger · relâche pour lancer</div>
-<div id="jauge"><i id="jaugeFill"></i></div>
-<div id="viseur"></div>
-
-<div id="xrButtons">
-  <button class="btn" id="btnAR" type="button">Entrer en AR</button>
-  <button class="btn" id="btnVR" type="button">Entrer en VR</button>
-</div>
-<button class="btn" id="btnRejouer">Rejouer</button>
-<button class="btn" id="btnSon" title="Son">♪</button>
-<button class="btn" id="btnNiveaux" title="Choisir un niveau">Niveaux</button>
-
-<div id="menu">
-  <div id="menuCard">
-    <div id="menuTitre">Chamboule-Tout</div>
-    <p id="menuMsg"></p>
-    <div id="menuBoutons"></div>
-  </div>
+<div id="menu" hidden>
+<nav id="retours"><a id="biblio" href="../">← Tous les jeux</a></nav>
+<div id="accueil"><div id="tete"><h1>Chamboule-tout</h1><p>Renverse les canettes en lançant le moins de balles possible.</p></div>
+<section class="modes"><button id="ar" type="button" hidden><b>En AR</b><span>Le stand de foire chez toi</span></button><button id="jouer" type="button"><b>Jouer</b><span id="quel"></span></button><button id="foire" type="button"><b>Fête foraine</b><span id="foireS"></span></button><button id="choisir" type="button"><b>Choisir un niveau</b><span>Quatorze stands, trois médailles</span></button></section>
+<p id="erreur" role="alert"></p>
+<div id="pied"><button class="lien versRegles" type="button">Règles du jeu</button><button class="lien son" type="button"></button><a class="lien" href="credits.html">Crédits</a></div></div>
+<div id="niveaux" hidden><div class="tete"><h2>Niveaux</h2><p id="nivP"></p></div><section id="listeN"></section><button id="nivR" class="retourN" type="button">Retour</button></div>
+<div id="pause" hidden><div class="tete"><h2>Pause</h2></div><section><button class="fort" id="continuer" type="button">Reprendre</button><button id="arP" type="button" hidden>Continuer en AR</button><button id="recommencer" type="button">Recommencer le niveau</button><button id="choisirP" type="button">Choisir un niveau</button><button class="versRegles" type="button">Règles du jeu</button><button class="son" type="button"></button><button id="quitter" type="button">Quitter la partie</button></section></div>
+<div id="info" hidden><div class="tete"><h2 id="infoT"></h2><p id="infoP"></p></div><section id="infoB"></section></div>
+<div id="regles" hidden><div class="tete"><h2>Règles du jeu</h2></div><section>
+<p>Fais tomber toutes les canettes. Moins tu lances de balles, plus la médaille est belle.</p>
+<h3>Lancer</h3><p>Vise, garde appuyé pour charger, relâche pour lancer.</p>
+<h3>Au casque</h3><p>Attrape la balle sur le socle avec la gâchette et lance-la d’un vrai geste du bras.</p>
+<h3>Canettes</h3><ul><li><i style="--c:#e8b53a"></i><span>Dorée, elle rapporte une balle</span></li><li><i style="--c:#c9362c"></i><span>Rouge, elle doit rester debout</span></li></ul>
+<h3>Fête foraine</h3><p>Soixante secondes et des balles à volonté. Le chrono part au premier lancer.</p>
+<button class="fort" id="regOk" type="button">Compris</button></section></div>
 </div>
 <style>#langue{position:fixed;z-index:30;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;min-height:44px;padding:4px 12px;border:1.5px solid;border-radius:10px;font:600 15px/1 Jost,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}#langue svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}#langue:focus-visible{outline:3px solid currentColor;outline-offset:2px}#langue[hidden],body.xr #langue,body.xr #langues{display:none}header>#langue{position:static;border:1px solid var(--bord);border-radius:24px;background:none;color:inherit;min-height:48px;padding:4px 16px}@media(max-width:700px){header>#langue{min-height:44px;height:44px;padding:3px 11px}}
 #langues{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(320px,calc(100vw - 32px));height:fit-content;max-height:min(520px,calc(100% - 32px));padding:8px;border:1.5px solid;border-radius:16px;overflow:auto;overscroll-behavior:contain;font:500 17px/1.2 Jost,system-ui,sans-serif;box-shadow:0 18px 50px #0008}#langues::backdrop{background:#0008}#langues button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:0 14px;border-radius:10px;cursor:pointer}#langues button:hover{background:color-mix(in srgb,currentColor 14%,transparent)}#langues button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}#langues [aria-current]{font-weight:700;background:color-mix(in srgb,currentColor 18%,transparent)}#langues small{font-size:13px;opacity:.6;text-transform:uppercase}</style>
 <script id="deux-langues">/* menu des langues, et textes de la page */
 {
-  const LISTE = [["fr", "Français"], ["en", "English"], ["es", "Español"], ["eo", "Esperanto"]], TOUS = {"en": {"Balles": "Balls", "Canettes": "Cans", "Score": "Score", "Vent": "Wind", "Vise à la souris · maintiens le clic pour charger · relâche pour lancer": "Aim with the mouse · hold the click to charge · release to throw", "Entrer en AR": "Enter AR", "Entrer en VR": "Enter VR", "Rejouer": "Play again", "Niveaux": "Levels", "Chamboule-Tout": "Tin Can Knockdown", "Tous les jeux": "All games", "Son": "Sound", "Choisir un niveau": "Choose a level", "Chamboule-Tout · Ludaro": "Tin Can Knockdown · Ludaro"}, "es": {"Balles": "Bolas", "Canettes": "Latas", "Score": "Puntuación", "Vent": "Viento", "Vise à la souris · maintiens le clic pour charger · relâche pour lancer": "Apunta con el ratón · mantén el clic para cargar · suelta para lanzar", "Entrer en AR": "Entrar en RA", "Entrer en VR": "Entrar en RV", "Rejouer": "Jugar otra vez", "Niveaux": "Niveles", "Chamboule-Tout": "Derriba latas", "Tous les jeux": "Todos los juegos", "Son": "Sonido", "Choisir un niveau": "Elegir un nivel", "Chamboule-Tout · Ludaro": "Derriba latas · Ludaro"}, "eo": {"Balles": "Pilkoj", "Canettes": "Skatoloj", "Score": "Poentaro", "Vent": "Vento", "Vise à la souris · maintiens le clic pour charger · relâche pour lancer": "Celu per la muso · tenu la klakon por ŝargi · lasu por ĵeti", "Entrer en AR": "Eniri en AR", "Entrer en VR": "Eniri en VR", "Rejouer": "Reludi", "Niveaux": "Niveloj", "Chamboule-Tout": "Faligu la skatolojn", "Tous les jeux": "Ĉiuj ludoj", "Son": "Sono", "Choisir un niveau": "Elekti nivelon", "Chamboule-Tout · Ludaro": "Faligu la skatolojn · Ludaro"}}, T = TOUS[LANGUE], net = s => s.replace(/\s+/g, ' ').trim();
+  const LISTE = [["fr", "Français"], ["en", "English"], ["es", "Español"], ["eo", "Esperanto"]], TOUS = {"en": {"Menu": "Menu", "Balles": "Balls", "Canettes": "Cans", "Score": "Score", "Vent": "Wind", "← Tous les jeux": "← All games", "Chamboule-tout": "Tin Can Knockdown", "Renverse les canettes en lançant le moins de balles possible.": "Knock the cans down with as few balls as possible.", "En AR": "In AR", "Le stand de foire chez toi": "The fairground stand at home", "Jouer": "Play", "Fête foraine": "Funfair", "Choisir un niveau": "Choose a level", "Quatorze stands, trois médailles": "Fourteen stands, three medals", "Règles du jeu": "Game rules", "Crédits": "Credits", "Niveaux": "Levels", "Retour": "Back", "Pause": "Pause", "Reprendre": "Resume", "Continuer en AR": "Continue in AR", "Recommencer le niveau": "Restart the level", "Quitter la partie": "Quit game", "Fais tomber toutes les canettes. Moins tu lances de balles, plus la médaille est belle.": "Knock down all the cans. The fewer balls you throw, the better the medal.", "Lancer": "Throwing", "Vise, garde appuyé pour charger, relâche pour lancer.": "Aim, hold to charge, release to throw.", "Au casque": "In a headset", "Attrape la balle sur le socle avec la gâchette et lance-la d’un vrai geste du bras.": "Grab the ball on the stand with the trigger and throw it with a real arm swing.", "Dorée, elle rapporte une balle": "Golden, it gives you a ball", "Rouge, elle doit rester debout": "Red, it must stay standing", "Soixante secondes et des balles à volonté. Le chrono part au premier lancer.": "Sixty seconds and unlimited balls. The clock starts on the first throw.", "Compris": "Got it", "Chamboule-tout · Ludaro": "Tin Can Knockdown · Ludaro"}, "es": {"Menu": "Menú", "Balles": "Bolas", "Canettes": "Latas", "Score": "Puntuación", "Vent": "Viento", "← Tous les jeux": "← Todos los juegos", "Chamboule-tout": "Derriba latas", "Renverse les canettes en lançant le moins de balles possible.": "Derriba las latas con el menor número de bolas.", "En AR": "En RA", "Le stand de foire chez toi": "La caseta de feria en tu casa", "Jouer": "Jugar", "Fête foraine": "Feria", "Choisir un niveau": "Elegir un nivel", "Quatorze stands, trois médailles": "Catorce casetas, tres medallas", "Règles du jeu": "Reglas del juego", "Crédits": "Créditos", "Niveaux": "Niveles", "Retour": "Volver", "Pause": "Pausa", "Reprendre": "Seguir", "Continuer en AR": "Seguir en RA", "Recommencer le niveau": "Repetir el nivel", "Quitter la partie": "Salir de la partida", "Fais tomber toutes les canettes. Moins tu lances de balles, plus la médaille est belle.": "Derriba todas las latas. Cuantas menos bolas lanzas, mejor es la medalla.", "Lancer": "Lanzar", "Vise, garde appuyé pour charger, relâche pour lancer.": "Apunta, mantén pulsado para cargar y suelta para lanzar.", "Au casque": "Con el visor", "Attrape la balle sur le socle avec la gâchette et lance-la d’un vrai geste du bras.": "Coge la bola del pedestal con el gatillo y lánzala con un gesto real del brazo.", "Dorée, elle rapporte une balle": "Dorada, te da una bola", "Rouge, elle doit rester debout": "Roja, debe quedar en pie", "Soixante secondes et des balles à volonté. Le chrono part au premier lancer.": "Sesenta segundos y bolas sin límite. El crono empieza con el primer lanzamiento.", "Compris": "Entendido", "Chamboule-tout · Ludaro": "Derriba latas · Ludaro"}, "eo": {"Menu": "Menuo", "Balles": "Pilkoj", "Canettes": "Skatoloj", "Score": "Poentaro", "Vent": "Vento", "← Tous les jeux": "← Ĉiuj ludoj", "Chamboule-tout": "Faligu la skatolojn", "Renverse les canettes en lançant le moins de balles possible.": "Faligu la skatolojn per kiel eble plej malmultaj pilkoj.", "En AR": "En AR", "Le stand de foire chez toi": "La foira budo ĉe vi", "Jouer": "Ludi", "Fête foraine": "Foiro", "Choisir un niveau": "Elekti nivelon", "Quatorze stands, trois médailles": "Dek kvar budoj, tri medaloj", "Règles du jeu": "Reguloj de la ludo", "Crédits": "Kreditoj", "Niveaux": "Niveloj", "Retour": "Reen", "Pause": "Paŭzo", "Reprendre": "Daŭrigi", "Continuer en AR": "Daŭrigi en AR", "Recommencer le niveau": "Rekomenci la nivelon", "Quitter la partie": "Forlasi la partion", "Fais tomber toutes les canettes. Moins tu lances de balles, plus la médaille est belle.": "Faligu ĉiujn skatolojn. Ju malpli da pilkoj vi ĵetas, des pli bona la medalo.", "Lancer": "Ĵeti", "Vise, garde appuyé pour charger, relâche pour lancer.": "Celu, tenu por ŝargi, lasu por ĵeti.", "Au casque": "Per kasko", "Attrape la balle sur le socle avec la gâchette et lance-la d’un vrai geste du bras.": "Prenu la pilkon sur la soklo per la ellasilo kaj ĵetu ĝin per vera braka gesto.", "Dorée, elle rapporte une balle": "Ora, ĝi donas pilkon", "Rouge, elle doit rester debout": "Ruĝa, ĝi devas resti staranta", "Soixante secondes et des balles à volonté. Le chrono part au premier lancer.": "Sesdek sekundoj kaj senlimaj pilkoj. La tempo komenciĝas ĉe la unua ĵeto.", "Compris": "Komprenite", "Chamboule-tout · Ludaro": "Faligu la skatolojn · Ludaro"}}, T = TOUS[LANGUE], net = s => s.replace(/\s+/g, ' ').trim();
   const mettre = r => {
     const w = document.createTreeWalker(r, 5);
     for (let n = w.nextNode(); n; n = w.nextNode()) {
@@ -214,13 +89,15 @@
 <script src="https://cdn.jsdelivr.net/npm/babylonjs@8.0.0/babylon.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/babylonjs-gui@8.0.0/babylon.gui.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@babylonjs/havok@1.3.12/lib/umd/HavokPhysics_umd.js"></script>
-<script src="../shared/ludaro-tokens.js"></script>
-<script src="../shared/ludaro-xrui.js"></script>
-<script src="config.js"></script>
-<script src="levels.js"></script>
-<script src="progression.js"></script>
-<script src="retours.js"></script>
-<script src="game.js"></script>
+<script src="../shared/ludaro-tokens.js?v=2"></script>
+<script src="../shared/ludaro-xrui.js?v=2"></script>
+<script src="../shared/ludaro-casque.js?v=1"></script>
+<script src="../shared/ludaro-ecran.js?v=1"></script>
+<script src="config.js?v=2"></script>
+<script src="levels.js?v=2"></script>
+<script src="progression.js?v=2"></script>
+<script src="retours.js?v=2"></script>
+<script src="game.js?v=2"></script>
 <script data-goatcounter="https://ludaro.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 </body>

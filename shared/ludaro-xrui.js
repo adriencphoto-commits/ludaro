@@ -1,5 +1,5 @@
 /* =====================================================================
-   LUDARO — Interface immersive partagée (VR / AR casque)
+   LUDARO — Interface immersive partagée (AR casque)
    ---------------------------------------------------------------------
    En casque, le HTML n'est pas composé dans la scène : l'interface doit
    vivre en 3D. Ce module fournit l'interface commune à tous les jeux,
@@ -20,12 +20,12 @@
 
      PUPITRE   plan incliné en noyer, à portée de main, dans lequel sont
                encastrées de vraies touches en bois qui s'enfoncent :
-               Niveaux · Son · Quitter à gauche, la touche d'action
+               Menu · Son à gauche, la touche d'action
                accentuée à droite. C'est le seul accent coloré.
 
      MENU      panneau qui se dresse à la demande, là où on peut le lire
                ET le pointer. Masqué tant qu'on n'appuie pas sur
-               « Niveaux ».
+               « Choisir un niveau » dans le menu du casque.
 
    On lit devant, on appuie sous les mains : jamais besoin de chercher où
    est passée une commande en changeant de jeu.
@@ -56,9 +56,8 @@
        pupitre: { position: new BABYLON.Vector3(0, 0.78, -0.58) },
        menu:    { position: new BABYLON.Vector3(0, 1.05, -0.72) },
        onAction:   () => { ... },
-       onNiveaux:  () => { ... },
+       onMenu:     () => casque.ouvrir(),
        onSon:      () => { ... },
-       onQuitter:  () => { ... },
      });
      ui.setTitre('Dominos · Niveau 2');
      ui.setHUD([{ k: 'Stock', pips: { n: 5, on: 3 } }, { k: 'Score', v: '120' }]);
@@ -97,15 +96,11 @@
   var RAYON_APPUI = 0.055;          // tolérance d'appui à la main autour d'une touche
   var VERROU = 0.25;                // s : anti double déclenchement rayon/main
 
-  /* Palette de la touche d'action selon la phase du jeu. « go » est le seul
-     accent vert ; les suites de partie passent en ambre ; l'attente est
-     éteinte. */
-  var KINDS = {
-    go:    { bg: T.color.greenDeep, bgHaut: T.color.green, ink: T.color.greenInk },
-    retry: { bg: T.color.amberDeep, bgHaut: T.color.amber, ink: T.color.amberInk },
-    next:  { bg: T.color.amberDeep, bgHaut: T.color.amber, ink: T.color.amberInk },
-    wait:  { bg: '#2b2b35',         bgHaut: '#2b2b35',     ink: T.color.ink3 }
-  };
+  /* La touche d'action : pleine quand elle lance, éteinte pendant l'attente.
+     Mêmes couleurs que le bouton plein des menus. */
+  var PLEIN = { bg: T.color.fort, bgHaut: T.color.accent, ink: T.color.surFort };
+  var KINDS = { go: PLEIN, retry: PLEIN, next: PLEIN, wait: { bg: T.color.fond2, bgHaut: T.color.fond2, ink: T.color.doux } };
+
 
   /* Fond des touches sobres : le noyer le plus clair des tokens, pour que la
      touche se détache de la planche du pupitre qui est d'un cran plus sombre.
@@ -136,6 +131,11 @@
      ensuite chaque pièce par le lacet de son pivot, sans avoir à connaître ce
      détail. Du temps du billboard la question ne se posait pas, Babylon
      orientait la plaque lui-même. */
+  /* Dans un jeu dont la caméra du casque ne passe pas par le rendu de la
+     scène (`couleursExactes`), une matière ordinaire sort beaucoup trop sombre. */
+  var exactes = false;
+  function couleurs(m) { if (exactes) m.imageProcessingConfiguration = new BABYLON.ImageProcessingConfiguration(); }
+
   function plaque(scene, nom, l, h, pickable) {
     var mesh = BABYLON.MeshBuilder.CreatePlane(nom, { width: l, height: h }, scene);
     mesh.rotation.y = Math.PI;
@@ -168,6 +168,7 @@
     m.specularColor = new BABYLON.Color3(0, 0, 0);
     m.disableLighting = true;
     m.backFaceCulling = false;
+    couleurs(m);
     return { mesh: mesh, adt: adt };
   }
 
@@ -194,8 +195,8 @@
     r.height = '100%';
     r.cornerRadius = 26;
     r.thickness = EP_CARTE;
-    r.color = T.color.lineSoft;
-    r.background = T.color.glass;
+    r.color = T.color.filet;
+    r.background = T.color.fond;
     adt.addControl(r);
     return r;
   }
@@ -218,7 +219,7 @@
     var t = new BABYLON.GUI.TextBlock(nom, txt || '');
     t.fontSize = taille;
     t.color = couleur;
-    t.fontFamily = police || T.font.mono;
+    t.fontFamily = police || T.font.sans;
     t.textHorizontalAlignment = BABYLON.GUI.Control.HORIZONTAL_ALIGNMENT_LEFT;
     t.textVerticalAlignment = BABYLON.GUI.Control.VERTICAL_ALIGNMENT_CENTER;
     return t;
@@ -276,14 +277,15 @@
     matFace.diffuseColor = new BABYLON.Color3(0, 0, 0);
     matFace.specularColor = new BABYLON.Color3(0, 0, 0);
     matFace.disableLighting = true;
+    couleurs(matFace);
     face.material = matFace;
 
     var etat = {
       label: o.label || '',
       bg: o.bg || TOU_BOIS,
-      ink: o.ink || T.color.ink2,
+      ink: o.ink || T.color.texte,
       taille: o.taille || 0.4,   // fraction de la hauteur de la face
-      police: o.police || T.font.mono,
+      police: o.police || T.font.sans,
       graisse: o.graisse || '600'
     };
 
@@ -311,6 +313,7 @@
       root: root,
       corps: corps,
       meshes: [corps, face],
+      redessiner: dessiner,
 
       setLabel: function (v) {
         if (v == null || v === etat.label) return;
@@ -352,6 +355,7 @@
      --------------------------------------------------------------- */
   function creer(scene, opts) {
     opts = opts || {};
+    exactes = !!opts.couleursExactes;
     var GUI = BABYLON.GUI;
     var meshes = [];   // exposés : les jeux à glow doivent les exclure
     var touches = [];
@@ -421,9 +425,9 @@
     col.verticalAlignment = GUI.Control.VERTICAL_ALIGNMENT_CENTER;
     panFond.addControl(col);
 
-    var titreTxt = texte('titre', '', 46, T.color.ink);
+    var titreTxt = texte('titre', '', 46, T.color.texte);
     titreTxt.height = '66px';
-    titreTxt.fontWeight = 'bold';
+    titreTxt.fontFamily = T.font.titre;
     col.addControl(titreTxt);
 
     var colHUD = new GUI.StackPanel('hud');
@@ -440,12 +444,12 @@
     zoneMsg.isVisible = false;
     col.addControl(zoneMsg);
 
-    var msgGrandTxt = texte('msgGrand', '', 48, T.color.ink);
+    var msgGrandTxt = texte('msgGrand', '', 48, T.color.texte);
     msgGrandTxt.height = '62px';
-    msgGrandTxt.fontWeight = 'bold';
+    msgGrandTxt.fontFamily = T.font.titre;
     zoneMsg.addControl(msgGrandTxt);
 
-    var msgPetitTxt = texte('msgPetit', '', 30, T.color.amber, T.font.sans);
+    var msgPetitTxt = texte('msgPetit', '', 30, T.color.accent, T.font.sans);
     msgPetitTxt.height = '42px';
     zoneMsg.addControl(msgPetitTxt);
 
@@ -455,7 +459,7 @@
     colLeg.paddingTop = '12px';
     col.addControl(colLeg);
 
-    var aideTxt = texte('aide', '', 24, T.color.ink3, T.font.sans);
+    var aideTxt = texte('aide', '', 24, T.color.doux, T.font.sans);
     aideTxt.textWrapping = true;
     aideTxt.resizeToFit = true;
     aideTxt.paddingTop = '14px';
@@ -499,9 +503,10 @@
 
     var verrouT = 0;   // temps restant avant qu'un nouvel appui compte
     var actif = false;
+    var bloque = false;   // le menu du casque est ouvert : le pupitre ne répond plus
 
     function declencher(fn) {
-      if (verrouT > 0 || !actif) return;
+      if (verrouT > 0 || !actif || bloque) return;
       verrouT = VERROU;
       if (fn) fn();
     }
@@ -530,17 +535,10 @@
     /* secondaires à gauche : sobres, jamais accentués */
     var uG = -PUP_L / 2 + 0.045;
 
-    var touNiveaux = poserTouche('niveaux', {
-      l: 0.115, p: 0.05, label: (LANGUE==="en"?"Levels":LANGUE==="es"?"Niveles":LANGUE==="eo"?"Niveloj":'Niveaux'), taille: 0.34, u: uG + 0.0575
+    var touMenu = poserTouche('menu', {
+      l: 0.115, p: 0.05, label: (LANGUE==="en"?"Menu":LANGUE==="es"?"Menú":LANGUE==="eo"?"Menuo":'Menu'), taille: 0.5, u: uG + 0.0575
     }, function () {
-      declencher(function () {
-        /* onNiveaux passe avant l'ouverture : c'est là que le jeu rafraîchit
-           sa liste et ses records, pour qu'on n'affiche jamais un menu
-           périmé. */
-        touNiveaux.enfoncer();
-        if (opts.onNiveaux) opts.onNiveaux();
-        api.ouvrirMenu();
-      });
+      declencher(function () { touMenu.enfoncer(); if (opts.onMenu) opts.onMenu(); });
     });
     uG += 0.115 + 0.012;
 
@@ -549,24 +547,17 @@
     var touSon = null;
     if (opts.avecSon !== false) {
       touSon = poserTouche('son', {
-        l: 0.045, p: 0.05, label: '♪', taille: 0.62, ink: T.color.green, u: uG + 0.0225
+        l: 0.045, p: 0.05, label: '♪', taille: 0.62, ink: T.color.accent, u: uG + 0.0225
       }, function () {
         declencher(function () { touSon.enfoncer(); if (opts.onSon) opts.onSon(); });
       });
-      uG += 0.045 + 0.012;
     }
-
-    var touQuitter = poserTouche('quitter', {
-      l: 0.045, p: 0.05, label: '✕', taille: 0.55, u: uG + 0.0225
-    }, function () {
-      declencher(function () { touQuitter.enfoncer(); if (opts.onQuitter) opts.onQuitter(); });
-    });
 
     /* action à droite : la seule touche colorée de toute l'interface. Le vide
        qui la sépare des sobres n'est pas du remplissage : c'est ce qui empêche
-       de lancer la partie en visant « Quitter ». */
+       de lancer la partie en visant une autre touche. */
     var touAction = poserTouche('action', {
-      l: 0.15, p: 0.062, label: (LANGUE==="en"?"Throw":LANGUE==="es"?"Lanzar":LANGUE==="eo"?"Ĵeti":'Lancer'), taille: 0.34, graisse: 'bold',
+      l: 0.15, p: 0.062, label: (LANGUE==="en"?"Throw":LANGUE==="es"?"Lanzar":LANGUE==="eo"?"Ĵeti":'Lancer'), taille: 0.42, graisse: '600',
       bg: KINDS.go.bg, ink: KINDS.go.ink, u: PUP_L / 2 - 0.095
     }, function () { actionner(); });
 
@@ -614,12 +605,12 @@
     menCol.verticalAlignment = GUI.Control.VERTICAL_ALIGNMENT_CENTER;
     menFond.addControl(menCol);
 
-    var menTitre = texte('menuTitre', (LANGUE==="en"?"Levels":LANGUE==="es"?"Niveles":LANGUE==="eo"?"Niveloj":'Niveaux'), 52, T.color.ink);
+    var menTitre = texte('menuTitre', (LANGUE==="en"?"Levels":LANGUE==="es"?"Niveles":LANGUE==="eo"?"Niveloj":'Niveaux'), 52, T.color.texte);
     menTitre.height = '74px';
-    menTitre.fontWeight = 'bold';
+    menTitre.fontFamily = T.font.titre;
     menCol.addControl(menTitre);
 
-    var menMsg = texte('menuMsg', '', 30, T.color.ink2, T.font.sans);
+    var menMsg = texte('menuMsg', '', 30, T.color.texte, T.font.sans);
     menMsg.height = '46px';
     menCol.addControl(menMsg);
 
@@ -642,15 +633,15 @@
     /* Le menu est la seule pièce qui garde des boutons GUI : c'est une liste
        qu'on lit et qu'on pointe au rayon, pas un geste de la main. Des touches
        de bois pour dix niveaux feraient un clavier illisible. */
-    var BORD_BOUTON = '#34343f';
+    var BORD_BOUTON = T.color.filet;
     function boutonListe(nom, label, o) {
       o = o || {};
       var b = GUI.Button.CreateSimpleButton(nom, label);
       b.cornerRadius = 12;
-      b.thickness = o.accent ? 0 : 2;
-      b.color = BORD_BOUTON;
-      b.background = o.accent ? T.color.greenDeep : '#1c1c28';
-      b.textBlock.color = o.accent ? T.color.greenInk : T.color.ink2;
+      b.thickness = o.accent ? 5 : 2;
+      b.color = o.accent ? T.color.accent : BORD_BOUTON;
+      b.background = T.color.fond2;
+      b.textBlock.color = T.color.texte;
       b.textBlock.fontFamily = T.font.sans;
       b.textBlock.fontSize = o.taille || 32;
       b.textBlock.fontWeight = '600';
@@ -663,7 +654,7 @@
     btnPrec.height = '88px';
     menNav.addControl(btnPrec);
 
-    var menPage = texte('menuPage', '', 28, T.color.ink3, T.font.sans);
+    var menPage = texte('menuPage', '', 28, T.color.doux, T.font.sans);
     menPage.width = '260px';
     menNav.addControl(menPage);
 
@@ -708,9 +699,9 @@
         b.textBlock.paddingLeft = '22px';
         if (it.temps) {
           /* `couleurTemps` (facultatif) : teinte propre au temps, comme la
-             médaille du labyrinthe. La ligne accentuée garde son encre. */
+             médaille du labyrinthe. */
           var rec = texte('rec' + i, it.temps, 28,
-            it.accent ? T.color.greenInk : (it.couleurTemps || T.color.ink3));
+            it.couleurTemps || T.color.doux);
           rec.textHorizontalAlignment = GUI.Control.HORIZONTAL_ALIGNMENT_RIGHT;
           rec.paddingRight = '22px';
           b.addControl(rec);
@@ -760,11 +751,11 @@
       l.height = '46px';
       l.horizontalAlignment = GUI.Control.HORIZONTAL_ALIGNMENT_LEFT;
 
-      var k = texte('k_' + cle, cle, 28, T.color.ink3);
+      var k = texte('k_' + cle, cle, 28, T.color.doux);
       k.width = '190px';
       l.addControl(k);
 
-      var v = texte('v_' + cle, '', 34, T.color.ink);
+      var v = texte('v_' + cle, '', 34, T.color.texte);
       v.resizeToFit = true;
       l.addControl(v);
 
@@ -803,7 +794,7 @@
         r.n = n;
       }
       for (var j = 0; j < r.carres.length; j++) {
-        var voulu = j < on ? T.color.green : '#34343f';
+        var voulu = j < on ? T.color.accent : T.color.filet;
         if (r.carres[j].background !== voulu) r.carres[j].background = voulu;
       }
     }
@@ -870,7 +861,7 @@
           p.paddingRight = '12px';
           l.addControl(p);
 
-          var t = texte('legt' + i, items[i].t, 26, T.color.ink2, T.font.sans);
+          var t = texte('legt' + i, items[i].t, 26, T.color.texte, T.font.sans);
           t.resizeToFit = true;
           l.addControl(t);
 
@@ -912,7 +903,7 @@
 
       /* Son : le ♪ est vert quand le son est actif, terne quand il est coupé. */
       setSon: function (on) {
-        if (touSon) touSon.setCouleurs(TOU_BOIS, on ? T.color.green : T.color.ink3);
+        if (touSon) touSon.setCouleurs(TOU_BOIS, on ? T.color.accent : T.color.doux);
         return api;
       },
 
@@ -956,7 +947,7 @@
       /* Touche sous un point du monde (une main), ou null. Le menu ouvert
          masque le pupitre du geste : on n'appuie pas à l'aveugle dessous. */
       toucheSous: function (p) {
-        if (!actif || menuOuvert) return null;
+        if (!actif || bloque || menuOuvert) return null;
         var meilleure = null, dMin = RAYON_APPUI;
         for (var i = 0; i < touches.length; i++) {
           var d = BABYLON.Vector3.Distance(p, touches[i].root.absolutePosition);
@@ -971,12 +962,11 @@
         if (id === 'action') { actionner(); return api; }
         for (var i = 0; i < touches.length; i++) {
           if (touches[i].id !== id) continue;
-          var fn = { niveaux: opts.onNiveaux, son: opts.onSon, quitter: opts.onQuitter }[id];
+          var fn = { menu: opts.onMenu, son: opts.onSon }[id];
           var t = touches[i];
           declencher(function () {
             t.enfoncer();
             if (fn) fn();
-            if (id === 'niveaux') api.ouvrirMenu();
           });
           return api;
         }
@@ -1005,6 +995,8 @@
 
       isEnabled: function () { return actif; },
 
+      bloquer: function (v) { bloque = !!v; return api; },
+
       update: function (dt) {
         if (verrouT > 0) verrouT = Math.max(0, verrouT - dt);
         if (!actif) return;
@@ -1029,6 +1021,14 @@
         racine.dispose();
       }
     };
+
+    /* Polices arrivées après coup : on redessine ce qui a été peint sans elles. */
+    if (document.fonts && document.fonts.load) {
+      Promise.all(['40px "Abril Fatface"', '400 30px Jost', '600 30px Jost'].map(function (f) { return document.fonts.load(f); })).then(function () {
+        touches.forEach(function (t) { t.redessiner(); });
+        [pan.adt, men.adt].forEach(function (a) { a.getDescendants().forEach(function (c) { if (c._resetFontCache) c._resetFontCache(); }); a.markAsDirty(); });
+      }).catch(function () { });
+    }
 
     api.fermerMenu();
     api.setEnabled(false);

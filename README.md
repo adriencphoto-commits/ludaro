@@ -33,4 +33,12 @@ Les sources restent en français. `langue.json` donne l'espagnol de chaque texte
 
 ## Labyrinthe, Dominos, Chamboule-tout
 
-Ajoutés le 2 janvier 2027 à partir des prototypes. Pas de dossier source, on modifie directement leurs fichiers. Code commun dans `shared/`. Babylon.js 8.0.0 et Havok 1.3.12 depuis jsDelivr. En français seulement.
+Ajoutés le 2 janvier 2027 à partir des prototypes. Pas de dossier source, on modifie directement leurs fichiers. Casque en AR seulement. Babylon.js 8.0.0 et Havok 1.3.12 depuis jsDelivr. Quatre langues, à régénérer après chaque changement avec `python3 commun/langue-fichiers.py labyrinthe dominos chamboule-tout shared`.
+
+L’interface suit La Courte Échelle. La plaque des menus vient de `commun/interface.css`, le reste de `shared/` :
+
+- `ludaro-ecran.js` et `.css` : accueil, niveaux, pause, règles, annonces et bandeau de jeu
+- `ludaro-casque.js` : menu du casque (touche Menu du pupitre, B ou Y)
+- `ludaro-xrui.js` : tableau, pupitre et liste des niveaux en AR
+
+Chaque jeu ne règle que ses couleurs (`--ui-*`) dans son `index.html`, le casque les reprend. Augmenter les `?v=` après un changement.
