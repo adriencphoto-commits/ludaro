@@ -1,7 +1,7 @@
 /* FIN DE PARTIE, jouée par les nains du plateau. Gagné : ils ressortent de la mine et se font la courte échelle. Perdu : ils essaient au camp, et tout s'écroule.
    Toucher l'écran, ou la gâchette au casque, passe à la suite. */
 const FINALE = { on: false, t: 0, passer() { this.on = false; } };
-function creerFinale({ P, B, V, scene, voler, dire, vif }) {
+function creerFinale({ P, B, V, scene, voler, dire, vif, raler }) {
   const H = 0.027, d = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, arc = k => k > 0 && k < 1 ? 4 * k * (1 - k) : 0;
   const monter = (N, A, Z, k, h, tours = 1) => { B.Vector3.LerpToRef(A, Z, d(0, 1, k), N.position); N.position.y = A.y + (Z.y - A.y) * Math.min(1, k * 1.6) + h * arc(k); N.rotation.set(0, 6.2832 * tours * d(0, 1, k), 0); };
   return (ids, gagne) => new Promise(ok => {
@@ -22,7 +22,7 @@ function creerFinale({ P, B, V, scene, voler, dire, vif }) {
         const tasse = 1 - 0.10 * N.reduce((s, _, q) => s + (q > r ? arc((t - T0[q] - D) / 0.28) : 0), 0), f = t - 3.9;
         if (gagne || f < 0) { const q = r * H, tour = gagne && r === 2 ? 6.2832 * (d(3.3, 3.75, t) + d(4.3, 4.75, t) + d(5.3, 5.75, t)) : 0, plus = gagne ? r * 0.55 * saut : 0; n.position.set(S.x + Math.sin(pen) * q, S.y + Math.cos(pen) * q * tasse + saut + plus, S.z + r * 0.0066); n.rotation.set(0, tour, -pen * (1 + r * 0.25)); n.scaling.y = tasse; return; }
         /* l'écroulement : le deuxième bascule, le troisième fait la culbute, celui du dessous s'assoit */
-        n.scaling.y = 1; const Tc = [0.55, 0.42, 0.62][r], e = Math.max(0, f - [0.30, 0, 0][r]), u = Math.min(1, e / Tc), X = [-0.010, 0.034, 0.078][r], Z = [0.004, -0.004, -0.016][r], y = r * H * (1 - u * u) + 0.012 * u + [0.006, 0.006, 0.045][r] * arc(u), w = e - Tc; if (w > 0) une('tombe' + r, () => { Sons.poum(); navigator.vibrate?.(25); if (r === 2) { Sons.pas('terre'); dire(Blague.dit('chute', { n: NOMS[ids[2]] }), ids[2], 2900); } });
+        n.scaling.y = 1; const Tc = [0.55, 0.42, 0.62][r], e = Math.max(0, f - [0.30, 0, 0][r]), u = Math.min(1, e / Tc), X = [-0.010, 0.034, 0.078][r], Z = [0.004, -0.004, -0.016][r], y = r * H * (1 - u * u) + 0.012 * u + [0.006, 0.006, 0.045][r] * arc(u), w = e - Tc; if (w > 0) une('tombe' + r, () => { Sons.poum(); navigator.vibrate?.(25); if (r === 2) { Sons.pas('terre'); raler(ids[2]); } });
         const gigue = w > 0 ? 0.16 * Math.exp(-w * 5) * Math.sin(w * 30) + 0.05 * Math.sin(w * 9 + r * 2) * d(0.9, 1.3, w) * (1 - d(2.0, 2.4, w)) : 0, v = r ? d(0, 1, u) : u; n.position.set(S.x + X * v, S.y + y + (w > 0 ? 0.008 * Math.exp(-w * 6) * Math.abs(Math.sin(w * 13)) : 0), S.z + r * 0.0066 * (1 - u) + Z * v);
         if (r) n.rotation.set(0, 0.35 * r * v, -(1.45 + (r === 2 ? 6.2832 : 0)) * v + gigue); else n.rotation.set(1.25 * v, 0.25 * v, gigue);
       });
